@@ -14,8 +14,9 @@ document.write("<a href=\"https:\/\/www.hkust-gz.edu.cn\">Hong Kong University o
 document.write("<br>");
 document.write("<br>");
 document.write("<b>Contact info:</b><br>");
-document.write(" Nansha, Guangzhou, China. <br>");
-document.write("E-mail: <a href=\"mailto:onedean@gmail.com\" title=\"\"> onedean@foxmail.com </a> <br>");
+// document.write(" Guangzhou, China. <br>");
+document.write("E-mail: <a href=\"mailto:onedeanxxx@gmail.com\" title=\"\"> onedeanxxx@gmail.com </a> <br>");
+document.write(" Wechat: edc4001. <br>");
 document.write("<br>");
 document.write("&nbsp;");
 document.write("<a href=\"https:\/\/scholar.google.com\/citations?user=RCfQIcQAAAAJ&hl\"><img src=\"Images\/scholar.png\" alt=\"Google Scholar\" width=\"25\" border=\"0\" height=\"25\"> Google Scholar <\/a> &nbsp;");
