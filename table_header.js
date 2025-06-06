@@ -1,7 +1,7 @@
 document.write("<table width=\"850\" border=\"0\" height=\"184\">");
 document.write("<tbody>");
 document.write("<tr>");
-document.write("<td> <img src=\"Images\/weichen_cartoon.jpg\" alt=\"Wei Chen\"");
+document.write("<td> <img src=\"Images\/weichen_cartoon.png\" alt=\"Wei Chen\"");
 document.write("width=\"200\" height=\"200\"> <\/td>");
 document.write("<td>");
 document.write("<h1>Wei Chen</h1>");
