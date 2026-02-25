@@ -13,6 +13,9 @@ document.write("<a href=\"https:\/\/www.hkust-gz.edu.cn\">Hong Kong University o
 
 document.write("<a href=\"https:\/\/hkust.edu.hk\">Hong Kong University of Science and Technology<\/a></b>");
 
+// document.write("<a href=\"https:\/\/nus.edu.sg\">National University of Singapore<\/a></b>");
+
+
 document.write("<br>");
 document.write("<br>");
 document.write("<b>Contact info:</b><br>");
