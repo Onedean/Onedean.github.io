@@ -11,9 +11,9 @@ document.write("<br>");
 
 document.write("<a href=\"https:\/\/www.hkust-gz.edu.cn\">Hong Kong University of Science and Technology (Guangzhou)<\/a></b><br>");
 
-document.write("<a href=\"https:\/\/hkust.edu.hk\">Hong Kong University of Science and Technology<\/a></b>");
+document.write("<a href=\"https:\/\/hkust.edu.hk\">Hong Kong University of Science and Technology<\/a></b><br>");
 
-// document.write("<a href=\"https:\/\/nus.edu.sg\">National University of Singapore<\/a></b>");
+document.write("<a href=\"https:\/\/nus.edu.sg\">National University of Singapore<\/a></b>");
 
 
 document.write("<br>");
