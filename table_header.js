@@ -6,7 +6,7 @@ document.write("width=\"300\" height=\"200\"> <\/td>");
 document.write("<td>");
 document.write("<h1>Wei Chen</h1>");
 document.write("<br>");
-document.write("<b>Ph.D. Student</b>");
+document.write("<b>Ph.D. Candidate</b>");
 document.write("<br>");
 
 document.write("<a href=\"https:\/\/www.hkust-gz.edu.cn\">Hong Kong University of Science and Technology (Guangzhou)<\/a></b><br>");
