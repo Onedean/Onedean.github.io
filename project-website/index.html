@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning For Physical World Modeling</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6b6b; --link:#1f6feb; --rule:#e4e4e6;
+    --bg:#ffffff; --soft:#f6f7f9; --accent:#1f6feb; --maxw:840px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased;}
+  a{color:var(--link);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:46px 22px 60px;}
+
+  /* site header — styled hero */
+  .site-head{text-align:center;margin:-46px -22px 30px;padding:52px 28px 44px;
+    background:linear-gradient(135deg,#e8f4fc 0%,#d0e8f7 50%,#b8dcf2 100%);
+    color:var(--ink);position:relative;overflow:hidden;border-radius:0 0 14px 14px;}
+  .site-head::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;
+    background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,0.6) 0%,transparent 50%),
+    radial-gradient(ellipse at 70% 80%,rgba(255,255,255,0.4) 0%,transparent 50%);pointer-events:none;}
+  .site-head .title{font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:#0d2b4e;position:relative;z-index:1;}
+  .site-head .sub{display:none;}
+
+  .switcher{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;
+    padding-bottom:22px;border-bottom:1px solid var(--rule);margin-bottom:8px;overflow-x:auto;}
+  .ptab{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:12px;line-height:1.15;
+    border:1px solid var(--rule);background:#fff;color:#333;border-radius:8px;padding:7px 10px;cursor:pointer;
+    transition:all .15s ease;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 0;white-space:nowrap;}
+  .ptab:hover{border-color:#bcd0f5;background:var(--soft);}
+  .ptab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .ptab .theme{font-weight:700;font-size:12px;}
+  .ptab .nm{font-size:10.5px;opacity:.72;}
+  .ptab.active .nm{opacity:.9;}
+
+  .linkbar{text-align:center;margin:14px 0 4px;line-height:2.2;}
+  .linkbar a{display:inline-flex;align-items:center;gap:5px;font-size:15.5px;color:var(--link);text-decoration:none;margin:0 10px;}
+  .linkbar a:hover{text-decoration:underline;}
+  .linkbar svg{width:15px;height:15px;opacity:.7;}
+  .linkbar a:hover svg{opacity:1;}
+  .badge{display:inline-block;font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;
+    letter-spacing:.03em;padding:3px 11px;border-radius:999px;background:#eef4ff;color:#1f5fd0;margin-bottom:0;}
+  .badge.spotlight{background:#fff3e0;color:#b9701b;}
+  .badge.preprint{background:#f0f0f2;color:#666;}
+  .theme-tag{display:block;text-align:center;font-family:-apple-system,Arial,sans-serif;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:0;}
+  .meta-row{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap;}
+
+  h1.ptitle{font-size:26px;line-height:1.34;font-weight:700;margin:0 0 16px;letter-spacing:-.01em;text-align:center;}
+  .authors{text-align:center;font-size:16.5px;margin:4px 0;}
+  .authors .me{font-weight:700;text-decoration:underline;}
+  /* .links replaced by .linkbar */
+
+  figure{margin:28px 0 8px;text-align:center;}
+  figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:5px;background:#fff;}
+  figcaption{font-size:13.5px;color:var(--muted);margin-top:11px;text-align:left;line-height:1.5;}
+  figcaption b{color:var(--ink);}
+
+  h2.sec{font-size:15px;font-family:-apple-system,Arial,sans-serif;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;color:#333;margin:32px 0 12px;
+    padding-bottom:7px;border-bottom:1px solid var(--rule);}
+  p.body{margin:0 0 15px;text-align:justify;}
+  .tldr{background:var(--soft);border-left:3px solid var(--accent);padding:13px 18px;margin:18px 0 4px;font-size:16.5px;}
+  .tldr b{color:var(--ink);}
+
+  ul.clist{margin:0 0 12px;padding-left:0;list-style:none;}
+  ul.clist li{position:relative;padding-left:30px;margin:0 0 12px;}
+  ul.clist li .n{position:absolute;left:0;top:1px;font-family:-apple-system,Arial,sans-serif;
+    font-size:12px;font-weight:700;color:#fff;background:var(--accent);
+    width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+  ul.clist li b{font-weight:700;}
+
+  .steps{margin:6px 0 8px;}
+  .step{border-left:2px solid var(--rule);padding:2px 0 2px 18px;margin:0 0 16px;}
+  .step h4{margin:0 0 4px;font-size:16.5px;}
+  .step h4 .sn{color:var(--accent);font-family:-apple-system,Arial,sans-serif;font-size:13px;margin-right:8px;}
+  .step p{margin:0;font-size:15.5px;color:#3a3a3a;}
+
+  /* key numbers grid */
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px;}
+  .num{border:1px solid var(--rule);border-radius:6px;padding:14px 8px;text-align:center;background:var(--soft);}
+  .num .v{font-size:21px;font-weight:700;line-height:1.05;color:var(--ink);}
+  .num .l{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.3;}
+  @media(max-width:620px){.nums{grid-template-columns:repeat(2,1fr);}}
+
+  ul.findings{margin:14px 0;padding-left:0;list-style:none;}
+  ul.findings li{position:relative;padding-left:22px;margin:0 0 11px;font-size:16px;}
+  ul.findings li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;
+    background:var(--accent);border-radius:50%;}
+  ul.findings li b{font-weight:700;}
+
+  pre.cite{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:15px;margin:15px 0 0;
+    font-size:12.5px;line-height:1.5;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;
+    white-space:pre;text-align:left;color:#333;}
+  .copy-btn{font-family:-apple-system,Arial,sans-serif;font-size:12px;border:1px solid var(--rule);
+    background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;color:#555;margin-left:8px;}
+  .copy-btn:hover{background:var(--soft);}
+
+  .extra-link{text-align:center;font-size:14px;color:var(--muted);margin-top:38px;}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;padding-top:18px;border-top:1px solid var(--rule);}
+
+  @media(max-width:600px){body{font-size:16.5px;}h1.ptitle{font-size:21px;}.ptab{min-width:0;flex:1 1 40%;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="site-head">
+    <div class="title">Machine Learning For Physical World Modeling</div>
+  </div>
+
+  <div class="switcher" id="switcher"></div>
+
+  <div id="paper"></div>
+
+</div>
+
+<!-- inline SVG icons -->
+<svg style="display:none">
+  <symbol id="icon-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></symbol>
+  <symbol id="icon-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="21"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+</svg>
+
+<script>
+// Machine Learning For Physical World Modeling — paper data
+// Ordered along the ML lifecycle for physical-world (spatio-temporal) modeling.
+const PAPERS = [
+{
+  id:"terra", theme:"Raw-Recipe", themeShort:"Raw-Recipe", short:"Terra",
+  title:"Terra: A Multimodal Spatio-Temporal Dataset\nSpanning the Earth",
+  authors:["Wei Chen","Xixuan Hao","Yuankai Wu","Yuxuan Liang"],
+  venue:"NeurIPS 2024 (Datasets & Benchmarks)", badge:"NeurIPS 2024", badgeClass:"",
+  arxiv:null,
+  paperUrl:"https://openreview.net/pdf?id=I0zpivK0A0",codeUrl:"https://github.com/CityMind-Lab/NeurIPS24-Terra",
+  figTeaser:{src:"assets/figures/terra_teaser.png",label:"Figure 1.",cap:"Overview of Terra and its application in spatio-temporal data intelligence — combining planet-scale time series with multimodal geo-images and text.",alt:"Terra overview"},
+  tldr:"The first global-scale, fine-grained, three-modality (time series + geo-image + text) spatio-temporal dataset — 6.48M grid areas, 45 years of hourly observation — built to push toward spatio-temporal general intelligence.",
+  overview:"Existing spatio-temporal datasets are limited in spatial scale, temporal coverage, and modality (mostly single time series), which hinders progress toward foundation-model-style spatio-temporal intelligence. Inspired by the role ImageNet and Common Crawl played for CV and NLP, Terra provides a broad, fine, large, and multimodal public substrate for earth spatio-temporal research, enabling methods to be explored across scales and modalities.",
+  contributions:[
+    "<b>Large scale.</b> 45 years of sequential observation over worldwide grids, ensuring model robustness and generalization.",
+    "<b>Fine granularity.</b> Supports up to 3-hour temporal and 0.1° spatial resolution, resampled into multiple variants.",
+    "<b>Multi-modality.</b> Beyond observations, adds generated text descriptions and geo-images, enabling LLM/VLM exploration in earth science.",
+    "<b>Systematic benchmark.</b> Evaluates time-series, spatio-temporal, remote-sensing and vision-language models, revealing where current methods fall short."
+  ],
+  methodTitle:"Dataset Construction", methodIntro:"Terra is assembled modality-by-modality from authoritative sources, then validated on two downstream task families.",
+  method:[
+    {h:"Time-series modality",d:"Fuses GloH2O MSWX (8 meteorological variables) with MSWEP precipitation over 1979–2024; a 0.1°/3-hour base yields 6.82×10¹² numeric records, resampled to 0.5°/1° and daily/monthly into 9 variants."},
+    {h:"Text modality",d:"Crawls Köppen climate, ETOPO2v2 elevation, C3S land cover (38 classes) and country metadata, then uses LLaMA3 with spatial prompt engineering to generate structured eight-factor descriptions while mitigating hallucination."},
+    {h:"Image modality",d:"Rasterizes the earth via Mercator projection and renders geo-images (geoid, free-air / magnetic anomaly, relief, vertical gravity gradient) with GMT/PyGMT, plus satellite imagery via ArcGIS."},
+    {h:"Use-case validation",d:"Builds a spatio-temporal forecasting task (precipitation) and a spatial-analysis task (location- and vision-language-based prediction) to demonstrate usability."}
+  ],
+  figMethodTop:null,
+  figMethod:{src:"assets/figures/terra_method.png",label:"Figure 2.",cap:"The three modalities of Terra: time series (numerical meteorological records), text (metadata + LLM-derived descriptions), and image (geo-images + satellite imagery).",alt:"Terra three modalities"},
+  resultsTitle:"Key Findings", 
+  nums:[{v:"6.48M",l:"global grid areas"},{v:"45 yr",l:"hourly observation"},{v:"6.82×10¹²",l:"numeric records"},{v:"3 mod.",l:"series · image · text"}],
+  findings:[
+    "Data volume far exceeds prior datasets such as ClimSim (5.7B+) and Mesogeos (1344B+).",
+    "On spatio-temporal forecasting (MAE/RMSE), pure time-series <b>TimesNet performs best</b> (e.g. USA mean MAE 1.371); counter-intuitively, spatio-temporal graph models do not beat strong time-series models and struggle with global-scale memory cost.",
+    "For location-based spatial prediction, <b>SatCLIP is strongest</b> (precipitation MSE 0.010, temperature MSE 0.002).",
+    "For vision-language spatial prediction, UrbanVLP* leads (e.g. temperature R² up to 0.802 on USA).",
+    "Released under CC BY-NC 4.0 (data) and MIT (code)."
+  ],
+  datasets:"Self-built Terra (global set + UK/USA/CN/SA/AUS country subsets). Sources: MSWX, MSWEP, Köppen, ETOPO2v2, C3S Land Cover, GMT/PyGMT, ArcGIS."
+},
+{
+  id:"prune", theme:"Data Curation", themeShort:"Data-Curation", short:"ST-Prune",
+  title:"Learning from Complexity: Exploring Dynamic Sample Pruning of Spatio-Temporal Training",
+  authors:["Wei Chen","Junle Chen","Yuqian Wu","Yuxuan Liang","Xiaofang Zhou"],
+  venue:"arXiv 2026", badge:"arXiv 2026", badgeClass:"preprint",
+  arxiv:"2602.19113",
+  paperUrl:"https://arxiv.org/pdf/2602.19113",codeUrl:null,
+  figTeaser:{src:"assets/figures/prune_teaser.png",label:"Figure 1.",cap:"Spatio-temporal redundancy: high spatial correlation between nodes (left), periodic repeating temporal patterns (center), and few PCA components explaining most variance (right) — motivating data-side pruning.",alt:"ST redundancy"},
+  figOverview:{src:"assets/figures/prune_fig2.png",label:"Figure 2.",cap:"Further analysis of spatio-temporal data insights. (a) Averaging Masking Effect: Low-error nodes dilute critical localized anomalies, necessitating a structural scoring mechanism beyond simple mean error. (b) Long-tail Stationarity Distribution: The dominance of stationary patterns motivates our stationarity-aware rescaling to prevent distribution shift and maintain representativeness.",alt:"ST data insights"},
+  tldr:"The first dynamic sample-pruning framework for spatio-temporal training: complexity-aware scoring plus stationarity-aware gradient rescaling pick high-value samples online — giving ~2× speedup with no loss (often a gain) in accuracy.",
+  overview:"Spatio-temporal data is highly redundant (most PeMS08 nodes correlate ≥0.8; a few PCA components explain most variance), yet standard training iterates over the entire dataset every epoch, wasting compute on easy or repetitive samples. Naively porting generic dynamic pruning fails here because of two spatio-temporal-specific phenomena — the Averaging Masking Effect and a Long-tail Stationarity Distribution. ST-Prune shifts the research focus from optimizing the model to intelligently optimizing the data stream.",
+  contributions:[
+    "<b>ST-Prune.</b> A simple, effective, general framework that dynamically prunes redundant spatio-temporal samples during training.",
+    "<b>Complexity-informed difficulty metric.</b> Scores each sample's real-time information content, capturing globally-trivial-but-locally-hard structure.",
+    "<b>Stationarity-aware rescaling.</b> Reweights retained samples to keep the training distribution unbiased and stable.",
+    "<b>Broad validation.</b> Large training-time savings with maintained or improved accuracy, generalizing across architectures, optimizers, tasks and foundation models."
+  ],
+  methodTitle:"Method", methodIntro:"ST-Prune scores, softly prunes, rescales, then anneals back to full training to guarantee no final-accuracy loss.",
+  method:[
+    {h:"Spatio-temporal complexity scoring",d:"For an error matrix E, scores Ht = mean(E) + λ·(σ_space(E)+σ_time(E)) — combining global difficulty with spatio-temporal complexity to overcome the averaging masking effect."},
+    {h:"Randomized soft pruning",d:"Using the batch-mean score as threshold, informative samples are always kept while redundant ones are retained with probability p, so easy samples can still be revisited (preventing catastrophic forgetting)."},
+    {h:"Stationarity-aware gradient rescaling",d:"Weights retained stationary samples by their dynamic strength (target time-variance), keeping the gradient expectation unbiased in magnitude and over the dynamic distribution."},
+    {h:"Annealing schedule",d:"Prunes for the first δ·E epochs (e.g. δ=0.9), then reverts to full-sample training to erase residual variance and guarantee lossless final performance."}
+  ],
+  figMethod:{src:"assets/figures/prune_method.png",label:"Figure 3.",cap:"(a) Overview of the ST-Prune workflow: Phase 1 complexity-informed pruning, Phase 2 stability-guided optimization with full-sample supervised annealing. (b) Complexity-informed pruning ensures unbiased gradient expectation via sampled and rescaled distributions. (c) Unbiased expectation rescaling corrects distribution bias through reweighting.",alt:"ST-Prune workflow"},
+  resultsTitle:"Key Results",
+  nums:[{v:"~2×",l:"training speedup, ~lossless"},{v:"+0.9–2.6%",l:"UrbanEV gain over full"},{v:"×6.68",l:"LargeST-SD speedup (1%)"},{v:"10×",l:"max speedup, marginal drop"}],
+  findings:[
+    "On <b>UrbanEV</b>, at 10/30/50/70% retention ST-Prune scores 29.56/29.42/29.15/29.05% MAPE — <b>all better than the full-data baseline (29.83%)</b>, i.e. pruning improves accuracy.",
+    "On PEMS08 at 10% retention it reaches 12.13% MAPE (vs 10.98% full), best among static/dynamic baselines.",
+    "On <b>LargeST</b>, relative MAE/RMSE/MAPE gains of <b>11.09–38.80%</b> over the fastest dynamic baseline; SD total time 2.07h → 0.31h (×6.68).",
+    "Scales to foundation models: on OpenCity-Plus, per-epoch time drops ~350→~250 min while exceeding the original baseline.",
+    "Ablations: removing annealing hurts most at low retention; optimal λ∈[0.4,0.6], δ∈[0.8,0.95]."
+  ],
+  datasets:"PEMS08, UrbanEV; LargeST (SD/GBA/GLA) for scalability. Backbones GWNet/STID/STAEformer; foundation model OpenCity; optimizers SGD/Adam/Muon."
+},
+{
+  id:"urbanfm", theme:"Pre-training", themeShort:"Pre-Train", short:"UrbanFM",
+  title:"UrbanFM: Scaling Urban Spatio-Temporal\nFoundation Models",
+  authors:["Wei Chen","Yuqian Wu","Junle Chen","Xiaofang Zhou","Yuxuan Liang"],
+  venue:"KDD 2026", badge:"KDD 2026 · Oral", badgeClass:"spotlight",
+  arxiv:"2602.20677",
+  paperUrl:"https://arxiv.org/pdf/2602.20677",codeUrl:"https://github.com/Onedean?tab=repositories",
+  figTeaser:{src:"assets/figures/urbanfm_teaser.png",label:"Figure 1.",cap:"The fundamental nature of urban spatio-temporal data and its challenges (top), and the three scaling perspectives — data, computation, and architecture — that underpin UrbanFM (bottom).",alt:"UrbanFM scaling perspectives"},
+  tldr:"The first urban spatio-temporal foundation model built around scaling — across data, computation and architecture — pretrained on a billion-scale corpus from 100+ cities to achieve zero-shot generalization across unseen cities and tasks.",
+  overview:"Cities are dynamic complex systems that continuously emit spatio-temporal streams, yet most models are scenario-specific and overfit to particular regions or tasks. Taking scaling as the central lens, UrbanFM maps the three scientific properties of urban data — heterogeneity, correlation, and dynamics — onto data scaling, computation scaling, and architecture scaling, systematically answering what to scale and how to scale.",
+  contributions:[
+    "<b>WorldST (data scaling).</b> A standardization pipeline turning 100+ global cities and 8 domains into a unified billion-scale corpus, addressing heterogeneity.",
+    "<b>MiniST (computation scaling).</b> A split / tokenization mechanism unifying grid- and sensor-based observations into learnable computational units, addressing correlation.",
+    "<b>UrbanFM (architecture scaling).</b> A minimalist self-attention architecture with limited inductive bias that learns dynamic dependencies from massive data.",
+    "<b>EvalST.</b> The largest-scale urban spatio-temporal benchmark to date, validating zero-shot generalization."
+  ],
+  methodTitle:"Method", methodIntro:"From raw multi-source signals to a unified foundation model in three scaling stages.",
+  figMethodTop:{src:"assets/figures/urbanfm_overview.png",label:"Figure 2.",cap:"Data Overview: Breakthroughs in multi-domain coverage and spatio-temporal scale. Notably, we far surpass UniST (Yuan et al., 2024a), OpenCity (Li et al., 2025), and BigCity (Yu et al., 2025) in terms of spatial regions and temporal spans, by as much as 33 to 145 times.",alt:"UrbanFM data overview"},
+  method:[
+    {h:"WorldST data pipeline",d:"Collects from open portals / academic repos / APIs, unifies to tensors X∈R^{N×T×C} at a 5-minute base frequency, then applies quality control (drop static nodes, 3σ clipping, linear interpolation)."},
+    {h:"MiniST tokenization",d:"Greedy Capacity-Constrained Clustering uses a KD-Tree to group nodes by geography into fixed-size clusters, then spatio-temporal patching turns irregular space into regular Sp×Tp tokens."},
+    {h:"Factorized ST attention",d:"Applies temporal attention then spatial attention to avoid quadratic cost, with ST-RoPE (T-RoPE for relative time, S-RoPE for linearized spatial order)."},
+    {h:"RevIN & generative objective",d:"Instance-normalizes inputs for non-stationarity and trains by reconstructing zero-masked future steps, unifying forecasting and imputation; optionally accelerated with FlashAttention."}
+  ],
+  figMethod:{src:"assets/figures/urbanfm_method.png",label:"Figure 3.",cap:"MiniST tokenization (greedy capacity-constrained clustering + spatio-temporal patching) feeding the UrbanFM model with factorized spatio-temporal attention.",alt:"UrbanFM model"},
+  resultsTitle:"Key Results",
+  nums:[{v:"100+",l:"cities pretrained"},{v:"39–70%",l:"zero-shot MAPE gain"},{v:"~4–10×",l:"faster than Chronos / TimeMoE"},{v:"power-law",l:"data scaling, no saturation"}],
+  findings:[
+    "Beats existing ST foundation models on sensor- and grid-based zero-shot benchmarks with <b>39.0–70.2%</b> gains.",
+    "Zero-shot rivals fully-trained experts: long-term sensor forecasting MAPE <b>17.0</b> vs D2STGNN 20.5 and STID 19.9.",
+    "Few-shot adaptation surpasses full experts by <b>28.2–65.2%</b> and other foundation models by 19.1–62.8%.",
+    "Exhibits clean <b>power-law data scaling</b> with no saturation up to the largest tested fraction.",
+    "On PEMS-03 short-term, lowest MAPE 15.2% while being ~4× faster than Chronos and ~10× faster than TimeMoE."
+  ],
+  datasets:"Pretraining: WorldST (100+ cities, 8 domains, >1B points, 5-min base). Benchmark: EvalST (12 datasets, 4 countries / 7 cities). Imputation on PEMS-03/04/07/08."
+},
+{
+  id:"expand", theme:"Continual Learning", themeShort:"Post-Train", short:"EAC",
+  title:"Expand and Compress: Exploring Tuning Principles for Continual Spatio-Temporal Graph Forecasting",
+  authors:["Wei Chen","Yuxuan Liang"],
+  venue:"ICLR 2025", badge:"ICLR 2025", badgeClass:"",
+  arxiv:"2410.12593",
+  paperUrl:"https://arxiv.org/pdf/2410.12593",codeUrl:"https://github.com/Onedean/EAC",
+  figTeaser:{src:"assets/figures/eac_teaser.png",label:"Figure 1.",cap:"Comparison of training paradigms: pre-training trains once on all data; re-training trains separately per period; continual training fine-tunes the whole model; EAC freezes the backbone and only tunes a lightweight prompt pool.",alt:"EAC paradigm comparison"},
+  tldr:"Two prompt-tuning principles — Expand and Compress — enable continual spatio-temporal graph forecasting over streaming sensor networks, resolving catastrophic forgetting and retraining inefficiency with very few tunable parameters.",
+  overview:"Real-world spatio-temporal data arrives as a stream and sensor networks keep expanding, but classic STGNNs assume static, frozen-after-training parameters. Retraining is expensive and continual fine-tuning causes catastrophic forgetting; existing continual methods still tune the whole STGNN. EAC instead freezes the backbone and adjusts a tiny node-level prompt pool, guided by two empirically- and theoretically-grounded principles.",
+  contributions:[
+    "<b>EAC framework.</b> A prompt-pool-based continual spatio-temporal forecasting method that is simple, effective, efficient and parameter-light.",
+    "<b>Two tuning principles.</b> Heterogeneity (for expansion) and low-rank structure (for compression), derived from empirical observation and theoretical analysis.",
+    "<b>Two implementations.</b> Continuous prompt-pool growth and continuous prompt-pool reduction.",
+    "<b>Cross-domain validation.</b> Verified for effectiveness and universality across traffic, air-quality and energy domains and multiple backbones."
+  ],
+  methodTitle:"Method", methodIntro:"A frozen STGNN backbone plus a continuously tuned node-level prompt pool, governed by Expand and Compress.",
+  method:[
+    {h:"Frozen backbone + prompt pool",d:"Freezes the base STGNN to prevent forgetting and keeps a node-level prompt pool added element-wise to node features, jointly optimized as data streams in."},
+    {h:"Expand (heterogeneity-guided growth)",d:"Average Node Deviation measures feature dispersion; injecting prompts provably increases it (Prop. 1), enhancing spatio-temporal heterogeneity — new prompts are appended only for newly added nodes."},
+    {h:"Compress (low-rank reduction)",d:"SVD of the prompt pool shows a long-tail spectrum (top-6 singular values keep >0.75 information); Prop. 2 proves a low-rank factorization P≈AB, so only a per-period subspace matrix is stored."},
+    {h:"Single hyper-parameter k",d:"k controls the compression rank (default 6); k=2 gives the lightweight EAC-Efficient variant."}
+  ],
+  figMethod:{src:"assets/figures/eac_method.png",label:"Figure 2.",cap:"The EAC framework over streaming periods: the graph expands as new nodes arrive; the STGNN backbone stays frozen (❄️) while only the prompt pool is tuned (🔥); tuning principles of Expand and Compress are applied each period.",alt:"EAC architecture"},
+  resultsTitle:"Key Results",
+  nums:[{v:"-3.9%",l:"PEMS-Stream avg MAE"},{v:"-4.85%",l:"Energy-Stream avg MAE"},{v:"1.26–3.02×",l:"per-period speedup"},{v:"~63%",l:"params (EAC-Efficient)"}],
+  findings:[
+    "Achieves SOTA on all metrics across three streaming datasets; PEMS-Stream avg MAE 13.53 (−3.90% over next-best, −7.73% at 12 steps).",
+    "Beats improvement-based methods (TrafficStream, STKEC, PECMP, TFMoE) and is the only one that is both simple and lightweight.",
+    "<b>Universal across 6 STGNN operator combinations</b>; spectral methods gain most (e.g. −6.48% MAE).",
+    "<b>1.26–3.02× faster</b> per period using about half the tunable parameters; EAC-Efficient (k=2) keeps the edge at ~63% params.",
+    "Simpler and better than a LoRA variant (MAE 14.92 / 224 s vs 16.22 / 337 s)."
+  ],
+  datasets:"PEMS-Stream (CA traffic, 7 periods, 655→871 nodes), Air-Stream (CN air quality, 4 periods), Energy-Stream (KDD Cup wind, 4 periods). 12-step input → 3/6/12-step forecast."
+},
+{
+  id:"sttc", theme:"Online Learning", themeShort:"Online-Deploy", short:"ST-TTC",
+  title:"Learning with Calibration: Exploring Test-Time Computing\nof Spatio-Temporal Forecasting",
+  authors:["Wei Chen","Yuxuan Liang"],
+  venue:"NeurIPS 2025 (Spotlight)", badge:"NeurIPS 2025 · Spotlight", badgeClass:"spotlight",
+  arxiv:"2506.00635",
+  paperUrl:"https://arxiv.org/pdf/2506.00635",codeUrl:"https://github.com/Onedean/ST-TTC",
+  figTeaser:{src:"assets/figures/sttc_teaser.png",label:"Figure 1.",cap:"Unifying perspective: ST-TTC (bottom) versus OOD learning, continual fine-tuning, test-time training, and online continual learning. The table contrasts data and learning perspectives; subfigures illustrate how test-time computing differs from TTT (a) and OCL (b) by only calibrating predictions without retraining the backbone.",alt:"ST-TTC paradigm"},
+  figResults:{src:"assets/figures/sttc_results.png",label:"Figure 4.",cap:"Visualization of prediction quality with and without ST-TTC on three representative nodes (PEMS-08 Node 56, Node 85, and METR-LA Node 22). Red curves (w/ TTC) track ground truth (blue) more closely than green curves (w/o TTC), with tighter confidence intervals.",alt:"ST-TTC prediction visualization"},
+  tldr:"A test-time computing paradigm for spatio-temporal forecasting: a lightweight spectral-domain calibrator with phase-amplitude modulation, plus a flash gradient update over a streaming memory queue, corrects periodic bias at inference — plug-and-play, no training-stage changes.",
+  overview:"Deployed forecasters face noise, anomalies and non-stationary shift. Existing methods enhance robustness during training (architectures, augmentation, custom losses) at high cost, and continual fine-tuning depends on staged training data. ST-TTC instead exploits the label auto-correlation special to spatio-temporal data — past ground truth becomes available — to calibrate predictions cheaply at test time.",
+  contributions:[
+    "<b>Formalizes test-time computing</b> for spatio-temporal forecasting, unified against OOD learning, continual fine-tuning, TTT and online continual learning.",
+    "<b>Spectral-domain calibrator</b> with phase-amplitude modulation to mitigate periodic shift (what to compute).",
+    "<b>Flash gradient update</b> with a streaming memory queue for efficient test-time computation (how to compute).",
+    "<b>Broad validation</b> across domains, scenarios and learning paradigms for effectiveness, universality and flexibility."
+  ],
+  methodTitle:"Method", methodIntro:"A plug-in calibrator on top of any backbone output, updated by a single-step flash gradient over a leakage-free memory queue.",
+  method:[
+    {h:"Spatial-aware decomposition",d:"Applies rFFT along time to each node's prediction, decomposing it into amplitude and phase."},
+    {h:"Group-wise modulation",d:"Groups M frequency bins into G groups and learns per-group amplitude/phase offsets (initialized to 0 to avoid mis-calibration), cutting parameters from 2NM to 2NG (G≪M)."},
+    {h:"Streaming memory queue",d:"A FIFO queue of length equal to the forecast horizon; updates use the dequeued oldest sample to avoid information leakage."},
+    {h:"Flash gradient update",d:"Freezes the backbone and performs a single-sample, single-step gradient update on the calibrator, with a bounded output-perturbation guarantee against over-fitting."}
+  ],
+  figMethod:null,
+  resultsTitle:"Key Results",
+  nums:[{v:"6×6",l:"models × datasets, consistent ↑"},{v:"-32.6%",l:"MAE w/ EAC (Energy-Stream)"},{v:"4.64×",l:"faster, -37% memory"},{v:"≤3.82 min",l:"extra inference (LargeST)"}],
+  findings:[
+    "Adding ST-TTC consistently improves <b>every backbone × dataset</b> combination (12-step); largest gains on UrbanEV (up to −2.16% MAPE).",
+    "On METR-LA online setting: MAE 3.77 / RMSE 7.75, <b>clearly beating DOST (4.38), OneNet (4.94), FSNet (5.79)</b> — without touching the backbone or training set.",
+    "In continual learning, combined with EAC on Energy-Stream: <b>MAE −32.6%, RMSE −27.8%, MAPE −21.6%</b>; with STKEC MAE −29.2%.",
+    "On LargeST, adds at most <b>3.82 minutes</b> of inference where training takes 14 hours.",
+    "Efficiency: <b>4.64× faster, 37.12% less memory</b> than the slowest method; spectral calibration beats time-domain, with amplitude modulation as the main contributor."
+  ],
+  datasets:"PEMS-03/04/07/08, KnowAir, UrbanEV, METR-LA, LargeST (SD/GBA/GLA/CA), and Energy/Air/PEMS-Stream for continual settings. 12→12 protocol."
+},
+{
+  id:"exost", theme:"Exogenous Learning", themeShort:"Multi-Source", short:"ExoST",
+  title:"Select, then Balance: Exploring Exogenous Variable Modeling of Spatio-Temporal Forecasting",
+  authors:["Wei Chen","Yuqian Wu","Yuanshao Zhu","Xixuan Hao","Shiyu Wang","Xiaofang Zhou","Yuxuan Liang"],
+  venue:"arXiv 2025", badge:"arXiv 2025", badgeClass:"preprint",
+  arxiv:"2509.05779",
+  paperUrl:"https://arxiv.org/pdf/2509.05779",codeUrl:"https://github.com/Onedean?tab=repositories",
+  figTeaser:{src:"assets/figures/exost_teaser.png",label:"Figure 1.",cap:"Target-centric vs exogenous-aware forecasting (a), inconsistent effects across exogenous variables (b), and the imbalance between historical and future exogenous information (c).",alt:"ExoST motivation"},
+  tldr:"The first systematic study of exogenous-variable modeling for spatio-temporal forecasting — a select-then-balance framework that plugs into any ST backbone to choose informative external signals and balance past vs future context.",
+  overview:"Most spatio-temporal forecasters model only the target variables and ignore exogenous context (e.g. using historical traffic congestion and future wind forecasts to predict air quality). Integrating exogenous variables faces two challenges: inconsistent variable effects (from highly predictive to pure noise) and imbalanced type effects (asymmetry between historical and future exogenous information). ExoST tackles both with a select-then-balance design.",
+  contributions:[
+    "<b>Problem.</b> First systematic formalization and exploration of exogenous-variable modeling in spatio-temporal forecasting.",
+    "<b>Method.</b> ExoST, a general framework with two targeted modules that plugs into existing ST backbones without modification.",
+    "<b>Evaluation.</b> Systematic validation of effectiveness, universality, robustness, design rationale, efficiency and being lightweight."
+  ],
+  figOverview:{src:"assets/figures/exost_overview.png",label:"Figure 2.",cap:"Taxonomy of exogenous modeling paradigms: from single-system covariate modeling (Statistical, TS-specific, ST-specific) to single-system with external variables (LM-based), and finally to ExoST's multi-system exogenous modeling via Select-then-Balance.",alt:"ExoST taxonomy"},
+  methodTitle:"Method", methodIntro:"Select salient exogenous signals in a shared latent space, then adaptively balance past and future context.",
+  method:[
+    {h:"Latent-space gated expert (Select)",d:"Conditional embedding projects endogenous and each exogenous type into a shared latent space; K expert projections with a softmax gate adaptively select and recompose informative factors while suppressing noise."},
+    {h:"Siamese dual-branch encoders (Balance)",d:"Two parallel encoders — into which any backbone can be plugged — process past and future conditional representations separately."},
+    {h:"Context-aware balancer",d:"Pools the summed representation through an MLP+sigmoid to produce an instance-level weight α, fusing past and future branches with a residual connection for per-sample dynamic balance."},
+    {h:"Theoretical grounding",d:"The gated experts act as an input-dependent linear operator approximating the latent-regime posterior, and the context-aware fusion is an input-dependent nonlinear map that can approximate arbitrary fusion functions."}
+  ],
+  figMethod:{src:"assets/figures/exost_method.png",label:"Figure 2.",cap:"The ExoST framework: a latent-space gated expert selects salient exogenous signals, and a siamese dual-branch backbone balances past and future representations via context-aware weighting.",alt:"ExoST framework"},
+  resultsTitle:"Key Results",
+  nums:[{v:"4 tasks",l:"all metrics best"},{v:">20%",l:"typical gain over backbones"},{v:"-25.9%",l:"GWNet MAE (AQI-19 3-day)"},{v:"12.08M",l:"params, efficient"}],
+  findings:[
+    "Best on all metrics across four tasks (AGCRN backbone); AQI-19 1-day MAE 9.33 / RMSE 14.24 vs next-best MAGCRN 9.82 / 15.18.",
+    "Consistent gains across <b>6 backbones</b>, mostly <b>>20%</b>; even strong GWNet improves ~10% (AQI-19 3-day MAE 14.05→10.41, <b>−25.91%</b>); longer horizons gain more.",
+    "Robust to 20–80% zero/random masking of exogenous variables; mild masking can even act as augmentation and help.",
+    "Ablations confirm both modules matter (the balancer more so); future exogenous beats past, and combining both is best.",
+    "Efficient and lightweight: 12.08M params / 396 s, on par with peers while outperforming them."
+  ],
+  datasets:"Madrid public data (2019 & 2022, hourly, 20 variables, ~2.03M points). Four tasks: AQI-19, AQI-22 (predict NO₂), Speed-19, Intensity-22. past-24 → future-24 (and 2/3-day rolling)."
+}
+];
+
+</script>
+<script>
+const ME="Wei Chen";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function titleHTML(s){return esc(s).replace(/\n/g,"<br>");}
+function authorsHTML(arr){return arr.map(a=>a===ME?'<span class="me">'+esc(a)+'</span>':esc(a)).join(", ");}
+function bibKey(p){const last=(p.authors[0]||"Chen").split(" ").pop();const yr=(p.venue.match(/\d{4}/)||["2025"])[0];return last.toLowerCase()+yr+p.id;}
+function bibtex(p){
+  const yr=(p.venue.match(/\d{4}/)||["2025"])[0];const au=p.authors.join(" and ");
+  if(p.venue.toLowerCase().includes("arxiv")){
+    return `@article{${bibKey(p)},\n  title   = {${p.title}},\n  author  = {${au}},\n  journal = {arXiv preprint arXiv:${p.arxiv}},\n  year    = {${yr}}\n}`;
+  }
+  return `@inproceedings{${bibKey(p)},\n  title     = {${p.title}},\n  author    = {${au}},\n  booktitle = {${p.venue.replace(/\s*\(.*\)/,"")}},\n  year      = {${yr}}\n}`;
+}
+function fig(f){if(!f)return"";return `<figure><img src="${f.src}" alt="${esc(f.alt||'')}" loading="lazy"><figcaption><b>${esc(f.label)}</b> ${esc(f.cap)}</figcaption></figure>`;}
+
+function renderPaper(i){
+  const p=PAPERS[i];
+  const parts=[];
+  if(p.paperUrl) parts.push(`<a href="${p.paperUrl}" target="_blank" rel="noopener"><svg><use href="#icon-paper"/></svg>Paper</a>`);
+  if(p.codeUrl) parts.push(`<a href="${p.codeUrl}" target="_blank" rel="noopener"><svg><use href="#icon-code"/></svg>Code</a>`);
+  let h=`
+    <div class="meta-row"><span class="theme-tag">${esc(p.theme)}</span><span class="badge ${p.badgeClass}">${p.badge}</span></div>
+    <h1 class="ptitle">${titleHTML(p.title)}</h1>
+    <div class="authors">${authorsHTML(p.authors)}</div>
+    <div class="linkbar">${parts.join("")}</div>
+    ${fig(p.figTeaser)}
+    <div class="tldr"><b>TL;DR.</b> ${esc(p.tldr)}</div>
+
+    <h2 class="sec">Overview</h2>
+    <p class="body">${esc(p.overview)}</p>
+    ${fig(p.figOverview)}
+
+    <h2 class="sec">Key Contributions</h2>
+    <ul class="clist">${p.contributions.map((c,k)=>`<li><span class="n">${k+1}</span>${c}</li>`).join("")}</ul>
+
+    <h2 class="sec">${p.methodTitle||"Method"}</h2>
+    ${fig(p.figMethodTop)}
+    ${p.methodIntro?`<p class="body">${esc(p.methodIntro)}</p>`:""}
+    <div class="steps">${p.method.map((s,k)=>`<div class="step"><h4><span class="sn">${p.stepLabel?p.stepLabel(k):("0"+(k+1)).slice(-2)}</span>${s.h}</h4><p>${s.d}</p></div>`).join("")}</div>
+    ${fig(p.figMethod)}
+
+    <h2 class="sec">${p.resultsTitle||"Key Results"}</h2>
+    ${p.nums?`<div class="nums">${p.nums.map(n=>`<div class="num"><div class="v">${n.v}</div><div class="l">${esc(n.l)}</div></div>`).join("")}</div>`:""}
+    <ul class="findings">${p.findings.map(f=>`<li>${f}</li>`).join("")}</ul>
+    ${fig(p.figResults)}
+    ${p.datasets?`<p class="body" style="font-size:14.5px;color:var(--muted);margin-top:14px;"><b>Datasets.</b> ${esc(p.datasets)}</p>`:""}
+
+    <h2 class="sec">BibTeX <button class="copy-btn" onclick="copyBib(${i})">Copy</button></h2>
+    <pre class="cite">${esc(bibtex(p))}</pre>
+  `;
+  if(p.extraLink) h+=`<div class="extra-link">${p.extraLink}</div>`;
+  document.getElementById("paper").innerHTML=h;
+  document.querySelectorAll(".ptab").forEach((t,idx)=>t.classList.toggle("active",idx===i));
+  current=i;
+  history.replaceState(null,"","#"+p.id);
+}
+function copyBib(i){navigator.clipboard.writeText(bibtex(PAPERS[i]).replace(/\\n/g,"\n")).then(()=>{const b=event.target,o=b.textContent;b.textContent="Copied!";setTimeout(()=>b.textContent=o,1400);});}
+
+let current=0;
+const sw=document.getElementById("switcher");
+PAPERS.forEach((p,i)=>{
+  const b=document.createElement("button");b.className="ptab";
+  const yr=(p.venue.match(/\d{4}/)||["2025"])[0].slice(-2);
+  const conf=p.venue.replace(/\s*\(.*\)/,"").split(" ")[0];
+  b.innerHTML=`<span class="theme">${esc(p.themeShort)}</span><span class="nm">${esc(p.short)}-${esc(conf)}'${yr}</span>`;
+  b.onclick=()=>renderPaper(i);sw.appendChild(b);
+});
+const h=location.hash.replace("#","");
+const start=PAPERS.findIndex(p=>p.id===h);
+renderPaper(start<0?0:start);
+</script>
+
+<footer>A webpage generated with the assistance of Claude-Opus-4.8 & Kimi-K2.6.</footer>
+</body>
+</html>

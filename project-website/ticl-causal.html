@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TICL: Test-Time Learning of Causal Structure from Interventional Data</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#6b6b6b;--link:#1f6feb;--rule:#e4e4e6;--bg:#fff;--soft:#f6f7f9;--accent:#1f6feb;--maxw:820px;}
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased;}
+  a{color:var(--link);text-decoration:none;}a:hover{text-decoration:underline;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:54px 22px 60px;}
+  .backlink{font-family:-apple-system,Arial,sans-serif;font-size:13px;color:var(--muted);margin-bottom:30px;display:block;text-align:center;}
+  .badge{display:inline-block;font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 11px;border-radius:999px;background:#eef4ff;color:#1f5fd0;margin-bottom:13px;}
+  h1.ptitle{font-size:26px;line-height:1.34;font-weight:700;margin:0 0 16px;text-align:center;letter-spacing:-.01em;}
+  .authors{text-align:center;font-size:16px;margin:4px 0;}
+  .authors .me{font-weight:700;text-decoration:underline;}
+  .links{text-align:center;font-size:16px;margin:16px 0 4px;line-height:2;}
+  .links .sep{color:#c4c4c4;}
+  figure{margin:28px 0 8px;text-align:center;}
+  figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:5px;background:#fff;}
+  figcaption{font-size:13.5px;color:var(--muted);margin-top:11px;text-align:left;line-height:1.5;}
+  figcaption b{color:var(--ink);}
+  h2.sec{font-size:15px;font-family:-apple-system,Arial,sans-serif;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#333;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--rule);}
+  p.body{margin:0 0 15px;text-align:justify;}
+  .tldr{background:var(--soft);border-left:3px solid var(--accent);padding:13px 18px;margin:18px 0 4px;font-size:16.5px;}
+  .tldr b{color:var(--ink);}
+  ul.clist{margin:0 0 12px;padding-left:0;list-style:none;}
+  ul.clist li{position:relative;padding-left:30px;margin:0 0 12px;}
+  ul.clist li .n{position:absolute;left:0;top:1px;font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;color:#fff;background:var(--accent);width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+  .steps{margin:6px 0 8px;}
+  .step{border-left:2px solid var(--rule);padding:2px 0 2px 18px;margin:0 0 16px;}
+  .step h4{margin:0 0 4px;font-size:16.5px;}
+  .step h4 .sn{color:var(--accent);font-family:-apple-system,Arial,sans-serif;font-size:13px;margin-right:8px;}
+  .step p{margin:0;font-size:15.5px;color:#3a3a3a;}
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px;}
+  .num{border:1px solid var(--rule);border-radius:6px;padding:14px 8px;text-align:center;background:var(--soft);}
+  .num .v{font-size:21px;font-weight:700;line-height:1.05;}
+  .num .l{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.3;}
+  @media(max-width:620px){.nums{grid-template-columns:repeat(2,1fr);}}
+  ul.findings{margin:14px 0;padding-left:0;list-style:none;}
+  ul.findings li{position:relative;padding-left:22px;margin:0 0 11px;font-size:16px;}
+  ul.findings li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;background:var(--accent);border-radius:50%;}
+  ul.findings li b{font-weight:700;}
+  .tablewrap{overflow-x:auto;margin:18px 0;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;font-family:-apple-system,Arial,sans-serif;}
+  th,td{border-bottom:1px solid var(--rule);padding:7px 9px;text-align:center;}
+  th{font-weight:700;border-bottom:1.5px solid #ccc;}
+  td.l,th.l{text-align:left;}
+  pre.cite{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:15px;font-size:12.5px;line-height:1.5;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;white-space:pre;text-align:left;color:#333;}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;padding-top:18px;border-top:1px solid var(--rule);}
+  @media(max-width:600px){body{font-size:16.5px;}h1.ptitle{font-size:21px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="index.html">← Back to Machine Learning For Physical World Modeling</a>
+
+  <div style="text-align:center"><span class="badge">ICML 2026</span></div>
+  <h1 class="ptitle">Test-Time Learning of Causal Structure from Interventional Data</h1>
+  <div class="authors"><span class="me">Wei Chen</span>, Rui Ding, Bojun Huang, Yang Zhang, Qiang Fu, Yuxuan Liang, Han Shi, Dongmei Zhang</div>
+  <div class="links">
+    [&nbsp;<a href="https://arxiv.org/abs/2602.19131" target="_blank" rel="noopener">arXiv</a>&nbsp;]
+    <span class="sep">·</span>
+    [&nbsp;<a href="https://arxiv.org/pdf/2602.19131" target="_blank" rel="noopener">PDF</a>&nbsp;]
+  </div>
+
+  <figure>
+    <img src="assets/figures/ticl_teaser.png" alt="TICL empirical dominance">
+    <figcaption><b>Figure 1.</b> Empirical dominance across interventional supervised-causal-learning tasks: TICL consistently outperforms SoTA methods on both I-CPDAG discovery and intervention-target detection, with large per-setting gains (e.g. +58.0%, +60.0%, +63.0%).</figcaption>
+  </figure>
+
+  <div class="tldr"><b>TL;DR.</b> TICL combines Test-Time Training with Joint Causal Inference — generating instance-specific training data at test time via optimized IS-MCMC, then running a PC-inspired two-phase supervised learner — to discover causal structure from interventional data, even when intervention targets are unknown.</div>
+
+  <h2 class="sec">Overview</h2>
+  <p class="body">Supervised causal learning (SCL) is promising for causal discovery but struggles to generalize across diverse interventional settings — especially with unknown intervention targets — and existing methods usually fit only one setting (e.g. hard + known). TICL targets two challenges: versatility (many intervention regimes) and generalizability (train/test distribution shift). Rather than chasing a single universal model, it trains an instance-specific model on the fly at inference time.</p>
+
+  <figure>
+    <img src="assets/figures/ticl_concept.png" alt="TICL workflow and identifiability">
+    <figcaption><b>Figure 2.</b> Left: the workflow of test-time learning of causal structure — self-augmenting instance-specific training data at test time. Right: an identifiability example.</figcaption>
+  </figure>
+
+  <h2 class="sec">Key Contributions</h2>
+  <ul class="clist">
+    <li><span class="n">1</span><b>TICL.</b> The first SCL method for interventional settings, establishing a Test-Time Training + Joint Causal Inference (JCI) paradigm that consistently beats SoTA on both causal discovery and intervention-target detection.</li>
+    <li><span class="n">2</span><b>Test-time self-augmentation.</b> Brings TTT into SCL by sampling causal graphs from the posterior P(G|D) via optimized IS-MCMC, generating labeled training pairs "for free" and avoiding distribution shift.</li>
+    <li><span class="n">3</span><b>JCI for unifying interventions.</b> Shows JCI can cast known/unknown, hard/soft, single/multi interventions into one observational-style augmented representation.</li>
+    <li><span class="n">4</span><b>Two-phase SCL.</b> Targets the identifiable I-CPDAG (skeleton + v-structures), preserving theoretical identifiability and asymptotic correctness.</li>
+  </ul>
+
+  <h2 class="sec">Method</h2>
+  <p class="body">TICL proceeds in three stages:</p>
+  <div class="steps">
+    <div class="step"><h4><span class="sn">01</span>JCI Pooling</h4><p>Transforms a collection of datasets into augmented data (stacked samples + appended environment / intervention columns) and an augmented graph with system and environment nodes, adding env→sys edges where interventions are known.</p></div>
+    <div class="step"><h4><span class="sn">02</span>Self-Augmentation via IS-MCMC</h4><p>Builds an intervention-constrained Markov chain over augmented graph structures to sample from P(G_I|D_I): initialization → mutation → CPT re-estimation → likelihood scoring → acceptance → forward sampling, storing ⟨G,D⟩ pairs. Four optimizations: good proxy-seed initialization, intervention constraints, parameter reuse, and efficient parallel chains.</p></div>
+    <div class="step"><h4><span class="sn">03</span>Two-Phase Supervised Learning</h4><p>PC-inspired: a Skeleton Model decides edge existence and detects unknown intervention targets; an Orientation Model classifies v-structures on unshielded triples via separating-set features, then applies Meek rules to output an I-CPDAG. Retains PC's asymptotic guarantees.</p></div>
+  </div>
+  <figure>
+    <img src="assets/figures/ticl_method.png" alt="TICL overall workflow">
+    <figcaption><b>Figure 3.</b> The TICL workflow: JCI Pooling unifies diverse interventions, IS-MCMC self-augmentation generates instance-specific training data, and a two-phase supervised learner outputs an identifiable I-CPDAG.</figcaption>
+  </figure>
+
+  <h2 class="sec">Key Results</h2>
+  <div class="nums">
+    <div class="num"><div class="v">+50.2%</div><div class="l">F1 on intervention-target detection (vs next-best)</div></div>
+    <div class="num"><div class="v">+13.6%</div><div class="l">F1 on I-CPDAG discovery (vs best baseline)</div></div>
+    <div class="num"><div class="v">1.00</div><div class="l">avg F1 rank on target detection</div></div>
+    <div class="num"><div class="v">14</div><div class="l">bnlearn causal graphs</div></div>
+  </div>
+  <ul class="findings">
+    <li>Average ranks: causal-discovery F1 rank <b>1.36 ± 0.37</b>, intervention-target detection F1 rank <b>1.00</b> (first on every dataset), SHD rank 1.14, SID rank 1.57.</li>
+    <li>Perfect I-CPDAG (F1 = 1.00) on Earthquake and Survey; strong on Sachs (0.90), Alarm (0.91), Asia (0.86).</li>
+    <li><b>Scales beyond 100-node graphs</b> where many baselines crash or time out.</li>
+    <li>Data quality matters: IS-MCMC with a proxy seed converges fastest and best; performance keeps improving with more training instances (100→1600) and larger sample sizes (1k→20k).</li>
+    <li>Efficient: multi-chain MCMC grows slowly with graph size, on par with non-SCL methods.</li>
+  </ul>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="l">bnlearn graph</th><th>SHD ↓</th><th>SID ↓</th><th>I-CPDAG F1 ↑</th><th>Target F1 ↑</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Earthquake</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td></tr>
+        <tr><td class="l">Survey</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td></tr>
+        <tr><td class="l">Asia</td><td>2</td><td>13</td><td>0.86</td><td>1.00</td></tr>
+        <tr><td class="l">Sachs</td><td>3</td><td>6</td><td>0.90</td><td>1.00</td></tr>
+        <tr><td class="l">Child</td><td>7</td><td>67</td><td>0.81</td><td>1.00</td></tr>
+        <tr><td class="l">Alarm</td><td>9</td><td>96</td><td>0.91</td><td>0.82</td></tr>
+        <tr><td class="l">Hepar2</td><td>42</td><td>1216</td><td>0.79</td><td>0.90</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="body" style="font-size:14.5px;color:var(--muted);margin-top:6px;"><b>Benchmarks.</b> 14 (semi-)real causal graphs from the bnlearn repository (Earthquake … Pathfinder). Default training: 400 IS-MCMC-sampled graphs, 10k forward-sampled instances each; XGBoost classifiers. Metrics: F1, SHD, SID. Baselines include GIES, IGSP, UT-IGSP, ENCO, AVICI and JCI-PC/HC/BLIP/GOLEM.</p>
+
+  <h2 class="sec">BibTeX</h2>
+  <pre class="cite">@inproceedings{chen2026ticl,
+  title     = {Test-Time Learning of Causal Structure from Interventional Data},
+  author    = {Chen, Wei and Ding, Rui and Huang, Bojun and Zhang, Yang and Fu, Qiang and Liang, Yuxuan and Shi, Han and Zhang, Dongmei},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2026}
+}</pre>
+
+  <footer>Standalone project page · figures reproduced from the paper for academic illustration.<br>A webpage generated with the assistance of Claude-Opus-4.8 & Kimi-K2.6.</footer>
+</div>
+</body>
+</html>
