@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra 基础入门 1：硬件·算力·显存·通信</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l3">
+<a href="#why"><span class="num">1.1.1</span>为什么 Infra 决定成本</a>
+<a href="#gpu"><span class="num">1.1.2</span>GPU 三层指标与 roofline</a>
+<a href="#comm"><span class="num">1.1.3</span>通信层级与原语</a>
+<a href="#mem"><span class="num">1.1.4</span>显存账本</a>
+<a href="#kv"><span class="num">1.1.5</span>KV cache 账本</a>
+</div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Infra 基础入门 1：硬件·算力·显存·通信</h1>
+<div class="subtitle">GPU 的三层指标、roofline 模型、通信原语、训练与推理两本显存账 —— 一切 Infra 讨论的共同语言</div>
+
+<p>LLM Infra 的所有问题最终都可以归结为三个数字：<strong>算力（FLOPS）、显存容量（GB）、带宽（GB/s）</strong>。模型给定了计算量和参数量，硬件给定了这三条上限，Infra 的工作就是让实际跑出来的效率逼近上限。本篇建立这套共同语言：读完你应该能手算"这个模型训练要多少卡时、推理要几张卡、瓶颈在算力还是带宽"。</p>
+
+<h2 id="why">1.1.1   为什么 Infra 决定成本</h2>
+
+<p>同一个模型，用不同的 infra 训练，成本可以差一个数量级。度量这件事的核心指标是 <strong>MFU（Model FLOPs Utilization）</strong>：实际有效计算量 / 硬件理论峰值计算量。</p>
+
+<div class="formula">
+MFU = (6 × N × D) / (P × T)<br>
+其中 N = 参数量，D = 训练 token 数，P = 集群理论峰值 FLOPS，T = 实际训练秒数<br>
+（稠密模型每个 token 前向约 2N FLOPs，前向+反向合计约 6N）
+</div>
+
+<p>业界万卡级 BF16 训练的 MFU 通常在 30%–50% 之间：剩下的一半以上算力被通信等待、流水线气泡、显存换入换出、kernel 低效、故障重启吃掉。DeepSeek-V3 的标志性意义不在于用了什么秘密硬件，而是把 671B MoE 在 2048 张 H800 上训到了公开报告口径约 2.788M H800 GPU hours——按约 $2/卡时的云租金折算约 557.6 万美元，同量级模型此前的外部估算普遍贵数倍。<strong>差价全部来自 infra</strong>。推理侧同理：同样的 H100，vLLM 的 PagedAttention 比朴素实现的吞吐高一个数量级。</p>
+
+<div class="highlight">
+<strong>一句话：</strong>模型能力由算法决定，但能力的价格由 infra 决定。2024 年之后前沿模型的竞争，一半以上是 infra 竞争。
+</div>
+
+<h2 id="gpu">1.1.2   GPU 三层指标与 roofline 模型</h2>
+
+<h3>三层指标</h3>
+
+<table class="simple">
+<tr><th>指标</th><th>含义</th><th>典型值（H100 SXM）</th><th>决定什么</th></tr>
+<tr><td>算力</td><td>每秒浮点运算次数，主要看 Tensor Core</td><td>BF16 dense 约 989 TFLOPS；FP8 约 1979 TFLOPS</td><td>矩阵乘（训练、prefill）跑多快</td></tr>
+<tr><td>显存容量</td><td>HBM 大小</td><td>80GB（HBM3）</td><td>能放多大的模型/激活/KV cache</td></tr>
+<tr><td>显存带宽</td><td>HBM 读写速度</td><td>约 3.35 TB/s</td><td>decode 每步读一遍权重有多快、kernel 是否"喂得饱"</td></tr>
+</table>
+
+<p>注意 H100 的两个数字差了近 300 倍：989 TFLOPS 的算力 vs 3.35 TB/s 的带宽。这个比例（约 295 FLOPS/byte）就是 <strong>机器平衡点（machine balance）</strong>，它是理解一切优化方向的总钥匙。</p>
+
+<h3>roofline：判断瓶颈在算力还是带宽</h3>
+
+<p>任何一个 kernel，先算它的 <strong>算术强度（arithmetic intensity）</strong>：AI = FLOPs / 访存字节数。然后对照机器平衡点：</p>
+
+<div class="formula">
+ attainable performance = min(峰值算力, 带宽 × AI)<br>
+ AI > 平衡点（约 295 FLOPS/byte）→ 计算受限（compute-bound）<br>
+ AI < 平衡点 → 带宽受限（memory-bound）
+</div>
+
+<table class="simple">
+<tr><th>负载</th><th>算术强度</th><th>瓶颈</th><th>优化方向</th></tr>
+<tr><td>训练 / prefill（大 batch GEMM）</td><td>高（数百到数千）</td><td>算力</td><td>更贵更快的 Tensor Core、FP8、减少气泡</td></tr>
+<tr><td>decode（batch=1 时每个 token 都要读全部权重）</td><td>极低（~1-2）</td><td>带宽</td><td>量化（权重更小）、大 batch 摊薄权重读取、投机解码</td></tr>
+<tr><td>elementwise / softmax / LayerNorm</td><td>极低</td><td>带宽</td><td>kernel 融合（少读写几次 HBM，FlashAttention 的本质）</td></tr>
+</table>
+
+<p><strong>这解释了推理为什么是"两个负载"：</strong>prefill 阶段一次算完整个 prompt，是大 GEMM，算力受限，越快越好；decode 阶段逐 token 生成，每步都要把全部权重从 HBM 读一遍，带宽受限，算力闲着。两个阶段抢同一种资源但瓶颈不同——这是后文 PD 分离（<a href="推理Infra核心算法.html">推理核心算法篇</a>）的物理根源。</p>
+
+<h2 id="comm">1.1.3   通信层级与原语</h2>
+
+<p>单卡放不下模型之后，问题就从"算"变成"算 + 搬"。通信带宽是分层的，层与层之间差一个数量级：</p>
+
+<table class="simple">
+<tr><th>层级</th><th>典型链路</th><th>带宽（单向量级）</th><th>覆盖范围</th></tr>
+<tr><td>片内</td><td>HBM ↔ SM</td><td>约 3.35 TB/s（H100）</td><td>单 GPU 内部</td></tr>
+<tr><td>节点内</td><td>NVLink / NVSwitch</td><td>约 900 GB/s（H100）；H800 被限制为约 400 GB/s</td><td>单机 8 卡</td></tr>
+<tr><td>跨节点</td><td>InfiniBand / RoCE（RDMA）</td><td>约 50 GB/s（400Gbps）每卡</td><td>整个集群</td></tr>
+</table>
+
+<p><strong>节点内比跨节点快约 10–20 倍</strong>，这个悬崖是并行策略设计的第一约束：通信最密集的并行方式（TP）必须关在节点内，通信可以容忍的（DP、PP）才放到跨节点。DeepSeek 因为 H800 的 NVLink 被阉割到约 400 GB/s，干脆放弃了 TP，全部改用 EP + PP——硬件约束直接塑造了算法选择（详见 <a href="Infra实战拆解-DeepSeek.html">DeepSeek 拆解页</a>）。</p>
+
+<h3>四个必须认识的集合通信原语</h3>
+
+<table class="simple">
+<tr><th>原语</th><th>做什么</th><th>用在哪</th><th>通信量（P 个进程，每人 S 字节）</th></tr>
+<tr><td>AllReduce</td><td>所有进程求和，结果人人一份</td><td>DP 梯度同步、TP 每层输出合并</td><td>约 2S（ring 实现）</td></tr>
+<tr><td>ReduceScatter</td><td>求和后切片分发，每人拿 1/P</td><td>ZeRO/FSDP 梯度聚合</td><td>约 S</td></tr>
+<tr><td>AllGather</td><td>把各人的分片拼成全量</td><td>ZeRO/FSDP 用前取回参数</td><td>约 S</td></tr>
+<tr><td>AllToAll</td><td>每人给每人发一份不同的数据</td><td>MoE 的 EP：token 按路由发给专家所在卡</td><td>约 S（但模式不规则、易不均）</td></tr>
+</table>
+
+<p>记住对应关系：<strong>DP → AllReduce（或 RS+AG），TP → AllReduce，PP → 点对点 send/recv，EP → AllToAll</strong>。后文所有"通信重叠"技术，本质都是让这些通信和计算同时进行，把带宽悬崖藏起来。</p>
+
+<h2 id="mem">1.1.4   显存账本：训练侧</h2>
+
+<p>混合精度 + Adam 训练时，每个参数占用的显存是固定的四件套：</p>
+
+<table class="simple">
+<tr><th>成分</th><th>精度</th><th>字节/参数</th></tr>
+<tr><td>前向计算用权重（BF16）</td><td>2 bytes</td><td>2</td></tr>
+<tr><td>梯度（BF16 或 FP32）</td><td>2–4 bytes</td><td>2–4</td></tr>
+<tr><td>FP32 master 权重</td><td>4 bytes</td><td>4</td></tr>
+<tr><td>Adam 一阶/二阶动量（m, v）</td><td>4+4 bytes</td><td>8</td></tr>
+<tr><td><strong>合计</strong></td><td></td><td><strong>约 16–18 bytes/参数</strong></td></tr>
+</table>
+
+<p>一个 70B 模型，光优化器状态就约 560GB——8 张 80GB 的 H100 放不下，这就是 ZeRO 存在的理由（下一篇细讲）。此外还有 <strong>激活值（activations）</strong>：前向的中间结果要留下来给反向用，其大小与 batch size × 序列长度 × 层数成正比，长序列 + 大 batch 时激活可以超过权重本身，重计算技术（用时间换显存）由此而来（<a href="训练Infra核心算法.html">训练核心算法篇</a>）。</p>
+
+<div class="formula">
+经验法则：训练显存 ≈ 16N（优化器+权重+梯度）+ 激活<br>
+推理显存 ≈ 2N（BF16 权重）或约 1N（FP8/INT8）+ KV cache
+</div>
+
+<h2 id="kv">1.1.5   显存账本：推理侧 KV cache</h2>
+
+<p>推理时每个 token 都要缓存它在这一层的 K 和 V，否则每生成一个新 token 就要重算整个前缀。KV cache 的字节数：</p>
+
+<div class="formula">
+KV bytes/token = 2（K 和 V）× L（层数）× n_kv（KV 头数）× d_head（头维）× 精度字节数<br>
+总 KV cache = 上式 × 并发请求的总 token 数
+</div>
+
+<p>以 Llama-2-70B（GQA，8 个 KV 头，80 层，d_head=128，BF16）为例：每 token 约 2×80×8×128×2 ≈ 328KB。一个 32K 上下文的请求就要约 10GB——KV cache 经常比权重还大，并且随并发和上下文长度<strong>线性增长、无法预知</strong>。这就是为什么推理 infra 的一半创新都围绕 KV cache 展开：</p>
+
+<table class="simple">
+<tr><th>方向</th><th>代表技术</th><th>省什么</th></tr>
+<tr><td>架构层减头数</td><td>MHA → GQA → MQA → MLA（低秩压缩）</td><td>每 token 的 KV 字节数本身（MLA 可降到约 1/10 量级）</td></tr>
+<tr><td>显存管理</td><td>PagedAttention（vLLM）</td><td>内部/外部碎片（利用率从约三四成提到接近满载）</td></tr>
+<tr><td>复用</td><td>prefix cache / RadixAttention / Mooncake KV 池</td><td>相同前缀不重复算、不重复存</td></tr>
+<tr><td>压缩与稀疏</td><td>KV 量化、滑窗、DSA 稀疏注意力</td><td>长上下文的存储与计算同时降</td></tr>
+</table>
+
+<div class="highlight">
+<strong>本篇要点：</strong>① 用 MFU 度量训练效率、用 roofline 判断瓶颈在算力还是带宽；② 节点内外带宽差 10–20 倍，并行策略围绕这堵墙设计；③ 训练显存约 16N + 激活，推理显存约 2N + KV cache，两本账决定了所有优化技术的出发点。下一篇进入分布式并行：<a href="Infra基础入门-分布式并行.html">DP/TP/PP/EP/SP 与 ZeRO</a>。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 3：优化器 —— AdamW → Muon → MuonClip</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2 current"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l3">
+<a href="#adamw"><span class="num">2.3.1</span>AdamW 回顾</a>
+<a href="#schedule"><span class="num">2.3.2</span>学习率调度与 batch ramp</a>
+<a href="#muon"><span class="num">2.3.3</span>Muon：正交化动量</a>
+<a href="#muonclip"><span class="num">2.3.4</span>MuonClip 与 qk-clip</a>
+<a href="#others"><span class="num">2.3.5</span>Lion / Shampoo / SOAP 对比</a>
+<a href="#stability"><span class="num">2.3.6</span>稳定性工程与精度</a>
+<a href="#code"><span class="num">2.3.7</span>代码：Muon 参考实现</a>
+</div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 3：优化器 —— AdamW → Muon → MuonClip</h1>
+<div class="subtitle">优化器是 2025 年预训练领域最大的变量：Muon 在 Kimi K2 上完成千亿级首胜，把"同样 token 数换更低 loss"从加速器论文变成了产业现实</div>
+
+<h2 id="adamw">2.3.1   AdamW 回顾：十年的默认答案</h2>
+
+<p>Adam 维护梯度的一阶、二阶矩估计，做逐参数自适应缩放；AdamW（Loshchilov &amp; Hutter 2017）把 weight decay 从梯度里解耦出来：</p>
+
+$$m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t, \qquad v_t = \beta_2 v_{t-1} + (1-\beta_2) g_t^2$$
+
+$$\theta_t = \theta_{t-1} - \eta_t \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_{t-1} \right)$$
+
+<p>预训练标配超参：$\beta_1{=}0.9,\ \beta_2{=}0.95$（比默认 0.999 更短记忆，适应非平稳）、$\epsilon{=}10^{-8}$、$\lambda{=}0.1$、grad clip 1.0。AdamW 的问题不在效果，在两点：<strong>状态显存 ×2</strong>（m、v 与参数同尺寸），以及它的逐坐标缩放并不是矩阵参数的"正确几何"。</p>
+
+<h2 id="schedule">2.3.2   学习率调度与 batch size ramp-up</h2>
+
+<table class="simple">
+<tr><th>调度</th><th>形状</th><th>采用者</th><th>备注</th></tr>
+<tr><td>warmup + cosine</td><td>线性升到峰值 → 余弦衰减到 ~10%</td><td>GPT 系、Llama、Qwen</td><td>最经典；终值不归零利于续训</td></tr>
+<tr><td>多段余弦（trapezoid / WSD）</td><td>warmup → <strong>长稳定段（peak 恒定）</strong> → 短衰减段</td><td>MiniCPM 提出、DeepSeek-V3、GLM-4.5 采用</td><td>稳定段任意位置可切出"准最优"checkpoint，便于数据配比实验与续训</td></tr>
+<tr><td>warmup + linear decay</td><td>线性降到 0</td><td>OLMo、部分开源复现</td><td>与 cosine 差异很小</td></tr>
+</table>
+
+<p>WSD 的隐性收益：衰减段（annealing）只占 10–20% 步数，<strong>可以在衰减段换高质量数据</strong>（见 2.5 章"退火"），稳定段则像一条可随时分叉的母轨道。</p>
+
+<p><strong>batch size ramp-up</strong>：训练早期梯度噪声大，用小 batch（如 4M token）浪费并行度；随训练推进梯度变准，逐步加大到 32M–60M token（V3：前 469B token 从 3072 涨到 15360 条序列）。与"临界 batch size"理论一致：越到后期，大 batch 的梯度估计收益越大。</p>
+
+<h2 id="muon">2.3.3   Muon：给矩阵参数做"正交化动量"</h2>
+
+<p>Muon（MomentUm Orthogonalized by Newton–Schulz，Keller Jordan 2024，源自 nanoGPT 速度竞赛）的核心观察：Transformer 里 2D 权重矩阵的更新应当具有<strong>良好的谱性质</strong>——奇异值尽量均匀，而不是 Adam 那种逐坐标归一。做法：对动量矩阵做 Newton–Schulz 迭代近似正交化（逼近距离它最近的半正交矩阵）：</p>
+
+$$M_t = \mu M_{t-1} + g_t, \qquad O_t = \mathrm{NewtonSchulz5}(M_t), \qquad \Delta W = -\eta\, O_t$$
+
+<p>Newton–Schulz 五步迭代（仅三次矩阵乘法/步，全程 BF16 可跑）：</p>
+
+$$X \leftarrow aX + b(XX^\top)X + c(XX^\top)^2 X, \quad (a,b,c) = (3.4445,\ -4.7750,\ 2.0315)$$
+
+<p>迭代把奇异值推向 1，输出近似 $UV^\top$（$M=U\Sigma V^\top$ 的"去奇异值"版本）。直觉：每个奇异方向被均等推进，更新方向更丰富、条件更好，<strong>样本效率（同样 token 更低的 loss）提升约 1.35–2×</strong>（Kimi K2 报告口径）。</p>
+
+<ul>
+<li><strong>适用范围</strong>：只用于 2D 隐藏层矩阵；embedding、lm_head、标量/向量参数（norm gain、router 偏置）仍用 AdamW——这些位置的"逐坐标自适应"恰恰是需要的。</li>
+<li><strong>LR 对齐</strong>：Muon 更新的 RMS≈$1/\sqrt{\max(m,n)}$，与 AdamW 更新 RMS≈0.2 的经验值对齐后可直接复用 AdamW 的学习率体系：$\eta_{\text{muon}} \approx 0.2\sqrt{\max(m,n)}\cdot\eta_{\text{adamw}}$（Kimi 的 Moonlight 配方），这也是 muP 式可迁移性的基础（见 2.4 章）。</li>
+<li><strong>显存与通信</strong>：只需一份动量 buffer（省一半优化器状态）；分布式实现要把同一矩阵的所有分片聚合后再做 NS 迭代（参数分片不能切碎正交化的对象）。</li>
+</ul>
+
+<h2 id="muonclip">2.3.4   MuonClip：千亿规模的临门一脚</h2>
+
+<p>Moonlight（1B 级）上 Muon 一切完美，但 Kimi 把 Muon 直接搬到 K2（1T 参数、15.5T token）时遇到 <strong>attention logit 爆炸</strong>：训练中期 $QK^\top$ 分数持续放大，logit 冲到数百，loss 抖动直至发散。AdamW 训 Qwen 等模型时由 QK-Norm 在架构侧解决；Kimi 选择在优化器侧解决：</p>
+
+<p><strong>qk-clip</strong>：每步更新后检查每个注意力头的最大 logit 估计</p>
+
+$$S_{\max}^{h} \approx \frac{1}{\sqrt{d_h}} \max_{x \in \text{batch}} \| q_h(x) \| \, \| k_h(x) \|$$
+
+<p>若 $S_{\max}^{h}$ 超过阈值 $\tau$（K2 用 100），就把该头的 $W_q, W_k$ 按 $\gamma = \tau / S_{\max}^{h}$ 缩小（$\gamma^{1/2}$ 分配给 $W_q$ 与 $W_k$）。只动出问题的头、只在越界时动——对优化的侵入最小。K2 全程 15.5T token <strong>零 loss spike</strong>，是这套组合（Muon + MuonClip）最硬的实证。</p>
+
+<div class="highlight">
+<strong>为什么这件事重要：</strong>它证明了大模型训练的稳定性问题不必全堆在架构（norm）上，优化器可以更聪明地"看着梯度与激活"自我调节。QK-Norm（架构）与 MuonClip（优化器）是同一痛点的两条路线，前者预防、后者干预。
+</div>
+
+<h2 id="others">2.3.5   Lion / Shampoo / SOAP 对比</h2>
+
+<table class="simple">
+<tr><th>优化器</th><th>机制</th><th>状态显存</th><th>规模验证</th></tr>
+<tr><td>AdamW</td><td>逐坐标一阶+二阶矩自适应</td><td>2×</td><td>一切规模的黄金标准</td></tr>
+<tr><td>Lion（2023）</td><td>符号动量（sign update）</td><td>1×</td><td>中小规模；大规模未赢过 AdamW</td></tr>
+<tr><td>Shampoo / SOAP（2024）</td><td>对梯度做左右预条件（Kronecker 二阶近似）</td><td>&gt;2×</td><td>数十亿级有效，超大规模工程代价高</td></tr>
+<tr><td>Muon（2024–25）</td><td>NS 正交化动量（可视为谱范数最速下降）</td><td>1×</td><td><strong>Kimi K2（1T/15.5T token）首胜</strong>；DeepSeek V4、GLM-5 系跟进</td></tr>
+</table>
+
+<p>产业结论（截至 2026-08）：AdamW 仍是安全的默认；<strong>新开工的旗舰预训练项目应默认评估 Muon(+Clip)</strong>，它在 token 效率与显存上同时占优，且 K2/V4 已蹚平工程坑。</p>
+
+<h2 id="stability">2.3.6   训练稳定性工程与数值精度</h2>
+
+<h3>loss spike 的标准处置</h3>
+<ol>
+<li><strong>预防</strong>：grad clip 1.0；z-loss / QK-Norm / MuonClip；FP32 计算 softmax 与 router；embedding 与 lm_head 保持高精度。</li>
+<li><strong>检测</strong>：loss 突跳 &gt; 2σ、grad norm 尖峰、激活/attention logit 监控面板。</li>
+<li><strong>恢复</strong>：回滚到 spike 前 checkpoint，<strong>跳过肇事数据段</strong>（spike 常由脏数据触发），以较小 LR 重启。PaLM、OPT、GLM-130B 的报告都记录了这套流程。</li>
+</ol>
+
+<h3>BF16 → FP8 混合精度</h3>
+<p>BF16 是默认（动态范围大、无需 loss scaling）；FP8（E4M3/E5M2）理论吞吐翻倍，但精度太窄。DeepSeek-V3 的 FP8 方案是首次千亿级成功（详见 3.5 章），要点：</p>
+<ul>
+<li><strong>细粒度量化</strong>：激活按 1×128 tile、权重按 128×128 block 分组配 scale，取代整张量一个 scale；</li>
+<li><strong>高精度累加</strong>：FP8 GEMM 结果定期提升到 FP32 累加器（CUDA core 侧），缓解张量核内低精度累加误差；</li>
+<li><strong>敏感模块豁免</strong>：embedding、lm_head、MoE router、norm 全部保持 BF16/FP32；</li>
+<li>端到端相对 BF16 的 loss 差距 &lt; 0.25%，训练吞吐提升约 1.5–2×。</li>
+</ul>
+
+<h2 id="code">2.3.7   代码：Muon 参考实现</h2>
+
+<pre><code>import torch
+
+@torch.no_grad()
+def newton_schulz5(G, steps=5, eps=1e-7):
+    """对矩阵做近似正交化：把奇异值全部推向 1（仅 3 次 matmul/步）"""
+    a, b, c = (3.4445, -4.7750, 2.0315)
+    X = G.bfloat16()
+    X = X / (X.norm() + eps)                      # 谱范数归一，保证迭代收敛域
+    transposed = G.size(0) &gt; G.size(1)
+    if transposed: X = X.T                        # 让行数 ≤ 列数，省一半计算
+    for _ in range(steps):
+        A = X @ X.T
+        B = b * A + c * (A @ A)
+        X = a * X + B @ X
+    if transposed: X = X.T
+    return X
+
+class Muon(torch.optim.Optimizer):
+    """只用于 2D 隐藏矩阵；embedding/head/norm/向量参数交给 AdamW"""
+    def __init__(self, params, lr=0.02, momentum=0.95, nesterov=True, weight_decay=0.0):
+        super().__init__(params, dict(lr=lr, momentum=momentum,
+                                      nesterov=nesterov, weight_decay=weight_decay))
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None: continue
+                g = p.grad
+                state = self.state[p]
+                buf = state.setdefault("momentum_buffer", torch.zeros_like(g))
+                buf.mul_(group["momentum"]).add_(g)
+                g = g.add(buf, alpha=group["momentum"]) if group["nesterov"] else buf
+                update = newton_schulz5(g)
+                # RMS 对齐：让更新幅值与 AdamW（≈0.2）可比，LR 即可互相迁移
+                scale = max(1, p.size(0) / p.size(1)) ** 0.5
+                if group["weight_decay"]:
+                    p.mul_(1 - group["lr"] * group["weight_decay"])
+                p.add_(update, alpha=-group["lr"] * scale)
+
+# 用法：参数分流
+muon_params  = [p for n, p in model.named_parameters() if p.ndim == 2
+                and "embed" not in n and "lm_head" not in n and "router" not in n]
+adamw_params = [p for n, p in model.named_parameters() if p not in muon_params]
+opt_muon  = Muon(muon_params, lr=0.02, momentum=0.95, weight_decay=0.1)
+opt_adamw = torch.optim.AdamW(adamw_params, lr=3e-3, betas=(0.9, 0.95), weight_decay=0.1)</code></pre>
+
+<p>生产级实现还需处理：分布式下矩阵分片聚合、Muon 的动量 buffer 在 ZeRO/FSDP 下的分片策略、以及 qk-clip 监控钩子。Kimi 在 K2 报告中开源了对应的工程配方，可直接参考（见 3.2 章）。</p>
+
+<div class="highlight">
+<strong>本章要点：</strong>① AdamW（β2=0.95, wd=0.1, clip=1.0）+ WSD 调度仍是可靠默认；② Muon = 正交化动量，token 效率 1.35–2×，显存减半，LR 可与 AdamW 互迁移；③ MuonClip 的 qk-clip 在优化器侧解决 attention logit 爆炸，K2 以 15.5T 零 spike 背书；④ 稳定性是"监控 + 回滚 + 跳数据"的系统工程；⑤ FP8 细粒度量化已从 V3 开始成为新旗舰的标配动作。
+</div>
+
+</div>
+</body>
+</html>

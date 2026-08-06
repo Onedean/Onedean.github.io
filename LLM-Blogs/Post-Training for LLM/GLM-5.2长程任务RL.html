@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLM-5.2 长程任务的 RL 怎么做？</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.stat .sv { font-size:17px; font-weight:700; color:#000; }
+.stat .sl { font-size:11.5px; color:#666; margin-top:2px; line-height:1.5; }
+@media(max-width:900px){ .card-grid,.compare,.stats{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1" open>
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2 current"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+<div class="l3">
+<a href="#global"><span class="num">4.3.1</span>全局：难在哪怎么解</a>
+<a href="#why"><span class="num">4.3.2</span>为什么 GRPO 不成立</a>
+<a href="#compaction"><span class="num">4.3.3</span>CompactionRL</a>
+<a href="#crosstraj"><span class="num">4.3.4</span>多段当成一条逻辑轨迹</a>
+<a href="#sao"><span class="num">4.3.5</span>SAO：异步 single-rollout</a>
+<a href="#stable"><span class="num">4.3.6</span>异步滞后下稳定更新</a>
+<a href="#evidence"><span class="num">4.3.7</span>证据与边界</a>
+</div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">GLM-5.2 长程任务的 RL 怎么做？</h1>
+<div class="subtitle">拆解 CompactionRL 与 SAO：长轨迹压缩、跨段信用分配和 single-rollout 异步训练</div>
+
+<h2 id="global">4.3.1   先看全局：难在哪，又是怎么解的</h2>
+
+<p>改代码、跑终端这类<strong>长程 agentic 任务</strong>，一条轨迹动辄几万 token、生成又慢。要在这种任务上做 RL，会撞上四个难处，一环扣一环、层层放大，把 GRPO 的地基掀翻：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">难一 · 长</div><div class="cd">轨迹撑爆窗口，只能压缩续写；压缩一进训练就切出段数段长全乱的多段。</div></div>
+  <div class="card"><div class="ct">难二 · 慢</div><div class="cd">单条轨迹生成极慢，同步组采样的吞吐撑不住。</div></div>
+  <div class="card"><div class="ct">难三 · 异步</div><div class="cd">要高吞吐就得异步；但异步和 GRPO 的组同步屏障天生打架。</div></div>
+  <div class="card"><div class="ct">难四 · 滞后</div><div class="cd">长轨迹生成期间模型还在更新，policy lag 让 off-policy 偏差不可预测。</div></div>
+</div>
+
+<p>四条难处叠在一起，逼得只能<strong>退回 single-rollout 的 critic PPO</strong> 当骨架。全局解法是"一条轨迹的完整训练循环"：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">CompactionRL</div>
+    <div class="flow-path"><span>超长交互撞上限</span><i>→</i><span>模型自己写摘要</span><i>→</i><span>压成分段的逻辑轨迹继续跑</span><i>→</i><span>修好分段信用错乱</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">SAO</div>
+    <div class="flow-path"><span>不凑组、单条轨迹</span><i>→</i><span>异步送进 learner</span><i>→</i><span>修好策略滞后与价值估计不稳</span></div>
+  </div>
+  <div class="flow-note">两步接在同一条轨迹上，前一步的输出正是后一步的输入：CompactionRL 把长任务压成一条可训练轨迹，SAO 让这条单轨迹在异步滞后下稳定地学。</div>
+</div>
+
+<h2 id="why">4.3.2   ① 为什么 GRPO 在这里不成立</h2>
+
+<p>四难里"长"这一环最先发作：轨迹撑爆窗口只能压缩续写，而压缩一进训练就切出段数段长全乱的多段——GRPO"每题一组等长轨迹"的前提就塌了。组采样要求同一题的 G 条轨迹同时生成完才能算组内均值；长任务下这个同步屏障会把吞吐拖到"等最慢那条钉子户"。</p>
+
+<h2 id="compaction">4.3.3   ② 轨迹太长：让 agent 压缩记忆、继续跑（CompactionRL）</h2>
+
+<p>第一步落到 rollout 侧。关键一点：<strong>摘要不是被动预处理，而是模型自己生成的 token，和执行动作一样进 RL、共享同一个奖励 R——所以它是可训练的</strong>。压缩重建窗口后，有效 horizon 撑到约 4×。</p>
+
+<div class="highlight">
+<strong>消融佐证：</strong>只换摘要器（执行策略不动）SWE 就差 6.5 分（49.0 → 55.5）——摘要决定后续动作能看到什么，是性能关键的决策，所以非训不可。
+</div>
+
+<h2 id="crosstraj">4.3.4   ③ 把切开的多段，重新当成一条逻辑轨迹</h2>
+
+<p>rollout 侧吐出的不再是一条完整轨迹，而是<strong>被压缩切开的变长多段（exec + summary）</strong>。训练时要把它们重新看成同一条逻辑轨迹——否则段数、段长的乱结构会在两个地方作妖，各配一个修正：</p>
+
+<h3>修正一：长度不均 → token-level loss</h3>
+
+<p>若按"段"平均 loss，题 A 被切 3 段就在统计里算 3 份，压缩多的题被凭空放大权重。改成所有段的 token 倒进一个大池子、除以 token 总数 $|M|$，切几段都不影响权重：</p>
+
+<div class="formula">
+$$
+L_\pi = -\frac{1}{|M|} \sum_{(s,i) \in M} \min\big( \rho_{s,i}\hat{A}_{s,i},\ \mathrm{clip}(\rho_{s,i}, 1-\epsilon, 1+\epsilon)\hat{A}_{s,i} \big)
+$$
+</div>
+
+<p>怎么读：$M$ 是这个 batch 里所有段的所有可训练 token，分母用它的数量而非样本/段数。换分母 = 把"按被切几刀计费"改成"按实际写了多少字计费"。<strong>消融去掉它掉分最狠：66.8 → 60.0</strong>。</p>
+
+<h3>修正二：跨段信用错乱 → cross-trajectory GAE</h3>
+
+<p>每段末尾都挂着同一个终局奖励，靠前的段会被误以为"马上到终点"。按"这段后面还剩多少 token"打个折扣，把它到真正终点的时间距离恢复回来：</p>
+
+<div class="formula">
+$$
+\hat{A}_{s,i} = (\gamma\lambda)^{N_{>s}}\, A^{\text{loc}}_{s,i}, \qquad N_{>s} = \sum_{j > s} n_j
+$$
+</div>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch bad">错误世界</div>
+    <div class="cl">分段各自算 GAE 时，每段都把自己的段尾当成"终点"（前两段插伪终点旗 R'₁、R'₂），只有 σ₃ 尾才是真终点。丢失的信息：σ₁ 尾离真终点还差 1000 token、σ₂ 尾还差 800——距离感没了，前段被高估。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">修正世界</div>
+    <div class="cl">给每段整体乘 $(\gamma\lambda)^{N_{>s}}$ 把"还差多远"补回来，前段 advantage 被压回真实大小。合起来 token 的总折扣正好是它在拼接后完整轨迹里到终点的真实距离。</div>
+  </div>
+</div>
+
+<h2 id="sao">4.3.5   ④ 生成完一条，就异步送进 learner（SAO）</h2>
+
+<p>轨迹压缩、切段、拿到终局奖励后，"怎么送"又踩中"慢 / 异步"这条线：要高吞吐就得异步，而异步和 GRPO 的组采样天生打架——异步本想"谁跑完先训谁"，但 GRPO 的组同步屏障（一组 G 条凑齐才算一个样本）又把它拖回"等最慢那条"。再叠加长轨迹生成期间模型还在更新带来的 policy lag，SAO 干脆退回 single-rollout：<strong>一条就训、不用凑组</strong>，从根上绕开组屏障 + online 单反馈两个死结。</p>
+
+<div class="highlight">
+<strong>两者的接口在这里：</strong>rollout 侧交出的，是一条被压成若干 exec/summary 段的逻辑轨迹，每个 token 还带着当时生成它的 $\pi_{\text{rollout}}$ log-prob（后面 DIS 要用）。SAO 接住的正是这样一条"带日志概率的单轨迹"：不凑 GRPO 组、直接异步丢进 buffer 送去更新。<strong>注意：这个"咬合"是基于两篇机制兼容的合理重构，论文并未同框描述二者如何拼接（详见 ⑥）。</strong>
+</div>
+
+<h2 id="stable">4.3.6   ⑤ 在异步滞后下，稳定地更新 policy</h2>
+
+<h3>DIS：先解决"重要性采样怎么算"</h3>
+
+<p>标准做法要拿旧策略 $\pi_{\text{old}}$ 当基准，可异步下一条轨迹是好几个版本接力采出来的，$\pi_{\text{old}}$ 根本说不清。DIS 改用 $\pi_{\text{rollout}}$（每个 token 生成时记录的策略）当基准，并用<strong>双侧硬掩码</strong>兜住引入的 off-policy 偏差：</p>
+
+<div class="formula">
+$$
+r_t(\theta) = \exp\big(\log \pi_\theta(a_t|s_t) - \log \pi_{\text{rollout}}(a_t|s_t)\big)
+$$
+</div>
+
+<div class="formula">
+$$
+f(x; \epsilon_\ell, \epsilon_h) = \begin{cases} x, &amp; 1-\epsilon_\ell &lt; x &lt; 1+\epsilon_h \\ 0, &amp; \text{otherwise} \end{cases}
+$$
+</div>
+
+<p>它跟标准 PPO 的 clip 看着像、干的却相反：clip 是把极端值压到边界，DIS 是把越界的极端值<strong>直接归零删掉</strong>。信任域宽到离谱——比 PPO 的 ≈0.2 大一个量级，还随任务调（数学 0.3/5.0，SWE-Bench 0.8/3.0）。之所以敢开这么宽，全靠越界极端值被删干净，留下的正常区间才放得开。</p>
+
+<h3>价值三件套：把 critic 训好</h3>
+
+<p>单轨迹每题只有一条样本、没有组内比较来平均噪声，方差全靠一个<strong>估得准的 critic</strong> 压——所以 SAO 把工程投入几乎全砸在 critic 上（地基 → 追赶 → 稳梯度三件套）。值不值看 ⑥ 的消融：换滑窗均值 baseline 掉 17.5 分，证明参数化 value 不能用简单统计量替代。</p>
+
+<h3>Skip-Observation GAE</h3>
+
+<p>为什么光把环境反馈 token 挡出 loss 还不够，得连 GAE 递推也一起躲开它：</p>
+
+<div class="formula">
+$$
+\delta = r_t + \gamma V(a_{i+1,0}) - V(a_{i,N}), \qquad \hat{A}(a_{i,N}) = \delta + \gamma\lambda \hat{A}(a_{i+1,0})
+$$
+</div>
+
+<p>关键区分：loss-mask（agentic RL 标准动作）挡的是 policy loss；Skip-Obs 动的是 GAE 递推里的 $V(x_{\text{next}})$。前者挡不住后者——mask 掉 loss，$V(o)$ 照样从 $\delta$ 的 $V(x_{\text{next}})$ 溜进 advantage。两条独立的路，这就是为什么"不训练环境 token"还不够。</p>
+
+<h2 id="evidence">4.3.7   ⑥ 证据与边界：哪些被证明了，哪些是推断</h2>
+
+<div class="stats">
+  <div class="stat"><div class="sv">SWE-Bench Verified 59.8 → 66.8（+7.0）</div><div class="sl">GLM-4.5-Air 开压缩训练；Terminal-Bench 2.0 13.4 → 20.2（GLM-4.7-Flash 30B）。前提：增益只在"开压缩评测"下成立；消融去掉 token-level loss 掉到 60.0</div></div>
+  <div class="stat"><div class="sv">AIME 2025 84.2 → 97.3</div><div class="sl">Qwen3-30B-A3B（注意：不是 GLM），反超 GPT-5 High(94.6)；SAO 稳训 1000+ 步，vanilla GRPO ~160 步崩；换滑窗 baseline 掉到 79.8</div></div>
+</div>
+
+<div class="highlight">
+<strong>⚠ 关于"两者在 GLM-5.2 上组合使用"——分三级说清楚：</strong><br>
+<strong>论文明说的（事实）：</strong>两篇各自在摘要里声明"已部署到训练 GLM-5.2(750B-A40B) 的 RL 产线"，且共享同一套底座（单轨迹 + critic PPO、同一团队）。<strong>同样是事实的还有：两篇从头到尾没有同框描述过二者如何拼接</strong>——这是可查证的缺失，不是推断。<br>
+<strong>合理推断：</strong>"端到端系统图"和"逻辑轨迹被 SAO 接住"的接口讲法，都是基于两套机制兼容做的重构，方便理解，但论文里并没有这段接口描述。<br>
+<strong>无法证实的：</strong>GLM-5.2(750B) 本身的任何实验数字（两篇合计零条 750B 结果）；SAO 在 GLM 系模型上的效果（其全部实验在 Qwen3-30B）。
+</div>
+
+<h2>一句话记住这条主线</h2>
+
+<p>GLM-5.2 的长程 agentic RL，<strong>不是发明新目标函数，而是认清 GRPO 组采样在"要压缩 + 要异步"场景下的结构性不匹配，退回 single-rollout critic PPO，再把它工程化训好</strong>。压缩（CompactionRL）把一次超长交互变成一条分段的逻辑轨迹并修好分段信用；异步 single-rollout（SAO）接住这条轨迹、修好策略滞后与价值估计——前一步的输出正是后一步的输入，它们不是两篇并排的论文，而是同一条流水线的两段。</p>
+
+</div>
+</body>
+</html>

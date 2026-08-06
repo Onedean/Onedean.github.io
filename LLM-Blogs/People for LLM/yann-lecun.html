@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yann LeCun · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2 current"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a><div class="l3">
+<a href="#overview"><span class="num">2.10.0</span>人物速览</a>
+<a href="#interviews"><span class="num">2.10.0</span>访谈索引</a>
+<a href="#iv-lex"><span class="num">2.10.1</span>Lex Fridman #416</a>
+<a href="#iv-mit"><span class="num">2.10.2</span>MIT 演讲</a>
+<a href="#iv-tib"><span class="num">2.10.3</span>The Information Bottleneck</a>
+<a href="#iv-ul"><span class="num">2.10.4</span>Unsupervised Learning</a>
+<a href="#iv-ami"><span class="num">2.10.5</span>AMI Labs 最新动态</a>
+<a href="#quotes"><span class="num">2.10.6</span>金句</a>
+<a href="#view"><span class="num">2.10.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.10.8</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Yann LeCun（杨立昆）</h1>
+<p class="subtitle">2018 年图灵奖得主、前 Meta 首席 AI 科学家、AMI Labs 创始人——"LLM 不是通往 AGI 之路"阵营最坚定、最高产的代表。</p>
+
+<h2 id="overview">2.10.0 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">2018 年图灵奖得主（与 Hinton、Bengio 共享）；前 Meta 首席 AI 科学家（2013–2025）；纽约大学教授；AMI Labs 联合创始人兼执行董事长（2026–）。</div></div>
+<div class="card"><div class="ct">代表成就</div><div class="cd">卷积神经网络（LeNet，支票识别系统）；创建 Meta FAIR 实验室；推动 PyTorch 成为行业标准；自监督学习、世界模型与 JEPA 架构的旗手。</div></div>
+<div class="card"><div class="ct">最新动态</div><div class="cd">2025-11 宣布离开 Meta；2026-01 AMI Labs 在巴黎启航；2026-03 完成 10.3 亿美元种子轮（欧洲史上最大），投前估值 35 亿美元。</div></div>
+<div class="card"><div class="ct">核心立场</div><div class="cd">"LLM 有用，但不是通往人类级智能的路径"；世界模型 + JEPA 才是正道；坚定支持开源；反对 AI 末日论与"恐惧驱动的监管"。</div></div>
+</div>
+
+<p>Yann LeCun 1960 年生于巴黎。1987 年在巴黎第六大学（索邦）完成博士论文，研究连接主义学习模型——在专家系统如日中天的年代，这是个"格格不入"的方向。此后他到多伦多大学随 Geoffrey Hinton 做博士后，加入贝尔实验室，在 1990 年代做出 LeNet 卷积网络并被美国银行业用于手写支票识别。2003 年起任纽约大学教授。2013 年底加入 Facebook，从零创建 FAIR（Fundamental AI Research）实验室并任首任主任，2018 年转任首席 AI 科学家，同年与 Hinton、Bengio 共享图灵奖。</p>
+<p>2016 年他在 NeurIPS 主题演讲中提出著名的"蛋糕理论"（自监督学习是蛋糕主体），此后十年持续主张：真正的智能必须从高带宽感知数据中自监督地学出"世界模型"，而非仅靠文本。2022 年他在 OpenReview 发表长文《A Path Towards Autonomous Machine Intelligence》，系统阐述 JEPA 与目标驱动 AI（objective-driven AI）蓝图。随着 Meta 全面转向 LLM 竞赛、FAIR 探索性研究被降级，他于 2025 年 11 月宣布离职，12 月正式离开，随后创办 AMI Labs（Advanced Machine Intelligence），总部设在巴黎——刻意远离他所说的硅谷"羊群效应"。</p>
+
+<h2 id="interviews">2.10.0 访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.10.1</td><td>Lex Fridman Podcast #416</td><td>LLM 的极限、JEPA、开源、AGI 与反末日论</td><td>2024-03</td></tr>
+<tr><td>2.10.2</td><td>MIT 生成式 AI 影响力联盟研讨会开幕演讲</td><td>LLM 是死胡同、世界模型与 JEPA、机器人"行业大秘密"</td><td>2025 年</td></tr>
+<tr><td>2.10.3</td><td>The Information Bottleneck Podcast</td><td>为什么 65 岁离开 Meta 创业、JEPA 技术细节、"狗的智能"</td><td>2025-12</td></tr>
+<tr><td>2.10.4</td><td>Unsupervised Learning（Jacob Effron）</td><td>AMI 与 Tapestry、炮轰 Hinton/Bengio、Meta 内情、"五年内 JEPA 统治世界"</td><td>2026-05</td></tr>
+<tr><td>2.10.5</td><td>AMI Labs 融资与首批论文（新闻综述）</td><td>10.3 亿美元种子轮、团队阵容、LeJEPA 论文</td><td>2026-03/05</td></tr>
+</table>
+
+<p>补充说明：LeCun 未曾做客 Dwarkesh Podcast；2024–2026 年间他的主要长谈还包括 Nikhil Kamath《WTF》（2024-11）、Kara Swisher @ Johns Hopkins Bloomberg Center（2025-01，"AGI 大约还要 5–10 年，语言模型很难有大突破"）、Big Technology Podcast（2025-03）、达沃斯 Imagination in Action（2026-01）等，因篇幅未单列，要点已融入"技术观"一节。</p>
+
+<h2 id="iv-lex">2.10.1 访谈录 · Lex Fridman Podcast #416《Meta AI, Open Source, Limits of LLMs, AGI &amp; the Future of AI》（2024-03）</h2>
+
+<p>这是 LeCun 近三小时的最长对谈之一，系统阐述了他对自回归 LLM 的批判、JEPA 的技术构想与开源立场，是理解其"反 LLM 路线"的基石文本。</p>
+
+<h3>LLM 的根本局限</h3>
+<ul>
+<li>智能系统有四个必备特征：理解物理世界、持久记忆、推理、规划。"LLM 这四样要么完全做不到，要么只能以非常初级的方式做"——它们不理解物理世界、没有持久记忆、不能真正推理、肯定不会规划。</li>
+<li>但这不是说 LLM 没用："它们当然有用，当然可以围绕它们建一整个应用生态——但作为通往人类级智能的路径，它们缺了关键组件。"</li>
+<li>自回归生成存在指数级误差发散：每步生成都有偏离正确序列的概率，token 序列越长，偏离越大，这是架构层面的硬伤而非工程问题。</li>
+<li>数据带宽论证：顶级 LLM 训练用完全部公开文本（约 30 万亿 token，10^14 字节量级，一个人要读 40–50 万年）；而一个四岁孩子仅清醒时间的视觉输入就达到同等数据量——"我们显然漏掉了什么重要的东西"。</li>
+</ul>
+
+<h3>JEPA 与"四个放弃"</h3>
+<ul>
+<li>JEPA（Joint-Embedding Predictive Architecture）：输入与目标各自编码到表征空间，训练预测器在抽象表征空间中做预测，不重建像素与原始细节——真实世界的大量细节本来就不可预测，强迫模型预测细节"基本上就是在扼杀它"。</li>
+<li>他给后辈研究者的著名建议——四个放弃：放弃生成式架构（改用 JEPA）；放弃概率模型（改用能量基模型）；放弃对比方法（改用正则化方法）；强化学习尽量少用。</li>
+<li>RL 的问题不是"讨厌"而是样本效率极低：正确顺序是先用观察（加少量交互）学出好的世界表征与世界模型；RL 只用于世界模型失准或目标函数不准时的微调——好奇心与玩耍本质上就是在安全地探索"世界模型不准的区域"。</li>
+<li>RLHF 真正起变革作用的是"HF"（人类反馈）：很多用法其实是纯监督的——训一个奖励模型（目标函数）预测人类评分，再用它微调系统；他认为把这个目标函数用于规划会比用于微调参数高效得多。</li>
+<li>智能需要层级规划：把复杂任务分解为子任务序列，在抽象表征空间中"先想后说"，而不是一个 token 一个 token 地直接吐出答案。</li>
+<li>幻觉的根源：LLM 没有真正的世界模型，靠统计关联而非因果推理运作，所以无法知道自己在说什么。</li>
+</ul>
+
+<h3>开源、治理与反末日论</h3>
+<ul>
+<li>开源是防止少数公司控制"AI 信息层"的唯一办法：未来人类大部分数字交互将由 AI 助手中介，集中控制会威胁民主与文化多样性。</li>
+<li>偏见无法被普适地消除——因为偏见本身是主观的；正确答案是一个由开放模型构成、可被各群体按本地需求微调的多样化生态。</li>
+<li>他明确拒绝生存性末日叙事：AI 进步会是渐进的、分布式的，问题系统会被其他 AI 系统制衡，而不是某个"突然失控的超级智能"事件。</li>
+<li>谈人形机器人与 Moravec 悖论：对机器来说"难"的恰恰是对人 trivial 的事——家务与真实世界操作需要根植于物理世界的常识与层级规划，这正是当前系统缺失的。</li>
+<li>他不喜欢"AGI"这个词，更愿意谈 AMI（Advanced Machine Intelligence，先进机器智能）——人类智能本身就是高度专门化的。</li>
+</ul>
+
+<h2 id="iv-mit">2.10.2 访谈录 · MIT 生成式 AI 影响力联盟研讨会开幕演讲（2025）</h2>
+
+<p>2025 年，LeCun 在 MIT 生成式 AI 影响力联盟（MIT Generative AI Impact Consortium）研讨会做开幕演讲，面对产业界听众再次重申"LLM 是死胡同"，并给出 JEPA 与机器人世界模型的完整论证（本节目要点经 MIT 科技评论中文版转述整理）。</p>
+
+<h3>历史观：从专家系统到 LLM</h3>
+<ul>
+<li>他 1987 年选择神经网络是"也许出于天真或无知"的逆共识决定：当时主流是专家系统——把人类知识转录成规则；"我们今天在 LLM 上遇到的问题其实类似，只不过知识转录是通过学习完成的，本质上仍是把人类知识搬进机器，这依然是个瓶颈"。</li>
+<li>2016 年"蛋糕理论"：自监督学习是蛋糕主体，监督学习是糖霜，强化学习是樱桃——"当时很多人（特别是 DeepMind）完全投入强化学习，我从来不相信这条路，因为 RL 在试错次数上极其低效"。</li>
+<li>2000 年代中期起做视频预测"结果惨淡"，而同样思路用在文本上"奇迹般地有效"——原因：句子的下一个词可能性有限、可表示成分布；视频的可能未来太多，根本无法表示。</li>
+<li>Llama 第一代其实是 Meta 巴黎十来个人的"海盗项目"（2022 年中自发启动），他本人"在技术层面并未深度参与"。</li>
+<li>即便 2025 年行业 AI 基建资本开支达 3,230 亿美元，他仍坚持 LLM 是通往人类级智能的"死胡同"。</li>
+</ul>
+
+<h3>数据论证与 JEPA 的实证胜利</h3>
+<ul>
+<li>核心算术：Llama 3 训练用约 30 万亿 token ≈ 10^14 字节；四岁孩子清醒约 16,000 小时，视神经 200 万根纤维每秒约传入 2MB，总量同样约 10^14 字节——"仅靠文本训练，我们永远达不到人类级智能"。</li>
+<li>"尽管硅谷某些加入'邪教'的人告诉你明年就能在一个数据中心拥有一个国家天才的智能——我很不客气地说：这根本不会发生。"这些系统甚至达不到家猫的智能（家猫只有 28 亿神经元，但对物理世界的理解与运动规划远超现有 AI）。</li>
+<li>FAIR 内部做过直接对比：何恺明领衔的 MAE 像素重建路线"结果不太理想"，而非生成式（JEPA 类）架构表现好得多——"这是明确的实证证据：对自然感官数据，你就不该用生成式架构"。</li>
+<li>DINO（v3）已成为通用自监督视觉编码器，数百篇论文将其用于医学影像、生物影像、天文学等下游任务："自监督学习花了很长时间，但最终在图像和视频表征领域赢得了这场战斗。"</li>
+<li>V-JEPA 用"约一个世纪的视频量"训练；给它看物体突然消失或变形等"不可能事件"，预测误差会飙升——这是自监督系统获得常识的第一个迹象。</li>
+<li>机器人实验：在世界模型之上微调动作条件预测器，可零样本完成从未训练过的任务（无需任务特定训练、无 RL）；某案例中机器人 62 小时自主训练的是通用世界模型而非具体任务。</li>
+</ul>
+
+<h3>行业判断</h3>
+<ul>
+<li>预测："三到五年内，世界模型会成为 AI 架构的主导模式，没有人会再用我们今天这种类型的语言模型"——他自嘲这让他"在硅谷某些角落、包括 Meta 内部不太受欢迎"。</li>
+<li>谈人形机器人热潮："这个行业的大秘密是，这些公司都不知道如何让机器人足够聪明以至于有用。"家用机器人需要 AI 的关键突破，这些公司的未来本质上取决于世界模型与规划架构的进展。</li>
+<li>世界模型定义："给定 t 时刻世界状态的表征和智能体想象采取的动作，预测动作之后的世界状态"——有了它就能做经典规划与最优控制，区别在于动力学模型是自监督学出来的，而不是手写方程。</li>
+<li>学术界没有死："人们很快就说所有 AI 研究都在工业界手里了，这是错的"——Google Scholar 上"Joint Embedding Predictive Architectures"已有约 750 条结果，学术界在研究五到十年后才影响产业的技术。</li>
+</ul>
+
+<h2 id="iv-tib">2.10.3 访谈录 · The Information Bottleneck Podcast（2025-12）</h2>
+
+<p>2025 年 12 月，刚宣布离开 Meta 的 LeCun 做客 The Information Bottleneck（Ravid Shwartz-Ziv 与 Allen Roush 主持），近两小时对谈是他创业宣言的完整版：为什么走、AMI 做什么、JEPA 技术细节，以及对硅谷主流的尖锐批评。</p>
+
+<h3>为什么 65 岁还要创业</h3>
+<ul>
+<li>在 Meta 十二年，他从零建起 FAIR、倡导开放研究文化、推动 PyTorch 成为行业标准；但他看到风向在变——不只 OpenAI，Google 和 Meta 也在变封闭、发更少论文。</li>
+<li>"如果你不发表，就很容易自欺"——研究必须公开接受社区审视，否则会困在内部 hype 里。</li>
+<li>AMI（Advanced Machine Intelligence）专注世界模型与规划能力，办公室设在巴黎和纽约——刻意避开硅谷的"单一文化"（monoculture）。</li>
+<li>使命陈述："智能是最稀缺的资源——这正是我们在教育上花这么多钱的原因。增加智能总量对人类、对地球都有益。"</li>
+</ul>
+
+<h3>LLM 批判的技术版本</h3>
+<ul>
+<li>"仅靠文本训练，我们永远、永远不会达到人类级 AI。这不会发生。"</li>
+<li>数据换算：训练顶级 LLM 约用 32 万亿 token（约 10^14 字节）——折成视频只有 15,000 小时，约等于 YouTube 30 分钟的上传量，也约等于一个四岁孩子一生的视觉信息总量。</li>
+<li>文本是低冗余的孤立事实；视频等高带宽感官数据有丰富结构与冗余，才是自监督学习的沃土。LLM 处理不了高维、连续、含噪的数据——而现实世界的本质正是如此。</li>
+<li>"通往超级智能的那条路——无非是不断训练 LLM、喂更多合成数据、雇几千人做后训练、再在 RL 上搞点新花样——在我看来完全是胡扯，这条路根本行不通。"</li>
+</ul>
+
+<h3>世界模型与 JEPA 的技术细节</h3>
+<ul>
+<li>世界模型不是"星际迷航全息甲板"式的全细节模拟器：类比计算流体力学——模拟飞机绕流不必模拟每个空气分子，把空间切成小格子、每格只用速度/密度/温度几个数。"如果你问 100 年后木星在哪，你只需要六个数：三个位置、三个速度。"</li>
+<li>JEPA 的关键是"在抽象表征空间中预测"：输入 X 与目标 Y 各过编码器，训练预测器从 X 的表征预测 Y 的表征，不重建原始细节。</li>
+<li>最大陷阱是表征坍缩（系统输出恒定表征让预测变平凡）：团队沿对比学习 → Barlow Twins → VICReg → SigReg、LE-JEPA 的路线花了数年解决。</li>
+<li>V-JEPA 2（2025 年夏发布）用约一个世纪的视频数据训练，产出高质量视觉表征。</li>
+<li>他否定"通用智能"概念本身："通用智能不存在，这个概念没有意义。人类智能是高度专门化的——我们擅长在现实世界导航、理解他人，但下棋很烂。"</li>
+<li>最难的门槛不是达到人类智能，而是先达到"狗的智能"：现实世界中的理解、预测与行动能力，远比生成流畅文本复杂。</li>
+</ul>
+
+<h2 id="iv-ul">2.10.4 访谈录 · Unsupervised Learning（Jacob Effron，Redpoint）（2026-05）</h2>
+
+<p>2026 年 5 月 15 日播出的 81 分钟对谈，是 AMI Labs 正式启航后 LeCun 最畅所欲言的一次：Meta 内情、与 Hinton/Bengio 的分歧、Tapestry 计划、"OpenAI 是下一个 Sun Microsystems"，金句密度极高。</p>
+
+<h3>AMI、世界模型与具身智能</h3>
+<ul>
+<li>先声明立场："LLM 没有什么问题。我自己也在用，它们很好，做它们该做的事情——但 LLM 不是通往人类水平智能的路径，甚至不是通往动物水平智能的路径。"</li>
+<li>AMI 定位"AI for the real world"：语言是特殊的、恰好适配当前架构的东西；现实世界高维、连续、有噪声、混乱，难度不在一个量级。</li>
+<li>智能行为三要素：预测行为后果的能力；通过优化与搜索做规划的能力；以及在抽象表征层面（而非像素层面）预测后果的世界模型——推一个没盖的水瓶，我们无法预测它往哪边倒，大脑预测的是抽象层面的表征。</li>
+<li>VLA（视觉-语言-动作）路线"现在普遍被认为走不通了——不够可靠，需要的训练数据太多"；当前机器人 demo 主要靠模仿学习，每个任务都要单独采数据，成本高且脆弱。</li>
+<li>灵魂拷问："一个 17 岁的孩子学开车只要十几二十个小时；我们有几百万小时的驾驶数据，到现在还没有 L5 自动驾驶。模仿学习连自动驾驶这一个任务都搞不定。"</li>
+<li>短期最大机会在工业：喷气发动机、化工厂、发电厂、生产线、人体、人体细胞——复杂到无法写方程建模的系统，用深度学习学出 action-conditioned 的现象学模型，就能做最优控制，"这类应用的数量是惊人的"。</li>
+<li>时间表预测："到 2027 年初，范式转变会对所有人都完全显而易见"——VLA 不行、LLM 处理不了真实世界数据，认知正在发生。</li>
+</ul>
+
+<h3>Tapestry 与"OpenAI 是下一个 Sun"</h3>
+<ul>
+<li>Tapestry 是他酝酿三年的主权 AI 计划：基于开放基座模型，全球贡献者以联邦学习方式共训一个"全世界知识与文化的存储库"——数据不出本地，只交换参数向量，收敛到全局共识模型后再按语言、文化、价值观本地微调。</li>
+<li>动机：如果你不在中美，你的 AI 助手就是硅谷或北京公司做的，"你的语言没被认真对待，你的文化他们不理解，你的价值观在公开训练数据里几乎没有体现"。</li>
+<li>平台有自然走向开放的力量："还记得 1996 年互联网基础设施的大玩家吗？Sun Microsystems、HP、Dell……现在谁还用 Windows NT 跑 web server？全部被 Linux 干掉了，连 Azure 都是。今天的 OpenAI、Anthropic，就是昨天的 Sun 和 HP-UX。"</li>
+<li>闭源的天花板："它们已经用完数据了。公开可用的有价值文本数据已经全部用完"——剩下的只有买版权数据和合成数据。</li>
+<li>数学与代码是特例：这两个领域"语言本身就是推理的载体"，所以 LLM 很强；但"LLM 是好的程序员，不是软件架构师"，提出好概念、好定义这类创造性行为它们做不到——人类的角色向上一层抽象：决定造什么。</li>
+<li>什么能说服他改变看法？"zero-shot 的 agenting"：给一个从未训练过、没有脚本的新问题，系统能否靠预测后果+规划完成它。</li>
+</ul>
+
+<h3>炮轰 Hinton/Bengio、LLM 安全与 Meta 内情</h3>
+<ul>
+<li>与两位图灵奖同侪的分歧始于 2023 年："不是我改了主意，是他们改了主意。"Hinton 在 GPT-4 出来后"突然顿悟"，LeCun 直言难以理解，甚至揣测其心态是"我可以宣布胜利了，我可以退休了，然后到处做关于 AI 危险的演讲"。</li>
+<li>他复述 Hinton 的估算（皮层 160 亿神经元，若 10 个真实神经元模拟 1 个反向传播神经元，GPT-4 规模已接近），并表示"完全不认同这个说法"。</li>
+<li>批评 Anthropic："在试图用恐惧来推动 AI 监管，我完全不认同"——他们或许真心相信，但"也有一些很好的商业理由去相信"。</li>
+<li>LLM 内生不安全：无法被做到可靠，"训练误差和测试误差之间总有 gap，总会存在某个 prompt 让它做出非常愚蠢的事"；目标驱动 AI 则可以在构造上叠加护栏性质的目标函数与约束，"从构造上就不能违反"。</li>
+<li>揭穿 benchmark 通胀："我在播客上说 LLM 做不到某件事，六个月后它就能做了——因为所有人都把这个问题打进 ChatGPT，它就成了训练集的一部分。这不是变聪明了，只是被这个问题训练过了。"</li>
+<li>澄清 Meta 角色："我对 Llama 的技术贡献是零。我唯一的贡献是力主开源 Llama 2"——那是扎克伯格以下约 40 人、每周两小时、持续数月的高层争论，他和 Boz（Andrew Bosworth）明确主张"安全风险被夸大了，开源会启动整个产业"。</li>
+<li>Meta 变局的脉络：Llama 4 令人失望后扎克伯格重组团队；Scale AI/亚历山大王（Alexandr Wang）交易"肯定是"纯 LLM 聚焦的催化剂；2024 年初、尤其 2025 年后"FAIR 已不符合保持创新所需的条件，很多优秀的人都走了"。</li>
+<li>研究哲学："获得突破性研究其实很简单——雇最好的人，这些人有嗅觉，给他们成功所需的资源，然后……滚开，别挡路。"</li>
+<li>给 PhD 学生的建议："别做 LLM。没有意义，你做不了贡献"——学术界的 GPU 根本不够，研究 LLM 为什么 work 是描述性科学，应该做下一代 AI 系统。</li>
+<li>名场面收尾：被问 JEPA 何时统治世界，他答"五年吧，五年内完全统治世界"——随即说明这是引用 Linus Torvalds 当年谈 Linux 的玩笑（total world domination），但他确实认为 JEPA 类世界模型是未来智能系统的蓝图，LLM 会退居"语言接口"的位置。</li>
+</ul>
+
+<h2 id="iv-ami">2.10.5 最新动态 · AMI Labs：融资、团队与首批论文（2026）</h2>
+
+<p>LeCun 的离职与创业是 2025 末–2026 年 AI 行业最重要的"路线公投"事件之一。以下按时间线梳理公开报道（TechCrunch、机器之心、智东西等）的关键事实。</p>
+
+<h3>时间线与融资</h3>
+<ul>
+<li>2025-11：多家媒体报道 LeCun 将离开 Meta 创业；2025-12 正式结束约 12 年的 Meta 生涯。</li>
+<li>2026-01：AMI Labs 在巴黎正式启动，初始团队约 12 人，分布巴黎、纽约、蒙特利尔、新加坡四地——"有意在硅谷以外发掘人才"。</li>
+<li>2026-03-09：官宣 10.3 亿美元种子轮，投前估值 35 亿美元——欧洲创业史上最大种子轮；最初仅寻求约 5 亿欧元，因需求旺盛最终募集约 8.9 亿欧元。</li>
+<li>投资方：凯辉创新（Cathay Innovation）、Bezos Expeditions 等五家机构联合领投；战略投资者包括 NVIDIA、丰田创投、淡马锡、三星；个人投资者含 Eric Schmidt、Tim Berners-Lee、Jim Breyer 等。</li>
+</ul>
+
+<h3>团队与路线</h3>
+<ul>
+<li>LeCun 任执行董事长；CEO 为 Alexandre LeBrun（医疗 AI 独角兽 Nabla 联合创始人/CEO，曾任 FAIR 工程主管）；首席科学官谢赛宁（DiT 作者、前 Google DeepMind/FAIR，NYU 助理教授）；首席研究与创新官冯雁（Pascale Fung，港科大）；COO Laurent Solly（前 Meta 欧洲副总裁）；世界模型副总裁 Michael Rabbat（前 Meta AI 研究总监）。</li>
+<li>公司目标系统的四大特征：理解真实世界、持久记忆、能推理和规划、可控且安全；应用场景锁定工业过程控制、自动化、可穿戴设备、机器人、医疗等高可靠性要求领域。</li>
+<li>LeBrun 的冷启动预期："AMI 从基础研究开始，不是三个月出产品、十二个月做到千万美元 ARR 的典型 AI 应用公司"——首个实际应用前至少需要一年研究；首个合作伙伴为 Nabla（医疗场景世界模型）。</li>
+<li>LeBrun 预言："六个月后，每家公司都会自称世界模型公司来融资"——2026 年上半年世界模型赛道全球融资已超 30 亿美元，预言部分兑现。</li>
+<li>2026-05：AMI 发布首批两篇预印本（含 LeJEPA 世界模型理论分析与实证边界测试），首次公开界定 JEPA 路线的能力边界——"理论可行，但现实脆弱"，成为外界检验其 35 亿美元估值科学基础的第一个信号。</li>
+<li>技术底气：V-JEPA 2 在物理运动理解基准上达 77.3% 准确率、机器人操作任务 80% 成功率（公开报道口径）。</li>
+</ul>
+
+<h2 id="quotes">2.10.6 金句</h2>
+
+<blockquote>"We will never, ever reach human-level AI by training on text alone. It's just not going to happen."
+<span class="src">—— The Information Bottleneck（2025-12）。中译："仅靠文本训练，我们永远、永远不会达到人类级 AI。这不会发生。"</span></blockquote>
+
+<blockquote>"General intelligence doesn't exist. The concept is meaningless. Human intelligence is highly specialized."
+<span class="src">—— The Information Bottleneck（2025-12）。中译："通用智能不存在，这个概念没有意义。人类智能是高度专门化的。"</span></blockquote>
+
+<blockquote>"Intelligence is the scarcest resource."
+<span class="src">—— The Information Bottleneck（2025-12），解释 AMI 使命。中译："智能是最稀缺的资源。"</span></blockquote>
+
+<blockquote>"If you don't publish, it's very easy to fool yourself."
+<span class="src">—— The Information Bottleneck（2025-12），谈行业封闭化。中译："如果你不发表，就很容易自欺欺人。"</span></blockquote>
+
+<blockquote>"But as a path towards human-level intelligence, they're missing essential components."
+<span class="src">—— Lex Fridman Podcast #416（2024-03），谈自回归 LLM。中译："但作为通往人类级智能的路径，它们缺了关键组件。"</span></blockquote>
+
+<blockquote>"The best way to get breakthrough research is you hire the best people... You get the [f***] out of the way."
+<span class="src">—— Unsupervised Learning（2026-05）。中译："获得突破性研究的最好方式，就是雇最好的人……然后滚开，别挡路。"</span></blockquote>
+
+<blockquote>"Five years, complete world domination."
+<span class="src">—— Unsupervised Learning（2026-05），谈 JEPA 前景（自嘲引用 Linus Torvalds 谈 Linux 的玩笑）。中译："五年，完全统治世界。"</span></blockquote>
+
+<h2 id="view">2.10.7 技术观与行业判断</h2>
+
+<h3>LLM 批判：不是"hater"，是路线之争</h3>
+<p>LeCun 的批判始终建立在两条可检验的论证上。一是数据带宽论证：文本总量（约 10^14 字节）只相当于四岁孩子的视觉输入量，仅靠文本不可能长出物理世界常识。二是架构论证：自回归生成在离散 token 空间逐词吐字，没有预测后果、搜索规划的能力，且误差随序列长度指数发散。他反复强调 LLM"有用"（他自己也用），批评对象是"LLM + scale = AGI"这条路线——他把这称为硅谷的"羊群效应"：谁都承受不起落后，于是所有人挖同一条战壕。他给出的证伪标准也很明确：能 zero-shot 完成从未训练过的 agentic 任务的系统，才能说服他改变看法。</p>
+
+<h3>世界模型与 JEPA：他的"第二次逆共识押注"</h3>
+<p>从 2016 年"蛋糕理论"到 2022 年《A Path Towards Autonomous Machine Intelligence》，再到 AMI Labs，LeCun 的路线十年未变：自监督地从高带宽感知数据学抽象表征（JEPA，在表征空间而非像素/token 空间预测）；在表征之上训练动作条件的世界模型；用世界模型 + 代价函数做规划与最优控制（目标驱动 AI）；RL 只在最后微调。他常把自己 1987 年押注神经网络与今天押注世界模型相类比，并预言"三到五年内世界模型成为主导架构""2027 年初范式转变对所有人显而易见"。这是本系列中最旗帜鲜明的"LLM 不是通往 AGI"立场，与 Jeff Dean（2.9）的"通用模型 + 系统优化"务实路线、以及 Sutskever/Shazeer 的 scale 信仰形成鲜明对照。</p>
+
+<h3>安全观：反末日论，但主张"构造性安全"</h3>
+<p>LeCun 是 AI 末日叙事最出名的反对者之一：他批评 Anthropic"用恐惧推动监管"，认为 Hinton、Bengio 的担忧更多是"坏人滥用"而非机器自主失控。但他并非安全虚无主义者——他的论点是 LLM 架构内生地不可控（总存在诱发愚蠢行为的 prompt），而目标驱动 AI 可以在系统构造中硬编码护栏性约束，"从构造上就不能违反"。安全是一个架构问题，不是一个监管话术问题。</p>
+
+<h3>开源与 AI 主权：从 Llama 到 Tapestry</h3>
+<p>他是 Llama 开源最重要的内部推手（自称"对 Llama 技术贡献为零，唯一贡献是力主开源 Llama 2"），逻辑是历史类比：互联网基础设施最终全部跑在开源的 Linux 上，AI 正在成为基础设施，因此"OpenAI 们就是下一个 Sun Microsystems"。Tapestry 计划把这一逻辑推向地缘层面：以联邦学习共训全球开放基座模型，让各国在保住数据主权的前提下获得可本地化的 AI 能力——这是他对"AI 被少数公司、少数国家中介"这一前景给出的制度性回答。</p>
+
+<h3>研究组织哲学：开放、长期、别挡路</h3>
+<p>从贝尔实验室到 FAIR 再到 AMI，LeCun 反复申述同一套方法论：雇最好的人、给足资源、"然后滚开别挡路"；研究必须公开发表，否则"很容易自欺"；突破性创新需要蓝天研究—应用研究—工程化的完整链条，而大公司的短期压力会腐蚀这条链（他对 Meta GenAI 组织的复盘即为例证）。他选择巴黎而非硅谷设立 AMI 总部，既是对"羊群效应"的物理隔离，也是这套哲学的空间表达。</p>
+
+<h2 id="links">2.10.8 延伸阅读</h2>
+
+<ul>
+<li><a href="https://lexfridman.com/yann-lecun-3-transcript">Lex Fridman Podcast #416 完整 transcript</a>（2024-03）</li>
+<li>Unsupervised Learning with Jacob Effron：<a href="https://www.youtube.com/watch?v=ngBraLDqzdI">"Yann LeCun on What Comes After LLMs"</a>（2026-05-15）</li>
+<li>The Information Bottleneck Podcast："Yann LeCun – Why LLMs Will Never Get Us to AGI"（2025-12）</li>
+<li>MIT 生成式 AI 影响力联盟研讨会开幕演讲（2025，中文转述见 MIT 科技评论中文版）</li>
+<li>LeCun：<a href="https://openreview.net/forum?id=BZ5a1r-kVsf">"A Path Towards Autonomous Machine Intelligence"</a>（OpenReview, 2022）——JEPA 与目标驱动 AI 蓝图长文</li>
+<li>TechCrunch：<a href="https://techcrunch.com/2026/03/09/yann-lecuns-ami-labs-raises-1-03-billion-to-build-world-models/">"Yann LeCun's AMI Labs raises $1.03 billion to build world models"</a>（2026-03-09）</li>
+<li>Meta AI：V-JEPA / V-JEPA 2 与 DINOv3 官方博客及论文</li>
+<li>Kara Swisher × Yann LeCun @ Johns Hopkins Bloomberg Center（2025-01）；Nikhil Kamath《WTF》（2024-11）</li>
+<li><a href="http://yann.lecun.com/">Yann LeCun 个人主页</a>（含全部演讲与访谈索引）</li>
+</ul>
+
+</div>
+</body>
+</html>

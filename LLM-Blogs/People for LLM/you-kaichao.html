@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游凯超（Kaichao You） · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2 current"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.3.1</span>人物速览</a>
+<a href="#interviews"><span class="num">1.3.2</span>访谈索引</a>
+<a href="#interview-xiaojun"><span class="num">1.3.3</span>访谈录 · 张小珺商业访谈录</a>
+<a href="#inferact"><span class="num">1.3.4</span>Inferact 创业官宣报道</a>
+<a href="#quotes"><span class="num">1.3.5</span>金句</a>
+<a href="#view"><span class="num">1.3.6</span>技术观与行业判断</a>
+<a href="#links"><span class="num">1.3.7</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>游凯超（Kaichao You）</h1>
+<div class="subtitle">
+vLLM 核心维护者、Inferact 联合创始人兼首席科学家——把一篇"太简单"的论文做成大模型推理的事实标准，再把它带进公司化时代的人。</div>
+
+<h2 id="overview">1.3.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">
+Inferact 联合创始人兼首席科学家（Chief Scientist），vLLM 开源项目核心维护者</div></div>
+<div class="card"><div class="ct">机构</div><div class="cd">
+Inferact（2025 年 11 月成立，2026 年初官宣 1.5 亿美元种子轮，估值 8 亿美元）；
+vLLM 项目由 PyTorch 基金会托管</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">
+vLLM 大模型推理引擎（PagedAttention、Continuous Batching、V0→V1 重写）；
+PagedAttention 论文（SOSP 2023）</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">
+清华大学本科 + 博士；
+博士后半段转向机器学习系统，2024 年赴 UC Berkeley 交流并加入 vLLM，后在 Sky Computing Lab 做博后</div></div>
+</div>
+
+<p>游凯超是开源大模型推理框架 vLLM 的核心维护者之一。
+他本科与博士均就读于清华大学（据媒体报道为清华特等奖学金得主），2015 年前后才接触编程，博士阶段从算法研究转向机器学习系统。
+2024 年赴伯克利交流期间深度参与 vLLM，推动其从论文原型走向生产级推理生态。
+2025 年底，他与 Simon Mo、Woosuk Kwon 等 vLLM 核心维护者共同创立 Inferact，2026 年初官宣 1.5 亿美元种子轮融资——史上最大规模种子轮之一，vLLM 商标则捐赠给 PyTorch 基金会以锁定项目的永久开源属性。
+在张小珺的三小时访谈中，他系统讲述了自己从"算法研究者"到"系统工程师"再到"创业者"的三次转身，
+以及"模型与 Infra 联合设计（Co-design）"的技术世界观。</p>
+
+<h2 id="interviews">1.3.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体/平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>《148. 对游凯超 3 小时访谈：开源 Infra、和模型 Co-design、"如果 vLLM 失败，
+我们会后悔一辈子"》</td><td>
+张小珺Jùn｜商业访谈录（小宇宙 / YouTube @xiaojunpodcast）</td><td>2026-07-28</td><td>
+个人转向、vLLM 演进、开源治理、公司化抉择、模型-Infra Co-design</td><td><a href="https://www.xiaoyuzhoufm.com/episode/6a66ed17a3fec224d5a3f744">
+小宇宙单集</a></td></tr>
+<tr><td>《vLLM 团队官宣创业：融资 1.5 亿美元，清华特奖游凯超成为联创》</td><td>36氪</td><td>
+2026 年初（官宣当周）</td><td>
+Inferact 成立、融资细节、创始团队、公司使命</td><td><a href="https://36kr.com/p/3651294559003015">
+36氪报道</a></td></tr>
+<tr><td>《大模型推理加速神器 vLLM 获 1.5 亿美元融资，正式成立 Inferact 公司！》</td><td>
+51CTO 博客（转载编译）</td><td>
+2026 年初</td><td>融资估值、vLLM 生态数据、商业产品方向</td><td><a href="https://blog.51cto.com/u_16163480/14469683">
+报道</a></td></tr>
+<tr><td>《vLLM 走向公司之后：开源社区如何保住方向，Infra 如何与模型共同设计》</td><td>
+Neodrop 中文播客精读</td><td>2026-07-28</td><td>
+张小珺 Ep.148 的中文精读与要点提炼</td><td><a href="https://neodrop.ai/ko/post/-nXfrU_m-MS">
+精读</a></td></tr>
+<tr><td>
+PagedAttention 论文：
+Efficient Memory Management for Large Language Model Serving with PagedAttention</td><td>
+SOSP 2023</td><td>2023</td><td>vLLM 的算法起点：用操作系统虚拟内存思想管理 KV Cache</td><td><a href="https://arxiv.org/abs/2309.06180">
+arXiv</a></td></tr>
+</table>
+
+<h2 id="interview-xiaojun">
+1.3.3 访谈录 · 张小珺Jùn商业访谈录《对游凯超 3 小时访谈》（2026-07）</h2>
+
+<p>这是 Inferact 官宣融资约半年后，游凯超首次公开进行的三小时深度长谈，录制于 2026 年年中。
+话题从个人经历一路延伸到 vLLM 技术路线、开源社区治理、创业抉择与模型-Infra Co-design。
+以下要点依据逐字稿与多份精读笔记整理。</p>
+
+<h3>从算法研究转向系统：一场被"确定性"驱动的转身</h3>
+<ul>
+<li>游凯超 2015 年才接触编程，初高中主业是中考高考，副业学过数学物理竞赛，物理竞赛拿过省级一等奖，"对高考没什么用处"；
+没有算法竞赛经历，自评"比较典型的理科生"。</li>
+<li>2018 年他刚接触 AI 研究时，一届顶会只有几百篇论文，审稿还能围绕"怎样把工作做得更好"展开；
+后来投稿量几何级数增长，审稿人数量和质量跟不上，"发论文越来越像抽彩票——中不中跟工作质量关系不大"。</li>
+<li>
+他观察何恺明等顶尖算法研究者，认为其成功关键并非算法技巧的小改进，而是能跑大规模实验——支撑大实验的系统与数据才是决定性因素，
+而小实验室研究者"只是在玩具数据集上摆弄甲板椅"。</li>
+<li>博士阶段受算力限制，他做微调与算法改进，一年投入换 1%–2% 的提升；
+但下一年换一个更大更好的预训练模型，收益就超过这项算法本身——算法的边际收益被 Scaling 直接吞掉。</li>
+<li>
+2022 年 WAIC 大会上他与旷视首席科学家张祥雨交流，意外发现对方最头疼的不是调参，
+而是 NVIDIA CUDA 代码的硬件适配问题——这让他确信系统工程比算法研究有"大得多的确定性"。</li>
+<li>他对系统研究的确定性有一段经典表述："机器学习系统是一个确定性高得多的领域——你能清楚知道自己的贡献是什么，还可以量化。
+有人可以说我的工作不 novel，但没人能说我的工作没用。"系统优化带来的 2x 加速原理清晰、可验证、可累积，
+这种正反馈是他长期坚持的核心驱动。</li>
+</ul>
+
+<h3>vLLM 的诞生与演进：从"太简单"的论文到推理生态</h3>
+<ul>
+<li>vLLM 2023 年起于 UC Berkeley 天空计算实验室（Sky Computing Lab）；
+算法基础 PagedAttention 借鉴操作系统虚拟内存分页思想管理自回归生成的中间状态（KV Cache）。</li>
+<li>PagedAttention 论文投 SOSP 2023 时，审稿人普遍批评"太简单"，最终以擦线低分被接收——只因为做得早、
+实验充分。
+游凯超坦承："任何认真分析过大模型推理过程的研究者都可能想到这个 idea，论学术 novelty 甚至偏低。"</li>
+<li>他把 vLLM 发展分为三阶段：2023 年中论文发布与开源原型；2024 年 V0→V1 重写，从实验原型走向生产级可用；
+2025 年支持大规模集群，承接中国开源模型的爆发。</li>
+<li>V0→V1 重写被他比作"从燃煤发电转向可再生能源"——用户侧体验变化不大，但底层工作原理发生了根本转变。
+核心难点在于：模型和硬件持续演进、不断提出新需求，引擎却必须保持向后兼容与统一的前端体验。</li>
+<li>
+他强调今天的 vLLM 不能只理解为一个算法，而是大模型推理系统与生态：PagedAttention、
+Continuous Batching 及后续优化共同回答的是"模型与硬件快速变化时，怎样持续提供高效推理服务"。</li>
+<li>框架复杂度的取舍：vLLM 一度支持高达两三百种模型结构，"项目的价值正在于支撑住了这一复杂度"；
+团队正持续删减不再使用的模型结构与特性，未来重点是主流模型在主流硬件、主流 Workload 上的性能。</li>
+<li>注意力机制的状态分类学：完整注意力每个 Token 的状态较小且只增不改，正好对应 PagedAttention 的管理机制；
+线性注意力每个 Token 状态较大且会被修改，需要额外的推理引擎支持；混合交叉注意力状态极难管理，因目前不流行，尚无需大量支持。
+他的结论是"模型结构越简单对 Infra 越友好，但最终仍要评估模型的实际生成效率"。</li>
+</ul>
+
+<h3>开源治理与公司化：四位联创的抉择时刻</h3>
+<ul>
+<li>
+Ion Stoica 从 2023 年起就反复推动公司化，
+核心论断是"没有公司支撑的开源项目一定会枯萎"——正如 Linux 需要 Red Hat、Kubernetes 需要 Google、
+PyTorch 需要 Meta。</li>
+<li>三位核心联创中，游凯超决定最早：2024 年底交换结束时已下定决心，甚至接受 Sky Lab 的博后职位只为等待其他伙伴；
+与 Michael I. Jordan 的一次谈话坚定了他的信念。</li>
+<li>CEO Simon Mo 也较早决定，曾试图通过 Character.AI 的资源支持 vLLM，但发现"靠别人的公司不可靠"。</li>
+<li>
+CTO Woosuk Kwon（PagedAttention 一作）是最犹豫的人：2024 年初 xAI 邀他去领导基础设施，
+2025 年 Thinking Machines 也伸出橄榄枝，
+他还曾在 Google DeepMind 以学生的身份兼职——每条路的潜在财富都极其可观。</li>
+<li>
+2025 年 8–9 月的"最后通牒"：游凯超和 Simon 直接问 Woosuk——"如果你不跟我们一起创业，你会赚到很多钱，但十年之后 vLLM 项目失败了，你是开心还是不开心？
+"Woosuk 想了几天，做出了同样的选择。</li>
+<li>注册公司前夜，某大厂高管直接致电，给四位联创每人开出 2000 万美元年薪劝他们放弃创业，四人"一秒都没犹豫"地拒绝了。</li>
+<li>
+真正促成决定的是 2025 年社区模式撞上的三重现实瓶颈：人力（贡献者来来去去，无法支撑长期关键特性开发）、
+法务（与大厂合作新模型新硬件需签 NDA，松散社区不是法人主体）、机器资源（集群级优化需要大量 GPU，只能到处"化缘"，
+机时不稳定导致有计划的研发无法开展）。</li>
+<li>vLLM 商标与项目捐给 PyTorch 基金会，用法律结构确认项目持续开源、商标属于社区；这把三个问题拆开了：谁维护代码、
+谁拥有商标、谁可以围绕生态做生意。
+Inferact 作为技术引领者和主要维护者负责日常运营与商业化。</li>
+<li>商业模式围绕推理服务而非人力外包：Endpoint Service（直接用 Inferact 的机器和软件）、
+BYOC（客户自带机器、购买软件服务）、生态合作。
+他希望最终按量收费——价值取决于为客户产生了多少 Token、节省了多少成本，"而不是卖工程师的时间"。</li>
+<li>融资态度：团队 2023–2024 年就收到面向开源社区的资金支持，早期投资人"一直在等这个决定"；公司希望融资与成长速度匹配，
+"不是为了融资而融资"。</li>
+<li>社区与公司的边界靠取舍维护：目前想合作的商业客户多于团队能支持的数量，
+当商业需求与社区发展冲突时可以直接拒绝——"我们不接这样的商业客户"。
+访谈时公司约 30–40 人，仍在招聘。</li>
+<li>他也坦率谈及中外开源文化差异："有的东西在美国那边能算开源，但在中国可能会被骂成'假开源'。"资金、商业化、
+社区治理都是理想与现实的碰撞；
+"做 Infra 不是短跑，是长跑，需要极强的耐心和社区信任感"。</li>
+</ul>
+
+<h3>模型与 Infra 的 Co-design：Token 不是可以随意搬运的电</h3>
+<ul>
+<li>他的核心比喻：硬件像自然资源，模型像发电机，推理引擎像电力系统，最终把模型运行产生的 Token 分发给用户；
+不同硬件条件需要不同的模型与系统设计，协同程度决定效率——"有的地方水流湍急，有的地方水流平缓，你要在这两个地方设计不同的发动机"。</li>
+<li>但 Token 并不像电那样可互换：电是通用且可调制的，出口统一电压即可让家电适配；
+Token 无法调制转换——你没办法把 DeepSeek 模型的 Token 转化成 Kimi 的 Token，
+"Token 带着模型的烙印"，不是即插即用的商品（commodity）。</li>
+<li>Token 会同质化还是差异化？他的判断是目前仍处于百花齐放且相对混乱的状态，Token 质量受 Harness 设计、
+模型训练经历、推理引擎设计多方影响。</li>
+<li>"硬件彩票"重新重要：摩尔定律黄金时代结束，算力走向专用化，算法如果没有利用到对应硬件就等于没抽中彩票；
+Transformer 的成功部分正因为其核心矩阵乘法天然适配 GPU 并行。</li>
+<li>关键判断："模型结构决定推理效率的上界"——系统工程师无法把一个先天不适配硬件的结构无限优化好；
+他以 RoPE 为例说明模型结构设计如何影响 Infra 效率。</li>
+<li>MoE 架构带来三大推理挑战：①细粒度专家效果越好，但矩阵乘法维度越低，对 Infra 不友好，需要取舍；
+②路由模块决定每个 Token 选哪些专家，这种数据依赖让擅长静态数据流的 GPU 难以高效处理；
+③扩展到万亿参数且只激活一小部分时，要求专家并行与数据并行配合，对系统设计与通信要求极高。</li>
+<li>
+针对 MoE 挑战，他认为 DeepSeek 在 2025 年提出了引领时代潮流的方案：用 DeepEP 处理专家并行的通信，用 DeepGEMM 处理专家并行的计算与选择；
+并指出 DeepSeek 深厚的 Infra 底蕴可能来自幻方量化时期对性能的极限压榨。</li>
+<li>
+MoE 之后的发展方向主要在 Attention 设计：
+linear attention 和 sparse attention 可能都是有效方案，"需要持续探索，而无需非此即彼"。</li>
+<li>对未来范式，他的总纲是 break silo："做 Infra 的人不能只是写代码，还要理解模型本身的新需求"——模型结构、
+推理引擎、Harness 乃至硬件必须联合设计。</li>
+<li>当被张小珺追问"有没有动摇过、有没有想过放弃"，他留下的回答是全集标题的出处："如果 vLLM 失败，我们会后悔一辈子。
+"以及选择难题时的朴素动机："我们不做，谁来做？"</li>
+</ul>
+
+<h2 id="inferact">1.3.4 创业官宣 · Inferact 融资与 vLLM 治理报道（2026 年初）</h2>
+
+<p>北京时间 2026 年初的一个周五凌晨，vLLM 创建者团队正式宣布成立 Inferact。36氪、
+51CTO 等媒体的报道补齐了张小珺访谈之外的公司侧事实。</p>
+
+<ul>
+<li>Inferact 于 2025 年 11 月成立，官宣时披露种子轮融资 1.5 亿美元（约 10 亿元人民币），估值 8 亿美元；
+由 a16z 与 Lightspeed 联合领投，Sequoia、Altimeter、Redpoint、
+真格基金跟投——不及 SSI 的 10 亿美元，但超过 Mistral AI 的 1.15 亿美元，为史上最大规模种子轮之一。</li>
+<li>
+创始团队包括 Simon Mo（CEO，伯克利在读博士生、vLLM 创始维护者）、Woosuk Kwon（CTO，
+PagedAttention 一作）、游凯超（联合创始人兼首席科学家）、Roger Wang、Joseph Gonzalez、
+Ion Stoica 等。</li>
+<li>公司使命：把 vLLM 发展为世界领先的 AI 推理引擎，通过降低推理成本、加快推理速度来加速 AI 的发展；
+其判断是"AI 行业未来最大的挑战不是构建新模型，而是如何以低成本、高可靠性地运行现有模型"。</li>
+<li>Simon Mo 将 Inferact 与伯克利早期软件项目类比——Apache Spark 与 Ray 都从校园项目长成了大公司。</li>
+<li>
+官宣时 vLLM 生态数据：支持 500+ 模型架构、200+ 加速器，2000+ 贡献者，由 PyTorch 基金会托管，被 Meta、谷歌、Character.AI 等广泛采用；
+亚马逊已将其部署于核心购物应用的内部系统，在万亿级商业场景与高并发流量下验证了稳定性。</li>
+<li>
+a16z 合伙人 Matt Bornstein 的观点被报道引用：大模型能力趋于成熟，
+开发者重心已从"等待新架构"转向"大规模部署现有模型"，推理成为制约 AI 落地的核心瓶颈。</li>
+<li>公司战略定位在模型与硬件的交汇点：新模型/新芯片的首日支持；持续强化开源 vLLM 的性能与兼容性；同步开发独立商业产品，
+帮助企业跨硬件高效部署模型。</li>
+<li>开源与商业化双线并行：继续支持 vLLM 作为独立开源项目发展、向社区回馈改进，同时做面向企业的商业产品，聚焦硬件适配与系统级优化。</li>
+</ul>
+
+<h2 id="quotes">1.3.5 金句</h2>
+
+<blockquote>如果 vLLM 失败，我们会后悔一辈子。<span class="src">
+—— 张小珺Jùn商业访谈录 Ep.148（2026-07）</span></blockquote>
+
+<blockquote>如果你不跟我们一起创业，你会赚到很多钱，但十年之后 vLLM 项目失败了，你是开心还是不开心？<span class="src">
+—— 2025 年秋劝说 Woosuk Kwon 共同创业时所言，张小珺 Ep.148 转述</span></blockquote>
+
+<blockquote>有人可以说我的工作不 novel，但没人能说我的工作没用。<span class="src">
+—— 谈为何转向机器学习系统，张小珺 Ep.148</span></blockquote>
+
+<blockquote>我们不接这样的商业客户。<span class="src">—— 谈商业需求与社区发展冲突时的取舍，
+张小珺 Ep.148</span></blockquote>
+
+<blockquote>有的东西在美国那边能算开源，但在中国可能会被骂成"假开源"。<span class="src">
+—— 谈中外开源文化差异，张小珺 Ep.148</span></blockquote>
+
+<blockquote>做 Infra 的人不能只是写代码，还要理解模型本身的新需求。<span class="src">
+—— 谈模型与 Infra 的 Co-design，张小珺 Ep.148</span></blockquote>
+
+<blockquote>Token 带着模型的烙印——你没办法把一个模型的 Token 转化为另一个模型的 Token。<span class="src">
+—— 谈"Token 不是电"，张小珺 Ep.148（转述大意）</span></blockquote>
+
+<h2 id="view">1.3.6 技术观与行业判断</h2>
+
+<h3>判断一：推理（而非训练）是 AI 落地的核心瓶颈</h3>
+<p>大模型能力趋于成熟后，行业重心从"等待新架构"转向"大规模部署现有模型"。
+频繁调用带来的算力成本与系统负载，使"低成本、高可靠地运行现有模型"成为比"构建新模型"更大的产业挑战——这正是 Inferact 的全部赌注。
+推理规模化阶段的微小效率提升即可带来显著成本优化。</p>
+
+<h3>判断二：模型结构决定推理效率的上界</h3>
+<p>摩尔定律黄金时代结束后，硬件进入专用化时代，"硬件彩票"重新生效。系统工程师无法把先天不适配硬件的模型结构无限优化好；
+Transformer 的成功部分源于矩阵乘法对 GPU 并行的天然适配。因此模型结构、推理引擎与硬件必须 Co-design，
+而不是分层各自优化。</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">Token ≠ 电（反 commodity 判断）</div><div class="cl">
+电可调制、可互换，出口统一电压即可；Token 带着模型结构与训练方式的烙印，无法跨模型转换。用户和 Harness 只能被动适应不同模型 Token 的特性。
+推理服务商要优化的不是孤立的速度指标，而是模型、芯片、内存、通信、系统共同形成的成本与吞吐。</div></div>
+<div class="compare-col"><div class="ch">算法研究 vs 系统研究（职业方法论）</div><div class="cl">
+算法研究：1%–2% 的提升常被下一代预训练模型覆盖，审稿像抽彩票，正反馈难以累积。系统研究：贡献清晰可量化，2x 加速原理明确、可验证、可累积——"没人能说我的工作没用"。
+确定性驱动的正反馈循环，是他职业选择的底层逻辑。</div></div>
+</div>
+
+<h3>判断三：开源项目需要"基金会 + 公司"的双轨治理</h3>
+<p>没有公司支撑的开源项目一定会枯萎（Linux/Red Hat、Kubernetes/Google、PyTorch/Meta 的先例）。
+vLLM 的解法是把治理拆开：商标与开源承诺交给 PyTorch 基金会（法律结构锁定），代码维护与商业化交给 Inferact 及生态公司。商业化若能增强维护能力就会反哺社区；
+若只把社区当获客渠道，信任会迅速消耗。</p>
+
+<h3>判断四：架构演进上"多路探索，不必非此即彼"</h3>
+<p>完整注意力、线性注意力、稀疏注意力对应不同的状态管理难度；
+MoE 的细粒度专家、动态路由、专家并行各有系统代价，DeepSeek 的 DeepEP/DeepGEMM 给出了当代参考答案。
+他的立场是工程实用主义：框架曾支持两三百种模型结构以托底生态，未来则收敛到主流模型 × 主流硬件 × 主流 Workload 的极致性能。</p>
+
+<h2 id="links">1.3.7 延伸阅读</h2>
+
+<ul>
+<li><a href="https://www.xiaoyuzhoufm.com/episode/6a66ed17a3fec224d5a3f744">
+张小珺Jùn Ep.148：对游凯超 3 小时访谈（小宇宙）</a></li>
+<li><a href="https://neodrop.ai/ko/post/-nXfrU_m-MS">
+Neodrop 精读：vLLM 走向公司之后——开源社区如何保住方向，Infra 如何与模型共同设计</a></li>
+<li><a href="https://36kr.com/p/3651294559003015">36氪：vLLM 团队官宣创业，
+融资 1.5 亿美元，清华特奖游凯超成为联创</a></li>
+<li><a href="https://blog.51cto.com/u_16163480/14469683">
+51CTO：大模型推理加速神器 vLLM 获 1.5 亿美元融资，正式成立 Inferact</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">
+SOSP 2023 论文：
+Efficient Memory Management for Large Language Model Serving with PagedAttention</a></li>
+<li><a href="https://github.com/vllm-project/vllm">vLLM GitHub 仓库</a></li>
+<li><a href="https://finance.biggo.com/podcast/01ffbda77868676d">
+访谈英文要点版：
+vLLM, Open-Source Infra, Model Co-Design & Journey from Community to Startup</a></li>
+</ul>
+
+</div>
+</body>
+</html>

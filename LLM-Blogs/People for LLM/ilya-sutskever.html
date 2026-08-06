@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ilya Sutskever · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.1.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.1.2</span>访谈索引</a>
+<a href="#lex-2020"><span class="num">2.1.3</span>Lex Fridman 深谈（2020）</a>
+<a href="#gtc-2023"><span class="num">2.1.4</span>GTC 炉边对话（2023）</a>
+<a href="#dwarkesh-2023"><span class="num">2.1.5</span>Dwarkesh 首谈（2023）</a>
+<a href="#neurips-2024"><span class="num">2.1.6</span>NeurIPS 2024 演讲</a>
+<a href="#reuters-ssi"><span class="num">2.1.7</span>Reuters 专访（2024）</a>
+<a href="#toronto-2025"><span class="num">2.1.8</span>多大荣誉学位演讲（2025）</a>
+<a href="#dwarkesh-2025"><span class="num">2.1.9</span>Dwarkesh 二度深谈（2025）</a>
+<a href="#quotes"><span class="num">2.1.10</span>金句</a>
+<a href="#view"><span class="num">2.1.11</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.1.12</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Ilya Sutskever（伊尔亚·苏茨克维）</h1>
+<div class="subtitle">OpenAI 联合创始人 / 前首席科学家，Safe Superintelligence Inc.（SSI）联合创始人兼 CEO——深度学习时代最重要的「范式预言者」之一</div>
+
+<h2 id="overview">2.1.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">现任职务</div>
+<div class="cd">Safe Superintelligence Inc.（SSI）联合创始人兼 CEO。2025 年 6 月联合创始人 Daniel Gross 离职加入 Meta 后，Ilya 于 7 月正式接任 CEO，另一联创 Daniel Levy 任总裁，技术团队继续向他汇报</div>
+</div>
+<div class="card">
+<div class="ct">机构</div>
+<div class="cd">SSI（帕洛阿尔托 / 特拉维夫，2024 年 6 月创立）。2025 年 4 月以约 320 亿美元估值完成约 20 亿美元融资（Greenoaks 领投，英伟达、Alphabet 战略入场）；2026 年 7 月与英伟达达成长期战略合作（据报投资约 50 亿美元、接入 Vera Rubin 平台，算力 12 个月内扩至 10 倍）；曾拒绝 Meta 的整体收购要约</div>
+</div>
+<div class="card">
+<div class="ct">代表工作</div>
+<div class="cd">AlexNet（2012）；Sequence to Sequence Learning（2014，NeurIPS 2024 时间检验奖）；GPT 系列与 ChatGPT；OpenAI 超级对齐团队；大型推理模型（o1 方向）的关键推动者</div>
+</div>
+<div class="card">
+<div class="ct">教育背景</div>
+<div class="cd">多伦多大学数学学士（2005）、计算机科学硕士与博士，师从 Geoffrey Hinton；2025 年 6 月获母校荣誉理学博士学位（他在该校的第四个学位）</div>
+</div>
+</div>
+
+<p>Ilya Sutskever 生于俄罗斯、长于以色列，5 岁初见电脑便「彻底着迷」，后随家人移民加拿大。他在多伦多大学前后待了十年，敲开 Hinton 办公室的门请求加入实验室——Hinton 后来回忆，Ilya 对问题的即时反应「是领域专家要花很长时间才能想到的」。2012 年他与 Hinton、Alex Krizhevsky 合作的 AlexNet 一夜之间改写了 AI 的进程；2014 年的 seq2seq 论文为机器翻译和大模型时代埋下伏笔；2015 年作为联合创始人创办 OpenAI 并任首席科学家，主导了 GPT 系列的技术路线。2023 年 11 月 OpenAI 董事会风波后，他于 2024 年 5 月离开，6 月创立 SSI——一家以「安全的超级智能」为唯一产品的公司，自称「全球第一家直攻超级智能的实验室」。2025 年 Meta 试图整体收购 SSI 被他拒绝，联创 Daniel Gross 转投 Meta 后他亲自出任 CEO；2026 年 7 月，SSI 宣布与英伟达达成长期战略合作，声称研究「已走到值得扩大规模的里程碑」。他是英国皇家学会会士，两度入选 TIME 100 AI。他的公开发言极少，但每一次——NeurIPS 2024 的「预训练将终结」、2025 年的「Scaling 时代结束」——都成为全行业重新定调的时刻。</p>
+
+<h2 id="interviews">2.1.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体/平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>Deep Learning（Lex Fridman Podcast #94）</td><td>Lex Fridman Podcast</td><td>2020-05</td><td>AlexNet 回忆、深度学习为何有效、double descent、如何构建 AGI、自我意识</td><td><a href="https://lexfridman.com/ilya-sutskever/">lexfridman.com</a></td></tr>
+<tr><td>AI Today &amp; Tomorrow（与黄仁勋炉边对话）</td><td>NVIDIA GTC Spring 2023</td><td>2023-03</td><td>AlexNet 到 GPT-4 十年、next-word 预测即学习世界模型、多模态、推理边界</td><td><a href="https://www.nvidia.com/gtc/keynote/">nvidia.com</a></td></tr>
+<tr><td>Why next-token prediction could surpass human intelligence</td><td>Dwarkesh Podcast</td><td>2023-03</td><td>next-token 预测、AGI 时间线、对齐、微软合作、AGI 之后的世界</td><td><a href="https://www.dwarkesh.com/p/ilya-sutskever">dwarkesh.com</a></td></tr>
+<tr><td>Sequence to sequence learning 时间检验奖演讲</td><td>NeurIPS 2024</td><td>2024-12</td><td>预训练终结、数据即化石燃料、智能体/合成数据/推理时计算、推理的不可预测性</td><td><a href="https://www.youtube.com/watch?v=WQQdd6qGxNs">YouTube</a></td></tr>
+<tr><td>How AI will change and his new startup Safe Superintelligence</td><td>Reuters 独家专访</td><td>2024-09</td><td>SSI 创立逻辑、对 scaling 假说的再定义、开源与安全策略</td><td><a href="https://www.reuters.com/technology/artificial-intelligence/openai-co-founder-sutskevers-new-safety-focused-ai-startup-ssi-raises-1-billion-2024-09-04/">reuters.com</a></td></tr>
+<tr><td>多伦多大学荣誉理学博士学位演讲</td><td>University of Toronto</td><td>2025-06</td><td>AI 将完成人类能做的一切、大脑是生物计算机、接受现实的人生心法</td><td><a href="https://www.artsci.utoronto.ca/node/7287">utoronto.ca</a></td></tr>
+<tr><td>We're moving from the age of scaling to the age of research（二度深谈）</td><td>Dwarkesh Podcast</td><td>2025-11</td><td>Scaling 时代终结、泛化才是根本问题、RL 应试教育、情绪即价值函数、SSI 战略、care for sentient life</td><td><a href="https://www.dwarkesh.com/p/ilya-sutskever-2">dwarkesh.com</a></td></tr>
+</table>
+
+<h2 id="lex-2020">2.1.3 访谈录 · Lex Fridman Podcast #94《Deep Learning》（2020-05）</h2>
+
+<p>2020 年 5 月，GPT-3 发布前夕，Ilya 做客 Lex Fridman 的 Artificial Intelligence Podcast，进行了约一个半小时的技术长谈。这是他少有的系统回顾深度学习原理与个人研究历程的访谈——从 AlexNet 时刻讲到 double descent、从反向传播讲到 AGI 与生命的意义，可以视为理解他此后所有判断的「思想底稿」。</p>
+
+<h3>AlexNet 时刻与深度学习为何成功</h3>
+<ul>
+<li>深度学习成功之前的关键事实是它被严重低估：「机器学习领域的人根本不相信大型神经网络能被训练出来」，而当时没有过硬的基准，各方法之争只能靠嘴皮子。</li>
+<li>AlexNet 时刻的技术拼图：他此前用 Hessian-free 优化器证明了深网络可以端到端训练，Alex Krizhevsky 写出了极快的 GPU 卷积核——大网络 + 大数据（ImageNet）+ GPU，三者齐备后突破几乎必然。</li>
+<li>过去十年成功的三要素：大规模监督数据、强大算力，以及「把这些已有想法组合起来一定会产生惊人结果」的信念（conviction）。</li>
+<li>大脑始终是深度学习研究者的直觉来源：人工神经元、卷积结构都直接受大脑启发；但脉冲、时间动力学等差异「有趣却未必必要」。</li>
+</ul>
+
+<h3>深度学习的基本面</h3>
+<ul>
+<li>代价函数（cost function）是深度学习的统一性大思想，「它们很棒，一直很好地为我们服务」；GAN 提示了博弈论均衡这类替代框架的可能性。</li>
+<li>「我们一直在低估深度学习。」（We keep underestimating deep learning.）——他眼中深度学习最美的一点是「它真的有效」。</li>
+<li>谈 deep double descent：模型先变好、再变差、又变好，这一现象挑战了经典统计直觉，揭示了模型规模、数据与泛化之间复杂的关系。</li>
+<li>反向传播「极其有用」（pretty damn useful）；类脑学习规则（如 STDP）值得探索，但不是当前范式的必需品。</li>
+<li>「神经网络能够推理，但如果你在一个不需要推理的任务上训练它，它就不会去推理。」AlphaZero 证明了在合适任务与环境下推理可以涌现。</li>
+<li>神经网络可被看作「对小程序的搜索」：找到生成数据的最短程序不可计算，而大参数网络以「包含压缩信息的电路」的方式实现了有效泛化。</li>
+<li>长期记忆目前隐式存在权重里；知识存在连接中、短期处理在隐藏状态中——未来需要显式的选择性记忆与遗忘机制。</li>
+</ul>
+
+<h3>GPT-2、发布策略与 AGI 之路</h3>
+<ul>
+<li>Transformer 的成功是「多个想法的同时组合」：适配 GPU 的高效结构、浅层易优化、注意力机制；但他预言 RNN 可能以某种形式回归。</li>
+<li>GPT-2 展示了规模化 Transformer + 更多数据带来的涌现式语义理解；OpenAI 由此提出 staged release——「在发布系统之前就开始思考其影响是明智的。」</li>
+<li>如何构建 AGI：深度学习要与 self-play、模拟结合——self-play 能产生出人意料的、创造性的鲁棒行为；身体对 AGI 有帮助但非必需。</li>
+<li>「一个人用一台电脑就能做出重大突破的可能性很小」——但他同时相信小团队与个人仍有大量重要工作可做。</li>
+<li>如何向 AGI 提问 / 识别 AGI：超越基准测试的标志，是在复杂任务上做到「完美、无错」的表现，展现真正的理解而非模式匹配。</li>
+<li>结尾谈自我意识与生命意义：自我意识从复杂神经网络中涌现是「有趣而可怕」的可能；幸福很大程度上来自看待事物的方式。</li>
+</ul>
+
+<h2 id="gtc-2023">2.1.4 访谈录 · NVIDIA GTC 炉边对话《AI Today &amp; Tomorrow》（2023-03）</h2>
+
+<p>2023 年 3 月，GPT-4 发布次日，黄仁勋在 GTC 大会与 Ilya 进行约一小时炉边对话，完整回顾了从 AlexNet 到 GPT-4 的十年。其中「预测下一个词就是在学习世界模型」的论述，成为理解 GPT 路线最常被引用的第一性阐释。</p>
+
+<h3>从 AlexNet 到 GPT-4</h3>
+<ul>
+<li>回顾 ImageNet 时刻的「不连续性突破」：2012 年之前计算机视觉界没人料到卷积神经网络能以如此大的优势碾压全场；GPU 与神经网络的契合是历史性巧合——神经网络最需要的大规模并行计算恰好是 GPU 所长。</li>
+<li>从 GPT-1 到 GPT-4 的主线始终如一：更好地预测下一个词。ChatGPT 与 GPT-4 的本质区别「就是 GPT-4 能更准确地预测下一个词」——更好的预测意味着更深的理解。</li>
+<li>核心论断：「当我们训练一个大型神经网络去准确预测互联网上各种文本的下一个词时，我们所做的其实是在学习一个世界模型。」表面上是学统计相关性，但要把这些统计真正压缩好，网络学到的是「产生这些文本的过程的某种表征」。</li>
+<li>压缩即智能：「如果你把数据压缩得足够好，你就必然能提取出其中隐藏的所有秘密。」——这是他自无监督学习时代起一以贯之的直觉。</li>
+</ul>
+
+<h3>能力边界</h3>
+<ul>
+<li>多模态有用但非必需：纯文本模型也能学会颜色之间的关系（从词与词的关系中推断），但图像、视频等多模态输入能让世界知识的学习更扎实。</li>
+<li>RLHF 的角色被准确定位为「教行为而非教知识」：预训练模型已经掌握了关于底层现实的必要知识，RLHF 是把它塑造成可用的助手。</li>
+<li>对推理能力边界的坦率态度：模型推理越多，出错路径越多；提升可靠性与事实性是当时最大的未竟之业——这与他在 NeurIPS 2024 的「推理即不可预测」形成呼应。</li>
+</ul>
+
+<h2 id="dwarkesh-2023">2.1.5 访谈录 · Dwarkesh Podcast《Why next-token prediction could surpass human intelligence》（2023-03）</h2>
+
+<p>2023 年 3 月 27 日，Dwarkesh Patel 到访旧金山 OpenAI 办公室，与当时仍任首席科学家的 Ilya 深谈。这是 ChatGPT 发布后 Ilya 最早的一次系统性长谈，覆盖 AGI 时间线、生成模型之后是什么、对齐、微软与谷歌的竞争格局。</p>
+
+<h3>next-token 预测与智能</h3>
+<ul>
+<li>核心论断：预测下一个 token 做得好，意味着你理解了产生这个 token 的底层现实——「这不是统计学」。他公开质疑「next-token prediction 不能超越人类表现」的说法。</li>
+<li>如果基础神经网络足够聪明，你只需问它：「一个拥有卓越洞察力、智慧和能力的人会怎么做？」——能力的上限取决于表征的深度，而非目标的表面形式。</li>
+<li>当时判断：「这个范式会走得非常、非常远，我不会低估它。」（This paradigm is gonna go really, really far.）</li>
+<li>对推理成本的乐观类比：如果神经网络能给出可靠的法律建议，你会像付律师 400 美元时薪一样乐意付钱——只要足够有用，推理成本就不是障碍。</li>
+</ul>
+
+<h3>AGI 时间线与数据</h3>
+<ul>
+<li>被追问 AGI 何时到来时，他典型地拒绝给出精确数字：「我犹豫要不要给你一个数字」，只说「肯定是一个多年的窗口期」。他的风格是承认问题重要，但拒绝不负责任的精确化。</li>
+<li>关于数据（2023 年的判断）：「数据状况还相当不错，还有很多空间。但总有一天数据会耗尽。」——这成为他 2024 年 NeurIPS「peak data」论断的伏笔。</li>
+<li>2015 年创办 OpenAI 时的想法：把所有赌注押在深度学习上，相信它总会解决问题，但对具体会走到哪一步并无明确预期。</li>
+<li>技术必然性链条：晶体管变便宜 → 个人电脑普及 → 互联网 → 海量数据；GPU 同期进步——整个 AI 革命背后有一条深层的必然性。</li>
+<li>对当下的冷静类比：就像特斯拉的自动驾驶「看起来什么都会做、但可靠性还差得远」，大模型也处于「看似全能、仍需打磨到真正可靠」的阶段。</li>
+</ul>
+
+<h3>对齐与安全</h3>
+<ul>
+<li>「我不会低估对齐真正比我们聪明的模型的难度——那些能够歪曲自己意图的模型。」</li>
+<li>对齐的把握程度取决于模型能力：模型越强，我们需要对其行为的置信度就越高。</li>
+<li>对「间谍与泄露」问题出奇的放松：不太担心权重泄露的方式，更关心系统能力本身。</li>
+</ul>
+
+<h3>行业格局与 AGI 之后</h3>
+<ul>
+<li>「Microsoft 一直是我们非常非常好的合作伙伴」，帮助把 Azure 打造成了适合 ML 的基础设施。</li>
+<li>对 AGI 之后世界的愿景：希望人类后代自由地生活、自由地犯错并承担后果，AGI 更像一张「基本的安全网」，而非由政府宣布「社会应该这样运行」的无聊世界。</li>
+<li>「新想法被高估了」是访谈的一个章节主题——他认为执行力与对正确方向的坚持比源源不断的新点子更重要（2025 年他对此做了明显修正，见 2.1.9）。</li>
+<li>「我们都能变得更开明，因为我们将与一个帮助我们更正确地看世界的 AGI 互动——就像与历史上最好的冥想老师交谈。」</li>
+</ul>
+
+<h2 id="neurips-2024">2.1.6 访谈录 · NeurIPS 2024 时间检验奖演讲（2024-12）</h2>
+
+<p>2024 年 12 月 13 日，温哥华。Ilya 与 Oriol Vinyals、Quoc Le 凭 2014 年 seq2seq 论文获 NeurIPS 时间检验奖。离开 OpenAI 后几乎不露面的他，在约 17 分钟的演讲（加 7 分钟问答）里投下了「预训练终结」这枚炸弹，成为当年末 AI 圈被引用最多的一句话。</p>
+
+<h3>预训练时代的终结</h3>
+<ul>
+<li>核心宣告：「Pre-training as we know it will unquestionably end.」（我们所熟知的预训练无疑将会终结。）</li>
+<li>逻辑：算力在持续增长（更好的硬件、算法、更大的集群），但互联网数据不增长——「我们已经达到数据峰值，不会再有更多了」（We've achieved peak data and there'll be no more）。</li>
+<li>著名比喻：数据是 AI 的化石燃料。「我们必须用好现有的数据——互联网只有一个。」（There's only one internet.）</li>
+<li>回顾十年：2014 年的关键直觉——自回归模型、大网络、大数据——全部经受住了时间考验；错的是 LSTM 这个具体载体，连接主义才是对的核心思想。</li>
+</ul>
+
+<h3>接下来是什么</h3>
+<ul>
+<li>三个候选方向：智能体（agents）、合成数据（synthetic data）、推理时计算（inference-time compute）——当时全行业都在摸索这几个词，o1 是最生动的例子。</li>
+<li>下一代模型将「以真正的方式具备自主性」（agentic in real ways），并且会真正推理（reason）。</li>
+<li>推理越多，系统越不可预测：类比超越人类的象棋 AI 对顶尖棋手也是不可预测的。过去的深度学习复刻的是人类 0.1 秒的直觉反应，所以可预测；真正的推理系统不然。</li>
+<li>未来系统「将从有限的数据中理解事物，不会犯糊涂」（They will understand things from limited data. They will not get confused.）</li>
+</ul>
+
+<h3>生物学的启示与问答</h3>
+<ul>
+<li>展示脑重-体重关系的对数坐标图：绝大多数哺乳动物遵循同一条 scaling 曲线，但人科动物（hominids）呈现出截然不同的斜率——进化至少找到过一条不同的 scaling 路径，暗示 AI 也不必困在当前已知的范式里。</li>
+<li>观众问如何为 AI 设计激励机制、让它拥有「我们智人拥有的自由」，他坦言「对回答这类问题没有信心」，因为这需要自上而下的治理结构；对观众提出的加密货币方案一笑置之，但说「你描述的事情有机会发生」。</li>
+<li>结尾名言级的开放态度：「如果 AI 想要的只是与我们共存、并拥有自己的权利，这或许不是一个坏的结局……事情太不可预测了，我不愿评论，但我鼓励这种思辨。」</li>
+</ul>
+
+<h2 id="reuters-ssi">2.1.7 访谈录 · Reuters 独家专访《Ilya Sutskever on how AI will change and his new startup Safe Superintelligence》（2024-09）</h2>
+
+<p>2024 年 9 月初，Ilya 与 SSI 联合创始人接受 Reuters 独家专访，首次系统阐述 SSI 的定位，同期宣布完成 10 亿美元融资（估值约 50 亿美元，a16z、红杉、DST Global、SV Angel 参投）。这是理解 SSI「一个产品、一座山」哲学的最原始文本。</p>
+
+<h3>SSI 的创立逻辑</h3>
+<ul>
+<li>「我们发现了一座与之前攀登的稍有不同的山……一旦登顶，范式就会改变——我们所知的关于 AI 的一切都将再次改变。到那时，最重要的超级智能安全工作才会真正展开。」</li>
+<li>最著名的宣言：「我们的第一个产品将是安全的超级智能。」（Our first product will be the safe superintelligence.）——在此之前不做别的产品。</li>
+<li>融资与算力安排：10 亿美元将主要用于获取算力与招募顶尖人才；联创 Daniel Gross 表示公司将与云服务商和芯片公司合作解决算力问题，但不追求短期产品收入。</li>
+<li>SSI 做 scaling 的方式会与 OpenAI 不同——但未展开细节。</li>
+</ul>
+
+<h3>对 scaling 假说的再定义</h3>
+<ul>
+<li>「每个人都在说 scaling hypothesis，却没有人问：我们到底在 scale 什么？」</li>
+<li>过去十年深度学习的伟大突破是 scaling 假说的一个特定配方（formula），但配方会变——「当它改变时，系统的能力会提升，安全问题会变得最为尖锐，而那正是我们要处理的。」</li>
+</ul>
+
+<h3>安全、发布与开源策略</h3>
+<ul>
+<li>被问「会先于超级智能发布达到人类水平的 AI 吗」：关键问题是「它安全吗？它是世界的一股善的力量吗？」——到那个节点世界会发生巨变，「届时每个人对 AI 的看法都会以难以理解的方式改变，对话会激烈得多，而且可能不只取决于我们的决定。」</li>
+<li>如何界定「安全」：「答案的很大一部分需要我们做一些重要的研究……我不想说现在已有确定的答案，但这是我们会搞明白的事情之一。」</li>
+<li>开源：「目前所有 AI 公司都不开源自己的主要工作，我们也一样。但希望有机会开源相关的超级智能安全工作——也许不是全部，但肯定有一部分。」</li>
+<li>对同行的评价出人意料地高：「我对这个行业评价很高。随着进展继续，所有公司都会——也许在不同时点——意识到自己面对的挑战的性质。我们不是认为别人做不到，而是认为自己能做出贡献。」</li>
+</ul>
+
+<h2 id="toronto-2025">2.1.8 访谈录 · 多伦多大学荣誉理学博士学位演讲（2025-06）</h2>
+
+<p>2025 年 6 月 6 日，Ilya 回到母校接受荣誉理学博士学位——这是他在多大的第四个学位，也是离开 OpenAI 一年后的首次公开露面。演讲仅约 10 分钟，没有谈创业进展，只讲了一条人生心法和一个终极判断。</p>
+
+<h3>人生心法</h3>
+<ul>
+<li>「接受现实本来的样子，不为过去懊悔，专注改善现状，问：下一步最好的行动是什么？」他坦言这需要持续与情绪作斗争，也是对自己的鞭策。</li>
+<li>深情回忆在多大的十年：20 年前在同一个大厅拿到学士学位；能师从 Hinton 是「人生中最大的幸运之一」。</li>
+<li>学生时代多大的 AI 研究就是全世界最顶尖的，「这里产生了最具革命性的想法和最激动人心的工作」，他很幸运在研究生阶段就参与其中。</li>
+</ul>
+
+<h3>终极判断：AI 将完成我们能做的一切</h3>
+<ul>
+<li>「我们正生活在人类历史上最不寻常的时代」——因为 AI 的存在。</li>
+<li>「总有一天，AI 将能够完成我们能做的所有事情——不是一部分，而是全部。任何你能学会的，AI 同样能够掌握。」时间尺度上，他说也许是三年、五年，最多十年。</li>
+<li>论证极其简洁：人脑本质上是一台生物计算机——既然碳基的生物计算机可以做到，硅基的数字计算机为什么不行？</li>
+<li>「现在我们能对着电脑说话并得到回应，AI 能理解语义、能语音交互、能写代码——这本身就不可思议。现有的 AI 还有很多缺陷，但已足够让我们预见那一天。」</li>
+<li>坦言连自己都「很难在情感层面完全相信」这种剧变会发生——但要来的终究会来。</li>
+<li>更大的问题：当计算机能替代所有人类工作时，世界会变成什么样？人类集体将如何使用这些 AI？这将带来人类有史以来最大的挑战，也蕴含最大的回报。</li>
+<li>给毕业生的建议：积极观察 AI 的发展，亲手使用它，培养对其能力的直觉——「因为无论我们是否愿意，AI 都将深刻影响每个人的生活」；关注它，才能产生能量去解决即将到来的问题。</li>
+</ul>
+
+<h2 id="dwarkesh-2025">2.1.9 访谈录 · Dwarkesh Podcast《We're moving from the age of scaling to the age of research》（2025-11）</h2>
+
+<p>2025 年 11 月 25 日，Ilya 时隔两年半再次做客 Dwarkesh Podcast，这是他创立 SSI 后首次系统性阐述技术判断，约 96 分钟、两万余字，被广泛称为「2025 年 AI 圈最重要的一次对话」——Dario Amodei 在 X 上戏称当天为「Ilya 播客日」。开场他便感叹：「You know what's crazy? That all of this is real.」（这一切居然都是真的。）</p>
+
+<h3>Scaling 时代终结，研究时代回归</h3>
+<ul>
+<li>历史分期：2012–2020 是研究时代，百花齐放；2020–2025 是 Scaling 时代，「scaling 吸走了房间里所有的空气」；现在重回研究时代——「只是有了更大的计算机」。</li>
+<li>「『Scaling』只是一个词，但它是如此强大的一个词，因为它告诉人们该做什么。」预训练的伟大之处是发现了一个低风险配方——「公司喜欢这个，因为它是极低风险的资源投资方式。相比之下，投资研究难得多。」</li>
+<li>关键反问：「真的相信『再 100 倍一切就会完全不同』吗？会不同，当然。但只要 100 倍 scale，一切就会被改变吗？我不这么认为。」</li>
+<li>「我们活在一个公司比想法还多的世界里。」他不认同硅谷老话「想法便宜、执行为王」——Twitter 上有人反问得好：如果想法这么便宜，怎么没人有想法？</li>
+<li>最根本的判断：「这些模型的泛化能力就是比人差得多（dramatically worse）。这超级明显。这才是最根本的事。」现在各公司在 RL 上花的算力已超预训练，他甚至不愿把这叫做 scaling——「我会问：你在做的事是算力最有效的用法吗？」</li>
+<li>尖锐比喻：我们对预训练 scaling law 的理解，「有点像古埃及人对太阳的理解」——金字塔的轴线对准春分点，测量精度惊人，但完全不懂轨道力学。</li>
+</ul>
+
+<h3>Jaggedness 与 RL 应试教育</h3>
+<ul>
+<li>当前模型最费解的现象（jaggedness）：在很难的评测上表现出色，经济影响却远远落后。典型案例：vibe coding 死循环——修 bug A 引入 bug B，修 B 又把 A 带回来，反复交替。</li>
+<li>两个解释：其一，RL 让模型过于 single-minded、视野狭窄；其二（更实质），做预训练时不用选数据（「答案是一切」），做 RL 却必须选环境，而人们有意无意地从评测集中获取灵感——叠加泛化不足，造成评测与现实的脱节。Dwarkesh 精辟总结：真正的 reward hacking 是过于关注 evals 的人类研究者自己。</li>
+<li>「两个学生」比喻：学生甲苦练 10000 小时竞赛编程、刷完所有题目成为顶尖选手；学生乙只练 100 小时也做得很好。谁的职业生涯更成功？是学生乙。模型更像学生甲、且更极端——「把有史以来所有竞赛题都拿来，再做数据增强……以这种程度的准备，它不一定能泛化到其他事情上。」</li>
+</ul>
+
+<h3>为什么人类泛化得更好：情绪即价值函数</h3>
+<ul>
+<li>视觉、运动等领域的人类高效可用进化先验解释；但语言、数学、编程是晚近领域，进化解释不通——「这更能说明人们就是有更好的机器学习机制，句号。」</li>
+<li>引用 Yann LeCun 的例子：青少年约 10 小时学会开车，因为他们有极其鲁棒的内在价值函数，知道自己开得有多糟，无需外部老师就能自我纠正。</li>
+<li>脑损伤案例：失去情绪处理能力的人表达清晰、能解谜题，却完全无法做决定——选穿哪双袜子要花几小时。情绪就是价值函数的外化。</li>
+<li>技术含义：当前朴素 RL 要等整条轨迹结束才评分；价值函数让你「短路」这个等待——下棋丢子立刻知道搞砸了。他断言：「我预期价值函数会有用，并且完全预期它们会被使用。」</li>
+<li>复杂度-鲁棒性权衡：复杂的东西在特定场景有用，简单的东西在极广的场景有用——情绪从哺乳动物祖先演化而来、不复杂，所以在今天这个截然不同的世界里仍然好用。</li>
+</ul>
+
+<h3>SSI 战略与算力账本</h3>
+<ul>
+<li>「直攻超级智能（straight-shotting）？——Maybe。」支持理由：隔绝市场 rat race 的艰难取舍；反对理由：务实（时间线可能很长）以及「让世界看到强大的 AI 本身有重大价值」——「你写一篇说 AI 会如何的文章，读者说『有趣』。但你看到 AI 在做这些事，完全不可比。要传达的是 AI，而不是想法（Communicate the AI, not the idea）。」</li>
+<li>算力账本：历史证据是 AlexNet 用 2 块 GPU、Transformer 用 8–64 块 2017 年的 GPU（约合今天 2 块）。SSI 融资 30 亿美元看似少于对手，但大公司巨额算力主要用于推理和产品，扣除后真正留给研究的差距小得多——「我们有足够的算力向自己、也向任何人证明我们的方向是对的。」</li>
+<li>对「AGI」和「pre-training」两个词的概念批判：它们塑造了所有人的思维，且都 overshoot 了——「人类不是 AGI。人类有技能基础，但缺乏海量知识——我们依赖的是持续学习（continual learning）。」</li>
+<li>SSI 的愿景比喻：造出一个「超级智能的 15 岁少年」——懂得不多，但是个极好的学生，渴望出发；部署本身包含一个学习试错期。超级智能不是「会做每份工作的成品心智」，而是「能学会做每份工作的心智」。</li>
+</ul>
+
+<h3>对齐：care for sentient life</h3>
+<ul>
+<li>核心对齐目标：「一个稳健地对齐到关心有感知生命（care about sentient life）的 AI。」理由：AI 自己也将是有感知的；且关心有感知生命可能比只关心人类更容易实现——类比镜像神经元，「我们用模拟自己的同一回路去模拟他人，因为这是最高效的做法。」</li>
+<li>另一主张：最强大的超级智能的力量应当被某种上限约束——「这将实质性地帮助解决很多担忧」，尽管他不确定如何做到。</li>
+<li>三个预测：AI 越强大，激烈竞争的公司会开始在安全上合作（OpenAI 与 Anthropic 已迈出第一步）；当 AI 真正「让人感觉强大」时，所有公司在安全上会「变得偏执得多」；最可能的情形是多个强大 AI 大约同时出现，若算力集群大到「大陆规模」，最好有约束或协议。</li>
+<li>对齐之难本质上也是泛化问题：「学习人类价值观是脆弱的、优化它们是脆弱的——这些不都是不可靠泛化的实例吗？」</li>
+</ul>
+
+<h3>时间线、长期均衡与研究品味</h3>
+<ul>
+<li>时间线：对「能像人一样学习并因此变得超人」的系统，他的预测是「大概 5 到 20 年」。对行业路径的判断：「我认为人们现在做的事会走一段距离然后枯竭（peter out）。它会继续改进，但不会是『it』。」</li>
+<li>对递归自我改进的降温：「肯定会有收益递减——你想要的是想法不同的人，而不是相同的。如果有我的字面复制品，我不确定能带来多少增量价值。」金句：「理论上，理论与实践没有区别；实践中，有区别。」</li>
+<li>长期均衡：引用佛教「变化是唯一不变的」；如果每人拥有一个替自己办事的 AI，人不再是参与者，这是危险处境。他的解法（自称不喜欢但认为是答案）：人们通过某种「Neuralink++」变成半 AI——「AI 理解了什么，我们也理解了，因为理解被整体传输。」</li>
+<li>self-play 的价值是「只用算力、不用数据」就能造模型；过去它只能培养谈判、冲突、谋略等狭窄技能，但 debate、prover-verifier、LLM-as-a-Judge 都是它的变相落地。</li>
+<li>研究品味：「引导我个人的，是一种关于 AI 应该是什么样子的美学——通过思考人是什么样的，但要正确地思考。」不断自问「某件事是根本的还是非根本的」；寻找美、简洁、优雅、来自大脑的正确灵感同时出现的东西。自上而下信念的作用是实验打脸时的支撑——「有时你做的是对的，只是有个 bug。靠自上而下的信念：事情必须是这样，所以继续坚持。」</li>
+<li>背景花絮：访谈时 SSI 正以 320 亿美元估值融资；Meta 提出整体收购被 Ilya 拒绝，联合创始人 Daniel Gross 于 2025 年 6 月底离职加入 Meta——他是唯一加入 Meta 的 SSI 成员，Ilya 随后亲自出任 CEO。</li>
+</ul>
+
+<h2 id="quotes">2.1.10 金句</h2>
+
+<blockquote>「我们一直在低估深度学习。」<br>“We keep underestimating deep learning.”<span class="src">—— Lex Fridman Podcast #94，2020-05</span></blockquote>
+
+<blockquote>「神经网络能够推理，但如果你在一个不需要推理的任务上训练它，它就不会去推理。」<br>“Neural networks are capable of reasoning, but if you train a neural network on a task which doesn't require reasoning, it's not going to reason.”<span class="src">—— Lex Fridman Podcast #94，2020-05</span></blockquote>
+
+<blockquote>「当我们训练一个大型神经网络去准确预测互联网上各种文本的下一个词时，我们所做的其实是在学习一个世界模型。」<br>“When we train a large neural network to accurately predict the next word in lots of different texts from the internet, what we are doing is that we are learning a world model.”<span class="src">—— NVIDIA GTC 炉边对话，2023-03</span></blockquote>
+
+<blockquote>「我质疑『预测下一个词无法超越人类表现』这种说法。」<br>“I challenge the claim that next-token prediction cannot surpass human performance.”<span class="src">—— Dwarkesh Podcast，2023-03</span></blockquote>
+
+<blockquote>「把下一个 token 预测好，意味着你理解了产生这个 token 的底层现实。这不是统计学。」<br>“Predicting the next token well means that you understand the underlying reality that led to the creation of that token. It's not statistics.”<span class="src">—— Dwarkesh Podcast，2023-03</span></blockquote>
+
+<blockquote>「我们所熟知的预训练无疑将会终结。」<br>“Pre-training as we know it will unquestionably end.”<span class="src">—— NeurIPS 2024 演讲，2024-12</span></blockquote>
+
+<blockquote>「我们已经达到数据的峰值，未来不会再有更多数据。我们必须用好现有的数据——互联网只有一个。」<br>“We've achieved peak data and there'll be no more. We have to deal with the data that we have. There's only one internet.”<span class="src">—— NeurIPS 2024 演讲，2024-12</span></blockquote>
+
+<blockquote>「我们的第一个产品将是安全的超级智能。」<br>“Our first product will be the safe superintelligence.”<span class="src">—— Reuters 专访，2024-09</span></blockquote>
+
+<blockquote>「总有一天，AI 将能够完成我们能做的所有事情——不是一部分，而是全部。」<br>“One day, AI will be able to do all the things that we do. Not some of them, but all of them.”<span class="src">—— 多伦多大学荣誉学位演讲，2025-06</span></blockquote>
+
+<blockquote>「这些模型的泛化能力就是比人差得多。这太明显了，这是一件非常根本的事。」<br>“These models somehow just generalize dramatically worse than people. It's super obvious. It seems like a very fundamental thing.”<span class="src">—— Dwarkesh Podcast，2025-11</span></blockquote>
+
+<blockquote>「我们活在一个公司比想法还多的世界里。」<br>“We live in a world where there are more companies than ideas.”<span class="src">—— Dwarkesh Podcast，2025-11</span></blockquote>
+
+<blockquote>「要传达的是 AI，而不是想法。」<br>“Communicate the AI, not the idea.”<span class="src">—— Dwarkesh Podcast，2025-11</span></blockquote>
+
+<blockquote>「理论上，理论与实践没有区别；实践中，有区别。」<br>“In theory, there is no difference between theory and practice. In practice, there is.”<span class="src">—— Dwarkesh Podcast，2025-11</span></blockquote>
+
+<h2 id="view">2.1.11 技术观与行业判断</h2>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">2023 年的 Ilya：范式的信徒</div>
+<div class="cl">「这个范式会走得非常、非常远」；数据状况还相当好；新想法被高估；next-token 预测足以触及超人类智能；AGI 是「多年的窗口期」。</div>
+</div>
+<div class="compare-col">
+<div class="ch">2025 年的 Ilya：范式的掘墓人</div>
+<div class="cl">Scaling 时代（2020–2025）终结，重回研究时代；泛化能力远逊人类才是根本问题；RL 沦为「应试教育」；预训练与 AGI 两个概念都 overshoot 了；真正的目标是「会学习的 15 岁超级智能少年」。</div>
+</div>
+</div>
+
+<h3>一以贯之的底层逻辑</h3>
+<ul>
+<li><strong>生物学是第一参照系。</strong>从 AlexNet 时代的人脑启发，到 NeurIPS 2024 的人科动物 scaling 曲线，再到 2025 年用情绪/价值函数解释人类泛化、用「大脑是生物计算机」论证 AI 必然全能——他对 AI 的一切判断都以「正确地思考人」为锚点。</li>
+<li><strong>压缩与预测即理解。</strong>从 GTC 2023 的「预测下一个词就是学习世界模型」，到 Dwarkesh 2023 的「这不是统计学」——他始终坚持：足够好的预测要求对产生数据的现实过程建模，这条信念线贯穿 GPT 路线的始终。</li>
+<li><strong>范式会换，而且换范式的人可以是同一个人。</strong>他参与定义了 scaling 时代（AlexNet 2 块 GPU、GPT 系列），又亲手宣布它终结。关键不是「规模对不对」，而是「我们在 scale 什么」。</li>
+<li><strong>泛化是唯一的圣杯。</strong>2025 年他把评测失真、对齐脆弱、持续学习缺失全部归约为同一个问题：不可靠的泛化。谁先破解人类式可靠泛化，谁就拿到下一个时代。</li>
+<li><strong>安全是产品，不是附属品。</strong>SSI 把「安全的超级智能」作为第一个也是唯一的产品；对齐目标从「听从人类」升级为「关心有感知生命」；主张对最强系统的力量设上限。</li>
+<li><strong>研究品味 = 美 × 简洁 × 生物学灵感 × 自上而下的信念。</strong>他认为证明自己的方向不需要绝对最大规模的算力——理论对了，所需算力是可控的（AlexNet 2 块 GPU 是他最爱的论据）。</li>
+<li><strong>拒绝精确化的时间线。</strong>2023 年「犹豫给你数字」，2025 年给出「5–20 年」的宽区间——只在有实质判断时才开口，这是他公信力的来源。</li>
+</ul>
+
+<h3>2026 年的注脚：研究时代的算力豪赌</h3>
+<ul>
+<li>2026 年 7 月 27 日，SSI 宣布与英伟达达成长期战略合作伙伴关系：英伟达进行大额投资（据 Bloomberg/一财等报道约 50 亿美元），开放下一代 Vera Rubin 计算平台，SSI 算力将在 12 个月内提升至现有水平的 10 倍。据 PitchBook 统计，SSI 累计融资已达约 70 亿美元。</li>
+<li>英伟达方面透露，在获准接触 SSI 高度保密的核心研究成果后才敲定合作，并称 SSI 已取得「重要的研究里程碑」。Ilya 的表态：「我们已经取得了值得扩大规模的研究成果……对 Vera Rubin 平台的重注将把我们带到下一个阶段。」</li>
+<li>这不构成对「Scaling 时代终结」的否定，而是其精确化：先靠研究找到新配方，再为新配方配足算力——「研究时代，只是有了更大的计算机」。</li>
+</ul>
+
+<h2 id="links">2.1.12 延伸阅读</h2>
+
+<ul>
+<li><a href="https://www.dwarkesh.com/p/ilya-sutskever">Dwarkesh Podcast：Ilya Sutskever（2023-03）全文 transcript</a></li>
+<li><a href="https://www.dwarkesh.com/p/ilya-sutskever-2">Dwarkesh Podcast：Ilya Sutskever 二度深谈（2025-11）全文 transcript</a></li>
+<li><a href="https://www.youtube.com/watch?v=WQQdd6qGxNs">NeurIPS 2024 时间检验奖演讲视频</a></li>
+<li><a href="https://lexfridman.com/ilya-sutskever/">Lex Fridman Podcast #94：Ilya Sutskever — Deep Learning（2020-05）</a></li>
+<li><a href="https://www.artsci.utoronto.ca/node/7287">多伦多大学：Ilya Sutskever 获荣誉理学博士学位官方报道（2025-06）</a></li>
+<li><a href="https://www.theverge.com/2024/12/13/24320811/openai-ilya-sutskever-agi-data-training">The Verge：Ilya Sutskever says the way AI is built is about to change（2024-12）</a></li>
+<li><a href="https://nvidianews.nvidia.com/news/ilya-sutskevers-safe-superintelligence-inc-and-nvidia-announce-long-term-strategic-partnership">NVIDIA 官方新闻稿：SSI 与 NVIDIA 宣布长期战略合作（2026-07）</a></li>
+<li><a href="https://ssi.inc">Safe Superintelligence Inc. 官网</a></li>
+<li><a href="https://www.cs.toronto.edu/~ilya/">Ilya Sutskever 个人主页（多伦多大学）</a></li>
+</ul>
+
+</div>
+</body>
+</html>

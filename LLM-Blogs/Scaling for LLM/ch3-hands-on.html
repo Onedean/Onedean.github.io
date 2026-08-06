@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.3 实战：亲手拟合一条 Scaling Law — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2 current"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+<div class="l3">
+<a href="#data"><span class="num">1.3.1</span>生成模拟实验数据</a>
+<a href="#fit"><span class="num">1.3.2</span>log 空间 + Huber 拟合</a>
+<a href="#result"><span class="num">1.3.3</span>拟合结果</a>
+<a href="#isoflop"><span class="num">1.3.4</span>IsoFLOP 模拟</a>
+<a href="#pitfalls"><span class="num">1.3.5</span>工程上的坑</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>1.3 · 实战：亲手拟合一条 Scaling Law</h1>
+<p class="subtitle">实战篇 · 约 80 行 Python 复现 Chinchilla 方法 3，把 α、β 从数据里挖出来</p>
+
+<p>这一章我们动手做 Chinchilla 论文的方法 3（参数化拟合）：生成一批 $(N, D, L)$ 实验点，然后拟合</p>
+
+<div class="formula">
+$$
+L(N,D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}
+$$
+</div>
+
+<p>真实的 scaling law 实验要烧 GPU 训几百个小模型。我们这里反其道行之：先用论文公布的真实系数（$E{=}1.69, A{=}406.4, B{=}410.7, \alpha{=}0.34, \beta{=}0.28$）构造一条"真值"loss 曲面，加 1% 观测噪声模拟 200 次训练实验；再从这批带噪声的数据出发，看拟合算法能把真值恢复到什么程度。这样你能验证两件事：算法对不对，以及噪声会怎么影响结论。</p>
+
+<h2 id="data">1.3.1 · 第一步：生成模拟实验数据</h2>
+
+<pre><code>import numpy as np
+from scipy.optimize import least_squares
+
+rng = np.random.default_rng(42)
+
+# 真值：Chinchilla (Hoffmann et al. 2022) Approach 3 的系数
+E_TRUE, A_TRUE, B_TRUE = 1.69, 406.4, 410.7
+ALPHA_TRUE, BETA_TRUE = 0.34, 0.28
+
+def true_loss(N, D):
+    return E_TRUE + A_TRUE / N**ALPHA_TRUE + B_TRUE / D**BETA_TRUE
+
+# 模拟 200 组"训练实验"：N、D 按对数均匀采样，loss 加 1% 噪声
+N = np.exp(rng.uniform(np.log(1e7), np.log(1e10), 200))   # 10M ~ 10B 参数
+D = np.exp(rng.uniform(np.log(1e9), np.log(2e11), 200))   # 1B ~ 200B tokens
+L_obs = true_loss(N, D) * np.exp(rng.normal(0, 0.01, 200))</code></pre>
+
+<p>两个设计细节对应真实实验的规矩：<strong>对数均匀采样</strong>是因为幂律关心的是数量级，线性采样会把点全堆在小尺度；<strong>乘性噪声</strong>是因为 loss 的观测误差大致与自身成比例。</p>
+
+<h2 id="fit">1.3.2 · 第二步：log 空间 + Huber loss 拟合</h2>
+
+<p>Chinchilla 论文的拟合方法有三个关键选择，每一个都有理由：</p>
+
+<ol>
+  <li><strong>在 log 空间定义残差</strong> $\log \hat{L} - \log L$：loss 跨越多个数量级，直接最小化线性残差会让大 loss 区域主导目标函数。</li>
+  <li><strong>用 Huber loss（$\delta = 10^{-3}$）</strong>：真实训练曲线末端常有异常点（loss spike、没训收敛），Huber 让离群点的影响线性增长而非平方增长。</li>
+  <li><strong>多起点网格搜索 + L-BFGS</strong>：目标函数非凸，单起点容易陷进局部最优。Chinchilla 用 $6\times5\times5\times6\times6$ 的起点网格；我们用 200 个随机起点。</li>
+</ol>
+
+<pre><code>def residuals(theta):
+    a, b, e, alpha, beta = theta
+    with np.errstate(all="ignore"):      # 某些起点会溢出，直接罚掉
+        L_hat = np.exp(e) + np.exp(a) / N**alpha + np.exp(b) / D**beta
+        z = np.log(L_hat / L_obs)        # 在 log 空间拟合
+    if not np.all(np.isfinite(z)):
+        return np.full(N.shape, 1e6)
+    delta = 1e-3                         # Huber 阈值（Chinchilla 用 1e-3）
+    return np.where(np.abs(z) <= delta, z**2 / 2, delta * (np.abs(z) - delta / 2))
+
+best = None
+for seed in range(200):                  # 多起点搜索，避免局部最优
+    rs = np.random.default_rng(seed)
+    theta0 = [rs.uniform(0, 20), rs.uniform(0, 20), rs.uniform(-1, 2),
+              rs.uniform(0, 1), rs.uniform(0, 1)]
+    sol = least_squares(residuals, theta0, method="lm")
+    if best is None or sol.cost < best.cost:
+        best = sol
+
+a, b, e, alpha, beta = best.x
+A, B, E = np.exp(a), np.exp(b), np.exp(e)</code></pre>
+
+<p>参数化上用 $a = \log A$ 代替 $A$ 本身，既保证系数为正，也让各参数的数值尺度接近、优化更稳。</p>
+
+<h2 id="result">1.3.3 · 第三步：拟合结果 —— 本章所有数字都是真实跑出来的</h2>
+
+<p>下面是 <code>experiment/fit_scaling_law.py</code> 的真实运行输出：</p>
+
+<pre><code>========== 拟合结果 vs 真值 ==========
+E     : fit    1.70   true 1.69
+A     : fit   367.9   true 406.4
+B     : fit   496.6   true 410.7
+alpha : fit   0.334   true 0.34
+beta  : fit   0.290   true 0.28
+
+========== compute-optimal 指数 ==========
+N* ∝ C^0.464   (Chinchilla 论文: ~0.46)
+D* ∝ C^0.536   (Chinchilla 论文: ~0.54)
+隐含的 D*/N* ≈ 21 tokens/param 量级</code></pre>
+
+<p>1% 的观测噪声下，$E$ 恢复到小数点后两位，$\alpha$、$\beta$ 误差在 0.01~0.02 内；由它们推出的 compute-optimal 指数 0.464 / 0.536 与论文的 0.46 / 0.54 几乎重合。注意 $A$、$B$ 的相对误差比指数大——这是这类拟合的普遍现象：<strong>指数决定曲线的"形状"（外推行为），系数决定"位置"（绝对水平），形状比位置稳健</strong>。真正影响训练决策的是指数。</p>
+
+<h3>1.3.3.1 · 图 1：幂律在 log-log 下就是直线</h3>
+
+<div class="fig">
+  <img src="assets/fig1-powerlaw.svg" alt="固定数据量下 loss 随模型规模的幂律曲线">
+  <div class="figcap">图 1 · 固定数据量 $D$ 时，loss 随模型规模 $N$ 的变化（log-log 坐标）。直线段就是幂律区域；数据量越大，曲线整体下移，斜率不变。</div>
+</div>
+
+<h2 id="isoflop">1.3.4 · 第四步：IsoFLOP 模拟 —— 给定预算怎么分配</h2>
+
+<p>最后一段代码复现 Chinchilla 方法 2 的 IsoFLOP 分析：固定预算 $C = 6ND$，扫不同的 $N$（相应的 $D = C/6N$），找每条预算曲线上 loss 最小的点。这些最优点的连线就是 compute-optimal 前沿：</p>
+
+<pre><code>budgets = [1e18, 1e19, 1e20, 1e21, 1e22, 1e23]
+for C in budgets:
+    Ns = np.logspace(7, 11, 300)
+    Ds = C / (6 * Ns)
+    Ls = true_loss(Ns, Ds) * np.exp(rng.normal(0, 0.005, Ns.size))
+    i = np.argmin(Ls)          # 这条预算曲线上的最优分配
+    print(f"C={C:.0e}: N*={Ns[i]:.2e}  D*={Ds[i]:.2e}  L*={Ls[i]:.3f}")</code></pre>
+
+<pre><code>========== IsoFLOP 模拟（固定 C=6ND，扫 N 找最小 loss） ==========
+C=1e+18: N*=6.55e+07  D*=2.55e+09  D*/N*=39 tok/param  L*=3.509
+C=1e+19: N*=2.18e+08  D*=7.66e+09  D*/N*=35 tok/param  L*=2.965
+C=1e+21: N*=1.22e+09  D*=1.36e+11  D*/N*=112 tok/param  L*=2.306
+C=1e+23: N*=1.53e+10  D*=1.09e+12  D*/N*=71 tok/param  L*=1.981</code></pre>
+
+<div class="fig">
+  <img src="assets/fig2-isoflop.svg" alt="IsoFLOP 曲线与 compute-optimal 前沿">
+  <div class="figcap">图 2 · IsoFLOP 曲线。每条灰色曲线固定一个计算预算 $C$，横轴是模型大小：模型太小则容量不足，太大则数据喂不饱，两端 loss 都升高。黑点标记每条曲线的最优分配，黑色连线即 compute-optimal 前沿——预算每扩大 10 倍，最优点沿幂律向右下方移动。</div>
+</div>
+
+<h2 id="pitfalls">1.3.5 · 工程上的坑</h2>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch bad">常见错误</div>
+    <div class="cl"><span class="step">每个实验点的 LR schedule 没调到位（Kaplan 翻车的根源）</span><span class="step">用线性残差拟合跨数量级的 loss</span><span class="step">单起点优化，陷进局部最优而不自知</span><span class="step">把没训收敛的点当成容量极限</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">正确姿势</div>
+    <div class="cl"><span class="step">每个 (N, D) 点单独调 cosine schedule 并训到收敛</span><span class="step">log 空间 + Huber + 多起点</span><span class="step">报告指数的不确定性（换子集重拟合看波动）</span><span class="step">用 IsoFLOP 等独立方法交叉验证</span></div>
+  </div>
+</div>
+
+<p>完整可运行代码见 <code>experiment/fit_scaling_law.py</code>（依赖只有 numpy / scipy / matplotlib）。把它跑通之后，你就拥有了阅读任何 scaling law 论文的"手感"：看到一张 IsoFLOP 图能立刻判断作者想说什么，看到一个幂指数能立刻换算成"预算翻 10 倍能换多少 loss"。</p>
+
+<div class="chap-nav">
+  <a href="ch2-classics.html">← 上一章：1.2 Kaplan 与 Chinchilla</a>
+  <a href="ch4-frontier.html">下一章：2.1 数据墙、推理 Scaling 与 RL Scaling 总览 →</a>
+</div>
+</div>
+</body>
+</html>

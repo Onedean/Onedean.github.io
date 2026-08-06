@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 2：模态对齐与连接器</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2 current"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>核心算法 2：模态对齐与连接器</h1>
+<div class="subtitle">Projector / Q-Former / Resampler / Cross-Attention——两个表征空间之间那座桥 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>上一章我们解决了一个问题：如何把图像变成一串 token 序列。但视觉编码器吐出来的这串向量，并不能直接喂给 LLM——就像一本用拉丁字母写的书和一本用西里尔字母写的书，即使讲的是同一件事，也不能直接拼在一起装订。本章的主角<b>连接器</b>（connector，也叫 projector、adapter、bridge）就是两个表征空间之间的那座桥。它是多模态 LLM 中最不起眼、却决定了工程成败的一个组件：参数量往往只占全模型的百分之几，但它的选型直接决定了训练稳定性、推理成本、以及模型能不能看清图片里的小字。</p>
+
+<h2>1. 连接器到底要解决什么问题</h2>
+
+<p>先说表面问题：<b>维度对齐</b>。视觉编码器（比如 ViT）输出的特征维度可能是 1024 或 1152，而 LLM 的隐层维度是 4096 或 3584，两者不一致，张量接不上。如果问题只有这一个，那一层线性变换就够了——但事情显然没有这么简单。2022 到 2024 年间，业界在这件事上发明了至少四五种结构迥异的方案，说明真正的问题在别处。</p>
+
+<p>本质问题有两个：</p>
+
+<p><b>第一，表征空间对齐。</b>视觉特征空间是"看图"训练出来的：ViT 的每一层在学着编码纹理、边缘、物体部件、语义概念，它的向量几何结构由视觉对比损失或分类损失塑造。LLM 的嵌入空间则是"读字"训练出来的，它的几何结构由下一个词预测塑造。同一个"猫"，在两个空间里的邻居结构完全不同。连接器要做的，是把视觉向量平移、旋转、缩放进 LLM 的词嵌入空间，让 LLM 在处理这些"外来 token"时感觉它们像自己认识的词。对齐做得不好，LLM 就只能把视觉 token 当噪声处理，或者反过来——只依赖语言先验"脑补"图片内容，产生幻觉。</p>
+
+<p><b>第二，token 数管理。</b>一张 448×448 的图，用 patch 14 的 ViT 切完是 1024 个 token；分辨率提到 896×896 就是 4096 个。Transformer 的计算量随序列长度平方增长，一张图吃掉几千个 token 的上下文窗口，既贵又挤占了文本的空间。连接器往往同时扮演"翻译官"和"压缩官"两个角色：在翻译的同时，决定给 LLM 递交一份多长的摘要。压缩多少、压掉什么，就是连接器设计的核心权衡——这一点我们会在第 6 节详细展开。</p>
+
+<div class="highlight">
+<b>一句话总结：</b>连接器 = 维度适配（浅层任务）+ 表征空间对齐（核心任务）+ token 预算控制（工程任务）。评价一个连接器，要同时看"翻得准不准"和"压得多不多"。
+</div>
+
+<p>围绕这两个本质问题，2022 年以来的方案可以归为四类范式。先给出总览表，后文逐一展开：</p>
+
+<table class="simple">
+<tr><th>范式</th><th>代表工作</th><th>核心机制</th><th>token 控制</th><th>训练策略</th></tr>
+<tr><td>线性 / MLP 投影</td><td>LLaVA、Qwen2-VL、Kimi-VL、GLM-4.5V</td><td>逐 token 映射 $d_v \to d_l$，不改 token 数；常配 2×2 空间合并</td><td>token 数随分辨率线性增长（合并后减为 1/4）</td><td>极简单，可直接端到端联合训练</td></tr>
+<tr><td>Query-based 压缩</td><td>BLIP-2 Q-Former、Flamingo Resampler、Qwen-VL、MiniCPM-V</td><td>$m$ 个可学习 query 通过交叉注意力"抽取"视觉特征，输出恰为 $m$ 个 token</td><td>固定输出 $m$ 个，与输入分辨率解耦</td><td>通常分阶段先对齐再生成</td></tr>
+<tr><td>Cross-attention 深层插入</td><td>Flamingo</td><td>在冻结 LLM 的层间插入门控交叉注意力层，文本 token 回头"看"视觉特征</td><td>视觉侧由 Resampler 先压缩成固定 latent</td><td>门控零初始化保证从纯文本行为平滑出发</td></tr>
+<tr><td>层内 expert（深融合）</td><td>CogVLM</td><td>LLM 每层增设视觉专属 QKV/FFN 分支，视觉 token 走独立参数</td><td>不压缩，token 全量进入每一层</td><td>新增分支从 LLM 参数初始化，深层融合</td></tr>
+</table>
+
+<p>这四类并不是并列竞争的四个选项，而更像一条光谱：从最浅、最省事的"翻译器"（MLP），到最重、侵入最深的"器官移植"（visual expert）。光谱的左端把 LLM 当黑盒，只在输入端做适配；右端则改写 LLM 的内部计算图。理解这条光谱，比记住每个模型的具体结构更重要。</p>
+
+<h2>2. LLaVA 的 MLP：简单到极致，反而成了标准答案</h2>
+
+<p>2023 年的 LLaVA 给出了一个近乎"侮辱智商"的方案：视觉特征 $H_v \in \mathbb{R}^{N \times d_v}$ 进来，过一层线性层 $W$，变成 $H_l = W H_v \in \mathbb{R}^{N \times d_l}$，直接拼进文本 token 序列，结束。初版论文用的就是单层 linear，随后作者在后续版本中升级成两层 MLP（Linear–GELU–Linear），性能有明显提升——这说明 connector 的容量并非完全无关紧要——但也就到此为止了。</p>
+
+<div class="formula">$$H_l = W_2\,\sigma(W_1 H_v),\qquad W_1 \in \mathbb{R}^{d_h \times d_v},\ W_2 \in \mathbb{R}^{d_l \times d_h}$$</div>
+
+<p>注意这个映射是<b>逐 token</b>进行的：每个视觉 patch 独立地被映射到 LLM 空间，token 与 token 之间没有任何交互。token 数 $N$ 原封不动——ViT 出 576 个，LLM 就收 576 个。</p>
+
+<p>为什么这么简单的结构够用？三个原因：</p>
+
+<ul>
+<li><b>LLM 本身有极强的上下文整合能力。</b>连接器不需要把视觉信息"消化"成高级语义再交差；只要把每个 patch 特征映射到大致合理的区域，LLM 的自注意力自然会在深层把它们组织成物体、场景、关系。重活由 LLM 干，桥只需要"指路"。</li>
+<li><b>视觉编码器已经很强。</b>CLIP/SigLIP 系的 ViT 特征本身就携带良好的语义结构，连接器面对的不是原始像素，而是高度提炼过的表征，映射函数不需要太复杂。</li>
+<li><b>简单结构没有自己的"脾气"。</b>MLP 不含 query、不含注意力路由，它不会对信息做主观取舍——信息全量通过，损失多少由训练说了算。这使得它训练极其稳定，也容易和后续的端到端微调无缝衔接。</li>
+</ul>
+
+<p>LLaVA 系列真正的贡献，是用实验证明了<b>指令数据的质量远比连接器的复杂度重要</b>。同一个 MLP，配上精心构造的 GPT-4 指令跟随数据，就能在多个 benchmark 上打过用复杂 Q-Former 的前辈。这个结论在当时颇具冲击力：大家原以为桥要修得精巧，LLaVA 说桥能过人就行，关键是桥上跑什么货。</p>
+
+<p>但 MLP 方案的软肋同样清晰：<b>token 数随输入分辨率线性（实际是按 patch 数平方级地）膨胀</b>。LLaVA 用 336×336 输入时是 576 token；换到 LLaVA-NeXT 的动态高分辨率切图，一张图可以切出多个 336 块，token 数轻松破两千。对闲聊 VQA 无所谓，但对长文档、多图、视频场景，这是实打实的成本。于是后来所有 MLP 派系的模型都加上了一个补救件——<b>空间合并器</b>（merger）：把相邻 2×2 个 patch 的特征在通道维拼接后过 MLP 压回 $d_l$，token 数直接减为四分之一。我们第 7 节会看到，"MLP + 2×2 merger"正是 2024 年后工业界的收敛点。</p>
+
+<h2>3. Query-based 压缩：可学习 query 是一个优雅的旋钮</h2>
+
+<p>与"逐 token 翻译"相对的思路是：不让所有 patch 都进 LLM，而是派一组"代表"去视觉特征里把信息问出来。这组代表就是<b>可学习 query 向量</b>——它们是随机初始化的参数，通过交叉注意力从视觉特征中抽取信息，自身即构成最终的输出 token。这个设计带来一个极其优雅的性质：<b>输出 token 数 = query 数 $m$，与输入有多少 patch 完全解耦</b>。输入 1024 个 patch 还是 4096 个 patch，输出永远是 $m$ 个 token。$m$ 成了一个可以按需拧动的旋钮：算力紧张就拧小，任务精细就拧大。</p>
+
+<h3>3.1 BLIP-2 Q-Former：冻结两端、只训桥</h3>
+
+<p>query-based 路线最具影响力的早期代表是 BLIP-2（2023）的 Q-Former。它把"模块化"哲学推到极致：图像编码器冻结，LLM 也冻结，<b>唯一被训练的只有中间那座桥</b>。Q-Former 内部是 32 个可学习 query，它们一方面做自注意力，另一方面每隔一层通过交叉注意力去 attend 冻结图像编码器的输出。由于两端都冻着，梯度只流过 Q-Former 自身，训练成本极低。</p>
+
+<p>BLIP-2 的两阶段训练也与此对应：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">阶段一</div><div class="flow-path"><span>冻结图像编码器</span><i>→</i><span>Q-Former 学"表征对齐"</span><i>（ITC / ITM / ITG 三目标，向 CLIP 式语义靠拢）</i></div></div>
+<div class="flow-row"><div class="flow-label">阶段二</div><div class="flow-path"><span>再接冻结 LLM</span><i>→</i><span>Q-Former 学"生成对齐"</span><i>（把视觉表征翻译成 LLM 能消费、能据此生成文本的形式）</i></div></div>
+<div class="flow-note">两阶段的本质是：先学会"看懂"，再学会"说给 LLM 听"。桥是唯一的学生，两端都是不动的老师。</div>
+</div>
+
+<p>Q-Former 的历史意义在于证明了"冻结两端、只训桥"这条路是通的——几十亿参数的视觉编码器和 LLM 都可以保持原样，只训练约 1 亿参数的桥就能获得可观的多模态能力。但它的弱点也来自同一处：两端的老师不下场，桥再怎么努力，能传递的信息带宽受限于 32 个 query，对细粒度任务力不从心。</p>
+
+<h3>3.2 Qwen-VL 的 adapter：砍掉自注意力的 Q-Former</h3>
+
+<p>Qwen-VL（2023）采用的单层 cross-attention adapter 可以看作 Q-Former 的"极简改装版"：同样是可学习 query 做交叉注意力，但<b>去掉了 query 之间的自注意力层</b>，整个模块只有一层交叉注意力。256 个可学习 query 把任意长度的视觉序列压成定长 256 个 token。这个改动很说明问题：既然 query 只是"提问的工具"，它们彼此之间聊不聊天（自注意力）并不关键，关键是问出来的答案好不好。</p>
+
+<p>Qwen-VL 的 adapter 还有一个值得注意的细节：<b>给 query 和 key 都加上了 2D 绝对位置编码</b>。纯注意力是置换不变的——它不知道某个 patch 在图像的左上角还是右下角，而位置对 OCR、grounding 这类任务恰恰是关键信息。位置编码的注入，说明 Qwen-VL 的设计者已经意识到压缩不能压掉空间结构，这是后来 Qwen 系走向高分辨率、细粒度路线的伏笔。</p>
+
+<h3>3.3 Perceiver Resampler：Flamingo 与 MiniCPM-V 的压路机</h3>
+
+<p>DeepMind 的 Flamingo（2022）使用的 Perceiver Resampler 与 Q-Former 同源：一组可学习 latent 通过多层交叉注意力反复"轮询"变长的视觉特征（对视频而言还要带时间维），最终输出固定数量的 latent token。它解决的是 Flamingo 面对的真实痛点——图文交错的网页数据里图片数量不定、视频帧数不定，模型必须有一个<b>接受任意长度输入、吐出固定长度输出</b>的部件。MiniCPM-V 后来也采用 resampler 做 token 压缩，理由相同：端侧部署的算力预算极其苛刻，固定且较小的 token 数是硬约束。</p>
+
+<h3>3.4 Honeybee C-Abstractor：压缩时保住局部结构</h3>
+
+<p>纯注意力式的压缩有一个隐性缺陷：全局 attention 倾向于提取语义摘要，却容易抹平局部细节。Honeybee（2023）提出的 C-Abstractor 用<b>卷积 + 注意力混合</b>来补救：卷积负责在降采样时保留局部邻域结构（类似 CNN 的感受野天然保局部），注意力负责全局聚合。这个思路直指 query-based 压缩的核心矛盾——压缩必然丢信息，问题只是丢什么。C-Abstractor 选择尽量保住"哪里有什么"的空间信息，而把"整体是什么"交给注意力去抽象。Honeybee 论文里那句系统性的结论，我们在第 6 节展开：token 数减少省算力，但损失的是细粒度信息，OCR 和 grounding 类任务最先受害。</p>
+
+<h2>4. Flamingo 的 Gated Cross-Attention：在冻结 LLM 体内做微创手术</h2>
+
+<p>前三类方案都在 LLM 的"体外"工作：视觉信息被处理成一串 token 后，从输入端塞给 LLM，之后 LLM 用自己原有的自注意力去消化。Flamingo 选择了另一条路——<b>把交叉注意力层插进冻结 LLM 的层间</b>，让文本 token 在每一层（或每隔几层）都有一次回头"看"视觉特征的机会。</p>
+
+<p>这个设计面临一个生死攸关的工程问题：插入的新层如果一上来就输出大数值，会把冻结 LLM 精心收敛的内部表征彻底打乱，训练瞬间崩溃。Flamingo 的解法优雅而经典——<b>tanh 门控</b>：</p>
+
+<div class="formula">$$Y \;=\; X \;+\; \tanh(\alpha)\cdot \mathrm{XAttn}(X,\, H_v)$$</div>
+
+<p>其中 $\alpha$ 是一个标量参数，<b>初始化为零</b>。于是初始时刻 $\tanh(0)=0$，新插入的层等价于恒等映射，整个模型的行为与原始纯文本 LLM 完全一致。训练过程中 $\alpha$ 逐渐离开零点，模型自主地学会"每层该看多重的视觉信息"。同样的门控也被用在新增的前馈层上。这个 trick 后来成为一切"往预训练模型里插新模块"工作的标配思路——从稳定点出发，让模型自己决定走多远。</p>
+
+<div class="highlight">
+<b>零初始化的哲学：</b>给预训练模型加新能力时，最危险的不是学不到，而是把已有的学没了。零初始化门控保证 $t=0$ 时模型行为不变，训练成为一个纯粹的"增益过程"，而不是"拆东墙补西墙"。
+</div>
+
+<p>作为交换，Flamingo 方案付出了两个代价：</p>
+
+<ul>
+<li><b>推理时的 KV 结构被改变。</b>标准 LLM 推理是自回归 + KV cache，流水线极其成熟；插入交叉注意力层后，每个生成步除了文本 KV，还要访问视觉侧的 key/value，attention 模式不再是单纯的因果掩码。在 vLLM 等现代推理框架普及之前，这种异构结构意味着推理栈要自己写、自己优化。</li>
+<li><b>原生多模态程度低。</b>冻结的 LLM 主干自始至终没有碰过视觉梯度，它对视觉的理解全部依赖那几层插入的 cross-attention 转达。视觉对 LLM 而言始终是"外部客体"，而非自身表征的一部分。这在图文交错生成、深度视觉推理等场景里会逐渐显露出上限。</li>
+</ul>
+
+<p>Flamingo 的路线在 2022 年是合理的——当时最大的顾虑是保护 LLM 能力、控制训练成本。但随着算力变便宜、高质量图文数据变多，"把 LLM 也解冻一起训"成了主流，体外投影派（MLP）以更低的工程复杂度达到了同等甚至更好的效果，gated cross-attention 遂逐渐淡出。它的思想遗产——零初始化门控——则活在了无数后来的工作里。</p>
+
+<h2>5. CogVLM 的 Visual Expert：最激进的深层融合，以及它的退场</h2>
+
+<p>如果说 Flamingo 是在 LLM 层间做微创手术，CogVLM（2023）做的就是把 LLM 拆开重组。它<b>不设独立的连接器</b>，而是在 LLM 的每一层都增设一套<b>视觉专家</b>（visual expert）：独立的 QKV 投影矩阵和独立的 FFN，与语言参数并列。每层计算时，序列里的视觉 token 走视觉专家的参数，文本 token 走语言参数，两者只在注意力层面互相看见。视觉专家的参数不是随机初始化的，而是<b>从 LLM 对应层的参数拷贝而来</b>——相当于给每个 Transformer 层复制出一份"视觉副本"，再让这份副本在训练中自由分化。</p>
+
+<div class="formula">$$\mathrm{Attention}:\; QK V = \begin{cases} W_q^v x,\ W_k^v x,\ W_v^v x & x \text{ 为视觉 token} \\ W_q^l x,\ W_k^l x,\ W_v^l x & x \text{ 为文本 token} \end{cases} \qquad \mathrm{FFN} \text{ 同理双路}$$</div>
+
+<p>为什么这算"深层融合"？在 MLP 或 Q-Former 方案里，视觉信息只在第 0 层进入一次，之后它与文本的全部交互都发生在 LLM 已有的、为语言优化的参数里——视觉永远是"客人"。CogVLM 则让视觉在<b>每一层都有自己的计算通路</b>，从浅层的纹理整合到深层的语义推理，视觉表征始终在自己专属的参数空间里演化，同时每层都能与文本充分交换信息。这是把视觉从"输入"提升为"一等公民"。论文的消融也支持这一直觉：visual expert 显著优于浅层连接。</p>
+
+<p>然而故事的后半段更有教育意义。到了 GLM-4V-9B，智谱<b>去掉了 visual expert</b>，回归普通的连接器 + 图文混训路线。为什么？因为深融合的代价在实践中越来越清晰：</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch bad">深融合（visual expert）的代价</div>
+<div class="cl">
+<span class="step">参数量显著膨胀：每层多一套 QKV+FFN，训练和推理显存都吃紧</span>
+<span class="step">破坏 LLM 原有权重布局：vLLM 等推理框架的优化（连续内存、kernel 融合）难以直接复用</span>
+<span class="step">图文数据配比变成敏感超参：视觉分支更新依赖视觉 token 的梯度，数据偏科时分支发育不均</span>
+<span class="step">扩展性差：换更大的 LLM 底座时，整套 expert 初始化与调参要重来</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch good">混训（浅连接 + 全参训练）的好处</div>
+<div class="cl">
+<span class="step">结构就是原生 LLM，推理栈零改动，工程红利全部继承</span>
+<span class="step">视觉梯度流遍所有参数，融合发生在表征层面而非结构层面</span>
+<span class="step">数据配比仍然重要，但不再与结构强耦合</span>
+<span class="step">底座升级（如换新一代 LLM）只需重新对齐连接器，成本可控</span>
+</div>
+</div>
+</div>
+
+<p>CogVLM 的退场揭示了一个行业级的判断：<b>只要数据量和算力允许，"结构上的深融合"不如"训练上的深融合"</b>。让视觉 token 进入原生 LLM 并全参数混训，LLM 会在训练中自发地为视觉分配内部资源——这种融合没有显式的结构标记，却更深、更经济。深融合结构是一个优秀的研究探索，但它输给了工程算术。</p>
+
+<h2>6. Token 数 × 信息量：连接器选型的真正决策轴</h2>
+
+<p>回顾前文四类范式，它们最深的分歧不在结构花哨程度，而在<b>给视觉分配多少 token</b>。Honeybee 的系统性研究把这条权衡轴讲透了：减少 token 数线性甚至平方级地节省算力，但丢失的主要是<b>细粒度信息</b>——而细粒度信息恰恰是 OCR、文档理解、grounding、GUI 操作这些任务的生命线。反过来，场景级 VQA、闲聊式看图说话，对 token 数并不敏感，256 个 token 的摘要足够回答"图里有几只猫"。</p>
+
+<p>于是选型变成了一道清晰的决策题：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">第一步</div><div class="flow-path"><span>看任务类型</span><i>→</i><span>细粒度敏感？</span><i>（OCR / 文档 / GUI / 定位 属于敏感；闲聊 VQA / 场景描述 属于不敏感）</i></div></div>
+<div class="flow-row"><div class="flow-label">第二步</div><div class="flow-path"><span>定 token 预算</span><i>→</i><span>敏感任务给高预算</span><i>（全量 patch 或仅 2×2 合并，576–2880+）</i><span>不敏感给低预算</span><i>（64–256 固定）</i></div></div>
+<div class="flow-row"><div class="flow-label">第三步</div><div class="flow-path"><span>选连接器</span><i>→</i><span>高预算：MLP + merger</span><span>低预算：resampler / query-based 压缩</span></div></div>
+<div class="flow-note">特例——视频：帧数 × 每帧 token 是乘法爆炸，必须在时间维度上额外池化（相邻帧合并、时序下采样），否则任何预算都不够。</div>
+</div>
+
+<p>三条经验规则，基本覆盖了当前工业实践：</p>
+
+<ul>
+<li><b>闲聊 VQA、多图对话 → resampler 压缩。</b>token 预算小且固定，上下文窗口留给多轮对话和多张图片，MiniCPM-V 的端侧路线是典型。</li>
+<li><b>OCR / 文档 / GUI → MLP + 高 token 预算。</b>这些任务里每个像素区域都可能承载答案，压缩等于自残；Qwen2-VL 的动态分辨率 + 2×2 merger 就是"尽量多给、但别无限给"的折中。</li>
+<li><b>视频 → 时间维度池化 + 每帧适度压缩。</b>视频的信息在时间轴上高度冗余（相邻帧差异极小），沿时间维池化几乎无损；每帧内部再按任务决定空间分辨率。</li>
+</ul>
+
+<h2>7. 为什么 2024–2026 工业界收敛到 MLP + Merger</h2>
+
+<p>站在 2026 年回看，格局已经很清楚：Qwen2/2.5-VL、Kimi-VL、GLM-4.5V 用的是 MLP projector 配 2×2 空间合并，DeepSeek-VL2 用 pixel shuffle（本质同样是把相邻 patch 重排进通道维）加 MLP。曾经百花齐放的 Q-Former、gated cross-attention、visual expert，在视觉理解主干上几乎全部让位。收敛的理由可以归为四条：</p>
+
+<ol>
+<li><b>简单。</b>MLP 没有 query、没有门控、没有插入位置这类超参，实现几十行代码，行为可预期。工程系统里，可预期性是最昂贵的品质。</li>
+<li><b>稳定。</b>逐 token 映射不引入信息瓶颈的"突变点"，训练曲线平滑；配合零风险的小参数量，预训练、SFT、RLHF 各阶段都不会因为连接器而出幺蛾子。</li>
+<li><b>可联合训练。</b>训练从"冻结两端只训桥"演进到"全参数端到端"之后，连接器不再需要独立承担对齐的全部责任——它只是梯度通路的第一站。结构越简单，端到端优化越顺畅。</li>
+<li><b>对端到端训练友好、对推理栈零侵入。</b>模型结构就是原生 LLM 加一层投影，KV cache、连续批处理、量化、投机采样，LLM 生态的所有工程红利原样继承。在推理成本决定商业可行性的时代，这一条几乎是一票否决级别的权重。</li>
+</ol>
+
+<p>token 膨胀问题则由 merger 和高分辨率动态切图联合解决：2×2 合并把 token 数压到四分之一，动态切图按图片实际长宽比分配 patch 数，再加上 NaViT 式的原生分辨率 ViT，"给多少 token"从一个结构问题变成了数据层面的调度问题——这比改结构灵活得多。</p>
+
+<p>但 query-based 压缩并没有死，它只是转移了战场：<b>在 omni 模型的音频侧复活了</b>。原因很简单——音频特征的帧率太高了。以 25Hz 甚至 50Hz 的帧率计算，一分钟音频就是 1500–3000 个 token，不压缩根本没法和文本、视觉共享上下文。于是 Qwen-Omni 等系统在音频塔里重新启用 query/池化式压缩，把帧率降到 LLM 可接受的量级。压缩技术的生死，从来不由它优雅与否决定，而由"输入侧的信息速率 vs 上下文预算"这对矛盾决定——图像侧动态分辨率方案胜出了，音频侧压缩仍是刚需。</p>
+
+<h2>8. 小结：对照表与常见误区</h2>
+
+<table class="simple">
+<tr><th>方案</th><th>代表</th><th>输出 token 数</th><th>对齐强度</th><th>推理侵入性</th><th>现状（2026）</th></tr>
+<tr><td>线性 / MLP 投影</td><td>LLaVA、Qwen2-VL、Kimi-VL</td><td>随输入，合并后约 1/4</td><td>靠端到端训练补足</td><td>零</td><td><b>主流</b>：视觉理解标准件</td></tr>
+<tr><td>Q-Former / query 压缩</td><td>BLIP-2、Qwen-VL adapter</td><td>固定 $m$（32–256）</td><td>中等，分阶段训练</td><td>低</td><td>图像侧式微，音频/端侧仍用</td></tr>
+<tr><td>Perceiver Resampler</td><td>Flamingo、MiniCPM-V</td><td>固定 latent 数</td><td>中等</td><td>低</td><td>端侧与视频场景的常青树</td></tr>
+<tr><td>Gated cross-attention</td><td>Flamingo</td><td>视觉侧固定</td><td>强（每层都可看）</td><td><b>高</b>：改变 KV 结构</td><td>视觉侧基本退场，思想遗产留存</td></tr>
+<tr><td>Visual expert 深融合</td><td>CogVLM</td><td>全量</td><td>最强（结构级融合）</td><td><b>高</b>：改动每层结构</td><td>GLM-4V 起放弃，转向全参混训</td></tr>
+</table>
+
+<p>最后澄清几个反复出现的误区：</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch bad">常见误区</div>
+<div class="cl">
+<span class="step">"连接器越复杂越好"——LLaVA 已证伪：指令数据质量 &gt; 连接器复杂度</span>
+<span class="step">"压缩是无损的摘要"——Honeybee 已证伪：token 数与细粒度信息正相关，OCR/grounding 首当其冲</span>
+<span class="step">"深融合 = 更先进"——CogVLM 退场已证伪：结构深融合输给了训练深融合，工程成本是硬约束</span>
+<span class="step">"维度对上就是对齐了"——维度对齐只是张量形状问题，表征空间对齐才是语义问题</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch good">正确的选型心智</div>
+<div class="cl">
+<span class="step">连接器是"翻译 + 压缩"的双职务，先看任务需要多少 token，再谈结构</span>
+<span class="step">默认从 MLP + merger 出发，只有明确的 token 预算硬约束才引入 query 压缩</span>
+<span class="step">结构侵入性（改 KV、改层结构）是隐形负债，会逐月吃掉推理优化的红利</span>
+<span class="step">零初始化门控、从 LLM 初始化新分支——这些"稳"字诀的 trick 比结构本身更值得带走</span>
+</div>
+</div>
+</div>
+
+<p>下一章我们进入预训练阶段，看这座桥在两边的车马洪流中是如何被训练出来的——数据配比、训练阶段划分、解冻策略，这些才是真正的硬仗。</p>
+
+</div>
+</body>
+</html>

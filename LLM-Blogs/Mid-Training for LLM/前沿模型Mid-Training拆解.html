@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前沿模型实战拆解：Kimi / GLM / Qwen / DeepSeek 的 Mid-Training 演进</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l2"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l2"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+<div class="l3">
+<a href="#kimi"><span class="num">3.1.1</span>Kimi：k1.5 → K2 → K3</a>
+<a href="#glm"><span class="num">3.1.2</span>GLM：4.5 → 5 → 5.2</a>
+<a href="#qwen"><span class="num">3.1.3</span>Qwen：2.5 → 3 → 3-Next</a>
+<a href="#deepseek"><span class="num">3.1.4</span>DeepSeek：V3 → V3.2 → V4</a>
+<a href="#synthesis"><span class="num">3.1.5</span>横向总结</a>
+</div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">前沿模型实战拆解：四家 Mid-Training 演进史</h1>
+<div class="subtitle">Kimi / GLM / Qwen / DeepSeek —— 从各家有公开技术报告开始，逐代梳理 mid-training（预训练末段 → 后训练前）的整体流程与技术改进（截至 2026-08 公开资料） · 作者：陈伟</div>
+
+<p>四家的 mid-training 路线起点几乎相同——"主训练短上下文 + 末段扩展 + 退火收尾"——但 2025 到 2026 两年间走出了四种形态：<strong>Kimi 把它做成上下文课程的极限工程（1M），GLM 第一个把它命名为独立阶段并体系化，Qwen 把它固化成三阶段范式并向架构原生化过渡，DeepSeek 把它用成了架构改造的手术台</strong>。按家分章、按代梳理，最后横向对比。</p>
+
+<h2 id="kimi">3.1.1   ① Kimi：从隐式退火到 1M 四阶段课程</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>mid-training 相关流程</th><th>关键技术改进</th></tr>
+<tr><td>k1.5</td><td>2025.01</td><td>报告聚焦 RL；预训练段公开粒度较粗，支持 128K 长上下文，长文本能力延续 Kimi 产品线的数据传统</td><td>确立"长上下文是 Kimi 基因"的定位；multimodal 联合训练；mid-training 细节未单独成章</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>15.5T @ 4K 主训练（WSD：10T 恒定 2e-4 → 5.5T cosine 衰减）→ <strong>退火 400B @ 4K</strong>（LR 2e-5→7e-6）→ <strong>长上下文激活 60B @ 32K</strong> → YaRN 到 128K</td><td><strong>MuonClip</strong>（QK-Clip 在每步后重缩放 Q/K 投影，注意力 logit 从源头限幅）：15.5T token 零 loss spike；架构基于 DeepSeek-V3 改造——减注意力头（长上下文效率）、增 MoE 稀疏度（token 效率）</td></tr>
+<tr><td>K2 Thinking</td><td>2025.11</td><td>推理变体；训练流程引入 QAT</td><td><strong>INT4 weight-only QAT</strong>（MoE 部分）：~2× 生成加速且不掉点，benchmark 全部在 INT4 下测量——QAT 从部署补救变为训练环节</td></tr>
+<tr><td>K2.5 / K2.6</td><td>2025–2026</td><td>沿用 K2 训练配方迭代（K3 报告引用的中间代）</td><td>MuonClip 稳定性特征全系列继承</td></tr>
+<tr><td>K3</td><td>2026.07</td><td>混合主干（3×KDA + 1×Gated MLA + 全局层）从零预训练 → <strong>四阶段上下文课程</strong>：预训练 8K→64K，cooldown 256K→1M → 长文档清洗/上采样 + 跨 1M 拼接任务</td><td><strong>长度≠能力</strong>：合成"必须注意全 1M 上下文才能解"的拼接任务防注意力局部退化；KDA 无位置编码，<strong>无需 RoPE 修改直接外推 1M</strong>；cosine vs WSD 消融（cosine 最终 loss 更低）；架构+数据+训练合计 ~2.5× 规模效率；896 专家 + SiTU-GLU + Quantile Balancing；从 SFT 起 MXFP4/MXFP8 QAT</td></tr>
+</table>
+
+<p>Kimi 线的主旋律是"把上下文课程做到极致"：K2 用 4% 的尾部预算完成退火 + 128K 交付，K3 直接把课程拉长到 1M 并给出数据侧答案（上采样 + 强制远程注意的合成任务）。另一个信号是稳定技术的体系化——QK-Clip、SiTU-GLU、Quantile Balancing 都是先在 mid-training 规模的实验里验证、再进主训练的典型路径。</p>
+
+<h2 id="glm">3.1.2   ② GLM：第一个把 mid-training 写成独立章节</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>mid-training 流程</th><th>关键技术改进</th></tr>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>23T 总 token；预训练两阶段（通用网页 → 上采样代码/数学/科学）→ <strong>显式命名的 mid-training 三环节</strong>：① 仓库级代码（同仓库文件拼接学跨文件依赖 + 筛选的 GitHub issue/PR/commit，扩到 32K）② 合成推理数据（数学/科学/编程 QA + 推理模型生成过程）③ 长上下文与 agent（32K→128K，长文档上采样 + 大规模合成 agent 轨迹）</td><td><strong>命名即范式</strong>：公开报告中首次把 mid-training 作为独立阶段体系化；packing 哲学反转（预训练随机截断当数据增强，mid-training 必须 best-fit packing，不截断推理链/仓库代码）；QK-Norm 稳定注意力；MTP 层支持投机解码</td></tr>
+<tr><td>GLM-4.6 / 4.7</td><td>2025 下半年</td><td>迭代增强；上下文扩展到 200K（4.6）</td><td>为 GLM-5 的数据筛选与架构选型提供基座和消融平台</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td><strong>Pre-Training 27T（代码/推理优先）→ Mid-Training 1.5T（4K→200K 逐步扩展）→ Post-Training</strong>；DSA 适配训练 150B tokens（先 warmup 只训 indexer，再联合训练）</td><td>744B/40B；<strong>公开的架构选型消融</strong>：9B 基座继续训练对比 GDN/SimpleGDN/SWA——线性注意力变体在细粒度检索上有固有损失（RULER@128K 最高 −5.69，RepoQA@128K 最高 −7.33），改选<strong>设计无损的 DSA</strong>；数据管线升级（DCLM 嵌入分类器 + 世界知识分类器从中低质量池捞数据；代码语料去重后 +28%）</td></tr>
+<tr><td>GLM-5.1 / 5.2</td><td>2026</td><td>沿用 GLM-5 的 pre→mid→post 管线迭代</td><td>重心转向后训练（CompactionRL / SAO 长程 RL）；mid-training 侧以数据与上下文课程延续为主</td></tr>
+</table>
+
+<p>GLM 线的主旋律是"体系化与实证主义"：它是四家中唯一把 mid-training 当作一等公民写进报告结构的（三环节划分几乎成了社区引用模板），也是唯一公开"架构改造选型实验"全过程的——用 9B 基座的继续训练消融替 744B 旗舰排除有损方案，这是 mid-training 作为"低成本试验场"价值的最佳示范。</p>
+
+<h2 id="qwen">3.1.3   ③ Qwen：三阶段范式的定义者，走向架构原生</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>mid-training 相关流程</th><th>关键技术改进</th></tr>
+<tr><td>Qwen2.5</td><td>2024.09–12</td><td>18T tokens 预训练 → 末段长上下文扩展（训练到 32K，推理外推 128K）</td><td>确立 Qwen 系长上下文配方：<strong>ABF</strong>（RoPE 基频 10,000→1,000,000）+ YaRN + DCA（推理时 4× 扩展）；后续 Qwen2.5-1M 渐进式扩到 1M</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td><strong>三阶段预训练</strong>：S1 通用 30T @ 4K（119 语言）→ <strong>S2 推理阶段 5T @ 4K</strong>（提高 STEM/代码/推理/合成数据占比 + 加速 LR 衰减）→ <strong>长上下文阶段数百 B @ 32K</strong>（语料 75% 长 16K-32K + 25% 长 4K-16K）</td><td>把"mid-training 该干什么"固化成可复制范式：S2 = 能力注入 + 退火，S3 = 长度扩展；ABF 沿用 + YaRN/DCA 推理扩展；<strong>实例级数据标注混合</strong>（30T 逐实例打教育价值/领域/安全标签）；按阶段建 scaling law 预测最优 LR/batch size</td></tr>
+<tr><td>Qwen3-2507 迭代</td><td>2025.07</td><td>Instruct/Thinking-2507 系列继续长上下文训练到 256K</td><td>长上下文从"推理外推"逐步转"训练内覆盖"</td></tr>
+<tr><td>Qwen3-Next</td><td>2025.09</td><td>混合主干从零预训练：15T tokens（Qwen3 36T 语料的均匀子集）→ 原生 256K，YaRN 可外推 ~1M</td><td><strong>架构原生化</strong>：3×Gated DeltaNet + 1×Gated Attention 混合布局、512 专家激活 10、MTP 原生参与训练；算力仅 Qwen3-32B 的 9.3%；zero-centered RMSNorm 等稳定化设计；官方定位"迈向 Qwen3.5 的一步"</td></tr>
+<tr><td>Qwen3.5 / 后续</td><td>2026</td><td>公开报告粒度较粗（以博客/模型卡为主）</td><td>方向明确：沿 Qwen3-Next 的混合架构 + 更长上下文 + 更高稀疏度继续推进</td></tr>
+</table>
+
+<p>Qwen 线的主旋律是"范式定义"：Qwen3 的三阶段划分（通用 → 推理 → 长上下文）是开源社区最常被复刻的 mid-training 模板，GLM-4.5 的三环节与它在精神上互通；Qwen3-Next 则代表范式之后的转向——当混合线性架构从零出生，长上下文不再依赖"末段扩展"，mid-training 的任务清单里"长度扩展"一项开始让位给"能力注入与退火"。</p>
+
+<h2 id="deepseek">3.1.4   ④ DeepSeek：把 mid-training 用成架构手术台</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>mid-training 相关流程</th><th>关键技术改进</th></tr>
+<tr><td>V3</td><td>2024.12</td><td>14.8T @ 4K 主训练 → <strong>YaRN 两阶段上下文扩展</strong>：4K→32K（~1000 步）→ 32K→128K（~1000 步）</td><td>确立"主训练短上下文 + 末段两阶段扩展"模板；FP8 训练 + DualPipe + MTP 的工程底座</td></tr>
+<tr><td>R1</td><td>2025.01</td><td>基于 V3-Base 做 post-training，无独立 mid-training</td><td>mid-training 成果（128K 上下文、强 base）通过继承体现——R1 的长思考链正依赖 V3-Base 的长上下文能力</td></tr>
+<tr><td>V3.1</td><td>2025.08</td><td>在 V3 基础上<strong>继续上下文扩展训练</strong>：32K 阶段约 630B tokens → 128K 阶段约 209B tokens</td><td>"对已发布模型回炉做 mid-training"的标志性案例；UE8M0 FP8 scale 为下一代硬件铺路；hybrid thinking 合一</td></tr>
+<tr><td>V3.1-Terminus</td><td>2025.09</td><td>数据 + 训练优化的收官版</td><td>成为 V3.2 架构改造的基座 checkpoint</td></tr>
+<tr><td>V3.2</td><td>2025.12</td><td><strong>DSA 两阶段持续训练</strong>：dense warm-up（冻结主模型只训 lightning indexer，KL 对齐主注意力分布，1000 步 / 2.1B tokens）→ sparse training（top-k=2048，全模型联合，15000 步 / 943.7B tokens）</td><td>用主训练 ~6% 的预算完成 dense→稀疏的架构迁移，性能不降；128K prefilling 成本近似常数；"继续训练改造架构"范式的公开教科书</td></tr>
+<tr><td>V4</td><td>2026.04 预览 / 2026.06 报告</td><td>32T+ tokens 预训练；序列长度 <strong>4K→16K→64K→1M 逐步扩展</strong>，先 1T token 密集注意力预热再引入稀疏注意力；<strong>mid-training 阶段加入 agentic 数据增强 coding</strong>；样本级注意力掩码</td><td>CSA+HCA 混合注意力（1M 下 FLOPs 仅 V3.2 的 27%、KV cache 10%）；mHC 流形约束超连接；Muon 优化器 + anticipatory routing + SwiGLU 钳位；<strong>FP4 QAT</strong>（RL rollout 直接用真实 FP4 权重，训推完全一致）；确定性内核保证预训/后训/推理位级对齐</td></tr>
+<tr><td>V4-Flash-0731</td><td>2026.07.31</td><td>架构参数不动、仅重做后训练（注：属 post-training 范畴）</td><td>作为注脚：V4 的 mid-training 基座质量高到"只换后训练"就能再造一次代际跃升</td></tr>
+</table>
+
+<p>DeepSeek 线的主旋律是"手术刀式迭代"：别家换架构靠新一代重训，DeepSeek 习惯在已发布模型上回炉——V3.1 回炉扩上下文，V3.2 回炉换注意力，每次只用百分之几的预算拿到接近新架构的收益。这套打法的隐含前提是基座质量与训练框架的可复现性（确定性内核、位级对齐），V4 把这些沉淀成了基础设施。</p>
+
+<h2 id="synthesis">3.1.5   横向总结</h2>
+
+<table class="simple">
+<tr><th>维度</th><th>Kimi</th><th>GLM</th><th>Qwen</th><th>DeepSeek</th></tr>
+<tr><td>mid-training 定位</td><td>上下文课程工程（8K→1M 四阶段）</td><td>独立阶段三环节（repo 代码/合成推理/长上下文+agent）</td><td>三阶段范式（S2 推理 + S3 长上下文）</td><td>架构改造手术台 + 上下文扩展</td></tr>
+<tr><td>长上下文方案</td><td>退火+激活+YaRN（K2）→ 四阶段课程+合成 1M 任务（K3）</td><td>环节式扩展 4K→32K→128K→200K</td><td>ABF+YaRN+DCA（训练 32K/推理 ×4）→ 架构原生 256K</td><td>YaRN 两阶段 → DSA 稀疏化 → CSA+HCA 混合</td></tr>
+<tr><td>数据配方风格</td><td>退火收尾 + 长文档上采样 + 强制远程注意合成</td><td>领域上采样 + 合成推理 + agent 轨迹前移</td><td>实例级标注混合 + 阶段 scaling law</td><td>高信息密度长文档 + agentic 数据 + 样本级掩码</td></tr>
+<tr><td>架构改造</td><td>KDA+MLA 混合主干（K3 从零）</td><td>9B 消融选型后上 DSA（150B 适配）</td><td>Gated DeltaNet 混合主干（3-Next 从零）</td><td>DSA 两阶段回炉改造（946B，性能无损）</td></tr>
+<tr><td>稳定/QAT</td><td>MuonClip（QK-Clip）；SFT 起 MXFP4 QAT</td><td>QK-Norm；DSA indexer 冻结等</td><td>zero-centered RMSNorm；MTP 原生</td><td>Muon+预期路由+SwiGLU 钳位+mHC；FP4 QAT</td></tr>
+<tr><td>标志性贡献</td><td>1M 课程与"长度≠能力"数据观</td><td>mid-training 命名与体系化、公开选型消融</td><td>三阶段范式、实例级数据优化</td><td>回炉式改造范式、确定性基建</td></tr>
+</table>
+
+<div class="highlight">
+<strong>四家的共同演进方向（2024 → 2026）：</strong>① 定位：从"预训练的尾巴"到独立阶段——GLM-4.5 命名三环节、Qwen3 固化三阶段、GLM-5 给出 27T→1.5T 的显式预算划分；② 长上下文：从 RoPE 缩放（ABF/YaRN）+ 短训长推，到训练内覆盖（K3 的 1M 课程、Qwen3-Next 原生 256K），再到稀疏/混合架构让"扩展"本身消解；③ 数据：从域级手工配比到实例级标注（Qwen3），从纯文档到合成推理/agent 轨迹前移（GLM/V4），共识是"长度≠能力、好数据留末段"；④ 角色：mid-training 成为架构与精度改造的唯一经济窗口——DSA 两阶段改造（V3.2/GLM-5）与 QAT 前移（K2 Thinking→K3→V4）都是在这个窗口完成的。下一个分水岭：当混合线性架构成为默认出生配置，mid-training 的重心将全面转向能力注入、退火与精度/效率迁移。
+</div>
+
+<p>→ 算法细节回看：<a href="Mid-Training核心算法1-长上下文扩展.html">§2.1 长上下文扩展</a> · <a href="Mid-Training核心算法2-数据课程与退火.html">§2.2 数据课程与退火</a> · <a href="Mid-Training核心算法3-架构改造与稳定训练.html">§2.3 架构改造与稳定训练</a></p>
+
+</div>
+</body>
+</html>

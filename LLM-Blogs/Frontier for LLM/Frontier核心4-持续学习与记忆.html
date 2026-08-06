@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 核心 4 · 持续学习与记忆：让经验可累积</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2 current"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l3">
+<a href="#problem"><span class="num">2.4.1</span>问题：权重冻结的原罪</a>
+<a href="#spectrum"><span class="num">2.4.2</span>记忆载体谱系</a>
+<a href="#forget"><span class="num">2.4.3</span>灾难性遗忘与解法族</a>
+<a href="#timescale"><span class="num">2.4.4</span>更新时间连续谱</a>
+<a href="#skill"><span class="num">2.4.5</span>经验与 Skill 沉淀</a>
+<a href="#practice"><span class="num">2.4.6</span>评测与实战</a>
+</div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 核心 4 · 持续学习与记忆：让经验可累积</h1>
+<div class="subtitle">没有记忆的系统谈不上自我改进 —— 经验存在哪、怎么写进去、怎么不遗忘</div>
+
+<h2 id="problem">2.4.1   问题：权重冻结的原罪</h2>
+
+<p>今天部署的 LLM 有一个结构性缺陷：<strong>推理时学到的任何东西，会话结束即蒸发</strong>。同一个 bug 上周踩过，这周照样踩；同一个用户的偏好聊了一百次，第一百零一次还是陌生人。2.2 章讲 RSI、2.3 章讲自改进，都默认了一个前提——改进的结果得有地方<strong>存</strong>。没有记忆，一切自改进都只是单次会话里的幻觉。</p>
+
+<p>这就是持续学习（continual learning）与记忆在 frontier 版图里的位置：它不是锦上添花的 feature，而是所有"系统级变强"机制的地基。核心矛盾五十年没变过：</p>
+
+<div class="highlight">
+<strong>稳定性–可塑性两难（stability–plasticity dilemma）：</strong>把新经验写进参数，就会扰动旧知识（灾难性遗忘）；一点都不写，系统就永远停留在出厂状态。持续学习的全部研究，就是在这根钢丝上找可工程化的平衡点。
+</div>
+
+<h2 id="spectrum">2.4.2   记忆载体谱系：经验存在哪</h2>
+
+<p>按"离权重多近"排序，五种载体各有明确的工程定位：</p>
+
+<table class="simple">
+<tr><th>载体</th><th>代表</th><th>写入成本</th><th>持久性</th><th>致命伤</th></tr>
+<tr><td>上下文（in-context）</td><td>反思日志、对话历史</td><td>零</td><td>会话级</td><td>窗口有限，会话结束即丢</td></tr>
+<tr><td>外部库（RAG / memory store）</td><td>Generative Agents 记忆流、MemGPT、向量库</td><td>极低</td><td>永久</td><td>检索质量决定上限；存的是"事实"不是"能力"</td></tr>
+<tr><td>上下文 playbook</td><td>ACE（generator–reflector–curator）</td><td>低</td><td>文件级持久</td><td>只增不乱需要严格策展，否则越积越糊</td></tr>
+<tr><td>参数补丁</td><td>LoRA 插件、memory layers、TTT、SEAL self-edits</td><td>中（一次小训练）</td><td>权重级</td><td>补丁间的干扰与累积漂移；写入策略本身难训</td></tr>
+<tr><td>主权重</td><td>continual SFT / RL、周期性强到弱蒸馏</td><td>高</td><td>权重级</td><td>灾难性遗忘正面战场</td></tr>
+</table>
+
+<p>两个值得单独点名的前沿方向：</p>
+<ul>
+<li><strong>TTT（Test-Time Training）：</strong>推理时顺手更新一层参数（通常用自监督目标），让模型在"做题的当下"适配这道题。它站在推理与训练的边界上——2026 年综述把这个方向（87 篇）称为"inference/training 二分正在溶解的最清晰信号"。</li>
+<li><strong>SEAL（2.2 章已讲）：</strong>模型自己决定"写什么、怎么写"（self-edits），写入策略用 RL 训练，奖励是写入后的下游表现。这是参数补丁路线第一次把"写"本身变成可学习对象。</li>
+</ul>
+
+<h2 id="forget">2.4.3   灾难性遗忘：三大解法族</h2>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">族一 · 正则（protect）</div><div class="cd">EWC / SI / KFAC 系：估计参数对旧任务的重要性，重要参数不许动。优点：零存储；缺点：任务多了正则项互相打架，长序列任务上力不从心。</div></div>
+  <div class="card"><div class="ct">族二 · 回放（rehearse）</div><div class="cd">经验回放缓冲区：学新任务时掺旧数据（或旧模型生成的伪数据）。优点：简单有效，工业界主力（PTX loss 本质是回放）；缺点：缓冲区管理是脏活，隐私与存储成本真实存在。</div></div>
+  <div class="card"><div class="ct">族三 · 参数隔离（isolate）</div><div class="cd">每个任务/技能一个独立模块：LoRA 插件、adapter、MoE 路由、parameter generator 生成专用低秩权重。优点：天然防遗忘；缺点：模块数量膨胀、检索与合并是新问题（哪个模块管哪件事？）。</div></div>
+</div>
+
+<p>工业界还有一个第四条路，不在教科书里：<strong>蒸馏合并</strong>。GLM-5 多阶段 RL 的遗忘问题用"跨阶段蒸馏"解决——后一阶段训完，把能力蒸回统一模型而不是靠正则硬扛；Kimi K3 更彻底：9 个专家各训各的（隔离），最后 MOPD 蒸成一个（合并）。<strong>先隔离防遗忘、再蒸馏求统一</strong>，是 2026 年旗舰模型的标准动作（详见第 3 篇）。</p>
+
+<h2 id="timescale">2.4.4   更新时间连续谱：训练与推理的边界在溶解</h2>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">时间尺度</div>
+    <div class="flow-path"><span>in-context（秒）</span><i>→</i><span>上下文持久化（小时–天）</span><i>→</i><span>TTT / LoRA 补丁（部署期）</span><i>→</i><span>SFT / RL（版本期）</span><i>→</i><span>预训练（代际）</span></div>
+  </div>
+  <div class="flow-note">传统观念里"训练"和"推理"是两个阶段；2026 年的现实是一条更新时间的连续谱——每个时间尺度上都有对应的写入机制，区别只在延迟、成本与可逆性。综述的判断：TTT 类工作横跨边界，正是二分法失效的证据。</div>
+</div>
+
+<p>这个连续谱上还有一个迷人的空位正在被填：<strong>睡眠阶段整合（sleep-time compute）</strong>——系统周期性地进入"睡眠"，把白天积累的上下文经验整理、蒸馏、写入长期参数，像人类的记忆巩固。它把"会话级记忆"和"权重级记忆"缝在一起，是 2026 年最受关注的新方向之一。</p>
+
+<h2 id="skill">2.4.5   经验与 Skill 沉淀：记忆的语义层</h2>
+
+<p>存"事实"（RAG）和存"能力"（skill）是两回事。这条线的源头是 <strong>Voyager</strong>（2023，Minecraft）：agent 把验证过的技能写成代码存进 skill library，下次检索复用——库持续增长，能力持续复合。这是"经验从权重里搬出来、做成可累积资产"的最早完整演示。后续工作把它推广为：</p>
+<ul>
+<li><strong>程序化 skill：</strong>技能 = 可执行代码 + 验证条件 + 自然语言描述（检索键）。存取都有验证器把关，skill 库本身就是一个微型 RSI 系统。</li>
+<li><strong>反思式经验：</strong>Reflexion / ExpeL 把失败归因写成自然语言教训，存入经验池，下轮检索回灌上下文。轻量，但教训之间会互相矛盾，需要策展。</li>
+<li><strong>参数化 skill：</strong>更进一步，把 skill 编译成低秩参数（LoRA 级）按需注入——上下文零占用，但注入位置、规模、与主干权重的干扰都是开放问题（当前研究的活跃区，尚无公认答案）。</li>
+</ul>
+
+<h2 id="practice">2.4.6   评测与实战</h2>
+
+<table class="simple">
+<tr><th>基准</th><th>度量什么</th></tr>
+<tr><td>LongMemEval</td><td>长程对话记忆：跨会话的事实保持、偏好追踪、知识更新</td></tr>
+<tr><td>LoCoMo</td><td>超长多会话对话的记忆一致性与时间推理</td></tr>
+<tr><td>Continual 任务流（EAC 等）</td><td>任务序列上的遗忘–前向迁移权衡（交通预测、持续预训练场景）</td></tr>
+</table>
+
+<p>最小经验池 + 检索回灌（20 行，对应"反思式经验"路线）：</p>
+
+<pre><code>import json, pathlib
+POOL = pathlib.Path("experience.jsonl")
+
+def reflect(trajectory, reward):                     # 任务结束后归因
+    lesson = model.complete([
+        f"Trajectory: {trajectory[-3000:]}",
+        f"Reward: {reward}. What reusable lesson? One sentence."])
+    POOL.open("a").write(json.dumps(
+        {"lesson": lesson, "reward": reward, "task": trajectory[0][:200]}) + "\n")
+
+def retrieve(task, k=3):                             # 新任务开始时回灌
+    pool = [json.loads(l) for l in POOL.open()] if POOL.exists() else []
+    scored = sorted(pool, key=lambda e: -similarity(task, e["task"]))
+    return "\n".join(f"- {e['lesson']}" for e in scored[:k])
+
+def agent(task):
+    ctx = [f"Task: {task}", f"Past lessons:\n{retrieve(task)}"]
+    traj, reward = run_episode(ctx)
+    reflect(traj, reward)                            # 经验写回，越用越强</code></pre>
+
+<div class="highlight">
+<strong>一句话记住本章：</strong>记忆是自改进的地基。工程现实是"分层存储"——事实进 RAG、教训进 playbook、技能进 skill library、只有最值得的才写进参数；遗忘问题在学术上是正则/回放/隔离三族，在工业界被"先隔离、再蒸馏合并"接管。下一个前沿是写入策略本身可学（SEAL/TTT）与睡眠阶段整合。
+</div>
+
+</div>
+</body>
+</html>

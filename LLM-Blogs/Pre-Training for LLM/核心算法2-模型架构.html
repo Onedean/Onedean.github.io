@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 2：模型架构 —— 从标准 Transformer 到 MoE / MLA / 稀疏注意力</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+h4 { font-size:14px; color:#000; margin:20px 0 8px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.fig { margin:18px 0; padding:14px; background:#fafafa; border:1px solid #e5e5e5; }
+.fig svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+.fig .cap { font-size:12px; color:#666; text-align:center; margin-top:8px; line-height:1.5; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2 current"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l3">
+<a href="#block"><span class="num">2.2.1</span>现代 block 解剖</a>
+<a href="#norm"><span class="num">2.2.2</span>归一化：LN/RMSNorm/QK-Norm</a>
+<a href="#rope"><span class="num">2.2.3</span>RoPE 与长度外推、NoPE</a>
+<a href="#attn"><span class="num">2.2.4</span>MHA→MQA→GQA→MLA</a>
+<a href="#sparse"><span class="num">2.2.5</span>稀疏与线性注意力</a>
+<a href="#moe"><span class="num">2.2.6</span>FFN 与 MoE</a>
+<a href="#stable"><span class="num">2.2.7</span>稳定性：z-loss/cap/mHC</a>
+<a href="#compare"><span class="num">2.2.8</span>四家架构演进对照</a>
+<a href="#code"><span class="num">2.2.9</span>完整 block 参考实现</a>
+</div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 2：模型架构 —— 从标准 Transformer 到 MoE / MLA / 稀疏注意力</h1>
+<div class="subtitle">每个模块都给出"示意图 + 公式 + 代码"三件套：归一化、位置编码、注意力变体、稀疏/线性注意力、MoE、稳定性细节 —— 2024–2026 的架构收敛与分野</div>
+
+<h2 id="block">2.2.1   现代 Transformer block 解剖</h2>
+
+<p>一个当代旗舰模型的 block 长这样（Pre-norm 结构，与 2017 年原版的 Post-norm 已完全不同）：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">输入 x</div><div class="flow-path"><span>token embedding（RoPE 不加在 embedding，加在 Q/K）</span></div></div>
+<div class="flow-row"><div class="flow-label">子层 1</div><div class="flow-path"><span>RMSNorm</span><i>→</i><span>Attention（GQA/MLA + RoPE）</span><i>→</i><span>残差相加 x + Attn(Norm(x))</span></div></div>
+<div class="flow-row"><div class="flow-label">子层 2</div><div class="flow-path"><span>RMSNorm</span><i>→</i><span>FFN（SwiGLU）或 MoE</span><i>→</i><span>残差相加 x + FFN(Norm(x))</span></div></div>
+<div class="flow-row"><div class="flow-label">输出</div><div class="flow-path"><span>× N 层</span><i>→</i><span>最终 RMSNorm</span><i>→</i><span>lm_head（常与 embedding 共享权重）</span></div></div>
+<div class="flow-note">三个全局约定：Pre-norm、无 bias（Qwen 保留 QKV bias 除外）、SiLU/SwiGLU 取代 GELU。2023 年后几乎无争议；真正的分野在本章后六节。</div>
+</div>
+
+<h2 id="norm">2.2.2   归一化：LayerNorm → RMSNorm → QK-Norm</h2>
+
+<p>LayerNorm 对每层激活做"减均值、除方差"：</p>
+
+$$\mathrm{LN}(x) = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} \odot \gamma + \beta$$
+
+<p>RMSNorm（Zhang &amp; Sennrich 2019）发现"减均值"贡献很小，砍掉后更省、一样稳：</p>
+
+$$\mathrm{RMSNorm}(x) = \frac{x}{\mathrm{RMS}(x)} \odot \gamma, \qquad \mathrm{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2 + \epsilon}$$
+
+<p><strong>QK-Norm</strong> 则不是"替代"而是"加挂"：对注意力内部的 $Q$、$K$ 在<strong>每个头维度上</strong>再做一层 RMSNorm，再进 RoPE，抑制注意力 logit 的异常放大。</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="11">
+<!-- LN -->
+<text x="85" y="16" text-anchor="middle" font-weight="bold" font-size="13">LayerNorm</text>
+<rect x="20" y="30" width="46" height="26" fill="#fff" stroke="#111"/><text x="43" y="47" text-anchor="middle">x</text>
+<line x1="66" y1="43" x2="90" y2="43" stroke="#111"/>
+<rect x="90" y="30" width="60" height="26" fill="#f0f0f0" stroke="#111"/><text x="120" y="42" text-anchor="middle" font-size="10">x − μ</text><text x="120" y="53" text-anchor="middle" font-size="9" fill="#666">减均值</text>
+<line x1="150" y1="43" x2="172" y2="43" stroke="#111"/>
+<rect x="172" y="30" width="60" height="26" fill="#f0f0f0" stroke="#111"/><text x="202" y="42" text-anchor="middle" font-size="10">÷ √(σ²+ε)</text><text x="202" y="53" text-anchor="middle" font-size="9" fill="#666">除方差</text>
+<line x1="232" y1="43" x2="252" y2="43" stroke="#111"/>
+<rect x="252" y="30" width="56" height="26" fill="#fff" stroke="#111"/><text x="280" y="42" text-anchor="middle" font-size="10">⊙γ + β</text><text x="280" y="53" text-anchor="middle" font-size="9" fill="#666">仿射</text>
+<text x="165" y="86" text-anchor="middle" font-size="10" fill="#555">2 次统计量（μ, σ²）+ 仿射（γ, β）</text>
+<!-- RMSNorm -->
+<text x="460" y="16" text-anchor="middle" font-weight="bold" font-size="13">RMSNorm</text>
+<rect x="355" y="30" width="46" height="26" fill="#fff" stroke="#111"/><text x="378" y="47" text-anchor="middle">x</text>
+<line x1="401" y1="43" x2="424" y2="43" stroke="#111"/>
+<rect x="424" y="30" width="76" height="26" fill="#f0f0f0" stroke="#111"/><text x="462" y="42" text-anchor="middle" font-size="10">÷ RMS(x)</text><text x="462" y="53" text-anchor="middle" font-size="9" fill="#666">仅除均方根</text>
+<line x1="500" y1="43" x2="522" y2="43" stroke="#111"/>
+<rect x="522" y="30" width="50" height="26" fill="#fff" stroke="#111"/><text x="547" y="42" text-anchor="middle" font-size="10">⊙γ</text><text x="547" y="53" text-anchor="middle" font-size="9" fill="#666">仅缩放</text>
+<text x="465" y="86" text-anchor="middle" font-size="10" fill="#555">1 次统计量，无 β：省 7–64% norm 时间</text>
+<!-- QK-Norm row -->
+<text x="350" y="118" text-anchor="middle" font-weight="bold" font-size="13">QK-Norm：不是 LayerNorm 的替代品，是注意力内部的"保险丝"</text>
+<rect x="90" y="132" width="70" height="26" fill="#fff" stroke="#111"/><text x="125" y="149" text-anchor="middle">x @ Wq</text>
+<line x1="160" y1="145" x2="185" y2="145" stroke="#111"/>
+<rect x="185" y="132" width="90" height="26" fill="#f0f0f0" stroke="#111"/><text x="230" y="144" text-anchor="middle" font-size="10">RMSNorm per-head</text><text x="230" y="155" text-anchor="middle" font-size="9" fill="#666">在头维 d_h 上归一</text>
+<line x1="275" y1="145" x2="300" y2="145" stroke="#111"/>
+<rect x="300" y="132" width="60" height="26" fill="#fff" stroke="#111"/><text x="330" y="149" text-anchor="middle">RoPE</text>
+<line x1="360" y1="145" x2="385" y2="145" stroke="#111"/>
+<rect x="385" y="132" width="90" height="26" fill="#f7f7f7" stroke="#111" stroke-dasharray="4,3"/><text x="430" y="144" text-anchor="middle" font-size="10">softmax(QKᵀ/√d)</text><text x="430" y="155" text-anchor="middle" font-size="9" fill="#666">logit 不再失控</text>
+<text x="540" y="149" font-size="10" fill="#555">K、V 路径同理（V 不 norm）</text>
+</svg>
+<div class="cap">图 1：三种归一化的计算路径。LayerNorm 两次统计 + 完整仿射；RMSNorm 只保留均方根缩放；QK-Norm 挂在注意力内部、按头归一 Q/K。</div>
+</div>
+
+<h4>代码对比</h4>
+<pre><code>class LayerNorm(nn.Module):                       # 2017 原版
+    def __init__(self, d, eps=1e-5):
+        super().__init__()
+        self.g = nn.Parameter(torch.ones(d)); self.b = nn.Parameter(torch.zeros(d)); self.eps = eps
+    def forward(self, x):
+        mu, var = x.mean(-1, keepdim=True), x.var(-1, unbiased=False, keepdim=True)
+        return (x - mu) / torch.sqrt(var + self.eps) * self.g + self.b
+
+class RMSNorm(nn.Module):                         # Llama 起的默认
+    def __init__(self, d, eps=1e-6):
+        super().__init__()
+        self.g = nn.Parameter(torch.ones(d)); self.eps = eps
+    def forward(self, x):
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.g
+
+# QK-Norm：对 q、k 按头归一，再施加 RoPE（Qwen3 / OLMo-2 / Gemma 路线）
+q = self.qk_norm(q.view(B, T, H, dh))             # RMSNorm 作用在 dh 维
+k = self.qk_norm(k.view(B, T, H, dh))
+q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)</code></pre>
+
+<p>实践结论：主干 norm 用 RMSNorm（所有旗舰一致）；要不要 QK-Norm 是路线之争——Qwen3/OLMo-2 用它预防，Kimi K2 不用它、改用优化器侧 MuonClip 干预（见 2.3 章），GLM-5 两者并用。Pre-norm vs Post-norm 之争早已结束：Pre-norm 残差通路干净，千层直训，全员 Pre-norm。</p>
+
+<h2 id="rope">2.2.3   位置编码：RoPE、长度外推与 NoPE</h2>
+
+<h3>RoPE 原理</h3>
+<p>RoPE（Rotary Position Embedding，苏剑林 2021）不给 embedding 加位置向量，而是把 $Q$、$K$ 按维度两两分组，每组按位置 $m$ 旋转角度 $m\theta_i$：</p>
+
+$$f(q, m) = R_m\, q, \qquad \theta_i = \mathrm{base}^{-2i/d}, \qquad (R_m q)^\top (R_n k) = q^\top R_{n-m} k$$
+
+<p>内积只依赖相对距离 $n-m$——相对位置"免费"进入注意力分数。$\mathrm{base}$（经典 10⁴，旗舰调到 5×10⁵–5×10⁶）决定频率谱：低频通道看长程、高频通道看局部。</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="11">
+<text x="170" y="16" text-anchor="middle" font-weight="bold" font-size="13">RoPE：按位置旋转每对维度</text>
+<!-- rotation diagram -->
+<line x1="60" y1="150" x2="220" y2="150" stroke="#bbb"/>
+<line x1="140" y1="70" x2="140" y2="190" stroke="#bbb"/>
+<line x1="140" y1="150" x2="200" y2="95" stroke="#111" stroke-width="2"/>
+<polygon points="200,95 191,99 196,107" fill="#111"/>
+<line x1="140" y1="150" x2="185" y2="83" stroke="#888" stroke-width="2" stroke-dasharray="5,3"/>
+<polygon points="185,83 176,89 182,96" fill="#888"/>
+<path d="M 175 112 A 70 70 0 0 1 163 105" fill="none" stroke="#111"/>
+<text x="196" y="103" font-size="10">mθᵢ</text>
+<text x="205" y="118" font-size="10">q = (q₁, q₂)</text>
+<text x="150" y="80" font-size="10" fill="#555">旋转后</text>
+<text x="140" y="205" text-anchor="middle" font-size="10" fill="#555">不同维度对 i 转速 θᵢ 不同（低频慢、高频快）</text>
+<!-- attention matrix rel-pos -->
+<text x="480" y="16" text-anchor="middle" font-weight="bold" font-size="13">注意力分数只含相对距离 n−m</text>
+<g>
+<rect x="370" y="30" width="220" height="140" fill="#fff" stroke="#ddd"/>
+<!-- diagonal stripes -->
+<g fill="#111">
+<rect x="370" y="30" width="22" height="14"/><rect x="414" y="30" width="22" height="14"/><rect x="458" y="30" width="22" height="14"/><rect x="502" y="30" width="22" height="14"/><rect x="546" y="30" width="22" height="14"/>
+<rect x="370" y="58" width="22" height="14"/><rect x="414" y="58" width="22" height="14"/><rect x="458" y="58" width="22" height="14"/><rect x="502" y="58" width="22" height="14"/>
+<rect x="370" y="86" width="22" height="14"/><rect x="414" y="86" width="22" height="14"/><rect x="458" y="86" width="22" height="14"/>
+<rect x="370" y="114" width="22" height="14"/><rect x="414" y="114" width="22" height="14"/>
+<rect x="370" y="142" width="22" height="14"/>
+</g>
+<g fill="#999">
+<rect x="392" y="44" width="22" height="14"/><rect x="436" y="44" width="22" height="14"/><rect x="480" y="44" width="22" height="14"/><rect x="524" y="44" width="22" height="14"/>
+<rect x="392" y="72" width="22" height="14"/><rect x="436" y="72" width="22" height="14"/><rect x="480" y="72" width="22" height="14"/>
+<rect x="392" y="100" width="22" height="14"/><rect x="436" y="100" width="22" height="14"/>
+<rect x="392" y="128" width="22" height="14"/>
+</g>
+<g fill="#ddd">
+<rect x="414" y="30" width="0" height="0"/>
+<rect x="370" y="44" width="22" height="14"/><rect x="414" y="72" width="22" height="14"/><rect x="458" y="100" width="22" height="14"/><rect x="502" y="128" width="22" height="14"/>
+<rect x="370" y="72" width="22" height="14"/><rect x="414" y="100" width="22" height="14"/><rect x="458" y="128" width="22" height="14"/>
+<rect x="370" y="100" width="22" height="14"/><rect x="414" y="128" width="22" height="14"/>
+<rect x="370" y="128" width="22" height="14"/>
+</g>
+</g>
+<text x="480" y="186" text-anchor="middle" font-size="10" fill="#555">同一条副对角线 = 同一相对距离，共享同一旋转相位差</text>
+</svg>
+<div class="cap">图 2：RoPE 的几何直觉。每个维度对在复平面上按 mθᵢ 旋转；因果 mask + 相对相位差使注意力天然携带相对位置。</div>
+</div>
+
+<h3>长度外推：PI / NTK / YaRN</h3>
+<p>训练 4k 直接推理 32k 会 PPL 爆炸——模型没见过大位置索引的旋转角。三族修法，本质是"怎么动频率谱"：</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="11">
+<!-- axes -->
+<line x1="60" y1="160" x2="660" y2="160" stroke="#111"/>
+<line x1="60" y1="160" x2="60" y2="25" stroke="#111"/>
+<text x="360" y="182" text-anchor="middle" font-size="10" fill="#555">频率通道 i（左 = 高频/局部，右 = 低频/长程）</text>
+<text x="30" y="90" font-size="10" fill="#555" transform="rotate(-90 30 90)">缩放后波长</text>
+<!-- original -->
+<path d="M 60 40 L 660 40" stroke="#111" stroke-width="2"/>
+<text x="668" y="44" font-size="10">原始 RoPE</text>
+<!-- PI: uniform scale -->
+<path d="M 60 70 L 660 70" stroke="#111" stroke-dasharray="8,4"/>
+<text x="668" y="74" font-size="10">PI：所有频率统一 × 1/s</text>
+<!-- NTK/ABF -->
+<path d="M 60 95 C 250 95, 420 118, 660 130" stroke="#111" stroke-dasharray="2,3"/>
+<text x="668" y="132" font-size="10">NTK / ABF：低频多缩、高频不动</text>
+<!-- YaRN -->
+<path d="M 60 120 L 240 120 C 330 120, 380 148, 480 148 L 660 148" stroke="#111" stroke-width="1.5" stroke-dasharray="12,3,2,3"/>
+<text x="668" y="152" font-size="10">YaRN：按频段分段插值 + 温度修正</text>
+</svg>
+<div class="cap">图 3：四种外推方案对频率谱的缩放曲线。PI 一刀切损失高频；NTK/ABF 保高频；YaRN 分段处理外加注意力温度缩放，效果最好。</div>
+</div>
+
+<table class="simple">
+<tr><th>方法</th><th>做法</th><th>代价 / 采用者</th></tr>
+<tr><td>Position Interpolation</td><td>位置索引线性压缩 $m \to m/s$，短训微调</td><td>高频损失；Llama 系早期</td></tr>
+<tr><td>NTK-aware / ABF</td><td>直接放大 base（高频外推、低频插值）</td><td>几乎免费；Qwen3 用 ABF 到 32k</td></tr>
+<tr><td>YaRN</td><td>按频率分段插值 + $\sqrt{t}$ 温度缩放注意力 logits</td><td>效果最佳之一；DeepSeek-V3 两段扩到 128k</td></tr>
+<tr><td>长上下文续训</td><td>末期上长序列数据原生训</td><td>最正统；Qwen3 S3、V4 1M 原生</td></tr>
+</table>
+
+<h4>代码对比：标准 RoPE vs YaRN</h4>
+<pre><code>def rope_freqs(dim, base=10_000):
+    inv = 1.0 / (base ** (torch.arange(0, dim, 2).float() / dim))   # θᵢ
+    return inv
+
+def apply_rope(x, cos, sin):                     # x: (B, T, H, D)
+    x1, x2 = x[..., ::2], x[..., 1::2]
+    return torch.stack([x1*cos - x2*sin, x1*sin + x2*cos], -1).flatten(-2)
+
+# ---- 标准用法 ----
+inv = rope_freqs(D)
+t = torch.arange(T)
+cos, sin = torch.cos(t[:, None] * inv), torch.sin(t[:, None] * inv)
+
+# ---- YaRN：分段插值 + 温度 ----
+def yarn_freqs(dim, base, scale, L_train, beta_fast=32, beta_slow=1):
+    inv = rope_freqs(dim, base)
+    # 每个通道的"波长" λ = 2π/θᵢ；按 λ 与 L_train 的关系分三段
+    lam = 2 * math.pi / inv
+    low  = L_train / beta_fast      # 短波长（高频）：不外推
+    high = L_train / beta_slow      # 长波长（低频）：纯插值
+    ramp = torch.clamp((lam - low) / (high - low), 0, 1)            # 0→高频 1→低频
+    inv_scaled = inv / scale * ramp + inv * (1 - ramp)              # 低频插值、高频保留
+    temp = 0.07 * math.log(scale) + 1.0                             # 注意力温度修正
+    return inv_scaled, temp
+
+inv_y, temp = yarn_freqs(D, base=500_000, scale=4, L_train=4096)
+cos, sin = torch.cos(t[:, None] * inv_y) * temp**0.5, torch.sin(t[:, None] * inv_y) * temp**0.5</code></pre>
+
+<h3>NoPE：Kimi K3 为什么敢"不要位置编码"</h3>
+<p>与持续打磨 RoPE 外推相反，K3 的技术报告在部分层采用了 <strong>NoPE（No Positional Encoding）</strong>——完全不加显式位置信息。看似倒退，实则有三个坚实理由：</p>
+<ol>
+<li><strong>因果 mask 自带位置</strong>：decoder-only 架构里，第 $t$ 个 token 能 attend 到的 key 数量恰好等于 $t$——模型可以通过"数上下文"隐式恢复绝对位置，NoPE 论文（Kazemnejad et al. 2023）证明纯 NoPE Transformer 能学会长度泛化甚至优于学习式位置向量。</li>
+<li><strong>摆脱 base 调参 treadmill</strong>：RoPE 系模型每次扩上下文都要调 base / 换外推方案（4k→32k→128k→1M 每步一套超参）；NoPE 层没有频率谱可失配，长上下文课程只需换数据，<strong>外推天然免费</strong>——这对 K3 面向百万 token agentic 场景的定位是关键卖点。</li>
+<li><strong>与稀疏注意力更好组合</strong>：稀疏选择（top-k）打乱了连续位置索引，RoPE 的相对相位假设在稀疏层变得别扭；NoPE 层不依赖位置索引，和 K3 的稀疏/分层注意力配合更干净。工程上还顺带减少旋转计算的数值敏感点，对 K3 的 QAT/低精度部署友好。</li>
+</ol>
+<p>代价是短距离归纳偏置变弱，所以 K3 不是全盘 NoPE，而是<strong>混合配置</strong>：多数层保留 RoPE 保证局部建模，长程/稀疏层用 NoPE 换外推自由。这与 Qwen3-Next"线性层 + 全注意力层混排"、V4"CSA + HCA 混排"是同一个设计哲学：<strong>不再追求单一注意力的全能，而是按层分工</strong>。</p>
+
+<h2 id="attn">2.2.4   注意力变体：MHA → MQA → GQA → MLA</h2>
+
+<p>推理时每 token 要缓存 $K,V$：$\text{KV bytes/token} = 2 \cdot L \cdot h_{kv} \cdot d_h \cdot 2\ (\text{BF16})$。长上下文 + 大 batch 的成本由它主导，于是一路压缩 KV 头数，再到"根本不存 KV、存压缩潜变量"。</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="10">
+<!-- MHA -->
+<text x="80" y="14" text-anchor="middle" font-weight="bold" font-size="12">MHA</text>
+<g>
+<rect x="20" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="38" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="56" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="74" y="24" width="14" height="14" fill="#fff" stroke="#111"/>
+<text x="24" y="35" font-size="8">Q</text><text x="42" y="35" font-size="8">Q</text><text x="60" y="35" font-size="8">Q</text><text x="78" y="35" font-size="8">Q</text>
+<line x1="27" y1="38" x2="27" y2="52" stroke="#888"/><line x1="45" y1="38" x2="45" y2="52" stroke="#888"/><line x1="63" y1="38" x2="63" y2="52" stroke="#888"/><line x1="81" y1="38" x2="81" y2="52" stroke="#888"/>
+<rect x="20" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><rect x="38" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><rect x="56" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><rect x="74" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/>
+<text x="24" y="63" font-size="8">K</text><text x="42" y="63" font-size="8">K</text><text x="60" y="63" font-size="8">K</text><text x="78" y="63" font-size="8">K</text>
+<rect x="20" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><rect x="38" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><rect x="56" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><rect x="74" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/>
+<text x="24" y="81" font-size="8">V</text><text x="42" y="81" font-size="8">V</text><text x="60" y="81" font-size="8">V</text><text x="78" y="81" font-size="8">V</text>
+<text x="80" y="104" text-anchor="middle" font-size="9" fill="#555">每 Q 头一对 KV</text>
+<text x="80" y="118" text-anchor="middle" font-size="9" fill="#555">cache = 1×</text>
+</g>
+<!-- MQA -->
+<text x="230" y="14" text-anchor="middle" font-weight="bold" font-size="12">MQA</text>
+<g>
+<rect x="170" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="188" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="206" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="224" y="24" width="14" height="14" fill="#fff" stroke="#111"/>
+<text x="174" y="35" font-size="8">Q</text><text x="192" y="35" font-size="8">Q</text><text x="210" y="35" font-size="8">Q</text><text x="228" y="35" font-size="8">Q</text>
+<line x1="177" y1="38" x2="245" y2="55" stroke="#888"/><line x1="195" y1="38" x2="245" y2="55" stroke="#888"/><line x1="213" y1="38" x2="245" y2="55" stroke="#888"/><line x1="231" y1="38" x2="245" y2="55" stroke="#888"/>
+<rect x="245" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><text x="248" y="63" font-size="8">K</text>
+<rect x="245" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><text x="248" y="81" font-size="8">V</text>
+<text x="230" y="104" text-anchor="middle" font-size="9" fill="#555">全部 Q 共享 1 对 KV</text>
+<text x="230" y="118" text-anchor="middle" font-size="9" fill="#555">cache = 1/h</text>
+</g>
+<!-- GQA -->
+<text x="380" y="14" text-anchor="middle" font-weight="bold" font-size="12">GQA</text>
+<g>
+<rect x="320" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="338" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="356" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="374" y="24" width="14" height="14" fill="#fff" stroke="#111"/>
+<text x="324" y="35" font-size="8">Q</text><text x="342" y="35" font-size="8">Q</text><text x="360" y="35" font-size="8">Q</text><text x="378" y="35" font-size="8">Q</text>
+<line x1="327" y1="38" x2="330" y2="52" stroke="#888"/><line x1="345" y1="38" x2="332" y2="52" stroke="#888"/>
+<line x1="363" y1="38" x2="370" y2="52" stroke="#888"/><line x1="381" y1="38" x2="372" y2="52" stroke="#888"/>
+<rect x="326" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><text x="329" y="63" font-size="8">K</text>
+<rect x="366" y="52" width="14" height="14" fill="#f0f0f0" stroke="#111"/><text x="369" y="63" font-size="8">K</text>
+<rect x="326" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><text x="329" y="81" font-size="8">V</text>
+<rect x="366" y="70" width="14" height="14" fill="#e0e0e0" stroke="#111"/><text x="369" y="81" font-size="8">V</text>
+<text x="380" y="104" text-anchor="middle" font-size="9" fill="#555">Q 分组共享 KV（组内广播）</text>
+<text x="380" y="118" text-anchor="middle" font-size="9" fill="#555">cache = 1/g，质量≈MHA</text>
+</g>
+<!-- MLA -->
+<text x="545" y="14" text-anchor="middle" font-weight="bold" font-size="12">MLA</text>
+<g>
+<rect x="470" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="488" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="506" y="24" width="14" height="14" fill="#fff" stroke="#111"/><rect x="524" y="24" width="14" height="14" fill="#fff" stroke="#111"/>
+<text x="474" y="35" font-size="8">Q</text><text x="492" y="35" font-size="8">Q</text><text x="510" y="35" font-size="8">Q</text><text x="528" y="35" font-size="8">Q</text>
+<rect x="545" y="30" width="80" height="22" fill="#f5f5f0" stroke="#111"/>
+<text x="585" y="44" text-anchor="middle" font-size="9">c_t（512+64 维）</text>
+<line x1="477" y1="38" x2="545" y2="38" stroke="#888"/><line x1="495" y1="38" x2="545" y2="40" stroke="#888"/><line x1="513" y1="38" x2="545" y2="42" stroke="#888"/><line x1="531" y1="38" x2="545" y2="44" stroke="#888"/>
+<line x1="585" y1="52" x2="585" y2="62" stroke="#111"/>
+<rect x="548" y="62" width="74" height="16" fill="#f0f0f0" stroke="#111"/><text x="585" y="73" text-anchor="middle" font-size="8">↑W^UK 展开 K（不缓存）</text>
+<rect x="548" y="82" width="74" height="16" fill="#e0e0e0" stroke="#111"/><text x="585" y="93" text-anchor="middle" font-size="8">↑W^UV 展开 V（不缓存）</text>
+<text x="545" y="118" text-anchor="middle" font-size="9" fill="#555">只缓存潜变量 c_t：~1/14 of MHA</text>
+</g>
+<!-- bottom formula -->
+<text x="350" y="150" text-anchor="middle" font-size="10" fill="#333">MLA 关键等式：c_t = W^DKV·h_t ；k_t = W^UK·c_t，v_t = W^UV·c_t ；推理时 W^UK 吸进 W^Q、W^UV 吸进 W^O，不展开</text>
+<!-- KV cache bar chart -->
+<text x="350" y="172" text-anchor="middle" font-weight="bold" font-size="11">每 token KV cache（7B 级 L=32, d_h=128, BF16）</text>
+<rect x="120" y="184" width="380" height="14" fill="#111"/><text x="506" y="195" font-size="9">MHA 512 KB</text>
+<rect x="120" y="204" width="380" height="14" fill="#fff" stroke="#111"/><rect x="120" y="204" width="95" height="14" fill="#999"/><text x="506" y="215" font-size="9">GQA-8 128 KB（1/4）</text>
+<rect x="120" y="224" width="380" height="14" fill="#fff" stroke="#111"/><rect x="120" y="224" width="28" height="14" fill="#555"/><text x="506" y="235" font-size="9">MLA ≈37 KB（~1/14）</text>
+</svg>
+<div class="cap">图 4：四种注意力的 KV 结构与 cache 账。MLA 用低秩潜变量替代逐头 KV，是 DeepSeek 推理成本打穿地板的关键。</div>
+</div>
+
+<h4>代码对比（核心差异四连）</h4>
+<pre><code># ---------- MHA：h_kv = h_q ----------
+wq, wk, wv = nn.Linear(d, d), nn.Linear(d, d), nn.Linear(d, d)
+
+# ---------- MQA：h_kv = 1 ----------
+wq = nn.Linear(d, d);  wk = wv = nn.Linear(d, d_head)          # 所有 Q 头共享同一份 K/V
+
+# ---------- GQA：h_kv = h_q / g（如 32 Q 头 / 8 KV 头）----------
+class GQA(nn.Module):
+    def __init__(self, d, n_q=32, n_kv=8):
+        super().__init__()
+        self.dh = d // n_q; self.n_q, self.n_kv = n_q, n_kv
+        self.wq = nn.Linear(d, n_q * self.dh, bias=False)
+        self.wk = nn.Linear(d, n_kv * self.dh, bias=False)
+        self.wv = nn.Linear(d, n_kv * self.dh, bias=False)
+        self.wo = nn.Linear(d, d, bias=False)
+    def forward(self, x, cos, sin):
+        B, T, _ = x.shape
+        q = self.wq(x).view(B, T, self.n_q, self.dh)
+        k = self.wk(x).view(B, T, self.n_kv, self.dh)
+        v = self.wv(x).view(B, T, self.n_kv, self.dh)
+        q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        k = k.repeat_interleave(self.n_q // self.n_kv, dim=2)   # 组内广播
+        v = v.repeat_interleave(self.n_q // self.n_kv, dim=2)
+        o = F.scaled_dot_product_attention(q.transpose(1,2), k.transpose(1,2),
+                                           v.transpose(1,2), is_causal=True)
+        return self.wo(o.transpose(1,2).reshape(B, T, -1))
+
+# ---------- MLA：KV 低秩压缩，缓存 c_t ----------
+class MLA(nn.Module):
+    def __init__(self, d, n_h=128, d_c=512, d_r=64, d_head=128):
+        super().__init__()
+        self.n_h, self.d_c, self.d_r, self.dh = n_h, d_c, d_r, d_head
+        self.w_dkv = nn.Linear(d, d_c + d_r, bias=False)        # h → [c ; k_rope]
+        self.w_uk  = nn.Linear(d_c, n_h * self.dh, bias=False)  # c → 全部 K 头
+        self.w_uv  = nn.Linear(d_c, n_h * self.dh, bias=False)  # c → 全部 V 头
+        self.w_dq  = nn.Linear(d, d_c, bias=False)              # Q 也压缩（省参数）
+        self.w_uq  = nn.Linear(d_c, n_h * self.dh, bias=False)
+        self.wo    = nn.Linear(n_h * self.dh, d, bias=False)
+    def forward(self, x, cos, sin):
+        B, T, _ = x.shape
+        c, k_r = self.w_dkv(x).split([self.d_c, self.d_r], dim=-1)   # ← 只需缓存这两个
+        q = self.w_uq(self.w_dq(x)).view(B, T, self.n_h, self.dh)
+        k = self.w_uk(c).view(B, T, self.n_h, self.dh)
+        v = self.w_uv(c).view(B, T, self.n_h, self.dh)
+        k_r = apply_rope(k_r.unsqueeze(2), cos, sin).expand(-1, -1, self.n_h, -1)
+        q, k = torch.cat([q, q[..., :self.d_r]], -1), torch.cat([k, k_r], -1)
+        o = F.scaled_dot_product_attention(q.transpose(1,2), k.transpose(1,2),
+                                           v.transpose(1,2), is_causal=True)
+        return self.wo(o.transpose(1,2).reshape(B, T, -1))
+    # 注：训练按上面展开算；推理时用矩阵吸收 q' = q @ W^UK 直接对 c 打分，
+    # 缓存仅 d_c + d_r = 576 维/token/层（V3 口径），这就是 93% KV cache 削减的来源。</code></pre>
+
+<h2 id="sparse">2.2.5   稀疏与线性注意力：长上下文的经济学</h2>
+
+<p>全量注意力 FLOPs 随 $T^2$ 增长。2025–2026 三条路线进入旗舰主线，先给总览示意图：</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="10">
+<!-- full -->
+<text x="85" y="14" text-anchor="middle" font-weight="bold" font-size="12">Full（O(T²)）</text>
+<g fill="#111">
+<rect x="25" y="24" width="15" height="15"/><rect x="40" y="39" width="15" height="15"/><rect x="55" y="54" width="15" height="15"/><rect x="70" y="69" width="15" height="15"/><rect x="85" y="84" width="15" height="15"/><rect x="100" y="99" width="15" height="15"/><rect x="115" y="114" width="15" height="15"/>
+<rect x="25" y="39" width="15" height="15"/><rect x="25" y="54" width="15" height="15"/><rect x="25" y="69" width="15" height="15"/><rect x="25" y="84" width="15" height="15"/><rect x="25" y="99" width="15" height="15"/><rect x="25" y="114" width="15" height="15"/>
+<rect x="40" y="54" width="15" height="15"/><rect x="40" y="69" width="15" height="15"/><rect x="40" y="84" width="15" height="15"/><rect x="40" y="99" width="15" height="15"/><rect x="40" y="114" width="15" height="15"/>
+<rect x="55" y="69" width="15" height="15"/><rect x="55" y="84" width="15" height="15"/><rect x="55" y="99" width="15" height="15"/><rect x="55" y="114" width="15" height="15"/>
+<rect x="70" y="84" width="15" height="15"/><rect x="70" y="99" width="15" height="15"/><rect x="70" y="114" width="15" height="15"/>
+<rect x="85" y="99" width="15" height="15"/><rect x="85" y="114" width="15" height="15"/>
+<rect x="100" y="114" width="15" height="15"/>
+</g>
+<!-- SWA -->
+<text x="255" y="14" text-anchor="middle" font-weight="bold" font-size="12">滑窗 SWA（O(T·w)）</text>
+<g fill="#111">
+<rect x="195" y="24" width="15" height="15"/><rect x="210" y="39" width="15" height="15"/><rect x="225" y="54" width="15" height="15"/><rect x="240" y="69" width="15" height="15"/><rect x="255" y="84" width="15" height="15"/><rect x="270" y="99" width="15" height="15"/><rect x="285" y="114" width="15" height="15"/>
+<rect x="195" y="39" width="15" height="15"/><rect x="210" y="54" width="15" height="15"/><rect x="225" y="69" width="15" height="15"/><rect x="240" y="84" width="15" height="15"/><rect x="255" y="99" width="15" height="15"/><rect x="270" y="114" width="15" height="15"/>
+<rect x="195" y="54" width="15" height="15"/><rect x="210" y="69" width="15" height="15"/><rect x="225" y="84" width="15" height="15"/><rect x="240" y="99" width="15" height="15"/><rect x="255" y="114" width="15" height="15"/>
+</g>
+<text x="255" y="150" text-anchor="middle" font-size="9" fill="#555">只看最近 w 个；每隔几层插全局层</text>
+<!-- DSA -->
+<text x="425" y="14" text-anchor="middle" font-weight="bold" font-size="12">DSA / NSA top-k（O(T·k)）</text>
+<g fill="#111">
+<rect x="365" y="24" width="15" height="15"/><rect x="380" y="39" width="15" height="15"/><rect x="395" y="54" width="15" height="15"/><rect x="410" y="69" width="15" height="15"/><rect x="425" y="84" width="15" height="15"/><rect x="440" y="99" width="15" height="15"/><rect x="455" y="114" width="15" height="15"/>
+<rect x="365" y="39" width="15" height="15"/><rect x="365" y="54" width="15" height="15"/><rect x="380" y="54" width="15" height="15"/><rect x="365" y="69" width="15" height="15"/><rect x="395" y="69" width="15" height="15"/><rect x="365" y="84" width="15" height="15"/><rect x="395" y="84" width="15" height="15"/><rect x="410" y="84" width="15" height="15"/><rect x="380" y="99" width="15" height="15"/><rect x="410" y="99" width="15" height="15"/><rect x="425" y="99" width="15" height="15"/><rect x="365" y="114" width="15" height="15"/><rect x="395" y="114" width="15" height="15"/><rect x="425" y="114" width="15" height="15"/><rect x="440" y="114" width="15" height="15"/>
+</g>
+<text x="425" y="150" text-anchor="middle" font-size="9" fill="#555">lightning indexer 逐 query 选 top-k，模式可学习</text>
+<!-- Linear -->
+<text x="595" y="14" text-anchor="middle" font-weight="bold" font-size="12">线性注意力（O(T)）</text>
+<rect x="545" y="24" width="100" height="24" fill="#f5f5f0" stroke="#111"/><text x="595" y="39" text-anchor="middle" font-size="9">S_t = S_{t−1}·D_t + k_t v_tᵀ</text>
+<rect x="545" y="56" width="100" height="24" fill="#fff" stroke="#111"/><text x="595" y="71" text-anchor="middle" font-size="9">o_t = q_t · S_t</text>
+<text x="595" y="100" text-anchor="middle" font-size="9" fill="#555">状态 S 递推，无两两注意力</text>
+<text x="595" y="116" text-anchor="middle" font-size="9" fill="#555">精确回忆弱 → 混排全局层兜底</text>
+<text x="350" y="196" text-anchor="middle" font-size="10" fill="#333">黑色 = 参与注意力的 (query, key) 对；稀疏模式从"固定窗口"进化到"可学习选择"</text>
+</svg>
+<div class="cap">图 5：四类注意力模式。DSA 的黑色块由索引器动态选出，每行（query）各不相同——这是它与 SWA 的本质区别。</div>
+</div>
+
+<ul>
+<li><strong>滑动窗口（SWA）</strong>：每 token 只看最近 $w$ 个（如 4096），每隔几层插全局层（Gemma-2/3）。简单有效，长程检索弱。</li>
+<li><strong>学习型稀疏（DSA / NSA）</strong>：DeepSeek V3.2 的 DSA 用轻量 lightning indexer（小 QK 网络 + ReLU，几层而已）为每个 query 打分历史 token，选 top-k（如 2048）做注意力。三个工程要点：① 稀疏是<strong>训进去的</strong>（continued pre-training 阶段接入，索引器与主模型联合优化），不是推理外挂；② 索引器用 <strong>FP8 + 低头数</strong> 压成本，打分开销可忽略；③ GLM-5 的变体加了<strong>确定性 top-k + indexer 中期冻结</strong>，防止"选谁"和"看谁"互相追逐导致震荡。NSA（DeepSeek 同期论文）则是"压缩块 + 选择块 + 滑窗"三分支硬件对齐设计。</li>
+<li><strong>线性注意力混合</strong>：Qwen3-Next 用 Gated DeltaNet（带门控与 delta 规则的线性 RNN：$S_t = S_{t-1}(\mathrm{diag}(\alpha_t) - \beta_t k_t k_t^\top) + \beta_t k_t v_t^\top$）与 Gated Attention 按 3:1 混排；Kimi Linear 用 KDA（DeltaNet 的逐通道门控版）。$O(T)$ 递推让 1M 上下文吞吐数倍提升，代价是精确回忆需全注意力层兜底。</li>
+</ul>
+
+<h4>代码对比：滑窗 mask / DSA top-k / DeltaNet 递推</h4>
+<pre><code># ---------- ① 滑窗因果 mask（每行只看最近 w 个） ----------
+def swa_mask(T, w):
+    i = torch.arange(T)[:, None]; j = torch.arange(T)[None, :]
+    return (j &gt; i) | (i - j &gt;= w)                 # True = 屏蔽
+attn = attn.masked_fill(swa_mask(T, 4096), float("-inf"))
+
+# ---------- ② DSA：indexer 打分 → top-k 选择 → 稀疏注意力 ----------
+class LightningIndexer(nn.Module):               # DeepSeek V3.2 的轻量索引器
+    def __init__(self, d, heads=4):
+        super().__init__()
+        self.wq = nn.Linear(d, heads * 64); self.wk = nn.Linear(d, 64)
+    def forward(self, x):                        # 返回每个 query 对每个历史 token 的相关分
+        q = self.wq(x).view(B, T, 4, 64).transpose(1, 2)      # (B,4,T,64)
+        k = self.wk(x).transpose(1, 2)                        # (B,64,T)
+        return F.relu(q @ k / 8.0).sum(1)                     # (B, T_q, T_k)
+
+scores = indexer(x)                              # 打分（FP8 跑，成本≈0）
+scores = scores.masked_fill(torch.triu(torch.ones(T, T, dtype=torch.bool), 1), -1e9)
+topk_idx = scores.topk(k=2048, dim=-1).indices   # 每个 query 选 2048 个 key
+# gather 对应的 K/V 后照常做注意力；训练时索引器与主模型联合优化，中期冻结
+
+# ---------- ③ Gated DeltaNet 递推（线性注意力核心，Qwen3-Next 3:1 混排的线性部分） ----------
+S = torch.zeros(B, H, dk, dv)                    # 状态
+for t in range(T):
+    a, b = alpha[:, t], beta[:, t]               # 门控（数据相关）
+    k, v, q = k_all[:, t], v_all[:, t], q_all[:, t]
+    S = S * a[..., None] + (v - (S * b[..., None]) @ k.unsqueeze(-1)) @ k.T  # delta 规则
+    o[:, t] = (q.unsqueeze(-2) @ S).squeeze(-2)  # O(1) 读出，全程无 T×T 矩阵</code></pre>
+
+<h2 id="moe">2.2.6   FFN 与 MoE：把参数换成条件计算</h2>
+
+<p><strong>SwiGLU</strong> 是 dense FFN 的既定选择：</p>
+
+$$\mathrm{FFN}(x) = \big(\mathrm{SiLU}(xW_1) \odot xW_3\big) W_2, \qquad \text{中间维} \approx \tfrac{8}{3}d\ (\text{对齐 } 4d \text{ 参数量})$$
+
+<p><strong>MoE</strong> 把单个 FFN 换成 $E$ 个专家 + 路由器 $g(x) = \mathrm{softmax}(xW_g)$，每 token 只激活 top-$k$ 个：参数量涨 8–16 倍、FLOPs 几乎不变。</p>
+
+<div class="fig">
+<svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" font-family="STIX Two Text, Noto Serif SC, serif" font-size="10">
+<text x="350" y="14" text-anchor="middle" font-weight="bold" font-size="12">MoE 前向：router 打分 → top-k 选择 → 加权合并（+ 共享专家常驻）</text>
+<!-- token -->
+<rect x="30" y="100" width="60" height="30" fill="#fff" stroke="#111"/><text x="60" y="119" text-anchor="middle">token x</text>
+<line x1="90" y1="115" x2="130" y2="115" stroke="#111"/>
+<!-- router -->
+<rect x="130" y="95" width="90" height="40" fill="#f0f0f0" stroke="#111"/>
+<text x="175" y="112" text-anchor="middle">router W_g</text><text x="175" y="126" text-anchor="middle" font-size="8" fill="#666">softmax(xW_g)+b_i</text>
+<!-- arrows to experts -->
+<line x1="220" y1="105" x2="290" y2="50" stroke="#111" stroke-width="1.5"/>
+<line x1="220" y1="110" x2="290" y2="85" stroke="#bbb" stroke-dasharray="4,3"/>
+<line x1="220" y1="115" x2="290" y2="120" stroke="#bbb" stroke-dasharray="4,3"/>
+<line x1="220" y1="120" x2="290" y2="155" stroke="#111" stroke-width="1.5"/>
+<line x1="220" y1="125" x2="290" y2="190" stroke="#bbb" stroke-dasharray="4,3"/>
+<!-- experts -->
+<rect x="290" y="35" width="110" height="30" fill="#f5f5f0" stroke="#111" stroke-width="1.5"/><text x="345" y="50" text-anchor="middle" font-size="9">Expert 3 ✓ (w=0.42)</text><text x="345" y="61" text-anchor="middle" font-size="8" fill="#666">SwiGLU FFN</text>
+<rect x="290" y="70" width="110" height="30" fill="#fff" stroke="#bbb"/><text x="345" y="88" text-anchor="middle" font-size="9" fill="#999">Expert 1</text>
+<rect x="290" y="105" width="110" height="30" fill="#fff" stroke="#bbb"/><text x="345" y="123" text-anchor="middle" font-size="9" fill="#999">Expert 2</text>
+<rect x="290" y="140" width="110" height="30" fill="#f5f5f0" stroke="#111" stroke-width="1.5"/><text x="345" y="155" text-anchor="middle" font-size="9">Expert 7 ✓ (w=0.31)</text><text x="345" y="166" text-anchor="middle" font-size="8" fill="#666">SwiGLU FFN</text>
+<rect x="290" y="175" width="110" height="30" fill="#fff" stroke="#bbb"/><text x="345" y="193" text-anchor="middle" font-size="9" fill="#999">… E 个路由专家</text>
+<!-- shared -->
+<rect x="130" y="175" width="90" height="30" fill="#e8e8e8" stroke="#111"/>
+<text x="175" y="189" text-anchor="middle" font-size="9">Shared Expert</text><text x="175" y="200" text-anchor="middle" font-size="8" fill="#666">永远激活（V3/K2）</text>
+<line x1="90" y1="120" x2="120" y2="188" stroke="#888"/><line x1="120" y1="188" x2="130" y2="188" stroke="#888"/>
+<!-- combine -->
+<line x1="400" y1="50" x2="460" y2="105" stroke="#111" stroke-width="1.5"/>
+<line x1="400" y1="155" x2="460" y2="125" stroke="#111" stroke-width="1.5"/>
+<line x1="220" y1="190" x2="460" y2="135" stroke="#888"/>
+<polygon points="460,105 468,112 458,114" fill="#111"/>
+<rect x="465" y="100" width="100" height="40" fill="#fff" stroke="#111"/>
+<text x="515" y="117" text-anchor="middle" font-size="9">Σ wᵢ·Expertᵢ(x)</text><text x="515" y="131" text-anchor="middle" font-size="8" fill="#666">+ Shared(x)</text>
+<line x1="565" y1="120" x2="605" y2="120" stroke="#111"/>
+<rect x="605" y="105" width="70" height="30" fill="#fff" stroke="#111"/><text x="640" y="124" text-anchor="middle" font-size="9">输出 y</text>
+<!-- bottom notes -->
+<text x="350" y="228" text-anchor="middle" font-size="10" fill="#555">top-k 选中（实线）的 expert 才计算；偏置 b_i 只影响"选谁"、不进加权权重（aux-loss-free 精髓）</text>
+</svg>
+<div class="cap">图 6：MoE 数据流。V3：E=256 路由 + 1 共享、top-8；K2：E=384 + 1 共享、top-8；Qwen3-235B：E=128、top-8、无共享。</div>
+</div>
+
+<h3>负载均衡：从 aux loss 到 aux-loss-free</h3>
+<table class="simple">
+<tr><th>方案</th><th>机制</th><th>问题</th><th>代表</th></tr>
+<tr><td>辅助损失</td><td>$\mathcal{L}_{aux} = \alpha E \sum_i f_i P_i$（$f_i$ 实际占比、$P_i$ 平均门控概率）</td><td>与主损失打架，$\alpha$ 难调，"均匀"≠"最优"</td><td>Switch、GShard、Qwen2-MoE</td></tr>
+<tr><td>aux-loss-free 偏置</td><td>选择看 $s_i{+}b_i$、加权只看 $s_i$；超载专家的 $b_i$ 按符号规则自动下调</td><td>几乎无损，新标配</td><td>DeepSeek-V3、GLM-4.5、Kimi K2</td></tr>
+<tr><td>global-batch 均衡</td><td>均衡约束在全局 batch 上算，单卡允许偏斜</td><td>专家可按语义聚类（代码专家/中文专家）</td><td>Qwen3-235B</td></tr>
+</table>
+
+<p>其他已成共识的细节：<strong>细粒度专家</strong>（专家切小、数量做多，V2 起）；<strong>共享专家</strong>（1–2 个常驻专家学通用知识，V2/V3、K2；Qwen3 证明无共享也行，靠 global-batch 均衡）；<strong>node-limited routing</strong>（每 token 最多发往 M 个节点，控制 EP 通信，V3）；<strong>router 用 FP32 + sigmoid 门控</strong>（V3，数值稳定）。</p>
+
+<h3>K3 的 MoE 往前走了一步</h3>
+<p>相比 K2 的 384 专家，K3（2026.07）在预训练侧对 MoE 做了三处升级（报告口径）：① <strong>更细粒度 + 更高稀疏度</strong>：专家数继续增加、top-k 不变，激活参数占比进一步下降，把"参数仓库、计算精简"推向 Qwen3-Next 同档水平；② <strong>router 的 QAT 友好化</strong>：门控 logits 的数值范围在预训练末段被显式约束（配合 MuonClip 的监控体系），为后训练阶段的 QAT 与低精度部署铺路；③ <strong>与后训练 9 专家体制呼应</strong>：预训练 MoE 的专家分组（domain 聚类）与后训练 3 domain × 3 effort 的专家切分做了对齐，使 MOPD 蒸馏合并时专家权重的映射更干净。整体思路：MoE 不再只是"省 FLOPs 的 FFN 替身"，而是<strong>贯穿预训练-后训练-部署全链路的组织单元</strong>。</p>
+
+<h4>代码：一个完整 MoE 层（top-k + aux-loss-free 偏置 + 共享专家）</h4>
+<pre><code>class MoE(nn.Module):
+    def __init__(self, d, n_experts=256, top_k=8, d_ff=2048, n_shared=1):
+        super().__init__()
+        self.top_k, self.n_experts = top_k, n_experts
+        self.gate = nn.Linear(d, n_experts, bias=False)
+        self.bias = nn.Parameter(torch.zeros(n_experts))       # aux-loss-free 偏置
+        self.experts = nn.ModuleList([SwiGLU(d, d_ff) for _ in range(n_experts)])
+        self.shared  = nn.ModuleList([SwiGLU(d, d_ff) for _ in range(n_shared)])
+        self.gamma   = 0.001                                    # 偏置更新步长
+    def forward(self, x):
+        B, T, D = x.shape
+        logits = self.gate(x)                                   # (B,T,E)，router 保持 FP32
+        s      = torch.sigmoid(logits.float())
+        sel    = s + self.bias                                  # 选择用 s+b
+        topv, topi = sel.topk(self.top_k, dim=-1)               # (B,T,k)
+        w      = torch.gather(s, -1, topi)                      # 加权用原始 s（不含 b）
+        w      = w / w.sum(-1, keepdim=True)
+        y = torch.zeros_like(x)
+        for slot in range(self.top_k):                          # 生产环境用分组 GEMM/EP dispatch
+            e = topi[..., slot]
+            for eid in e.unique():
+                mask = e == eid
+                y[mask] += w[..., slot][mask, None] * self.experts[eid](x[mask])
+        for sh in self.shared: y = y + sh(x)                    # 共享专家常驻
+        self._update_bias(sel)                                  # aux-loss-free 偏置更新
+        return y
+    @torch.no_grad()
+    def _update_bias(self, sel):
+        load = (sel.topk(self.top_k, -1).values &gt; -float("inf")).float()  # 每 expert 被选次数
+        cnt  = torch.zeros(self.n_experts, device=sel.device)
+        cnt.scatter_add_(0, sel.topk(self.top_k, -1).indices.flatten(),
+                         torch.ones_like(sel[:, :, 0]).repeat_interleave(self.top_k).flatten())
+        violation = cnt - cnt.mean()                            # 超载 &gt; 0，欠载 &lt; 0
+        self.bias.add_(-self.gamma * torch.sign(violation))     # 符号规则：超载降、欠载升</code></pre>
+
+<h2 id="stable">2.2.7   稳定性细节：z-loss、soft-capping 与 mHC</h2>
+
+<p>千亿模型的崩溃 rarely 来自"算法错了"，几乎都是数值失控。三个经典问题与对策：</p>
+
+<h3>① z-loss：logits 发散</h3>
+<p>softmax 的分母 $Z = \sum_j e^{z_j}$ 随 logits 绝对值指数增长；logits 持续放大 → 损失高原化甚至 NaN。z-loss（ST-MoE/PaLM）直接惩罚 $\log Z$：</p>
+
+$$\mathcal{L}_z = \lambda \, \frac{1}{B}\sum_{b} \log^2 Z_b, \qquad \lambda \sim 10^{-4}$$
+
+<p>把 logits 的尺度"锚"住，几乎不干扰相对排序（softmax 对平移不变）。router 的 logits 同样适用——MoE 模型里 z-loss 常同时加在 lm_head 与 gate 上。</p>
+<pre><code>logZ = torch.logsumexp(logits.float(), dim=-1)        # 在 FP32 里算
+loss = ce_loss + 1e-4 * (logZ ** 2).mean()</code></pre>
+
+<h3>② logit soft-capping：软上限（Gemma-2）</h3>
+<p>比 z-loss 更硬的做法：直接把注意力分数与最终 logits 压进 $[-c, c]$（Gemma-2 用 $c{=}30$ / $c{=}50$）：</p>
+
+$$z \;\leftarrow\; c \cdot \tanh(z / c)$$
+
+<pre><code>attn_scores = 30.0 * torch.tanh(q @ k.transpose(-1, -2) / (30.0 * math.sqrt(dh)))
+logits      = 50.0 * torch.tanh(lm_head(x) / 50.0)</code></pre>
+<p>tanh 的软饱和保证梯度不消失（硬 clip 会 kill 梯度）。Gemma-3 后来用 QK-Norm 替代了 soft-capping——又一次印证"同一痛点多路线"：norm（预防）、cap（硬约束）、z-loss（软惩罚）、MuonClip（优化器干预）任选组合。</p>
+
+<h3>③ mHC（manifold hyper-connection）：超深 MoE 的残差重构（DeepSeek V4）</h3>
+<p>标准残差 $x_{l+1} = x_l + F_l(x_l)$ 在 100+ 层 MoE 上会遇到"残差流膨胀"：各子层输出方差逐层累积，深层激活尺度失控。Hyper-Connection（字节 2024）把单流残差扩展为 $n$ 条并行流，用可学习矩阵混合：</p>
+
+$$\begin{bmatrix} x_{l+1}^{(1)} \\ \vdots \\ x_{l+1}^{(n)} \end{bmatrix} = \underbrace{H_{res}}_{\text{残差混合}} \begin{bmatrix} x_l^{(1)} \\ \vdots \\ x_l^{(n)} \end{bmatrix} + \underbrace{H_{out}}_{\text{输出混合}} F_l\!\left( H_{in}\, x_l \right)$$
+
+<p>但自由学习的 $H$ 矩阵在超深时会自身发散（连乘失控）。V4 的 <strong>mHC</strong> 把混合矩阵约束在双随机矩阵流形上（Sinkhorn 投影：交替归一化行和与列和）：</p>
+
+$$H \leftarrow \mathrm{Sinkhorn}(H) = \lim_{k\to\infty} \mathrm{RowNorm}(\mathrm{ColNorm}(\cdots H \cdots))$$
+
+<p>双随机矩阵的谱范数 ≤ 1，$n$ 流混合不再放大信号，层间连乘保持收缩——稳定性从"靠初始化运气"变成"由几何约束保证"。这是 V4 能在 1.6T 参数 + 1M 上下文下把训练曲线压平的关键之一。</p>
+<pre><code>def sinkhorn(H, iters=8):          # 投影到双随机矩阵流形
+    for _ in range(iters):
+        H = H / H.sum(dim=1, keepdim=True)
+        H = H / H.sum(dim=0, keepdim=True)
+    return H
+H_res.data.copy_(sinkhorn(H_res.data))   # 每步更新后投影，成本可忽略</code></pre>
+
+<h3>④ 优化器侧路线：MuonClip</h3>
+<p>Kimi K2 证明稳定性问题可以不堆架构组件，而在优化器侧解决：监控每头 attention logit 上限 $S_{\max}^h$，越界即缩放该头 $W_q, W_k$（公式与细节见 2.3 章）。四条路线没有高下之分，只有<strong>侵入时机</strong>不同：QK-Norm 前馈预防、z-loss/soft-capping 训练期惩罚、MuonClip 事后干预、mHC 结构性约束。</p>
+
+<h2 id="compare">2.2.8   四家架构演进对照</h2>
+
+<table class="simple">
+<tr><th>维度</th><th>Kimi</th><th>GLM</th><th>Qwen</th><th>DeepSeek</th></tr>
+<tr><td>Norm / 位置</td><td>RMSNorm + RoPE；K3 部分层 NoPE</td><td>RMSNorm + RoPE + QK-Norm</td><td>RMSNorm + RoPE + QK-Norm（Qwen3 起）</td><td>RMSNorm + RoPE（YaRN 外推）</td></tr>
+<tr><td>注意力</td><td>MLA（K2 起）+ NoPE/稀疏混合（K3）</td><td>GQA → DSA（GLM-5）</td><td>GQA → 混合线性注意力（3-Next）</td><td>GQA → MLA（V2 起）→ +DSA（V3.2）→ CSA+HCA（V4）</td></tr>
+<tr><td>FFN</td><td>MoE 384+1 共享（K2）→ 更细粒度 + QAT 友好 router（K3）</td><td>MoE loss-free 均衡（4.5）</td><td>MoE 128 无共享 + global-batch 均衡（Qwen3）</td><td>细粒度 MoE 256+1，aux-loss-free（V3）</td></tr>
+<tr><td>稳定性签名</td><td>MuonClip（优化器侧）</td><td>QK-Norm + indexer 冻结 + 跨阶段蒸馏</td><td>QK-Norm（架构侧）</td><td>FP8 细粒度量化 + mHC（V4）</td></tr>
+</table>
+
+<h2 id="code">2.2.9   完整现代 block 参考实现</h2>
+
+<pre><code>import torch, torch.nn as nn, torch.nn.functional as F
+
+class RMSNorm(nn.Module):
+    def __init__(self, d, eps=1e-6):
+        super().__init__(); self.w = nn.Parameter(torch.ones(d)); self.eps = eps
+    def forward(self, x):
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.w
+
+def apply_rope(x, cos, sin):
+    x1, x2 = x[..., ::2], x[..., 1::2]
+    return torch.stack([x1*cos - x2*sin, x1*sin + x2*cos], dim=-1).flatten(-2)
+
+class SwiGLU(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__()
+        self.w1 = nn.Linear(d, hidden, bias=False)
+        self.w3 = nn.Linear(d, hidden, bias=False)
+        self.w2 = nn.Linear(hidden, d, bias=False)
+    def forward(self, x): return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+class ModernBlock(nn.Module):                     # RMSNorm + (可选 QK-Norm) + GQA + SwiGLU
+    def __init__(self, d=2048, n_q=32, n_kv=8, ffn_hidden=5632, use_qk_norm=True):
+        super().__init__()
+        self.n1, self.attn = RMSNorm(d), GQA(d, n_q, n_kv)   # GQA 定义见 2.2.4
+        self.n2, self.ffn  = RMSNorm(d), SwiGLU(d, ffn_hidden)
+    def forward(self, x, cos, sin):
+        x = x + self.attn(self.n1(x), cos, sin)
+        return x + self.ffn(self.n2(x))</code></pre>
+
+<p>替换两个子层即得各厂变体：<code>GQA → MLA</code>（2.2.4 代码）得 V2/V3/K2；<code>SwiGLU → MoE</code>（2.2.6 代码）得所有旗舰 MoE；注意力 mask 换成 SWA/DSA（2.2.5 代码）得 V3.2/GLM-5；去掉 RoPE 调用即得 K3 的 NoPE 层。骨架不变，变化全在子层内部。</p>
+
+<div class="highlight">
+<strong>本章要点：</strong>① 归一化三件套分工：RMSNorm 管主干、QK-Norm 管注意力 logit（预防）、MuonClip 管同一问题（干预）；② RoPE 外推的本质是频率谱手术，YaRN 分段最优，NoPE 则另辟蹊径用因果 mask 的隐式位置换外推自由（K3）；③ 注意力演进 = KV 压缩（GQA→MLA）+ 模式稀疏（SWA→DSA）+ 计算线性化（DeltaNet），全部由推理经济学驱动；④ MoE 的负载均衡已从 aux loss 进化到 aux-loss-free/global-batch，K3 进一步把 MoE 与后训练专家体制打通；⑤ 稳定性是组合拳：z-loss、soft-capping、mHC、MuonClip 分别代表惩罚、约束、结构、干预四种哲学。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>姚顺宇（物理）· People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2 current"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.5.0</span>人物速览</a>
+<a href="#interviews"><span class="num">1.5.0</span>访谈/报道索引</a>
+<a href="#s1"><span class="num">1.5.1</span>访谈录 · 张小珺播客</a>
+<a href="#s2"><span class="num">1.5.2</span>自述 · 个人博客离职信</a>
+<a href="#s3"><span class="num">1.5.3</span>报道 · 清华特奖答辩</a>
+<a href="#s4"><span class="num">1.5.4</span>报道 · 离职风波与人物稿</a>
+<a href="#quotes"><span class="num">1.5.5</span>金句</a>
+<a href="#view"><span class="num">1.5.6</span>技术观与行业判断</a>
+<a href="#links"><span class="num">1.5.7</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>姚顺宇（Shunyu Yao）</h1>
+<p class="subtitle">理论物理学家转 AI 研究员：清华物理 → Stanford 量子引力博士 → Anthropic（Claude 3.7/4）→ Google DeepMind（Gemini 核心团队）</p>
+
+<div class="highlight">
+<strong>同名辨析：姚顺宇 ≠ 姚顺雨。</strong>两人同音、英文均写作 Shunyu Yao，且同为清华同届毕业生，媒体极易混淆。本页主角是<strong>姚顺宇（宇）</strong>：清华物理系 2015 级（学堂计划物理班），Stanford 理论与数学物理博士，非厄米趋肤效应与 Scramblon 理论的研究者，先后任职 Anthropic 与 Google DeepMind。另一位是<strong>姚顺雨（雨）</strong>：清华计算机背景、Princeton CS 博士，ReAct / Tree of Thoughts / SWE-bench 作者，曾任职 OpenAI，后加入腾讯——他的内容见本系列 1.4 页，请勿将两人的经历互相拼接。
+</div>
+
+<h2 id="overview">人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">学术出身</div><div class="cd">清华物理系 2015 级（学堂计划物理班），2018 年清华本科生特等奖学金、叶企孙物理奖；本科一作发表 2 篇 PRL + 1 篇 PRB，提出非厄米趋肤效应（Non-Hermitian Skin Effect）相关理论。</div></div>
+<div class="card"><div class="ct">博士训练</div><div class="cd">Stanford 理论与数学物理博士（2019–2024），导师 Douglas Stanford 与 Stephen Shenker；研究量子混沌、量子引力与全息对偶，博士论文《Lessons from Quantum Chaos and Quantum Gravity》，Scramblon 理论的提出者之一。</div></div>
+<div class="card"><div class="ct">AI 生涯</div><div class="cd">2024 年短暂于 UC Berkeley 做博士后；2024 年 10 月加入 Anthropic，参与 Claude 3.7 Sonnet（agentic coding 方向）与 Claude 4 系列（大规模 RL 数值稳定性）研发；2025 年 9 月离职，同月底加入 Google DeepMind，任 Senior Staff Research Scientist，在 Gemini 核心团队做新一代 RL 算法。</div></div>
+<div class="card"><div class="ct">荣誉与近况</div><div class="cd">截至 2025 年论文总引用超 5000 次，h 指数 14；入选 2025 年度《麻省理工科技评论》中国区"35 岁以下科技创新 35 人"；2026 年 5 月接受张小珺近 4 小时播客专访，是其迄今最完整的一次公开表达。</div></div>
+</div>
+
+<p>姚顺宇小时候随父母从宁夏迁居上海，初中就读上南中学东校，2012 年以推荐生身份进入上海市格致中学，从物理爱好者成长为竞赛选手。2015 年考入清华大学物理系，大一即开始参加清华高等研究院的读书会与组会，与博士生一同讨论；大二被周期驱动（Floquet）系统吸引，与导师汪忠合作完成 50 余页长文，首次给出任意维度、任意对称性下该类系统的完整拓扑分类，被同行称为该方向的"字典"。随后他在非厄米系统方向做出其最具影响力的工作：首次给出非厄米系统的拓扑能带理论并准确预测实验现象，其中《Non-Hermitian Skin Effect and Chiral Damping in Open Quantum Systems》一文被引近千次。2018 年他成为物理系当年唯一获得清华本科生特等奖学金的学生，物理系主任王亚愚称他是自己面向博士生的凝聚态物理课"十年来印象最深的两名学生之一"。</p>
+<p>2019 年赴 Stanford 读博后，他转向理论物理中最抽象的方向之一——量子引力与量子信息扰乱（quantum scrambling），在 SYK 模型、虫洞与 scramblon 动力学等方向发表了一系列 JHEP 论文。2024 年博士毕业、在 Berkeley 做短暂博士后之后，他跨界加入 Anthropic，理由是"想找一个给年轻人更多机会的方向"。2025 年 9 月，因公开反对 Anthropic 将中国称为"adversarial nation"等言论，他在个人博客宣布离职并加入 Google DeepMind，成为当年 AI 圈最受关注的人事变动之一。加入 DeepMind 后，他进入 Gemini 核心团队，参与了 Gemini 3 Deep Think 等项目。</p>
+
+<h2 id="interviews">访谈 / 报道索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>类型</th><th>来源</th><th>时间</th><th>性质说明</th></tr>
+<tr><td>1.5.1</td><td>播客访谈</td><td>张小珺Jùn｜商业访谈录，对谈姚顺宇（近 4 小时）</td><td>2026-05</td><td>本人直接受访；视频版在 B 站曾被下架，YouTube 与音频平台可听</td></tr>
+<tr><td>1.5.2</td><td>本人自述</td><td>个人博客《My infant year as an AI researcher》</td><td>2025-10-06</td><td>英文博客原文，离职 Anthropic、加入 DeepMind 的第一手说明</td></tr>
+<tr><td>1.5.3</td><td>校方报道</td><td>清华新闻网：2018 年本科生特等奖学金答辩会</td><td>2018-11</td><td>校方一手报道，含王亚愚评语与其本人答辩表述</td></tr>
+<tr><td>1.5.4</td><td>媒体报道</td><td>环球时报/量子位/凤凰网科技（离职报道）；钛媒体·字母AI 人物稿</td><td>2025-10 至 2026-02</td><td>二手报道，事实性内容已与博客原文交叉核对</td></tr>
+</table>
+
+<h2 id="s1">1.5.1 访谈录 · 张小珺Jùn商业访谈录《对谈姚顺宇》（2026-05）</h2>
+
+<p>这是姚顺宇迄今最长的一次公开访谈，时长近 4 小时，也是他被媒体概括传播最广的一次表达。张小珺评价他"一点也不 nerd"，是个"有点疯"、但又不失谨慎的人。访谈中他直言敢评，涉及具体公司与人物的部分在节目里被多次消音。以下要点综合自钛媒体/网易转载的"30 句话"整理版与多位听众的纪要。</p>
+
+<h3>个人与集体：警惕英雄叙事</h3>
+<ul>
+<li>"AI 个人英雄主义的时代已经过去了，现在都是集体主义的故事，要对神话个体的一切叙事充满警惕。"他自述在 Claude 3.7/4.5 中的角色："我自己对那个事没那么重要，更多的是我很幸运，有机会在那个时候加入了一个重要的项目。"</li>
+<li>"现在每个人都是冲浪的人，本质上是一个浪，而不是你那个冲浪的人。"个体影响在这个时代"很虚无缥缈"。</li>
+<li>"AI 这个事，本来也不太需要脑子……我觉得都是一些本科生就能干的活。这个行业最重要的特质，就是靠谱，就是做事细，对自己做的事情负责任。"</li>
+<li>评价框架和系统都很容易被 hack——总可以做一些事让指标好看；值得信赖的人会追问"效果好的话，是不是真的"。</li>
+<li>"人要变成一个更可信可靠的系统的组件。"好的研究员必须对全局有理解：在大尺度下能否保持稳定性，比单点算法优势更关键。</li>
+</ul>
+
+<h3>从物理到 AI：可实验性是关键差异</h3>
+<ul>
+<li>"物理对后来做 AI，硬实力上其实没什么帮助。纯工具性的技能转化非常少。非要问的话，可能主要是性格——做物理的人更想刨根问底，更想理解一个事儿，做事更系统。"</li>
+<li>"AI 本质上简单的点在于，它能做实验。"物理里缺少某个能标的实验数据就理解不了那个能标的理论，AI 不受此约束。</li>
+<li>"经验规律和科学规律之间的界限很模糊"——热力学定律当年也是经验规律，直到微观机制被弄清。</li>
+<li>"高能理论已经发展到了实验完全追不上的阶段"，这是他离开物理的深层背景。</li>
+</ul>
+
+<h3>技术判断：bug、定义问题与 pre-train</h3>
+<ul>
+<li>"撞墙"有三种可能：规律适用范围到头、某个条件不再满足、或者工作里有未发现的 bug——"从我的观感来说，可能绝大多数撞到墙的人，是因为第三种，是因为有 bug。"</li>
+<li>"很多时候，修好一个 bug 带来的进展，远大于一些很神奇的技巧。"由此他认为 scaling law 未必真到极限，pre-train 工作依然非常重要。</li>
+<li>"现在 AI 进入到一个阶段，大家不那么担心 AI 能不能做到，而是担心这件事是不是被良好定义。"问题没定义清楚时，模型差异往往来自意想不到的因素。</li>
+<li>做事系统的标准是："当一个事情和你预测的不一样的时候，你能不能系统性地排除各种可能性。"</li>
+<li>"做一个好的产品经理，是我现在想不明白该怎么训练 AI 去做的事。"</li>
+</ul>
+
+<h3>行业格局：壳、壁垒与 NeoLab</h3>
+<ul>
+<li>壁垒目前多在模型侧；除 agentic coding 外，还没有哪个 AI 原生应用场景真正成功，也没有哪个场景真正形成数据飞轮。</li>
+<li>"壳"类产品要活下来只有两条路：增长足够快、抢在模型公司反应之前占领用户心智并演化出自己的模型；或者市场小到模型公司懒得管。</li>
+<li>在大厂围追堵截下仍坚持做基模的 NeoLab，他认为大多数最后都会消失。</li>
+<li>他透露自己日常 80%–90% 的代码由 AI 生成；Anthropic 的模型命名（3.5 → 3.5 New → 跳过 3.6 直接 3.7）反映大公司内部也有"草台班子"的一面。</li>
+<li>访谈中他点名批评了两家"特别擅长蒸馏别人"的国内模型公司（节目消音处理），并对业内论资排辈的"老登"现象表达强烈不满："人这一辈子也没多长，为什么要把自己的时间浪费在伺候老登身上。"</li>
+</ul>
+
+<h3>给年轻人的建议</h3>
+<ul>
+<li>"在 GenAI 这个领域，没有谁可以养老，除非你已经完全对技术没有兴趣了。"</li>
+<li>"AI 是一个很中心化的技术，它会让少部分人变得更强，但会让大部分人失去他们的独特价值。"</li>
+<li>程序员未来的关键是与 AI 有效协作；方案设计等与公司发展契合的判断仍需要人，而"经理说实现这个方案、下周五之前给我"这类工作可能不会再存在。</li>
+<li>"量子计算和 AI 是两条给年轻人、给小登机会比较多的路。"离开学校之后，"你得给自己找一条路"。</li>
+<li>"你不用太担心因为自己的观点惹到什么人。只要你的观点是自洽的……最终你在这个领域做得怎样，是有客观评价标准的——大家是会尊重你的。"</li>
+<li>被问及想对观众说什么，他答："请允许我小疯一下……太多人在说正确的话，而不是真实的话。"</li>
+</ul>
+
+<h2 id="s2">1.5.2 自述 · 个人博客《My infant year as an AI researcher》（2025-10）</h2>
+
+<p>2025 年 9 月 19 日他从 Anthropic 辞职、9 月 29 日加入 Google DeepMind，随后于 10 月 6 日在个人博客（alfredyao.github.io）发表这篇英文长文，首次完整解释了离开物理、选择 AI、加入又离开 Anthropic 的全过程。这是理解他的第一手文本。</p>
+
+<h3>为什么离开物理、为什么选 AI</h3>
+<ul>
+<li>核心动机是"想找一个给年轻人更多机会的方向"。理论物理是极好的训练——需要数学、计算机科学（如复杂性理论）和物理本身的广博技术——但这个领域多年缺乏实验。</li>
+<li>"一个缺乏实验的领域可能在很多方面存在问题：很难客观判断一项理论工作的重要性，也很难仅靠系统实验来化解分歧与困惑。"</li>
+<li>选择在 AI 与量子计算之间做出：他相信量子计算未来会重要，但当前瓶颈在实验平台，因此选 AI。</li>
+</ul>
+
+<h3>物理学家做 AI 的感受：17 世纪的热力学</h3>
+<ul>
+<li>他把当下的大模型研究比作 17 世纪的热力学：人们还不知道"热"是什么、甚至仍相信燃素说，但这不妨碍波义耳定律式的系统实验总结规律，最终指导热机发明、改变世界。</li>
+<li>大规模 AI 模型类似：一方面还没有可靠理论描述大神经网络的行为，另一方面系统研究已开始产出宝贵经验规律（如 scaling law），而这种系统性研究正成为大尺度持续进步的必要条件。</li>
+</ul>
+
+<h3>为什么是 Anthropic，为什么离开</h3>
+<ul>
+<li>即便离开，他仍认为 Anthropic 是"物理学家（或许也包括其他 STEM 背景博士）开启 AI 研究之旅的最佳平台之一"。</li>
+<li>2024 年 10 月 1 日加入，"开始研究后来被称为 Claude 3.7 Sonnet 的项目"；作为多年物理学家，看到研究立刻影响前沿模型能力、并见证人与 AI 交互方式随新能力改变，"非常令人兴奋"。</li>
+<li>离职原因一（约 40%）：强烈反对 Anthropic 的反华言论，尤其是公开声明中将中国称为"adversarial nation"。"需要说明的是，我相信 Anthropic 的大多数员工并不同意这种定性，但我认为我已没有办法继续留下来。"</li>
+<li>离职原因二（约 60%）：涉及公司内部信息，无法公开。</li>
+<li>另一层个人考虑：Anthropic 是他第一份也是唯一一份 AI 工作，他不希望经验与认知被某个特定实验室定型，"尤其是如今核心研究往往不再发表论文"。</li>
+<li>"与物理学相比，AI 的发展速度快得惊人。回顾过去一年，我对已发生的变化感到震惊。"有幸见证 Claude 从 3.7 到 4.5 的进步。</li>
+</ul>
+
+<h2 id="s3">1.5.3 报道 · 清华新闻网《2018 年本科生特等奖学金答辩会》（2018-11）</h2>
+
+<p>2018 年 11 月 8 日，清华本科生特等奖学金答辩会举行，13 位候选人从 46 位申报人中选出，每年全校获奖者不足十人，姚顺宇是物理系当年唯一得主。这场答辩是其学生时代最完整的官方记录。</p>
+
+<ul>
+<li>他的科研自述："勇于挑战难题，努力一流研究；关注深刻问题，追求独到见解。"这句后来被收录进清华 108 周年校庆科技创新视频。</li>
+<li>介绍人、物理系主任王亚愚评价：在其主要面向博士生的凝聚态物理课上，姚顺宇是"十年来给自己印象最深的两名学生之一"，"兼具过人的天赋、对基础科学的极大热情和认真的工作，完全有理由相信他以后一定可以成为一个大有成就的物理学家"。</li>
+<li>大一起参加清华高等研究院读书会与组会，与博士生同堂讨论；大二开始选修研究生理论课，获全国部分地区大学生物理竞赛（物理组）清华唯一特等奖。</li>
+<li>大二下与导师完成 50 余页长文，首次完成任意空间维度、任意对称性下周期驱动系统的完整拓扑分类，一作发表于 PRB，成为该方向的"字典"。</li>
+<li>首次在国际上给出非厄米系统的拓扑能带理论并准确预测相关现象，一作发表于 PRL（编辑推荐）；后续工作给出更易计算的低能理论并定义两个新物理概念，再发一篇一作 PRL。</li>
+<li>答辩金句："本科生不是学术灌水的挡箭牌""关注有价值的研究，才是于人于己负责任的行为""一个美妙的现象一定有一个简洁优美的描述"。</li>
+<li>他同时负责物理系科普工作，一年多撰写数篇阅读量过万的推送，两篇评述被中文期刊《物理》收录；时任学堂计划物理班班长、本科生课程咨询会副主席。</li>
+</ul>
+
+<h2 id="s4">1.5.4 报道 · 离职风波与人物稿（2025-10 至 2026-02）</h2>
+
+<p>2025 年 10 月博客发出后，环球时报、量子位、凤凰网科技等密集报道；2026 年 2 月钛媒体·字母AI 的长篇人物稿则补全了他加入 DeepMind 后的动向。以下为报道中经交叉核对的事实要点。</p>
+
+<ul>
+<li>时间线：2025 年 9 月 5 日 Anthropic 更新销售限制条款、将中国列入"adversarial nations"并停止向中国实体控股公司提供服务；9 月 19 日姚顺宇正式离职；9 月 29 日加入 Google DeepMind；10 月 6 日博客公开——换工作仅隔 10 天。</li>
+<li>环球时报引其博客："需要说明的是，我相信 Anthropic 的大多数员工并不同意这种定性。但我认为，我已没有办法继续留下来。"报道并提及 DeepMind CEO Hassabis 曾呼吁中美在 AI 安全等领域加强合作。</li>
+<li>多家媒体强调"姚顺宇不是姚顺雨"，两人的分野（物理 vs 计算机、Anthropic/DeepMind vs OpenAI/腾讯）成为报道的共同开头。</li>
+<li>量子位提到：2023 年他在 Stanford 与团队提出 Scramblon Mode 机制，描述大 N 混沌量子系统中介导蝴蝶效应的 scramblon 模式及其自相互作用与多圈效应；他的总引用超 5000 次、h 指数 14。</li>
+<li>虎嗅/钛媒体人物稿披露：他加入 DeepMind 后进入 Gemini 核心团队，参与的首个重量级项目是 Gemini 3 Deep Think——该模型在 ARC-AGI-2 上达 84.6%，Codeforces 评分 3455（传奇大师级、世界第 8），数学/物理/化学奥赛均达金牌水平；他本人第一时间在 X 上宣布了发布。</li>
+<li>其个人主页将工作细分为：Anthropic 期间负责 Claude 3.7 的 agentic coding 与工具使用能力（大规模 RL 系统），Claude 4 系列的 RL 超参科学与大规模训练数值稳定性；DeepMind 期间聚焦新一代 RL 算法。</li>
+<li>2026 年 7 月清华物理系官网消息：姚顺宇入选 2025 年度《麻省理工科技评论》中国区"35 岁以下科技创新 35 人"（MIT TR35 China）。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+
+<blockquote>本科生不是学术灌水的挡箭牌；关注有价值的研究，才是于人于己负责任的行为。<span class="src">—— 2018 年清华本科生特等奖学金答辩</span></blockquote>
+<blockquote>一个美妙的现象一定有一个简洁优美的描述。<span class="src">—— 2018 年清华特奖答辩，谈物理研究审美</span></blockquote>
+<blockquote>AI 这个事，本来也不太需要脑子……这个行业最重要的特质，就是靠谱，就是做事细，然后对自己做的事情负责任。<span class="src">—— 张小珺播客，2026 年 5 月</span></blockquote>
+<blockquote>现在每个人都是冲浪的人，本质上是一个浪，而不是你那个冲浪的人。<span class="src">—— 张小珺播客，2026 年 5 月</span></blockquote>
+<blockquote>绝大多数撞到墙的人，是因为有 bug（而没发现）……很多时候，修好一个 bug 带来的进展，远大于一些很神奇的技巧。<span class="src">—— 张小珺播客，2026 年 5 月</span></blockquote>
+<blockquote>人这一辈子也没多长，为什么要把自己的时间浪费在伺候老登身上。<span class="src">—— 张小珺播客，2026 年 5 月</span></blockquote>
+<blockquote>It was good with you, but it is better without you.（和你共事的时光很棒，但没有你，也许会更好。）<span class="src">—— 个人博客告别 Anthropic，2025 年 10 月</span></blockquote>
+<blockquote>Relative to physics, AI moves insanely fast.（与物理学相比，AI 的发展速度快得惊人。）<span class="src">—— 个人博客，2025 年 10 月</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+
+<h3>物理学家转 LLM 的独特视角：可实验性</h3>
+<ul>
+<li>他选择 AI 的根本原因不是"物理没用"，而是 AI 具备理论物理已失去的东西——可实验性。高能理论"实验完全追不上"，而 AI 里"我现在能够做任何我能想到的实验，只是需要把计算量和基础设施准备好"。</li>
+<li>他公开"拆台"物理光环：物理训练对 AI 的硬技能转化"非常非常少"，真正的迁移是性格与方法论——刨根问底、系统性做事。这与 Anthropic 创始人 Dario Amodei"物理学家学东西快"的招人逻辑形成有趣对照。</li>
+<li>他把 scaling law 定位为"17 世纪热力学式"的经验规律：可靠理论尚未建立，但系统实验已足以指导工程进步；理论与实验在 AI 研究里"不太分家"。</li>
+</ul>
+
+<h3>RL / post-training 判断</h3>
+<ul>
+<li>从其在 Anthropic（Claude 3.7 agentic coding、Claude 4 RL 数值稳定性）与 DeepMind（新一代 RL 算法）的分工可见，他的技术重心始终是大规模强化学习的"科学面"：超参、数值稳定性、训练动力学，而非单点技巧。</li>
+<li>"撞墙多为 bug 论"实质上是一条 RL/post-training 方法论：在声称某个规律失效之前，先系统性排除实现层面的错误；修 bug 的进展大于神奇技巧。</li>
+<li>他认为行业瓶颈正从"能不能做到"转向"问题是否被良好定义"——这直接对应 post-training 时代奖励设计与行为定义的困难。</li>
+</ul>
+
+<h3>研究文化与组织</h3>
+<ul>
+<li>反英雄主义：基础模型研究是集体工程，评价个体贡献"虚无缥缈"；研究员的价值在于成为"可信可靠系统的组件"，对全局负责、对指标免疫。</li>
+<li>对大公司的"草台班子"不抱幻想，也不认同封闭化趋势——他特意指出"如今核心研究往往不再发表论文"，因此拒绝让认知被单一实验室定型。</li>
+<li>对年轻人的路线建议务实：GenAI 领域"没有谁可以养老"；量子计算与 AI 是两条给"小登"机会较多的路；离开学校就得自己找路。</li>
+</ul>
+
+<h2 id="links">延伸阅读</h2>
+
+<ul>
+<li>姚顺宇个人主页与博客：<a href="http://alfredyao.github.io/">alfredyao.github.io</a>（含 CV、论文列表与《My infant year as an AI researcher》原文）</li>
+<li>张小珺Jùn｜商业访谈录：对谈姚顺宇（2026 年 5 月，近 4 小时；小宇宙/YouTube 可听，文字节选见公众号"语言即世界"）</li>
+<li>清华新闻网：《2018 年清华大学本科生特等奖学金答辩会举行》（2018 年 11 月）</li>
+<li>钛媒体·字母AI：《清华物理天才，在 AI 圈开挂了》（2026 年 2 月）；网易/今日头条转载：《姚顺宇 4 小时深度访谈，我们概括为 30 句话》（2026 年 5 月）</li>
+<li>环球时报/中国新闻网：姚顺宇离职 Anthropic 相关报道（2025 年 10 月）</li>
+<li>Google Scholar（Shunyu Yao, physics）：非厄米趋肤效应与 Scramblon 系列论文；LBL 理论组研讨会录像《Scramblon interactions》（2023 年 10 月）</li>
+<li>本系列 1.4：<a href="yao-shunyu.html">姚顺雨 · ReAct/SWE-bench</a>（另一位 Shunyu Yao）</li>
+</ul>
+
+</div>
+</body>
+</html>

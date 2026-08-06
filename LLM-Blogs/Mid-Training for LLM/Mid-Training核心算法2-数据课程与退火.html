@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Training 核心算法 2：数据课程与退火</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l2 current"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l3">
+<a href="#anneal"><span class="num">2.2.1</span>退火：为什么末段数据最值钱</a>
+<a href="#lr"><span class="num">2.2.2</span>学习率调度：cosine vs WSD</a>
+<a href="#mixture"><span class="num">2.2.3</span>数据混合：从域级到实例级</a>
+<a href="#middata"><span class="num">2.2.4</span>Mid-Training 特有数据类型</a>
+<a href="#forget"><span class="num">2.2.5</span>防遗忘与 packing</a>
+<a href="#case"><span class="num">2.2.6</span>案例拆解与总结</a>
+</div>
+<div class="l2"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Mid-Training 核心算法 2：数据课程与退火</h1>
+<div class="subtitle">Annealing / Cooldown · 学习率调度 · 数据混合 · 防遗忘 —— 末段训练的数据艺术 · 作者：陈伟</div>
+
+<p>如果说长上下文扩展回答的是"序列怎么变长"，本篇回答的是"最后这几百亿到一万亿 token，喂什么、按什么顺序喂、学习率怎么收"。这是 mid-training 里对最终能力影响最直接、也最依赖经验配方的一环。</p>
+
+<h2 id="anneal">2.2.1   退火：为什么末段数据最值钱</h2>
+
+<p><strong>退火（annealing）</strong>——也叫冷却（cooldown）——借自冶金学：金属缓慢降温时原子有时间排成更稳定的晶格。对应到训练：学习率衰减到末段时，梯度噪声变小，模型对此时见到的数据"记得最牢"。经验上，<strong>同样一份高质量数据，放在退火期的收益显著大于混在主预训练里</strong>：主训练里它占十万亿分之一的权重且很快被后续梯度覆盖；退火期它占百分之几到几十的权重，且学完就定型。这就是各家把最好的数据留到最后喂的根本原因。</p>
+
+<div class="highlight">
+<strong>退火期 = 能力定型的窗口。</strong>Qwen3 的推理阶段（5T 高质量 STEM/代码/推理数据 + 加速 LR 衰减）、Kimi K2 的 annealing（400B@4K + 60B@32K）、GLM-5 的 1.5T mid-training（代码/推理优先），都是同一思想：把决定模型上限的数据，放在学习率收口的阶段注入。
+</div>
+
+<h2 id="lr">2.2.2   学习率调度：cosine vs WSD</h2>
+
+<p>退火怎么收，取决于主训练用的调度器。当前两大流派：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Cosine Decay（Kimi K3 的选择）</div>
+    <div class="cl">学习率按余弦曲线一路衰减到接近 0。K3 报告做了对照实验：在各自最优超参下，<b>cosine 的最终 loss 始终低于 WSD</b>。代价：衰减和数据配比强耦合，中途想改退火数据就得重跑衰减段，实验灵活性差。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">WSD（Warmup-Stable-Decay，Kimi K2 的选择）</div>
+    <div class="cl">预热后长期保持恒定 LR（stable 段），最后 10-20% 才快速衰减。K2：10T token 恒定 2e-4 → 5.5T cosine 衰减到 2e-5 → 退火段 2e-5→7e-6。最大优点：stable 段的 checkpoint 可以随时分叉做多组退火实验，<b>数据配方可以低成本反复试</b>。</div>
+  </div>
+</div>
+
+<div class="formula">
+$$
+\eta(t) = \begin{cases} \eta_{\max} \cdot t / T_{\text{warm}} &amp; t \le T_{\text{warm}} \;\; \text{(warmup)} \\ \eta_{\max} &amp; T_{\text{warm}} &lt; t \le T_{\text{stable}} \;\; \text{(stable)} \\ \eta_{\min} + \tfrac{1}{2}(\eta_{\max}-\eta_{\min})\left(1 + \cos \pi \tfrac{t - T_{\text{stable}}}{T - T_{\text{stable}}}\right) &amp; t &gt; T_{\text{stable}} \;\; \text{(decay/anneal)} \end{cases}
+$$
+</div>
+
+<p>实践启示：如果退火数据配方还没定型，WSD 的"随时分叉"价值很大；如果配方已固化、追求最后一档 loss，cosine 略优。Qwen 系更进一步：为预训练各阶段分别建立 scaling law，直接预测各阶段的最优 LR 与 batch size，把调度从艺术变成查表。</p>
+
+<h2 id="mixture">2.2.3   数据混合：从域级配比到实例级优化</h2>
+
+<p>mid-training 的数据混合要解决两个问题：<strong>目标域上采样多少</strong>（推理/代码/长文档占比），以及<strong>通用数据留多少</strong>（防遗忘）。方法演进：</p>
+
+<table class="simple">
+<tr><th>方法</th><th>思路</th><th>代表</th></tr>
+<tr><td>手工域级配比</td><td>按域（网页/代码/数学/书籍）调权重，小规模消融定档</td><td>GLM-4.5 预训练二阶段上采样代码/数学/科学；Qwen3 S2 提高 STEM/代码/合成数据占比</td></tr>
+<tr><td>代理模型学配比</td><td>用小模型在不同配比上训练，回归出最优域权重（DoReMi 用 Group DRO 直接学权重，RegMix 用回归外推）</td><td>学术标杆；工业界多用作参考而非直接照搬</td></tr>
+<tr><td>实例级标注混合</td><td>给每条样本打教育价值/领域/安全等多维标签，做实例级混合优化，小模型消融验证</td><td>Qwen3（对 30T token 逐实例标注，突破域级混合的粒度天花板）</td></tr>
+<tr><td>质量分类器迭代</td><td>用嵌入分类器（DCLM 式）持续从中低质量池里"捞"高价值数据</td><td>GLM-5：在 GLM-4.5 管线上加 DCLM 分类器 + 世界知识分类器</td></tr>
+</table>
+
+<h2 id="middata">2.2.4   Mid-Training 特有的数据类型</h2>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">仓库级代码</div><div class="cd">同仓库文件拼接 → 学跨文件依赖；引入筛选过的 GitHub issue / PR / commit → 学软件工程流程（GLM-4.5 环节一，序列扩到 32K）。</div></div>
+  <div class="card"><div class="ct">合成推理数据</div><div class="cd">从网页/书籍收集数学、科学、编程 QA，用推理模型生成推理过程（GLM-4.5 环节二）——把"后训练的思考方式"以文档形式前置注入。</div></div>
+  <div class="card"><div class="ct">Agent 轨迹数据前移</div><div class="cd">GLM-4.5 环节三加入大规模合成 agent 轨迹；DeepSeek V4 在 mid-training 阶段加入 agentic 数据增强 coding。边界模糊化：原本属于 SFT 的数据类型开始进入 mid-training。</div></div>
+  <div class="card"><div class="ct">改写与多样化</div><div class="cd">K3 对知识/数学数据做多风格多视角改写，扩展程序化多模态内容（代码片段 ↔ 渲染结果配对：SVG、3D、网页、CAD）。</div></div>
+</div>
+
+<h2 id="forget">2.2.5   防遗忘与 packing</h2>
+
+<p>mid-training 的主要风险是<strong>分布漂移导致通用能力回退</strong>。防线有三条：</p>
+
+<ol>
+<li><strong>Replay</strong>：混入主预训练分布的通用数据（典型 20%–50%，视目标域激进度而定）。DeepSeek V3.2 的 DSA 改造阶段之所以能"性能不降"，持续混合通用语料是关键之一。</li>
+<li><strong>小步快跑 + 逐段评估</strong>：每个长度/数据阶段结束跑通用基准（MMLU 等）+ 目标基准，回退超阈值就回退 checkpoint 调配比。</li>
+<li><strong>best-fit packing</strong>：把样本按长度分桶装进定长序列，避免截断长文档/推理链；同时配样本级注意力掩码（DeepSeek V4）防止跨样本注意力污染。</li>
+</ol>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">主预训练的 packing 观</div>
+    <div class="cl">随机截断无所谓甚至有益：GLM-4.5 明确说预训练不用 best-fit packing，因为随机截断本身就是数据增强——模型见到更多文档开头。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Mid-Training 的 packing 观</div>
+    <div class="cl">必须 best-fit：推理链、仓库代码、agent 轨迹被截断就是噪声。同一家模型、两个阶段，packing 策略相反——这是"数据语义完整性"在不同时期的价值反转。</div>
+  </div>
+</div>
+
+<h2 id="case">2.2.6   案例拆解与总结</h2>
+
+<p>把 Kimi K2 的完整收尾配方串一遍（数字均来自技术报告），这是"退火 + 长度激活"合一的教科书案例：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">主训练</div><div class="flow-path"><span>15.5T tokens @ 4K</span><i>·</i><span>WSD：10T 恒定 2e-4</span><i>→</i><span>5.5T cosine 衰减到 2e-5</span><i>·</i><span>MuonClip 零 loss spike</span></div></div>
+<div class="flow-row"><div class="flow-label">退火</div><div class="flow-path"><span>400B tokens @ 4K</span><i>·</i><span>高质量数据收尾</span><i>·</i><span>LR 2e-5 → 7e-6</span></div></div>
+<div class="flow-row"><div class="flow-label">长度激活</div><div class="flow-path"><span>60B tokens @ 32K</span><i>→</i><span>YaRN 扩展到 128K</span></div></div>
+<div class="flow-note">退火占主训练 token 的 ~3%，长上下文激活再占 ~0.4%——用不到 4% 的尾部预算，同时完成数据收口和 4K→128K 的上下文交付。</div>
+</div>
+
+<p>本篇四个要点：第一，退火有效的本质是"末段数据记得牢"，好数据要留到最后；第二，cosine 收口 loss 更低，WSD 分叉实验更灵活，按配方成熟度选；第三，数据混合正从域级手工配比走向实例级标注优化；第四，防遗忘靠 replay + 分段评估 + best-fit packing 三件套。下一篇看最"外科手术"的一章：<a href="Mid-Training核心算法3-架构改造与稳定训练.html">架构改造与稳定训练</a>。</p>
+
+</div>
+</body>
+</html>

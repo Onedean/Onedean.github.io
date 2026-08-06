@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · Kimi：从 k1.5 的 joint RL 到 K3 的原生多模态</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a>
+<div class="l3">
+<a href="#overview"><span class="num">0</span>总览：五代一张表</a>
+<a href="#k15"><span class="num">1</span>k1.5：joint RL 的起点</a>
+<a href="#kimivl"><span class="num">2</span>Kimi-VL：四阶段模板确立</a>
+<a href="#kimiaudio"><span class="num">3</span>Kimi-Audio：omni 侧线</a>
+<a href="#k25"><span class="num">4</span>K2.5：视觉智能体</a>
+<a href="#k3"><span class="num">5</span>K3：原生多模态</a>
+<a href="#mainline"><span class="num">6</span>主线分析</a>
+<a href="#xiaojie"><span class="num">7</span>小结</a>
+</div></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>实战拆解 · Kimi：从 k1.5 的 joint RL 到 K3 的原生多模态</h1>
+<div class="subtitle">MoonViT 三代、四阶段预训练模板、以及"文本先行、视觉后接、最终原生"的三步走 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>如果把 2025—2026 年国产多模态大模型的技术演进写成编年史，Kimi 这条线大概是最"剧本工整"的一条：它不像 Qwen 那样铺出庞大的开源矩阵，也不像 DeepSeek 那样在架构上反复变招，而是沿着一条清晰得近乎固执的主线——<b>文本先行、视觉后接、最终原生</b>——分三步走完从"给纯文本 LLM 外挂视觉"到"视觉与文本从第一天起共享同一训练目标"的全过程。</p>
+
+<p>本章按时间顺序拆解五个关键节点：k1.5（2025.01，arXiv:2501.12599）首次规模化验证 text-vision joint RL；Kimi-VL（2025.04，arXiv:2504.07491）确立 MoonViT + 四阶段预训练模板；Kimi-Audio（2025.04，arXiv:2504.18425）是 omni 方向的侧线；K2.5（2026 年初，arXiv:2602.02276）把模板放大到万亿参数与 15T 视觉-文本续训并解决视频；K3（2026.07，arXiv:2607.24653）抛弃 SigLIP 初始化，让视觉编码器从零用 next-token prediction 与文本混训，完成"原生多模态"的最后一步。</p>
+
+<div class="highlight"><b>资料与口径说明。</b>本文所有技术细节均以各代官方技术报告（arXiv 论文）为准；其中 K2.5 与 K3 属于 2026 年发布的报告，个别数字（训练 token 量、榜单成绩等）可能随版本更新而修订，引用时请以官方报告最新版为准。凡报告未明确披露或仅作非核心声明之处，文中均如实标注"未公开"或"存疑"。</div>
+
+<h2 id="overview">0 · 总览：五代一张表</h2>
+
+<p>先用一张表把五个节点放进同一坐标系。注意"架构三件套"一栏——视觉编码器 / 连接器 / LLM 主干——是贯穿全章的分析框架；Kimi 线的几乎全部技术决策，都可以还原为对这三件套各自"何时独立、何时联合、用谁初始化"的回答。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间 / arXiv</th><th>架构三件套</th><th>预训练流程</th><th>后训练</th><th>关键改进</th></tr>
+<tr>
+<td><b>Kimi k1.5</b></td>
+<td>2025.01<br>2501.12599</td>
+<td>视觉编码器细节未公开；多模态推理模型（文本+视觉输入）</td>
+<td>三阶段：vision-language 预训练 → cooldown → 长上下文激活（131072）</td>
+<td>首次规模化 joint text-vision RL；专门 Vision RL 数据（真实图文题 / 合成视觉推理 / text-rendered 截图）；RL 上下文 128K</td>
+<td>证明 RL 可以同时在文本与视觉上做；视觉侧是黑盒</td>
+</tr>
+<tr>
+<td><b>Kimi-VL / A3B</b></td>
+<td>2025.04.10<br>2504.07491</td>
+<td>MoonViT（400M，SigLIP-SO-400M 初始化，NaViT packing + 2D RoPE）+ 两层 MLP projector（pixel shuffle 2×2）+ Moonlight MoE（16B / 2.8B 激活）</td>
+<td>四阶段：ViT 单独 CoCa 式训练（2T + 0.1T）→ 联合预训练 1.4T → 联合冷却 0.6T → 联合长上下文激活（8K→32K→128K）</td>
+<td>Joint SFT（32K→128K 两段）→ long-CoT SFT → RL（online mirror descent + 长度惩罚）</td>
+<td>确立"ViT 先单独训、再联合"模板；128K；Kimi-VL-A3B-Thinking 同步发布</td>
+</tr>
+<tr>
+<td><b>Kimi-Audio</b></td>
+<td>2025.04.25<br>2504.18425</td>
+<td>12.5Hz 音频 tokenizer + Qwen2.5-7B 初始化 LLM（共享层上分 text head / audio head）+ flow-matching chunk-wise 流式 detokenizer + BigVGAN 声码器</td>
+<td>约 1300 万小时音频 + 全自动标注流水线（BSRNN 增强、PyAnnote 分说话人、Whisper/Paraformer 转写）</td>
+<td>（omni 方向侧线，详见专节）</td>
+<td>低码率离散音频 token + 双 head 共享主干；流式生成已核实，全双工存疑</td>
+</tr>
+<tr>
+<td><b>Kimi K2.5</b></td>
+<td>2026 年初<br>2602.02276</td>
+<td>MoonViT-3D（400M，SigLIP 初始化，图像/视频共享参数，时序 patch'n pack + temporal pooling 4× 压缩）+ MLP projector + K2 LLM（1T / 32B 激活）</td>
+<td>ViT 对齐（1T tokens 纯 caption 损失，无对比损失）→ projector 对齐 → 从 K2 末段 checkpoint 联合预训练 15T 视觉-文本 tokens → 长上下文 mid-training（32K→256K）</td>
+<td>SFT + text-vision joint RL + Agent Swarm 的 PARL</td>
+<td>模板放大到万亿参数；视频 3D 化；视觉智能体；256K</td>
+</tr>
+<tr>
+<td><b>Kimi K3</b></td>
+<td>2026.07<br>2607.24653</td>
+<td>MoonViT-V2（401M，27 层，RMSNorm、无 bias，从零 NTP 训练）+ MLP projector（pixel shuffle 2×2）+ K3 LLM（2.8T / 104B 激活，KDA + Gated MLA 混合注意力）</td>
+<td>视觉 token 与文本 token 从头共享同一 NTP 目标——原生多模态预训练；视觉语料 taxonomy 沿用 K2.5</td>
+<td>SFT 冷启动 → 分域 RL（通用推理 / 通用 Agent / 编程 Agent，三档推理预算共 9 个专家策略）→ MOPD 多教师蒸馏合一</td>
+<td>抛弃 SigLIP 初始化；1M token 上下文；支持最高 3584×3584 图像与视频；非 omni（无音频）</td>
+</tr>
+</table>
+
+<p>表中最值得先记住的一列是"关键改进"：k1.5 的贡献在<b>后训练</b>（joint RL），Kimi-VL 的贡献在<b>预训练流程</b>（四阶段模板），K2.5 的贡献在<b>规模化与视频</b>，K3 的贡献在<b>训练目标的统一</b>（原生 NTP）。四者合起来，正好补齐了一个多模态模型从"能看"到"原生会看"所需的全部环节。下面逐代展开。</p>
+
+<h2 id="k15">1 · Kimi k1.5：joint RL 的起点（arXiv:2501.12599）</h2>
+
+<p>k1.5 发布于 2025 年 1 月，与 DeepSeek-R1 几乎同期，是第一批把"大规模 RL 炼推理"这条路走通的模型之一。但它在多模态史上的独特地位，来自一个容易被忽略的定语：<b>多模态</b>推理模型。报告明确写道，k1.5 是 jointly trained on text and vision data 的——也就是说，RL 阶段不是先炼文本推理、再想办法迁移到视觉，而是文本题与视觉题放在同一个 RL 回路里一起炼。这在当时是一次规模化的首次。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">预训练</div><div class="flow-path"><span>vision-language 预训练</span><i>→</i><span>cooldown</span><i>→</i><span>长上下文激活（131072）</span></div></div>
+<div class="flow-row"><div class="flow-label">RL 数据</div><div class="flow-path"><span>真实图文题</span><i>+</i><span>合成视觉推理</span><i>+</i><span>text-rendered 截图</span></div></div>
+<div class="flow-row"><div class="flow-label">后训练</div><div class="flow-path"><span>joint text-vision RL</span><i>→</i><span>128K RL 上下文</span></div></div>
+<div class="flow-note">k1.5 的预训练已经是"三阶段"结构：先多模态混合预训练，再 cooldown 提质，最后单独拉长上下文。这个"长上下文永远放最后"的习惯被后续每一代沿用。</div>
+</div>
+
+<h3>1.1 Vision RL 的三类数据</h3>
+
+<p>k1.5 报告在 RL 部分专门划出 Vision RL 数据，分三类：</p>
+<ul>
+<li><b>真实图文题</b>：来自真实场景的图片理解、图表问答、视觉数学等需要真正"看图"的任务；</li>
+<li><b>合成视觉推理</b>：程序化生成的视觉推理题（如几何关系、空间计数），优点是答案可自动校验，能直接给 RL 提供二值奖励；</li>
+<li><b>text-rendered 截图</b>：把纯文本问题渲染成图片喂给模型——这一类设计非常"k1.5 时代"：它强迫模型必须走视觉通路才能拿到信息，从而避免"不看图只读 alt 文本"的捷径，同时也把海量已有的文本推理题库零成本转化为视觉训练信号。</li>
+</ul>
+
+<p>三类数据的共同点是为 RL 提供<b>可验证奖励</b>：对问题 $x$ 采样回答 $y$，用规则或校验器给出奖励 $r(x,y)$，再更新策略 $\pi_\theta$ 以最大化 $\mathbb{E}_{x\sim\mathcal{D},\, y\sim\pi_\theta}[r(x,y)]$。关键在于这里的 $\mathcal{D}$ 同时包含文本分布与视觉分布——joint RL 的隐含假设是推理能力跨模态共享：文本数学上学到的"分步验证、自我纠错"应能迁移到读图解题上，反之亦然。k1.5 的实验支持了这一假设，直接奠定了后来所有 Kimi 视觉模型"后训练必做 joint RL"的传统。</p>
+
+<h3>1.2 黑盒视觉：k1.5 留下了什么</h3>
+
+<p>必须指出，k1.5 报告的视觉侧披露很少：<b>视觉编码器的架构、参数量、初始化方式均未公开</b>。我们只能确知它接受图像输入、走了三阶段 vision-language 预训练（含 cooldown 与 131072 长上下文激活），以及 RL 在 128K 上下文上进行。因此严格地说，k1.5 的贡献是一个<b>后训练结论</b>而非<b>架构方案</b>：</p>
+
+<div class="highlight"><b>k1.5 的一句话遗产：</b>"RL 不只属于文本。把视觉题放进同一个可验证奖励的 RL 回路，推理能力可以跨模态共生。"至于视觉前端怎么造，k1.5 没有回答——这个问题留给了三个月后的 Kimi-VL。</div>
+
+<h2 id="kimivl">2 · Kimi-VL / Kimi-VL-A3B：四阶段模板确立（arXiv:2504.07491）</h2>
+
+<p>2025 年 4 月 10 日发布的 Kimi-VL 是 Kimi 系第一个把视觉栈完整摊开讲的模型，也是整条技术线真正的"架构原点"。它回答的核心问题是：<b>当你手头已经有一个训练精良的纯文本 LLM（Moonlight），怎样接上一个视觉塔，既不毁掉文本能力，又让视觉真正长进去？</b></p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">架构</div><div class="flow-path"><span>MoonViT 400M<br>(SigLIP-SO-400M 初始化)</span><i>→</i><span>两层 MLP projector<br>(pixel shuffle 2×2)</span><i>→</i><span>Moonlight MoE<br>16B 总参 / 2.8B 激活</span></div></div>
+<div class="flow-row"><div class="flow-label">预训练</div><div class="flow-path"><span>① ViT 单独 CoCa 式训练<br>2T + 0.1T tokens</span><i>→</i><span>② 联合预训练<br>1.4T</span><i>→</i><span>③ 联合冷却<br>0.6T</span><i>→</i><span>④ 联合长上下文激活<br>8K→32K→128K</span></div></div>
+<div class="flow-row"><div class="flow-label">后训练</div><div class="flow-path"><span>Joint SFT<br>(32K→128K 两段)</span><i>→</i><span>long-CoT SFT</span><i>→</i><span>RL（online mirror descent + 长度惩罚）</span></div></div>
+<div class="flow-note">四阶段预训练是 Kimi-VL 最重要的方法论产出：视觉塔先"成人"再"入职"，全程保护文本主干的资产。128K 上下文与 Thinking 版（Kimi-VL-A3B-Thinking）随报告同步发布。</div>
+</div>
+
+<h3>2.1 MoonViT：原生分辨率的 SigLIP 之子</h3>
+
+<p>MoonViT 是一个 400M 参数的视觉编码器，以 SigLIP-SO-400M 初始化，但做了两处关键改造：</p>
+<ul>
+<li><b>NaViT 式 packing，原生分辨率</b>。不再把图像统一 resize 到固定方形，而是保留原始宽高比，把不同分辨率的 patch 序列 pack 进同一条序列训练。位置信息靠显式编码而非"补丁在网格里的下标"，分辨率因此完全自由。</li>
+<li><b>2D RoPE</b>。把旋转位置编码从 1D 推广到 2D，对 patch 的 $(h,w)$ 坐标分别在两个频率子空间上施加旋转，模型对"纵向距离"与"横向距离"有解耦的相对位置感知，对任意长宽比天然成立。</li>
+</ul>
+<p>图像过 MoonViT 得到 patch 特征后，经由一个<b>两层 MLP projector</b>进入语言模型；projector 内部先做 pixel shuffle $2\times2$ 下采样——把相邻 $2\times2$ 个 patch 的特征拼到通道维再线性压缩，视觉 token 数直接除以 4，以极低参数量换取 4 倍序列长度余量。</p>
+
+<h3>2.2 四阶段预训练：为什么 ViT 要先单独训</h3>
+
+<p>Kimi-VL 的预训练分四步，token 账目非常清楚：</p>
+<table class="simple">
+<tr><th>阶段</th><th>更新哪些参数</th><th>数据量</th><th>目的</th></tr>
+<tr><td>① ViT 单独训练</td><td>仅 MoonViT</td><td>2T + 0.1T tokens</td><td>CoCa 式目标（对比损失 + caption 生成损失双头），把 SigLIP 初始化的视觉塔继续炼成"既懂分类语义又会描述"的编码器</td></tr>
+<tr><td>② 联合预训练</td><td>ViT + projector + LLM</td><td>1.4T tokens</td><td>三件套全参数混训，建立跨模态对齐与联合表征</td></tr>
+<tr><td>③ 联合冷却</td><td>同上</td><td>0.6T tokens</td><td>高质量/高配比数据 cooldown，沉淀能力</td></tr>
+<tr><td>④ 联合长上下文激活</td><td>同上</td><td>8K→32K→128K 渐进</td><td>最后才把上下文窗口拉满</td></tr>
+</table>
+
+<p>为什么第①步要让 ViT 单独训 2T tokens，而不是一上来就联合？报告给出的逻辑可以概括为<b>资产保护</b>：Moonlight 是已经烧掉大量算力炼好的文本模型，若从一开始就让它和"还没长好"的视觉塔联合训练，视觉侧早期高度噪声化的梯度会反灌进 LLM 主干，污染语言能力。先把 ViT 单独炼到收敛（CoCa 的 caption 头提前为"对齐语言空间"热身），再开联合训练，文本主干面对的就是分布已稳定的视觉特征源。这套"先分后合"的保守主义贯穿了之后的每一代——直到 K3 才主动打破（打破的理由恰恰是训练稳定性工程已经足够成熟）。</p>
+
+<p>另一个被后续沿用的细节是第④步：<b>长上下文激活永远放最后</b>。长序列训练代价随长度超线性增长，把绝大部分 token 预算花在短序列上、最后用少量预算"激活"长上下文能力，是性价比最高的安排。这一做法从 k1.5 的 131072 激活开始，经 128K、256K，一路延续到 K3 的 1M。</p>
+
+<h3>2.3 后训练：Joint SFT 与带长度惩罚的 RL</h3>
+
+<p>Kimi-VL 的后训练分三段：<b>Joint SFT</b>（文本与视觉指令数据混合，且分 32K→128K 两段逐步拉长）、<b>long-CoT SFT</b>（用长链推理数据做冷启动，教模型"先想再答"）、以及 <b>RL</b>。RL 算法采用 online mirror descent 形式的策略优化，其核心可以写成在 KL 正则下的奖励最大化：</p>
+
+<div class="formula">$$\max_{\theta}\; \mathbb{E}_{y\sim\pi_\theta(\cdot|x)}\big[r(x,y)\big] \;-\; \beta\, \mathrm{KL}\big(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\big)$$</div>
+
+<p>并显式加入了<b>长度惩罚</b>：推理链并非越长越好，无约束的 RL 容易把"想得久"学成"想得啰嗦"，长度惩罚项把目标修正为"在答对的前提下尽量短"。这一设计直接预示了 Thinking-2506 版本的进化方向。</p>
+
+<h3>2.4 Thinking-2506：更小、更快、更准</h3>
+
+<p>2025 年 6 月 21 日，同一 arXiv 编号下更新了 Kimi-VL-A3B-Thinking-2506：输入分辨率提升至 <b>1792×1792</b>（约 3.2M 像素），思考长度减少 <b>20%</b> 的同时准确率反而更高，并在视频理解榜单 VideoMMMU 上取得 <b>65.2</b>，为当时的开源 SOTA。"更短的思考 + 更高的准确率"正是 2.3 节长度惩罚路线持续迭代的结果——推理效率本身成了优化目标，而不仅是副产品。</p>
+
+<div class="highlight"><b>Kimi-VL 的一句话遗产：</b>三件套分工（SigLIP 初始化的原生分辨率 ViT + pixel shuffle MLP + MoE 主干）与四阶段节奏（ViT 单训 → 联合 → 冷却 → 长上下文激活）被固定为模板。此后 Kimi 的每一次升级，都是在问"这个模板的哪一格可以放大、哪一格可以删掉"。</div>
+
+<h2 id="kimiaudio">3 · Kimi-Audio：通往 omni 的侧线（arXiv:2504.18425）</h2>
+
+<p>与 Kimi-VL 相隔仅两周（2025.04.25），Moonshot 发布了 Kimi-Audio。它不是主线（视觉）上的一环，而是朝"全模态 omni"方向探出的一条侧线，因此在架构哲学上与视觉线完全不同：视觉线走"连续特征 + projector 进 LLM"，音频线走"离散 token + 共享词表式建模"。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">输入通路</div><div class="flow-path"><span>音频波形</span><i>→</i><span>12.5Hz 音频 tokenizer<br>（连续特征输入 + 离散 token 输出）</span><i>→</i><span>LLM 主干<br>（Qwen2.5-7B 初始化）</span></div></div>
+<div class="flow-row"><div class="flow-label">双 head</div><div class="flow-path"><span>共享 Transformer 层</span><i>→</i><span>text head（理解/文字输出）</span><i>+</i><span>audio head（音频 token 输出）</span></div></div>
+<div class="flow-row"><div class="flow-label">生成通路</div><div class="flow-path"><span>audio tokens @12.5Hz</span><i>→</i><span>flow-matching chunk-wise 流式 detokenizer<br>12.5Hz → 50Hz mel（4 token look-ahead）</span><i>→</i><span>BigVGAN 声码器</span><i>→</i><span>波形</span></div></div>
+<div class="flow-note">数据底座：约 1300 万小时音频 + 全自动标注流水线（BSRNN 增强、PyAnnote 分说话人、Whisper/Paraformer 转写）。流式生成已由报告核实；全双工交互能力报告未作核心声明，存疑。</div>
+</div>
+
+<h3>3.1 12.5Hz：码率即一切</h3>
+
+<p>把音频塞进 LLM，第一个瓶颈永远是序列长度：即使压成 mel 帧也通常以 50–100Hz 计，帧率一高，一分钟语音就要几千 token，长对话的上下文成本不可控。Kimi-Audio 的 tokenizer 把码率压到 <b>12.5Hz</b>——每秒仅 12.5 个离散 token，一分钟音频约 750 token，与普通文本段落同量级。设计上很讲实用主义：<b>输入侧用连续特征</b>（保留声学细节供理解），<b>输出侧用离散 token</b>（让生成退化为标准 NTP，与文本共享训练与推理基建）。</p>
+
+<h3>3.2 双 head 与流式 detokenizer</h3>
+
+<p>LLM 主干以 Qwen2.5-7B 初始化——再次体现 Kimi 系"借力成熟文本资产"的作风，与视觉线借 SigLIP 同构。主干 Transformer 层全部共享，仅在输出端分叉为 text head 与 audio head：理解类任务（ASR、音频问答）走 text head 出文字；生成类任务（TTS、语音对话）走 audio head 出 12.5Hz 音频 token。共享主干意味着"听懂"与"说出"在同一套表征里完成，这是 omni 模型区别于"ASR+LLM+TTS 三段拼装"的本质。</p>
+
+<p>生成侧的另一件利器是 <b>flow-matching 的 chunk-wise 流式 detokenizer</b>：它把 LLM 自回归吐出的 12.5Hz 离散 token 上采样为 50Hz mel 谱（学习速度场 $v_\phi$，最小化 $\|v_\phi(x_t,t,c)-(x_1-x_0)\|^2$，条件 $c$ 即音频 token 序列），且只需 <b>4 个 token 的 look-ahead</b>（约 0.32 秒）即可开始出声，最后由 BigVGAN 声码器合成波形。chunk-wise + 有限 look-ahead 的组合使首包延迟被压到亚秒级，<b>流式生成能力在报告中有明确支撑</b>。但需要诚实标注：外界常把 Kimi-Audio 描述为"全双工语音对话"（边说边听、可打断），<b>报告并未将全双工作为核心声明，此处存疑</b>。</p>
+
+<h3>3.3 1300 万小时与全自动标注流水线</h3>
+
+<p>Kimi-Audio 的数据工程同样值得一提：约 <b>1300 万小时</b>音频，靠全自动流水线标注——BSRNN 做语音增强分离，PyAnnote 做说话人切分，Whisper / Paraformer 做转写。音频数据的瓶颈从来不是"没有声音"，而是"没有对齐的文本与标签"，全自动化把边际标注成本压到接近零，才使千万小时级训练成为可能。</p>
+
+<h3>3.4 为什么 K3 没有合并音频</h3>
+
+<p>一个自然的追问是：既然 2025 年 4 月就有了完整的音频栈，为什么 2026 年 7 月的 K3 报告<b>只覆盖 text / image / video，明确没有音频能力</b>？我们只能基于报告文本做克制推断，并标注其不确定性：</p>
+<ul>
+<li><b>报告口径</b>：K3 的自我定位不是 omni 模型，报告通篇以视觉-语言为主线，音频未被纳入训练与评测框架——这是事实层面的描述，不代表音频栈被废弃；</li>
+<li><b>工程推断（存疑）</b>：音频走的是离散 token 路线，与 K3"视觉连续特征 + 原生 NTP"的技术叙事在 token 化哲学上不同构，合并需要额外的对齐与码率权衡；在报告未覆盖的情况下，任何"为何不合并"的更深层原因都属推测。</li>
+</ul>
+<p>稳妥的结论只有一句：<b>Kimi-Audio 证明了 Moonshot 具备完整的音频全栈能力，但截至 K3 报告，这条侧线尚未并入旗舰主干。</b></p>
+
+<h2 id="k25">4 · Kimi K2.5：把模板放大到万亿，并把视频折进 ViT（arXiv:2602.02276）</h2>
+
+<p>2026 年初发布的 K2.5 是 Kimi 视觉线的第一次"规模化验证"。它的起点是 K2——一个 <b>1T 总参 / 32B 激活的纯文本 MoE</b>；K2.5 的任务是：在不牺牲这个万亿文本资产的前提下，给它接上视觉，并且这次是冲着"视觉智能体"去的。</p>
+
+<div class="highlight"><b>2026 年报告提示：</b>K2.5 的信息来自 2026 年发布的技术报告（arXiv:2602.02276），token 量、榜单数字等请以官方报告最新版本为准。</div>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">架构</div><div class="flow-path"><span>MoonViT-3D 400M<br>(SigLIP 初始化，图/视频共享参数)</span><i>→</i><span>MLP projector</span><i>→</i><span>K2 LLM<br>1T 总参 / 32B 激活</span></div></div>
+<div class="flow-row"><div class="flow-label">预训练</div><div class="flow-path"><span>① ViT 对齐<br>1T tokens 纯 caption 损失</span><i>→</i><span>② projector 对齐</span><i>→</i><span>③ 从 K2 末段 checkpoint 联合预训练<br>15T 视觉-文本 tokens</span><i>→</i><span>④ 长上下文 mid-training<br>32K→256K</span></div></div>
+<div class="flow-row"><div class="flow-label">后训练</div><div class="flow-path"><span>SFT</span><i>→</i><span>text-vision joint RL</span><i>→</i><span>Agent Swarm 的 PARL</span></div></div>
+<div class="flow-note">Kimi-VL 的四阶段模板被原样放大：视觉塔依旧先单独对齐、长上下文依旧放最后；变化的是量级（15T 视觉-文本续训）与视频能力（ViT 3D 化）。</div>
+</div>
+
+<h3>4.1 MoonViT-3D：图像与视频共享一套参数</h3>
+
+<p>K2.5 的视觉塔升级为 MoonViT-3D，参数量仍约 400M、仍以 SigLIP 初始化，但把"时间"这一维折进了编码器：<b>图像与视频共享全部参数</b>。做法是把视频的帧序列按时序 patch'n pack——等价于把 NaViT 的 packing 从 $(h,w)$ 二维扩展到 $(t,h,w)$ 三维，让"一段视频"与"一张图"对模型而言只是同一类序列的不同长度形态；再做 <b>temporal pooling，4× 压缩</b>：沿时间轴把相邻帧的 token 池化合并，视频 token 数除以 4。这样长视频（几十秒到几分钟）的 token 开销被压到 256K 上下文可以容纳的范围，而图像只是"单帧视频"的退化情形，无需单独的编码路径。</p>
+
+<p>这一步的"为什么"在于：若给视频单独配编码器或采样策略，图像/视频两种分布会在 projector 入口处互相拉扯；共享参数 + 时序压缩让视频信号直接反哺图像的空间表征，是 Kimi-VL"联合训练"哲学在时间维上的自然延伸。</p>
+
+<h3>4.2 预训练：从 1T caption 对齐到 15T 联合续训</h3>
+
+<p>K2.5 的预训练节奏几乎是 Kimi-VL 模板的"等比放大版"，但有两处关键改动：</p>
+<ul>
+<li><b>ViT 对齐阶段只用纯 caption 损失，去掉对比损失</b>（1T tokens）。Kimi-VL 时代 CoCa 双目标中的对比损失，作用是把视觉特征锚定在 SigLIP 式对齐空间；但当视觉塔的归宿是"给 LLM 供特征"而非"自己做检索"时，caption 损失与下游 NTP 目标更同构，对比目标可以省略——目标函数层面的一次"减负"。</li>
+<li><b>联合预训练不从零开始，而是从 K2 末段 checkpoint 出发续训 15T 视觉-文本 tokens</b>。"末段"意味着文本能力基本成形，此时接入视觉混训对文本资产冲击最小；15T 的体量（对比 Kimi-VL 的 1.4T 放大约一个数量级）保证视觉不是"点缀式对齐"，而是真正参与表征塑造。</li>
+</ul>
+<p>随后的长上下文 mid-training 把窗口从 32K 渐进拉到 <b>256K</b>——依旧是"长上下文放最后"的家规。</p>
+
+<h3>4.3 后训练：joint RL 的回归与 Agent Swarm 的 PARL</h3>
+
+<p>K2.5 后训练的第一段是常规 SFT；第二段是 <b>text-vision joint RL</b>——k1.5 开创的传统在万亿参数尺度上的回归；第三段则是面向智能体的新东西：<b>Agent Swarm 的 PARL</b>（并行智能体强化学习）。报告语境下，PARL 的核心是让一群智能体并行探索任务空间、以群体轨迹做强化学习，用以支撑 K2.5"视觉智能体"的定位（GUI 操作、视觉 grounding 驱动的多步任务等）。从 k1.5 的"joint RL 炼推理"到 K2.5 的"joint RL + PARL 炼行动"，RL 在 Kimi 线上的角色完成了从"推理增强器"到"行为能力来源"的扩展。</p>
+
+<div class="highlight"><b>K2.5 的一句话遗产：</b>证明 Kimi-VL 模板可以无损放大到 1T 主干与 15T 续训规模；视频被 3D 化折进同一个 ViT，多模态第一次覆盖"图 + 视频"全域。但它仍是"后接"范式——视觉塔依然是 SigLIP 的借来之火。最后一块拼图留给 K3。</div>
+
+<h2 id="k3">5 · Kimi K3：视觉从零 NTP，原生多模态落地（arXiv:2607.24653）</h2>
+
+<p>2026 年 7 月的 K3 是这条主线的终点，也是标题里"最终原生"的落点。它的本体是一个 <b>2.8T 总参 / 104B 激活</b>的巨型 MoE，采用 <b>KDA + Gated MLA 混合注意力</b>，原生支持 <b>1M token 上下文</b>；视觉侧支持最高 <b>3584×3584</b> 的图像以及视频。但所有这些数字加在一起，都不如一个改动来得深刻：<b>MoonViT-V2 不再用 SigLIP 初始化，而是从零开始、用 next-token prediction 与文本一起训练。</b></p>
+
+<div class="highlight"><b>2026 年报告提示：</b>K3 的信息来自 2026 年发布的技术报告（arXiv:2607.24653），请以官方报告最新版本为准。报告覆盖 text / image / video 三种模态，<b>不含音频</b>，K3 不是 omni 模型。</div>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">架构</div><div class="flow-path"><span>MoonViT-V2 401M<br>27 层 · RMSNorm · 无 bias<br>从零 NTP 训练</span><i>→</i><span>MLP projector<br>(pixel shuffle 2×2)</span><i>→</i><span>K3 LLM<br>2.8T / 104B · KDA + Gated MLA</span></div></div>
+<div class="flow-row"><div class="flow-label">预训练</div><div class="flow-path"><span>视觉 token 与文本 token 从头共享同一 NTP 目标<br>（原生多模态混训）</span><i>→</i><span>视觉语料 taxonomy 沿用 K2.5<br>（caption / 交错图文 / OCR / 感知 / 视频 / visual coding）</span><i>→</i><span>1M token 上下文</span></div></div>
+<div class="flow-row"><div class="flow-label">后训练</div><div class="flow-path"><span>SFT 冷启动</span><i>→</i><span>分域 RL<br>通用推理 / 通用 Agent / 编程 Agent<br>三档推理预算 × 3 域 = 9 个专家策略</span><i>→</i><span>MOPD 多教师蒸馏合一</span></div></div>
+<div class="flow-note">对比前几代最本质的变化：不再有"ViT 单独预训练"这一阶段，视觉与文本从第 0 步起就在同一个损失函数里生长。</div>
+</div>
+
+<h3>5.1 MoonViT-V2：为什么要扔掉 SigLIP 初始化</h3>
+
+<p>从 Kimi-VL 到 K2.5，MoonViT 一直以 SigLIP 权重初始化——这是"借力"：SigLIP 已经在数十亿图文对上炼好了通用的视觉语义空间，站在它肩膀上可以用更少的视觉数据更快收敛。K3 却主动放弃了这个拐杖，让 MoonViT-V2（401M，27 层，RMSNorm、无 bias 的现代架构）从随机初始化开始，与 LLM 主干一起在 NTP 目标下生长。报告给出的理由非常工程化：<b>联合训练的稳定性</b>——当视觉塔与语言模型深度耦合、联合训练规模大到一定程度时，一个外部预训练权重带来的初始化分布反而可能与主干的优化动态不匹配，从零训练在工程上更稳定；而报告同时声明，<b>效果上两者持平</b>。</p>
+
+<p>"效果持平、稳定性更好"这八个字，实际上就是"原生多模态"路线成立所需的全部论证：只要从零混训不掉点，那么维持一个外部视觉预训练依赖（SigLIP 权重、对应的授权与管线、两套训练节奏）就不再有任何收益。Kimi 用了三代模型才攒够敢说这句话的训练工程底气——这也是为什么"扔掉 SigLIP"必须发生在 K3 而不是 Kimi-VL。</p>
+
+<h3>5.2 原生 NTP：同一个损失函数里的两种 token</h3>
+
+<p>所谓原生多模态预训练，落在数学上极其朴素：序列 $x = (x_1, \dots, x_T)$ 中，有些 $x_i$ 是文本 token，有些是视觉 token（图像 patch 特征经 projector 映射后参与因果序列建模），训练目标统一为 $\mathcal{L}_{\mathrm{NTP}} = -\sum_t \log p_\theta(x_t \,|\, x_{<t})$。没有单独的对比损失，没有"先对齐后联合"的阶段切分——视觉与文本的边界只剩数据来源的差异。视觉语料沿用 K2.5 定下的 taxonomy：<b>caption、交错图文、OCR、感知、视频、visual coding</b> 六类，覆盖"描述、阅读、定位、时序、生成式理解"各维度。</p>
+
+<h3>5.3 后训练：分域 RL 与 MOPD 蒸馏</h3>
+
+<p>K3 的后训练同样体现了"规模化之后的精细化"：SFT 冷启动之后，RL 不再是单一策略，而是按<b>三个域</b>（通用推理 / 通用 Agent / 编程 Agent）× <b>三档推理预算</b>切分出共 <b>9 个专家策略</b>分别强化——不同任务域对"想多久、怎么调用工具"的偏好本就不同，分域 RL 避免了单一策略在冲突的奖励信号间取平均。最后通过 <b>MOPD</b>（多教师策略蒸馏）把 9 个专家蒸馏回合一模型对外服务，即"训练时可以奢侈、部署时必须收敛"。</p>
+
+<div class="highlight"><b>K3 的一句话遗产：</b>视觉编码器从零 NTP、与文本共享同一训练目标——"后接"范式被终结。代价是放弃了音频（非 omni）与外部视觉预训练依赖；换来的是一个目标函数、一条流水线、1M 上下文的统一模型。</div>
+
+<h2 id="mainline">6 · 主线分析：文本先行、视觉后接、最终原生</h2>
+
+<p>把五代放回同一条时间轴，Kimi 路线的"剧本"就浮现出来了——它不是一连串孤立的模型发布，而是一个分三步执行的长期计划：</p>
+
+<table class="simple">
+<tr><th>步骤</th><th>对应模型</th><th>解决的问题</th><th>留下的问题</th></tr>
+<tr><td><b>第一步：证明 RL 是多模态的</b></td><td>k1.5</td><td>joint text-vision RL 可行，推理能力跨模态共生</td><td>视觉前端是黑盒，架构方案缺位</td></tr>
+<tr><td><b>第二步：确立视觉接入模板</b></td><td>Kimi-VL</td><td>MoonViT + 四阶段预训练，在不伤害文本资产的前提下接入视觉</td><td>规模小（16B）、无视频、依赖 SigLIP</td></tr>
+<tr><td><b>第二步半：规模化与视频</b></td><td>K2.5</td><td>模板放大到 1T / 15T，视频 3D 化，视觉智能体</td><td>仍是"后接"：视觉塔靠外部预训练借力</td></tr>
+<tr><td><b>第三步：原生</b></td><td>K3</td><td>视觉从零 NTP 混训，目标函数统一</td><td>音频缺席，omni 未竟</td></tr>
+</table>
+
+<h3>6.1 MoonViT 三代对照</h3>
+
+<p>视觉塔是这条主线最清晰的刻度尺。三代 MoonViT 的对比如下：</p>
+
+<table class="simple">
+<tr><th></th><th>MoonViT（Kimi-VL）</th><th>MoonViT-3D（K2.5）</th><th>MoonViT-V2（K3）</th></tr>
+<tr><td><b>参数量</b></td><td>400M</td><td>400M</td><td>401M（27 层，RMSNorm、无 bias）</td></tr>
+<tr><td><b>初始化</b></td><td>SigLIP-SO-400M</td><td>SigLIP</td><td><b>无（从零训练）</b></td></tr>
+<tr><td><b>训练目标</b></td><td>CoCa 式（对比 + caption）</td><td>纯 caption 损失（去对比）</td><td><b>与文本共享 NTP</b></td></tr>
+<tr><td><b>分辨率</b></td><td>原生分辨率（NaViT packing + 2D RoPE）；Thinking-2506 升至 1792×1792</td><td>原生分辨率</td><td>最高 3584×3584</td></tr>
+<tr><td><b>视频</b></td><td>不原生支持（Thinking 版具视频理解能力）</td><td>图像/视频共享参数，时序 patch'n pack + temporal pooling 4× 压缩</td><td>支持视频</td></tr>
+<tr><td><b>与 LLM 的关系</b></td><td>先单独训、后联合</td><td>先单独对齐、后 15T 续训</td><td>从第 0 步联合生长</td></tr>
+</table>
+
+<p>注意参数量一栏：三代视觉塔几乎原地踏步（400M → 400M → 401M），而 LLM 主干从 16B 涨到 2.8T。这本身就是强烈的路线宣言——<b>Kimi 认为视觉理解的瓶颈不在视觉塔的容量，而在它与语言模型的耦合方式</b>。于是技术演进全部花在"初始化从哪来、目标函数跟谁共享、何时开始联合"这些耦合问题上，而非把 ViT 做大——在"视觉塔军备竞赛"的行业背景下，这是相当反直觉也相当有纪律性的选择。</p>
+
+<h3>6.2 两个贯穿始终的家规</h3>
+
+<div class="card-grid">
+<div class="card"><div class="ct">家规一：长上下文激活永远放最后</div><div class="cd">k1.5 的 131072 激活 → Kimi-VL 的 8K→32K→128K → K2.5 的 32K→256K mid-training → K3 的 1M。每一代都把拉长上下文作为预训练收官动作，用最小的算力代价换取窗口的最大化。</div></div>
+<div class="card"><div class="ct">家规二：RL 从第一天起就是多模态的</div><div class="cd">k1.5 的 joint text-vision RL → Kimi-VL 的 Joint SFT + RL → K2.5 的 joint RL + PARL → K3 的分域 RL。Kimi 从未经历过"先文本 RL、再补视觉"的阶段，多模态 RL 是默认配置而非后期补丁。</div></div>
+</div>
+
+<h3>6.3 "借力—独立"的完整弧线</h3>
+
+<p>把 SigLIP 的角色变化单独拉出来看，会得到一条教科书级的"借力—独立"弧线：Kimi-VL 完整继承 SigLIP-SO-400M（借力）；K2.5 削减外部目标依赖，ViT 对齐去掉对比损失、只留 caption（半独立）；K3 彻底从零 NTP，并用"效果持平、稳定性更好"为独立背书（完全独立）。同样的弧线也体现在 LLM 侧：Kimi-Audio 借 Qwen2.5-7B 起步，而视觉主线的 K2.5/K3 完全建立在自研 K2 主干之上。<b>先在非核心战场借力，再在核心战场独立</b>——这是资源约束下非常理性的技术战略。</p>
+
+<h2 id="xiaojie">7 · 小结：Kimi 线的三点启示</h2>
+
+<p>回看这 18 个月（2025.01—2026.07）的五份报告，Kimi 线留给多模态从业者的启示可以浓缩为三条：</p>
+
+<ol>
+<li><b>视觉塔可以"先用 SigLIP 借力、再择机独立"。</b>不必把"从零训练视觉编码器"当作信仰起点。Kimi 的路径是先借最成熟的视觉预训练权重把系统跑通、把数据与工程打磨到位，待联合训练稳定性问题解决后再让视觉塔独立，并用实验确认不掉点。借力不是妥协，是把算力优先投给系统级问题的务实选择。</li>
+<li><b>预训练的节奏比结构更难设计：长上下文激活永远放最后。</b>从 131072 到 1M，Kimi 五代模型无一例外地把拉长上下文作为收官阶段——长序列训练太贵，而长上下文能力可在短序列收敛后用少量预算"激活"。流程纪律本身就是核心竞争力。</li>
+<li><b>RL 从 k1.5 起就是多模态的。</b>当行业还把 RL 视作纯文本推理的增强器时，k1.5 就用三类 Vision RL 数据证明了 joint RL 的价值；此后它成为每一代的默认配置，并在 K2.5 演化为 PARL、在 K3 演化为分域专家策略。"多模态 RL 是否需要"，Kimi 已用四代模型写成了肯定句。</li>
+</ol>
+
+<p>至于那条没有走完的路——音频——Kimi-Audio 证明了能力储备的存在，K3 的留白则说明"视觉-语言原生"与"全模态 omni"在 Moonshot 的优先级排序中仍有先后。这条侧线何时并入主干，是 Kimi 线下一个最值得关注的观察点。</p>
+
+<div class="highlight"><b>引用口径备忘：</b>k1.5 → arXiv:2501.12599；Kimi-VL（含 Thinking-2506 更新）→ arXiv:2504.07491；Kimi-Audio → arXiv:2504.18425；K2.5 → arXiv:2602.02276；K3 → arXiv:2607.24653。K2.5 / K3 为 2026 年报告，具体数字请以官方报告最新版本为准；文中标注"存疑 / 未公开"之处请勿当作既定事实引用。</div>
+
+</div>
+</body>
+</html>

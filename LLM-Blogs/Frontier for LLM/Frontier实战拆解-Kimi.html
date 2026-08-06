@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 实战拆解 · Kimi 篇：环境自造 + 自评奖励 + 分工合并</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l3">
+<a href="#overview"><span class="num">3.1.1</span>代际总览</a>
+<a href="#k15"><span class="num">3.1.2</span>k1.5：长轨迹工程起点</a>
+<a href="#k2"><span class="num">3.1.3</span>K2：自评闭环</a>
+<a href="#k25"><span class="num">3.1.4</span>K2.5：锦标赛 GRM</a>
+<a href="#k3"><span class="num">3.1.5</span>K3：Environment Scaling</a>
+<a href="#line"><span class="num">3.1.6</span>Frontier 主线</a>
+</div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 实战拆解 · Kimi 篇</h1>
+<div class="subtitle">k1.5 → K2 → K2.5 → K3：Frontier 视角下逐代拆解 —— 自评奖励、环境自生成、多专家分工合并（截至 2026-08 公开资料）</div>
+
+<h2 id="overview">3.1.1   代际总览（Frontier 视角）</h2>
+
+<p>RL 系列已经从"后训练流程"角度拆过 Kimi（k1.5→K3 的算法与组织演进）。本篇换一个切面：<strong>每一代里属于 Frontier 的部分</strong>——自改进、环境生成、harness、记忆——是如何从无到有、最后成为主角的。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Frontier 成分</th><th>对应支柱</th></tr>
+<tr><td>k1.5</td><td>2025.01</td><td>partial rollout 雏形（长轨迹工程）；long2short（能力蒸馏的最初形态）</td><td>环境工程起点</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>大规模 agentic 数据合成（老模型当数据生产者）；<strong>Self-Critique Rubric Reward</strong>：自评 judge + 可验证校准闭环</td><td>自改进（L2）</td></tr>
+<tr><td>K2.5</td><td>2025–2026</td><td>锦标赛式二元比较 GRM——自评从绝对打分升级为相对竞技</td><td>自改进（评价器）</td></tr>
+<tr><td>K3</td><td>2026.07</td><td><strong>Environment Scaling</strong>：TaskSynth 知识图谱造题、五类可验证环境、white-box 动态换壳；9 专家 RL + MOPD 合并；AgentENV microVM（5100 万沙箱）</td><td>环境自生成 + harness + 分工合并</td></tr>
+</table>
+
+<h2 id="k15">3.1.2   k1.5（2025.01）：长轨迹工程的起点</h2>
+
+<p>k1.5 的公开报告里 Frontier 成分还很薄，但有两个后来被证明是伏笔的决定：</p>
+<ul>
+<li><strong>partial rollout 雏形：</strong>长轨迹不等全跑完就先训练，没跑完的入队下轮接着跑。当时它是削尾延迟的工程招，但它隐含了一个 frontier 认知——<strong>长程任务的训练信号可以横跨多个 iteration 异步地流回来</strong>，这为 K3 的百万 token agentic RL 铺了路。</li>
+<li><strong>long2short：</strong>把长思考模型的能力蒸进短思考模型。当时看是降推理成本，回头看是 Kimi 系"蒸馏合并"组织方式（后来的 MOPD）的第一次亮相。</li>
+</ul>
+
+<h2 id="k2">3.1.3   K2（2025.07）：Self-Critique 闭环——自评奖励的工业化</h2>
+
+<p>K2 的 frontier 突破不在算法（沿用 k1.5 的 critic-free 目标），而在回答 2.3 章那个死结：<strong>不可验证任务怎么给奖励</strong>。K2 的方案是 Self-Critique Rubric Reward：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">闭环</div>
+    <div class="flow-path"><span>模型生成答案</span><i>→</i><span>同一模型按 rubric 自评当 judge</span><i>→</i><span>自评分进 RL 当奖励</span><i>→</i><span>judge 在可验证任务上被 rollout 持续校准</span></div>
+  </div>
+  <div class="flow-note">关键在最后一环：judge 不被信任地裸奔，它在"有标准答案"的任务上反复对拍校准——自评被栓在可验证锚点上。这正是 2.3 章"工业答案"的完整形态。</div>
+</div>
+
+<p>配套的两件 frontier 基础设施：① 大规模 agentic 数据合成——用前代强模型批量生产工具使用轨迹（老模型当数据生产者，这是"环境/数据自产"的雏形）；② Budget Control（按任务定 token 预算、超支判负）——"思考量可控"的第一次尝试，K3 的 Reasoning-Effort RL 是它的完全体。</p>
+
+<h2 id="k25">3.1.4   K2.5（中间代）：锦标赛 GRM——评价器再升级</h2>
+
+<p>K2.5 没有独立技术报告，但 K3 报告把两个机制归功于它：partial rollout 按 prompt 整组 dispatch（保证组内比较成立），以及<strong>锦标赛式二元比较 GRM</strong>——自评从"给单个答案打绝对分"变成"两个答案两两 PK"。相对判断比绝对打分稳健得多（长度偏置、尺度漂移都被对消掉），这是 2.3 章"自评偏置滚雪球"问题的工程解。K3 在其上只加了制度化约束（rubric-scorepad 协议 + 话痨预算）。</p>
+
+<h2 id="k3">3.1.5   K3（2026.07）：Environment Scaling——Frontier 成为主角</h2>
+
+<p>K3 是四家里把"环境自生成"走得最远的一代。拆开看它的 frontier 组件：</p>
+
+<h3>(A) TaskSynth：任务从"人出"变成"系统长"</h3>
+
+<p>agentic RL 最卡脖子的问题不是怎么训，而是<strong>训练信号从哪来</strong>。K3 的答案是让 agent 自己长出一棵不断扩张的概念树（有向无环图）：从粗粒度种子出发，每个节点派 agent 做多轮 web search 深挖；加新节点前先逛现有图尽量复用；从不同粒度层采样概念、检索真实材料、合成任务。图越长越大，能造的任务就越多越专——<strong>出题这件事被从人工变成了可无限扩张、粒度可调、覆盖可控的自动流水线</strong>。这是 2.5 章"环境自产任务"在旗舰模型上的最完整实现。</p>
+
+<h3>(B) 五类可验证环境：每一类自带裁判 + 反作弊</h3>
+
+<p>可验证 agentic 问题（答案对拍）、GPU kernel 优化（正确性门 + 性能分 + hacking-detection）、个人助理任务（高保真 mock、逐日演化、单 rollout 数千次工具调用）、AET 自主执行（只给初始状态/目标/动作空间/预算/独立 verifier，public + hidden 双 verifier 防过拟合）、Web 开发（确定性检查 + 模型判分，假实现清零）。注意反作弊设计：<strong>hidden verifier 评 held-out 场景</strong>——这就是 2.2 章"评价器在环外"红线在训练环境里的对应物。</p>
+
+<h3>(C) White-box 动态换壳：harness 进训练</h3>
+
+<p>把 harness 抽象成可组合模块（工具接口、system prompt、上下文管理、skills、memories、subagents），训练时给不同任务组拼不同主流壳（Kimi Code / Claude Code / Codex / OpenClaw / Hermes）——逼模型学通用 agent 能力而非某壳的肌肉记忆。2.1 章讲过，这是"harness 从常量变变量"的标志案例。</p>
+
+<h3>(D) 9 专家分工 + MOPD 合并：组织能力即 frontier</h3>
+
+<p>不为每个任务训一个模型，而是 3 domain × 3 effort = 9 个专家分别 RL，再用 MOPD（Multi-teacher On-Policy Distillation，per-token log-ratio 当 dense reward）蒸回一个 student。这套"先分工、再合并"的组织方式，和 GLM 的"多阶段 + 跨阶段蒸馏"是同一个持续学习问题（2.4 章族三+蒸馏合并）的两种工业答案。</p>
+
+<h3>(E) AgentENV：环境即基础设施</h3>
+
+<div class="stats">
+  <div class="stat"><div class="sv">全程训练 + 评测共创建 51,219,741 个 sandbox、跨 1,505,678 个 image</div><div class="sl">Firecracker microVM 隔离（agent 强到会搞崩 container）、增量 checkpoint 133ms / resume 49ms、Pause/Resume 零成本挂起、内存 overcommit 6.5×。Frontier 的护城河一半在算法外。</div></div>
+</div>
+
+<h2 id="line">3.1.6   Kimi 的 Frontier 主线</h2>
+
+<div class="highlight">
+<strong>Kimi 线的 Frontier 哲学：自改进不发生在权重层，而发生在环境与组织层。</strong>从 k1.5 到 K3，RL 目标函数几乎没动；每一代的跃升来自——环境（人出题 → 老模型产数据 → 知识图谱自造题）、奖励（规则 → 自评闭环 → 锦标赛 GRM）、组织（单模型 → 9 专家 + MOPD）、基建（partial rollout → AgentENV 五千万沙箱）。用 2.2 章的分层说：Kimi 把 L1（换壳）、L2（自评奖励）和"环境自生成"做到了工业级，但刻意不做 L3/L4（不让系统改自己的训练代码与评价方向）——这是一种清醒的弱 RSI 工程路线。
+</div>
+
+<p>→ 算法与工程细节深读见《RL for LLM 系列》4.2：<em>Kimi K3 百万 token 的 agentic RL 怎么做？</em></p>
+
+</div>
+</body>
+</html>

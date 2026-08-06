@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 5：评测的统计学、数据污染与评测基建</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2 current"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l3">
+<a href="#ci"><span class="num">2.5.1</span>置信区间与样本量</a>
+<a href="#aime"><span class="num">2.5.2</span>AIME 方差灾难与 avg@k</a>
+<a href="#paired"><span class="num">2.5.3</span>配对比较与 bootstrap</a>
+<a href="#contam"><span class="num">2.5.4</span>数据污染检测</a>
+<a href="#saturate"><span class="num">2.5.5</span>基准饱和与 Goodhart</a>
+<a href="#infra"><span class="num">2.5.6</span>评测基建：holdout 与版本化</a>
+</div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 5：评测的统计学、数据污染与评测基建</h1>
+<div class="subtitle">分数只是估计量 —— 本章回答：这个估计有多准？题目是不是被泄过？以及一个严肃的评测体系怎么长期运转</div>
+
+<h2 id="ci">2.5.1   置信区间与样本量：分数的误差棒</h2>
+
+<p>任何评测分数都是有限样本上的均值，自带抽样误差。对正确率类指标（每题 0/1，共 $N$ 题），标准误与 95% 置信区间为：</p>
+
+<div class="formula">
+$$
+\text{SE} = \sqrt{\frac{\hat{p}(1-\hat{p})}{N}}, \qquad \text{CI}_{95} = \hat{p} \pm 1.96 \cdot \text{SE}
+$$
+</div>
+
+<p>反解这个公式就得到评测设计的第一个问题——<strong>要分辨 $\delta$ 的差距需要多少题</strong>：</p>
+
+<div class="formula">
+$$
+N \approx \left( \frac{1.96}{\delta} \right)^2 \hat{p}(1-\hat{p})
+$$
+</div>
+
+<table class="simple">
+<tr><th>想分辨的差距 $\delta$</th><th>所需题量（$p{=}0.5$ 最坏情况）</th><th>现实对照</th></tr>
+<tr><td>10 个百分点</td><td>约 96 题</td><td>MMLU 子集级别，够用</td></tr>
+<tr><td>5 个百分点</td><td>约 384 题</td><td>SWE-bench Verified（500 题）勉强够</td></tr>
+<tr><td>2 个百分点</td><td>约 2400 题</td><td>绝大多数基准不够——2 分以内的差距常在噪声里</td></tr>
+<tr><td>1 个百分点</td><td>约 9600 题</td><td>只有 Arena 级投票量做得到</td></tr>
+</table>
+
+<p>这张表解释了行业现象：旗舰模型在成熟基准上的差距普遍缩到 1–3 分，而多数基准的规模根本不足以在这个分辨率下分胜负。<strong>2025 年后榜单上的名次之争，相当一部分是统计噪声之争。</strong></p>
+
+<h2 id="aime">2.5.2   AIME 方差灾难与 avg@k 的救赎</h2>
+
+<p>AIME 只有 30 题，是"小样本评测"的极限案例。单题权重 3.3 分，单次采样下分数的二项波动极大。有研究实测：同一模型同一协议重复评测，AIME 分数可摆动 ±10 分以上；换 prompt 措辞甚至题目数字格式，也能造成数分差异。于是行业形成了双重对策：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">每题多次采样（avg@k）</div>
+    <div class="cl">把每题的"单次 0/1"换成"k 次平均的正确率"，方差直接除以 k。R1 用 64 样本估 pass@1，GLM-4.5 报 Avg@32——30 题 × 32 采样 = 960 个伯努利试验，等效题量回到可信区。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">换新鲜题源</div>
+    <div class="cl">AIME 2024 被刷透后换 AIME 2025；K2 报 AIME 2025（49.5）而非 2024，既是防污染也是恢复区分度——老题分数已经挤在天花板附近。</div>
+  </div>
+</div>
+
+<div class="highlight">
+<strong>读 AIME 分数的纪律：</strong>① 没写采样次数的 AIME 分数，按单次采样理解，误差棒 ±10；② Avg@32 和单次 pass@1 不可直接比；③ 2024 与 2025 是两份卷子，难度不同不可比；④ cons@64 是投票上限，与 pass@1 不是一回事（2.1 章）。四条里违反任何一条，横向对比都是无效的。
+</div>
+
+<h2 id="paired">2.5.3   配对比较与 bootstrap：两个模型怎么比才显著</h2>
+
+<p>比较模型 A、B 在同一基准上的差距 $\hat{p}_A - \hat{p}_B$，朴素做法是两个独立置信区间——但这浪费了一个关键信息：<strong>两个模型做的是同一份题</strong>。配对设计（paired design）利用题目层面的相关性消掉"题目难度"这个公共方差源：</p>
+
+<pre><code>import numpy as np
+
+def paired_bootstrap(scores_a, scores_b, n_boot=10000, seed=0):
+    """scores_a/b: 每题得分（同序同题），返回差值的 95% CI"""
+    rng = np.random.default_rng(seed)
+    a, b = np.asarray(scores_a, float), np.asarray(scores_b, float)
+    n = len(a)
+    diffs = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, n)          # 有放回地重抽"题目"
+        diffs.append(a[idx].mean() - b[idx].mean())
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return a.mean() - b.mean(), lo, hi</code></pre>
+
+<p>对题目做 bootstrap（而非对模型的输出独立重抽），保留了"这道题对两个模型都难"的配对结构，置信区间通常收窄 30–50%——很多"不显著"的差距在配对分析下变显著，反之一些"看似显著"的独立对比其实是方法错误。判断规则：<strong>CI 不含 0 才算赢</strong>。Arena 的 BT 分数 CI（2.3 章）也是 100 轮 bootstrap 出来的，思想相同。</p>
+
+<h2 id="contam">2.5.4   数据污染：当考题出现在教科书里</h2>
+
+<p>预训练语料抓遍互联网，而公开基准的题目也在互联网上——污染（contamination）是结构性问题。被污染的分数测量的是"记忆"而非"能力"，且污染程度随模型规模、抓取范围扩大而恶化。检测与防御分四层：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① n-gram 重叠（事前剔除）</div><div class="cd">训练前把语料中与基准题目共享 8–13 gram 的文档剔除。Qwen 系技术报告明确披露用 n-gram 去污染流程。便宜但可被改写绕过——同义改写后的题目 n-gram 变了，语义没变。</div></div>
+  <div class="card"><div class="ct">② 扰动 / 改写一致性（事后检测）</div><div class="cd">把题目做保持语义的改写（换数字、换实体、换语序），对比原版与改写版的分数差。原版显著更高 = 疑似记忆。这是判断"背题"最有力的单指标。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">③ 时间切片（最硬证据）</div><div class="cd">用训练数据截止日期<strong>之后</strong>发布的题目评测：AIME 2025 之于 2024 年训练的模型、LiveCodeBench 按月份划窗（GLM 报 LCB 2407-2501 窗口）。时间上不可能泄漏，是污染审计的黄金标准。</div></div>
+  <div class="card"><div class="ct">④ 成员推断（研究级）</div><div class="cd">用 PPL 差分、min-k% 等方法推断"这段文本是否在训练集里"。理论上最彻底，实操上噪声大、需要 base model 对照，多用于审计报告而非日常流程。</div></div>
+</div>
+
+<p>前沿报告的标准姿势是组合拳：训练侧 n-gram 去污染（Qwen、DeepSeek 均披露）+ 评测侧时间切片（LiveCodeBench 时间窗、AIME 新年份、R1 报告特意声明数学训练数据只用 2023 年前的竞赛题以保证评测无重叠）+ 自建私有 holdout（下一节）。<strong>当一家报告只字不提去污染，其基准分数应默认打折。</strong></p>
+
+<h2 id="saturate">2.5.5   基准饱和与 Goodhart：评测的寿命周期</h2>
+
+<p>每个基准都有寿命，其衰亡有两种形态：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">饱和（Saturation）</div>
+    <div class="cl">头部模型分数挤到天花板（MMLU 90+、MATH 97+），分数差小于噪声，基准失去区分度。不是模型一样强，是<strong>尺子刻度不够了</strong>。对策：难度升级（MMLU→MMLU-Pro→HLE）、时间切片（LCB 滚动窗口）。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Goodhart 化（被优化）</div>
+    <div class="cl">基准成为训练目标后，分数与真能力脱钩：针对性 SFT、评测模板泄漏进训练集、风格刷分。对策：私有 holdout、持续翻新题目、多基准交叉验证、审计轨迹。</div>
+  </div>
+</div>
+
+<p>由此得到一个评测组合的设计原则——<strong>三档搭配</strong>：</p>
+
+<ol>
+  <li><strong>锚点档</strong>（MMLU、MATH-500）：与历史可比，监控基本盘，但对旗舰无区分度；</li>
+  <li><strong>区分档</strong>（AIME 当年卷、LCB 新窗口、SWE-bench Verified）：当前的主战场，难度与新鲜度兼顾；</li>
+  <li><strong>天花板档</strong>（HLE、FrontierMath、ARC-AGI）：故意够不着，为未来留刻度。</li>
+</ol>
+
+<p>四家的公开报告都在实践这个结构（3.x 章逐家拆解）：GLM-4.5 的 12 项 ARC 基准恰好覆盖三档；Qwen3 用 LiveBench（滚动更新）做抗污染锚点。</p>
+
+<h2 id="infra">2.5.6   评测基建：私有 holdout 与版本化</h2>
+
+<p>公开基准防不了"定向优化"，严肃实验室的终极防线是<strong>私有评测集（internal holdout）</strong>——题目永不公开、持续更新、与训练管线物理隔离。公开 benchmark 用来对外沟通，私有 holdout 用来做内部决策（选 checkpoint、定配方、发布门禁）。Qwen3 报告里带 * 号的自建基准（CounterFactQA、LengthCtrl、ThinkFollow、ToolUse）就是这个层的对外一瞥。</p>
+
+<p>支撑这一切的基建要求：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">协议版本化</div>
+    <div class="flow-path"><span>评测配置当代码管</span><i>→</i><span>prompt/温度/抽取器/裁判全部进 git</span><i>→</i><span>每次评测记录协议版本号</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">结果可回归</div>
+    <div class="flow-path"><span>原始输出落盘</span><i>→</i><span>打分器升级可重跑历史输出</span><i>→</i><span>新旧打分器并行出分一段时间再切换</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">多层节奏</div>
+    <div class="flow-path"><span>训练内：小型 probe eval 高频监控</span><i>→</i><span>日常：中规模回归集</span><i>→</i><span>发布：全量公开基准 + 私有 holdout 终审</span></div>
+  </div>
+</div>
+
+<p>GLM 开源了 glm-simple-evals、DeepSeek 开源评测配置，本质都是把"协议版本化"这一层向公众交底——<strong>评测代码的开源程度，正在成为报告可信度的新维度</strong>。</p>
+
+<div class="highlight">
+<strong>核心算法篇总结——一张检查清单收尾：</strong>拿到任何评测数字，按顺序问六个问题：① 协议五要素齐吗（数据/prompt/推理/打分/汇总）？② 打分器可信吗（规则器的抽取错误率 / judge 的元评估 / 执行的确定性）？③ 样本量够吗（CI 多宽）？④ 比较是配对的吗（bootstrap CI 含 0 吗）？⑤ 题目泄过吗（去污染 + 时间切片）？⑥ 这个基准被优化过吗（饱和 / Goodhart / 有无私有 holdout 交叉验证）？六问皆过，分数才可引用。
+</div>
+
+<p>方法论到此完备。第三部分（3.1–3.4）进入实战：Kimi、GLM、Qwen、DeepSeek 四家如何把这些零件组装成各自的发布级评测体系，以及它们逐代改进评测方式的逻辑。</p>
+
+</div>
+</body>
+</html>

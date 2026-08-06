@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深读 · Kimi 预训练：MuonClip 与 token 效率</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2 current"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l3">
+<a href="#k15"><span class="num">3.2.1</span>k1.5：多模态底座</a>
+<a href="#k2"><span class="num">3.2.2</span>K2：MuonClip 的千亿级首胜</a>
+<a href="#k2-data"><span class="num">3.2.3</span>K2 数据哲学：token 效率</a>
+<a href="#k3"><span class="num">3.2.4</span>K3：延续与 agentic 语料</a>
+<a href="#takeaway"><span class="num">3.2.5</span>Kimi 路线的启示</a>
+</div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">深读 · Kimi 预训练：MuonClip 与 token 效率</h1>
+<div class="subtitle">从 k1.5 到 K2 到 K3 —— Kimi 的预训练路线选择"不堆量、榨效率"：优化器革命（Muon+MuonClip）与数据哲学（重述增广）是它的两条腿</div>
+
+<h2 id="k15">3.2.1   k1.5（2025.01）：多模态联合底座，披露有限</h2>
+
+<p>Kimi k1.5 的技术报告把 90% 篇幅给了 RL（long-CoT RLVR 等），预训练侧可确认的公开信息只有：多模态联合预训练（文本与视觉 token 一起进自回归目标）、128k 上下文、以及"长上下文扩展经渐进式序列长度课程完成"。架构细节（参数量、MoE 与否、词表）均未公开。它的历史意义在于给 Kimi 后续的 RL 研究提供了一个不拖后腿的底座——但预训练方法论的真正亮相要等到 K2。</p>
+
+<h2 id="k2">3.2.2   K2（2025.07）：Muon 的千亿级首胜</h2>
+
+<h3>规模与架构定稿</h3>
+<table class="simple">
+<tr><th>项</th><th>K2 配置</th></tr>
+<tr><td>总参 / 激活</td><td>1.04T / 32B（MoE）</td></tr>
+<tr><td>专家</td><td>384 路由专家 top-8 + 1 共享专家</td></tr>
+<tr><td>注意力</td><td>MLA（与 DeepSeek 同源，证明 MLA 非一家私技）</td></tr>
+<tr><td>词表</td><td>160k BBPE（四家中最大，换 token 效率）</td></tr>
+<tr><td>数据量</td><td>15.5T token，全程 <strong>零 loss spike</strong></td></tr>
+<tr><td>优化器</td><td><strong>Muon + MuonClip（qk-clip）</strong>，非 AdamW</td></tr>
+</table>
+
+<h3>Muon 上规模的三个工程问题</h3>
+<p>K2 报告最宝贵的部分是把 Muon 从 nanoGPT 速度赛搬上 1T 模型时踩掉的三个坑：</p>
+<ol>
+<li><strong>LR 对齐</strong>：Muon 更新 RMS ≈ $1/\sqrt{\max(m,n)}$，与 AdamW 的更新 RMS（经验值 ≈0.2）差异会让传统 LR 直觉全部失效。Kimi 在 Moonlight 中给出的解法是更新乘以 $0.2\sqrt{\max(m,n)}$ 做 RMS 匹配——于是 AdamW 的 LR 表与 muP 迁移规则原样可用（见本系列 2.3 / 2.4 章）。</li>
+<li><strong>参数分流</strong>：Muon 只管 2D 隐藏矩阵；embedding、lm_head、router、norm gain 留在 AdamW。错误地把 router logits 交给 Muon 会直接打乱负载均衡。</li>
+<li><strong>分布式实现</strong>：Newton–Schulz 迭代必须作用在完整矩阵上，FSDP/ZeRO 分片下需要先做 all-gather 再迭代，通信开销靠"矩阵不大 × 迭代仅 5 步 × BF16"压住。</li>
+</ol>
+
+<h3>MuonClip（qk-clip）：优化器侧的稳定性革命</h3>
+<p>K2 在 1T 规模观察到 AdamW 老问题的 Muon 版：训练中期部分注意力头的 logit 持续放大（与 Muon 更新的高谱能量相关），不干预则 loss 发散。架构侧的标准解法是 QK-Norm（OLMo/Qwen3 路线）；Kimi 选择在优化器侧做最小侵入干预——监控每头的 logit 上限估计 $S_{\max}^h$，越界即对该头的 $W_q, W_k$ 做缩放：</p>
+
+$$\gamma = \frac{\tau}{S_{\max}^h}, \qquad W_q \leftarrow \sqrt{\gamma}\, W_q,\quad W_k \leftarrow \sqrt{\gamma}\, W_k \quad (\text{当 } S_{\max}^h &gt; \tau,\ \tau = 100)$$
+
+<p>结果：15.5T token 全程零 loss spike、零回滚。这在 1T 规模是第一次——此前所有这个量级的训练（GPT-4、Llama、PaLM）都报告过 spike 与回滚。<strong>稳定性本身就是 token 效率</strong>：每次回滚 + 跳数据 + 重启都在烧算力。</p>
+
+<h2 id="k2-data">3.2.3   K2 数据哲学：token 效率优先</h2>
+
+<p>数据受限 scaling law 说同一份数据复读超过约 4 epoch 后边际收益趋零（见 2.4 章）。K2 的对策不是找更多数据，而是<strong>把同一份知识"换着说法喂"</strong>：</p>
+<ul>
+<li><strong>重述增广（rephrasing）</strong>：用模型把高质量知识文本改写成多风格、多视角、多粒度版本。与简单复读的区别：新 token 序列携带同样的知识但表面分布不同，绕开了"逐 token 记忆饱和"的限制；与合成新知识的区别：不引入幻觉风险，知识来源仍是真实文本。</li>
+<li><strong>分领域差异化增广</strong>：知识密度高的域（教科书、百科、技术文档）重述增广；叙事/对话类域保持原样（多样性天然足够）。</li>
+<li><strong>大词表的配合</strong>：160k 词表降低 fertility，同样字符量产生更少 token——token 预算省下来花在增广后的"新"序列上。这是"词表大小 × 数据策略"联合设计的好例子。</li>
+</ul>
+
+<h2 id="k3">3.2.4   K2.5 → K3（2025–2026.07）：延续与 agentic 语料</h2>
+
+<p>K2.5 是承上启下的中间代（确立 partial rollout 整组 dispatch 与锦标赛 GRM，服务后训练）。K3（2026.07）技术报告的重心在后训练（9 专家 RL + MOPD 合并，见 RL 系列 4.2），预训练侧的公开增量可以概括为三点：</p>
+<ul>
+<li><strong>MuonClip 体系延续</strong>：优化器配方不再变动，验证其作为"长期基础设施"的可靠性；</li>
+<li><strong>agentic 语料进预训练</strong>：与后训练 Environment Scaling 呼应，知识图谱 TaskSynth 合成的任务型文本（工具描述、环境手册、多步操作轨迹的"教科书化"版本）进入预训练/中训数据池，让"工具使用"在预训练阶段就有先验；</li>
+<li><strong>QAT 友好设计</strong>：配合 K3 后训练的 XTML + QAT 流程，预训练末段引入量化感知的数值约束，降低部署量化损失（与 2.4 章"过度训练模型更难量化"的精度 scaling 结论呼应）。</li>
+</ul>
+
+<h2 id="takeaway">3.2.5   Kimi 路线的启示</h2>
+
+<div class="highlight">
+① <strong>优化器是可以换代的</strong>：AdamW 十年的默认地位被 Muon 在千亿规模打破，且 Kimi 开源了完整配方（Moonlight + K2），跟进成本已很低（DeepSeek V4 已跟进）；② <strong>稳定性 = 效率</strong>：MuonClip 用最小的干预换来 15.5T 零 spike，省下的回滚成本本身就是收益；③ <strong>token 效率是数据枯竭时代的第二增长曲线</strong>：重述增广 + 大词表 + Muon，三件套共同回答"没有更多数据了怎么办"；④ 架构上 K2 证明 MLA 已是可以放心采用的公共技术。
+</div>
+
+<p>→ K3 的后训练侧（9 专家 RL、Environment Scaling、AgentENV 沙箱）见姊妹系列 <a href="../2026-08-03-18-31-37/Kimi-K3百万token-Agentic-RL.html">RL for LLM · 4.2 深读 Kimi K3</a>。</p>
+
+</div>
+</body>
+</html>

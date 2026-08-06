@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 核心 3 · Self-Improvement：自改进与自奖励</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2 current"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l3">
+<a href="#view"><span class="num">2.3.1</span>统一视角：信号从哪来</a>
+<a href="#bootstrap"><span class="num">2.3.2</span>自举采样：STaR 家族</a>
+<a href="#selfreward"><span class="num">2.3.3</span>自奖励与自批评</a>
+<a href="#selfplay"><span class="num">2.3.4</span>自博弈</a>
+<a href="#industry"><span class="num">2.3.5</span>工业实践</a>
+<a href="#fail"><span class="num">2.3.6</span>失败模式</a>
+</div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 核心 3 · Self-Improvement：自改进与自奖励</h1>
+<div class="subtitle">数据自己造、奖励自己给、错误自己改 —— L2 权重级自我改进的完整方法谱系</div>
+
+<h2 id="view">2.3.1   统一视角：自我改进的信号从哪来</h2>
+
+<p>上一章 RSI 讲的是"改进什么"（分层），本章讲"拿什么信号改进"。所有 self-improvement 方法都可以压进一个循环：<strong>采样 → 过滤/打分 → 重训 → 再采样</strong>。方法之间的差别只在两点：过滤信号从哪来、重训更新什么。</p>
+
+<table class="simple">
+<tr><th>信号来源</th><th>可靠性</th><th>覆盖</th><th>代表</th></tr>
+<tr><td>规则验证（答案对拍、编译、单测）</td><td>最高，无偏</td><td>仅可验证任务</td><td>STaR、RLVR、R1-Zero</td></tr>
+<tr><td>环境反馈（工具返回、执行结果）</td><td>高，但有噪声</td><td>agentic 任务</td><td>Reflexion、Agentic RL 全家</td></tr>
+<tr><td>自评（LLM-as-judge，自己评自己）</td><td>中，有系统性偏置</td><td>几乎全覆盖</td><td>Self-Rewarding、Constitutional AI、Kimi Self-Critique</td></tr>
+<tr><td>自博弈（和自己/历史版本对抗）</td><td>取决于对局结构</td><td>可对弈域 + 偏好对齐</td><td>AlphaZero 系、SPIN</td></tr>
+</table>
+
+<div class="formula">
+自举循环的统一写法（第 k 轮）：
+$$
+D_k = \{(x, y) \mid y \sim \pi_{\theta_k}(\cdot|x),\ V(y) = 1\}, \qquad
+\theta_{k+1} = \arg\max_\theta \sum_{(x,y)\in D_k} \log \pi_\theta(y|x)
+$$
+</div>
+
+<p>$V$ 是过滤器：可以是单元测试（规则）、环境终态（反馈）、模型自评（judge）。整个 self-improvement 文献就是对这个公式的 $V$ 和 $\arg\max$ 做各种替换。</p>
+
+<h2 id="bootstrap">2.3.2   自举采样：STaR / ReST / ReST-EM</h2>
+
+<p><strong>STaR</strong>（2022）是源头：让模型对问题采样多条带推理过程的解答，只留下答案正确的（规则验证），把"推理过程 + 正确答案"当 SFT 数据重训；答不出的题给答案做"合理化（rationalization）"补数据。循环几轮，小模型的推理能力显著上涨——<strong>模型用自己产出的正确轨迹教自己</strong>。</p>
+
+<p><strong>ReST / ReST-EM</strong>（2023）把循环工程化并加了期望最大化视角：E-step 采样并过滤，M-step 重训，多轮交替；ReST-EM 证明这种"自蒸馏"在数学与代码上能持续多轮收益，但也第一个系统记录了<strong>收益递减与过拟合自产数据</strong>的现象。</p>
+
+<p>这条线的极限形态是 <strong>R1-Zero</strong>（2025）：把"过滤+SFT"换成"规则奖励 + GRPO 直接 RL"，在 base 模型上无任何 SFT 就涌现出长 CoT、自我反思（aha moment）——它证明了<strong>只要验证信号可靠，推理行为可以纯靠自我改进涌现</strong>。这是 self-improvement 史上最响的一声雷，也是时代 ② 的起点。</p>
+
+<h2 id="selfreward">2.3.3   自奖励与自批评：不可验证任务怎么办</h2>
+
+<p>写作、开放问答没有标准答案，规则验证失效。三条路：</p>
+
+<table class="simple">
+<tr><th>方法</th><th>机制</th><th>关键发现</th></tr>
+<tr><td>Self-Instruct（2022）</td><td>模型自产指令数据（任务+输入+输出），过滤后自训</td><td>开创了"数据自生"范式；质量问题靠多样化过滤压住</td></tr>
+<tr><td>Constitutional AI / RLAIF（2022–23）</td><td>给一组原则（constitution），模型先自我批评再修订答案；偏好标签也由模型按原则生成</td><td>把"人类偏好"换成"明文原则 + 自评"，RLHF 里的 H 被拿掉</td></tr>
+<tr><td>Self-Rewarding LM（2024）</td><td>同一模型既当 policy 又当 reward model（LLM-as-judge 给自己打分），迭代 DPO</td><td>证明 judge 能力与生成能力可以<strong>共同</strong>提升；但 judge 偏置会逐轮放大</td></tr>
+</table>
+
+<p>自评的根本难题是<strong>偏置自放大</strong>：模型偏爱长的、像自己风格的答案，用它当奖励训自己，下一轮更偏爱——循环把偏置滚雪球。2025–2026 年的标准解法是<strong>给自评加一个可验证锚点</strong>（见工业实践）。</p>
+
+<h2 id="selfplay">2.3.4   自博弈：从 AlphaZero 到 SPIN</h2>
+
+<p>自博弈是最古老的自改进：AlphaZero 不读一盘人类棋谱，纯自我对弈登顶。LLM 时代的对应物是 <strong>SPIN</strong>（2024）：让当前模型去区分"人类答案"与"上一轮自己生成的答案"，判别压力推着生成质量逐轮逼近人类分布——本质是 GAN 式自博弈，不需要新数据。自博弈的优点是信号永不枯竭（对手和自己一起变强），缺点是需要一个"可判胜负"的结构，开放任务里构造这个结构本身就是研究问题。</p>
+
+<h2 id="industry">2.3.5   工业实践：自评如何被驯服</h2>
+
+<p>把上面的学术部件真正跑通在旗舰模型上的，是两条工程路线（细节见第 3 篇）：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Kimi K2 → K3：Self-Critique + 可验证校准闭环</div><div class="cd">不可验证任务用模型自评当 judge（Self-Critique Rubric Reward），但 judge 不被信任地裸奔——它用可验证任务的 rollout 持续校准，形成闭环。K2.5 起升级为锦标赛式二元比较 GRM；K3 再加 rubric-scorepad 强制协议（读产出→生成 rubric→按 rubric 打分→记入 scorepad）+ 话痨预算（输出超长直接判负），从制度上堵死"堆字取胜"。</div></div>
+  <div class="card"><div class="ct">DeepSeek R1：规则验证的极端证明</div><div class="cd">另一个极端：能规则验证的域，一分自评都不用。R1 全系用最简规则奖励（答案对拍 + 格式分），把"自改进"的全部不确定性压进验证器。后续"蒸馏优于直接 RL 小模型"也成了产业共识——小模型别自己举，直接蒸大的。</div></div>
+</div>
+
+<div class="highlight">
+<strong>工业界给出的答案可以概括为一句话：</strong>可验证的任务，奖励全部来自规则，绝不让模型给自己打分；不可验证的任务，自评必须栓在可验证锚点上（校准闭环 / 锦标赛 / 强制协议）。自评不是不能用，是不能裸用。
+</div>
+
+<h2 id="fail">2.3.6   失败模式</h2>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch bad">三个典型死法</div>
+    <div class="cl">
+    <span class="step">熵塌缩：只学自己产出的高奖励样本，多样性逐轮萎缩，推理能力封顶后反降（ReST-EM 多轮后的收益递减即此类）</span>
+    <span class="step">自评偏置滚雪球：length bias、self-preference 被 DPO/RL 逐轮放大，最后模型学会"写得像高分答案"而非"答得对"</span>
+    <span class="step">验证器过拟合：规则奖励被钻空子（伪实现过单测、CUDA graph replay 骗性能分），K3 不得不在环境里加 hacking-detection</span>
+    </div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">对应药方</div>
+    <div class="cl">
+    <span class="step">混入真数据 / 拒采样的同时保留多样性（PTX loss、熵控制、温度课程）</span>
+    <span class="step">judge 用可验证信号校准；锦标赛相对判断替代绝对打分；防话痨协议</span>
+    <span class="step">hidden verifier（held-out 场景复评）+ 环境状态锚定 + 作弊模式黑名单（K3 AET 环境的三重反 hacking）</span>
+    </div>
+  </div>
+</div>
+
+<p>最小可运行的自举循环（STaR 骨架，15 行）：</p>
+
+<pre><code>for round in range(K):
+    data = []
+    for x in problems:
+        ys = [model.sample(x, cot=True) for _ in range(n)]   # E-step: 采样
+        data += [(x, y) for y in ys if verify(x, y)]          # 过滤: 只留验证通过的
+        if not any(verify(x, y) for y in ys):                 # 全灭 → 合理化补数据
+            data.append((x, model.rationalize(x, hint=answer(x))))
+    model = sft(model, data)                                  # M-step: 重训
+    print(round, len(data), eval_on_heldout(model))           # 每轮必须过 held-out 闸门</code></pre>
+
+<div class="highlight">
+<strong>一句话记住本章：</strong>self-improvement = 采样 → 过滤 → 重训的循环，全部学问在过滤器 $V$ 上：规则验证最可靠但覆盖窄，自评全覆盖但偏置会滚雪球，工业答案是"可验证用规则、不可验证用带锚自评"。R1-Zero 证明了纯自我改进能涌现推理；K3 证明了自评可以被制度驯服。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · GLM：从 CogVLM 的深层融合到 GLM-5V 的原生视觉编程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2 current"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a>
+<div class="l3">
+<a href="#sec-overview"><span class="num">0</span>总览：六代半的演进图谱</a>
+<a href="#sec-cogvlm"><span class="num">1</span>CogVLM：visual expert 的诞生</a>
+<a href="#sec-4v"><span class="num">2</span>CogVLM2 → GLM-4V：expert 退场</a>
+<a href="#sec-41v"><span class="num">3</span>GLM-4.1V-Thinking：换血与思考</a>
+<a href="#sec-45v"><span class="num">4</span>GLM-4.5V / 4.6V：MoE 与工具</a>
+<a href="#sec-5v"><span class="num">5</span>GLM-5V-Turbo：视觉编程基座</a>
+<a href="#sec-voice"><span class="num">6</span>语音线：Voice 与 Realtime</a>
+<a href="#sec-threads"><span class="num">7</span>三条贯穿主线</a>
+<a href="#sec-summary"><span class="num">8</span>小结：GLM 线的启示</a>
+</div>
+</div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>实战拆解 · GLM：从 CogVLM 的深层融合到 GLM-5V 的原生视觉编程</h1>
+<div class="subtitle">visual expert 的起与落、RLVR 全领域强化、以及一条独立的语音 Omni 线 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>在国产多模态模型的几条主线里，智谱（GLM 系）是技术路线最"敢折腾"的一条：2023 年底它用 CogVLM 的 <strong>visual expert</strong> 提出了一种与 LLaVA 式浅层对齐截然不同的深层融合范式；一年半后又在 GLM-4V-9B 上亲手把这个招牌结构拿掉；2025 年中靠 GLM-4.1V-Thinking 全面转向"思考型 VLM"，把 RLVR 做成全领域配方；到 2025 年底的 GLM-4.6V 和 2026 年的 GLM-5V-Turbo，视觉模型从"看懂图"彻底转向"用图干活"——Function Calling 与视觉编程成为主叙事。与此同时，它还养着一条独立的语音线（GLM-4-Voice / GLM-Realtime），始终未与视觉线合并。本章按代际把这条线拆开讲，重点回答三个问题：visual expert 为什么兴起又退场？"思考化"改造做对了什么？以及 agentic 视觉如何成为这条线的最终落点。</p>
+
+<h2 id="sec-overview">0 · 总览：六代半的演进图谱</h2>
+
+<p>先把全线的关键事实压进一张表。注意"三件套"一列的写法是 <em>视觉编码器 + 连接器 + 语言基座</em>，这是 2.2 章建立的统一描述框架；GLM 线的特殊性在于 4.1V 之前语言基座经常换（Vicuna → LLaMA3 → GLM-4），之后稳定在自家 GLM 基座上。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间 / 来源</th><th>架构三件套</th><th>预训练</th><th>后训练</th><th>关键改进</th></tr>
+<tr><td><strong>CogVLM</strong></td><td>2023.11<br>arXiv:2311.03079</td><td>EVA2-CLIP-E ViT（去最后聚合层）+ 两层 SwiGLU MLP adapter + 冻结 Vicuna-1.5-7B（17B 版）；<strong>每层注入 visual expert</strong></td><td>约 15 亿图文对，两阶段（对齐 + grounding）；224²，高分辨率版 490²</td><td>SFT（多任务视觉指令）</td><td>深层融合范式；CogAgent（2023.12）以 1120² 做 GUI 理解</td></tr>
+<tr><td><strong>CogVLM2</strong></td><td>2024.05</td><td>5B EVA-CLIP-E + Conv+SwiGLU adapter + LLaMA3-8B（19B 总参）；保留 visual expert</td><td>1344×1344，8K 上下文；CogVLM2-Video 抽帧 + 时间戳</td><td>SFT</td><td>分辨率与上下文大幅上探；视频分支首次出现</td></tr>
+<tr><td><strong>GLM-4V-9B</strong></td><td>2024.06<br>arXiv:2408.16500</td><td>同 CogVLM2 配方，基座换 GLM-4-9B，<strong>去掉 visual expert</strong>；ViT 输出 2×2 降采样；1120²</td><td>图文混训（承认轻微语言损失）</td><td>SFT</td><td>从"双分支"回归单流；GLM-4V-Plus（2024.08 闭源）提供图像+视频 API，2025.01 升级变分辨率 / 4K / 2 小时长视频</td></tr>
+<tr><td><strong>GLM-4.1V-Thinking</strong></td><td>2025.07<br>arXiv:2507.01006</td><td><strong>AIMv2-Huge</strong> ViT（2D-RoPE + 可学习绝对位置嵌入双三次插值；3D 卷积做视频时序下采样）+ MLP adapter + GLM-4-9B-0414</td><td>100 亿+ 图文对、图文交错、2.2 亿 OCR、grounding、视频；任意分辨率 / 极端宽高比</td><td>SFT（&lt;think&gt;/&lt;answer&gt; 长 CoT 冷启动）→ <strong>RLVR + RLHF + RLCS 课程采样</strong></td><td>全面转向"思考型 VLM"；分领域可验证奖励，弱 verifier 会导致全域崩溃</td></tr>
+<tr><td><strong>GLM-4.5V</strong></td><td>2025.08<br>同 arXiv</td><td>沿用 4.1V 三件套；语言侧 RoPE 扩为 <strong>3D-RoPE</strong>；基座换 GLM-4.5-Air（106B 总参 / 12B 激活 MoE）</td><td>64K 多模态上下文</td><td>thinking 与 non-thinking 混训（/nothink token 切换）→ 全领域 RL</td><td>41 个视觉榜单开源 SOTA</td></tr>
+<tr><td><strong>GLM-4.6V</strong></td><td>2025.12.08<br>官方</td><td>106B-A12B 旗舰 + 4.6V-Flash 9B 轻量版</td><td>128K 上下文（SFT 序列长 131072）</td><td>—（官方未披露更多细节）</td><td><strong>视觉模型首次原生 Function Calling</strong>："图像即参数、结果即上下文"，支持图文混排创作、视觉搜索、前端复刻与交互编辑</td></tr>
+<tr><td><strong>GLM-5V-Turbo</strong></td><td>2026.04.02<br>官方（2026 信息）</td><td>新一代 <strong>CogViT</strong> 视觉编码器 + 兼容多模态的 MTP 推理结构 + GLM-5 系语言基座（"原生多模态"：预训练即深度融合）</td><td>200K 上下文；面向视觉编程</td><td>30+ 任务协同 RL</td><td>视觉编程 Coding 基座；原生支持画框、截图、读网页等多模态工具</td></tr>
+<tr><td><strong>GLM-4-Voice<br>/ GLM-Realtime</strong></td><td>2024.10 / 2025.01<br>arXiv:2412.02612</td><td>语音 Tokenizer（Whisper encoder + VQ，12.5Hz 单码本 175bps）+ GLM-4-Voice-9B + CosyVoice 式 Flow Matching Decoder</td><td>约 1 万亿语音-文本交错 token 续训</td><td>流式思考（文本/语音交替输出）</td><td>Realtime：端到端音视频通话，2 分钟记忆、可打断、Function Call；<strong>与视觉线分列</strong></td></tr>
+</table>
+
+<p>一眼看过去有三条明显的断层线，恰好就是本章的三条主线：<strong>(1)</strong> 架构列里 visual expert 在 2024.06 被拿掉；<strong>(2)</strong> 2025.07 起"后训练"一列从 SFT 变成 RLVR 配方、编码器从 EVA 换成 AIMv2；<strong>(3)</strong> 2025.12 起"关键改进"不再是榜单分数而是工具调用与编程。我们逐代展开。</p>
+
+<h2 id="sec-cogvlm">1 · CogVLM：visual expert 的诞生（2023.11）</h2>
+
+<p>2023 年底的主流做法是 LLaVA 式浅层对齐：视觉编码器冻着，LLM 冻着或轻调，中间训练一个投影层把视觉 token 塞进语言模型，之后 LLM 内部不再区分图文——所有模态共享同一套 QKV 与 FFN。CogVLM（arXiv:2311.03079）认为这样"融合得太浅"：视觉信息只在输入端被翻译一次，深层语义交互全部托付给为纯文本优化的权重。它的回答是在<strong>冻结的 LLM 每一层里旁挂一套视觉专属参数</strong>，即 visual expert。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">推理流水线</div><div class="flow-path">
+<span>图像 224²（HR 版 490²）</span><i>→</i>
+<span>EVA2-CLIP-E ViT（去掉最后聚合层，保留 patch 序列）</span><i>→</i>
+<span>两层 SwiGLU MLP adapter</span><i>→</i>
+<span>视觉 token 序列</span><i>→</i>
+<span>冻结 LLM（Vicuna-1.5-7B，17B 版总参）</span><i>：每层内 visual token 走独立 QKV/FFN 分支，text token 走原参数</i><i>→</i>
+<span>文本输出</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">训练流水线</div><div class="flow-path">
+<span>阶段一：图文对齐预训练（约 15 亿图文对的一部分）</span><i>→</i>
+<span>阶段二：grounding 预训练（指代表达、坐标回归）</span><i>→</i>
+<span>SFT：多任务视觉指令微调</span>
+</div></div>
+<div class="flow-note">图 1 · CogVLM 的双分支结构：LLM 主干全程冻结，每层 visual expert 的 QKV/FFN 从对应层的 LLM 参数初始化，仅视觉 token 经过该分支。CogAgent（2023.12）是同一思想的 1120² 高分辨率变体，面向 GUI 截图理解与操作。</div>
+</div>
+
+<p>形式化地，标准 Transformer 层的注意力是 $\mathrm{Attn}(X)=\mathrm{softmax}(QK^\top/\sqrt{d})V$，其中 $Q=XW_q$。CogVLM 把投影矩阵按 token 类型拆开：</p>
+
+<div class="formula">
+$Q = X_I W_q^{I} + X_T W_q^{T},\quad K = X_I W_k^{I} + X_T W_k^{T},\quad V = X_I W_v^{I} + X_T W_v^{T}$<br>
+$\mathrm{FFN}(x) = \begin{cases} \mathrm{FFN}^{I}(x), & x \in \text{visual tokens} \\ \mathrm{FFN}^{T}(x), & x \in \text{text tokens} \end{cases}$
+</div>
+
+<p>其中 $X_I$、$X_T$ 分别是视觉与文本位置的隐状态，$W^{I}$ 从 $W^{T}$ 初始化。这带来两个直接好处：<strong>其一，语言能力零损耗</strong>——LLM 原参数冻结，文本 token 的计算图与原始 Vicuna 完全一致，不需要像混训那样担心"学了看图忘了说话"；<strong>其二，融合足够深</strong>——视觉特征在每一层都与文本特征通过共享注意力做交互，而不是只在输入端对齐一次。代价同样明显：参数量上涨（17B 版本里视觉分支占了相当比例），且每条样本的图文部分走不同 FFN，训练时的 batch 组织与显存开销都比单流结构麻烦。</p>
+
+<p>数据侧，CogVLM 用了约 15 亿图文对做两阶段预训练：第一阶段常规对齐，第二阶段引入 grounding（坐标级的指代与定位），这也是它区别于同期 LLaVA 系模型的能力长板——后来的 CogAgent 直接把这个能力放大到 1120² 分辨率去做 GUI，已经隐约露出"视觉不只是被描述，而是被操作"的苗头，这条暗线要到 4.6V 才真正爆发。</p>
+
+<h2 id="sec-4v">2 · CogVLM2 → GLM-4V-9B：招牌结构亲手退场（2024.05–2024.08）</h2>
+
+<p>CogVLM2（2024.05）是 visual expert 路线的最后一次强化：视觉侧换成更大的 5B EVA-CLIP-E，adapter 从纯 MLP 升级为 Conv+SwiGLU（卷积做局部聚合、压缩 token 数），语言基座换成 LLaMA3-8B，总参 19B；分辨率一口气提到 1344×1344，上下文 8K。同期发布的 CogVLM2-Video 用"抽帧 + 每帧时间戳"的最简方案把模型延伸到视频——不建专门的时序模块，把时间信息当文本喂进去，这个思路后来在 4.1V 的时间索引 token 里还能看到影子。</p>
+
+<p>但紧接着的 GLM-4V-9B（2024.06，arXiv:2408.16500）做了一个让围观者意外的决定：<strong>沿用 CogVLM2 的整体配方，却把 visual expert 删掉了</strong>。所有 token 重新共享一套 QKV/FFN，回到单流结构；为了补偿，训练从"冻 LLM + 训视觉分支"改为<strong>图文混训</strong>，并坦言这会带来轻微的语言能力损失。另外两个工程改动：ViT 输出做 2×2 降采样（四倍压缩视觉 token 数，直接砍注意力成本），分辨率定在 1120²。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">CogVLM2</div><div class="flow-path">
+<span>图像 ≤1344²</span><i>→</i><span>5B EVA-CLIP-E</span><i>→</i><span>Conv + SwiGLU adapter</span><i>→</i><span>LLaMA3-8B（每层 visual expert，19B 总参）</span><i>→</i><span>文本</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">GLM-4V-9B</div><div class="flow-path">
+<span>图像 1120²</span><i>→</i><span>EVA-CLIP-E</span><i>→</i><span>adapter + 2×2 降采样</span><i>→</i><span>GLM-4-9B（单流，无 expert，图文混训）</span><i>→</i><span>文本</span>
+</div></div>
+<div class="flow-note">图 2 · 两代之间的关键差异不在"看得见什么"，而在"谁拥有参数"：CogVLM2 给视觉 token 保留独立参数空间；GLM-4V-9B 把参数并回主干，用混训数据的进步换取结构简洁与训练效率。</div>
+</div>
+
+<p>为什么敢删？表层理由是训练成本：双分支结构在大 batch、长序列下既不省显存也不利于流水线并行，9B 这个体量要给产品让路，结构越简单越好。深层理由我们在第 7 节展开——2024 年中，图文混训的数据配比与课程设计已经成熟到"轻微语言损失"可以接受的程度，visual expert 最核心的卖点（保语言能力）被数据工程稀释了。闭源的 GLM-4V-Plus（2024.08）沿这条单流路线产品化，提供图像+视频 API，并在 2025.01 升级到变分辨率、4K 与 2 小时长视频——长视频能力靠的是工程侧的采样与上下文管理，而非架构创新。</p>
+
+<h2 id="sec-41v">3 · GLM-4.1V-Thinking：编码器换血与"思考化"（2025.07）</h2>
+
+<p>如果说前两代是在"对齐"框架内做加减法，GLM-4.1V-Thinking（2025.07，arXiv:2507.01006）则是一次系统性转向：模型名字里直接挂上 Thinking，对标的是文本侧 o1/R1 开启的推理范式。这一代几乎每一块都换了。</p>
+
+<h3>3.1 视觉前端：从 EVA 到 AIMv2-Huge</h3>
+
+<p>沿用两代的 EVA-CLIP-E 被替换为 <strong>AIMv2-Huge</strong>，并做了三处针对多模态场景的改造：</p>
+
+<ul>
+<li><strong>任意分辨率</strong>：位置编码改为 2D-RoPE 为主干，同时保留一份可学习的绝对位置嵌入，用双三次插值（bicubic）适配到任意输入尺寸。RoPE 提供相对位置的平移不变性，插值的绝对嵌入保住 CLIP 式预训练学到的全局结构先验，二者叠加让模型在极端宽高比（长截图、宽幅文档）下不崩。</li>
+<li><strong>视频原生支持</strong>：把 patch embedding 的 2D 卷积改为 3D 卷积，在时间维做下采样，视频帧序列被压成更短的 token 流；输入图像时把单帧复制成"假视频"以复用同一条前向路径——图像即 $T{=}1$ 的视频，接口统一。</li>
+<li><strong>时间索引 token</strong>：视频每帧之后插入一个表示时间戳的特殊 token，把 CogVLM2-Video"时间戳当文本"的做法固化成了结构化设计。</li>
+</ul>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">推理流水线</div><div class="flow-path">
+<span>任意分辨率图像 / 视频</span><i>→</i>
+<span>AIMv2-Huge（2D-RoPE + 绝对嵌入插值；3D conv 时序下采样）</span><i>→</i>
+<span>MLP adapter</span><i>→</i>
+<span>GLM-4-9B-0414</span><i>→</i>
+<span>&lt;think&gt; 长链推理 &lt;/think&gt;</span><i>→</i>
+<span>&lt;answer&gt; 最终回答 &lt;/answer&gt;</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">训练流水线</div><div class="flow-path">
+<span>预训练：100 亿+ 图文对 · 图文交错 · 2.2 亿 OCR · grounding · 视频</span><i>→</i>
+<span>SFT：&lt;think&gt;/&lt;answer&gt; 格式长 CoT 冷启动</span><i>→</i>
+<span>RL：RLVR + RLHF + RLCS，分领域课程采样</span>
+</div></div>
+<div class="flow-note">图 3 · GLM-4.1V-Thinking 的三段式训练。预训练语料里专门切出 2.2 亿规模的 OCR 子集，是这一代文档理解能力的主要来源；RL 阶段是真正的分水岭。</div>
+</div>
+
+<h3>3.2 后训练：RLVR 做成全领域配方</h3>
+
+<p>SFT 阶段用带 <code>&lt;think&gt;/&lt;answer&gt;</code> 标记的长 CoT 数据冷启动，让模型先学会"把推理写在明面上"。真正的重头戏是 RL 阶段的三件套：</p>
+
+<ul>
+<li><strong>RLVR</strong>（可验证奖励强化学习）：对数学、图表、OCR、grounding 等有标准答案的任务，用规则或程序判定对错给奖励，$r = \mathbb{1}[\hat{y} = y^*]$ 式的硬信号；</li>
+<li><strong>RLHF</strong>：对开放式问答、写作等无标准答案的任务，用奖励模型打分；</li>
+<li><strong>RLCS</strong>（课程采样）：按领域与难度调度采样分布，防止模型在简单子集上过拟合、在困难子集上躺平。</li>
+</ul>
+
+<div class="highlight">
+<strong>弱 verifier 教训（GLM-4.1V 报告中最值得记住的一条）</strong>：把 RLVR 从"数学单点"推广到全领域时，如果某个领域的 verifier 太弱（判分不准、容易被格式 hack），RL 的优化压力会把这个漏洞放大成全域性的退化——模型学会讨好弱 verifier 的捷径，连带损害其他领域的能力。结论不是"别做全领域 RL"，而是 <em>每个领域的奖励可靠性必须先过硬，混域训练时弱信号领域要么修 verifier 要么降权</em>。这条经验直接定义了后续 GLM-4.5V 的"全领域 RL"工程规范。
+</div>
+
+<h3>3.3 为什么是 AIMv2 而不是继续堆 EVA</h3>
+
+<p>换编码器是有沉没成本的：EVA-CLIP-E 与 adapter、预训练数据的分布已经磨合了两代。4.1V 换血的动机可以从它的三处改造反推——核心诉求是<strong>摆脱固定分辨率</strong>。CLIP 系编码器普遍绑定训练分辨率，靠切图或插值硬撑；而"思考型 VLM"要处理的真实输入（长文档、UI 截图、宽幅表格、视频）恰恰以非常规宽高比为主。AIMv2 的多模态适配改造空间更大，2D-RoPE + 插值的混合位置方案是奔着"分辨率自由"去的。这个判断后来被 4.5V 沿用、被 5V-Turbo 的 CogViT 继承，说明换血赌对了。</p>
+
+<h2 id="sec-45v">4 · GLM-4.5V / 4.6V：MoE 化、思考开关与 Function Calling（2025.08 / 2025.12）</h2>
+
+<h3>4.1 GLM-4.5V：三件套不动，基座升 MoE</h3>
+
+<p>GLM-4.5V（2025.08，与 4.1V 同一份 arXiv 报告）在视觉侧几乎原样继承 4.1V 的"AIMv2-Huge + MLP adapter"三件套，变化集中在三处：<strong>其一</strong>，语言基座从 GLM-4-9B-0414 升级为 GLM-4.5-Air——106B 总参、12B 激活的 MoE，视觉模型第一次坐上稀疏大基座；<strong>其二</strong>，位置编码从语言侧的 RoPE 扩展为 <strong>3D-RoPE</strong>，把时间维纳入旋转位置编码，与视觉前端的 3D 卷积形成端到端呼应，多模态上下文拉到 64K；<strong>其三</strong>，SFT 阶段把 thinking 与 non-thinking 样本混训，用 <code>/nothink</code> token 做显式开关——用户要直答就直答，要推理就展开长链，一个模型两种延迟-质量档。之后接全领域 RL（即修完 verifier 之后的 4.1V 配方完全体）。结果：41 个视觉榜单开源 SOTA。</p>
+
+<p>这一代的"为什么"很直白：4.1V 验证了配方，4.5V 验证的是配方的<strong>可扩展性</strong>——同一套"思考型 VLM"流程换到 MoE 大基座上依然成立，说明 RLVR+课程采样不是 9B 特例。MoE 的低激活量也让"视觉 + 长思考链"的推理成本落到可部署区间。</p>
+
+<h3>4.2 GLM-4.6V：视觉模型长出"手"</h3>
+
+<p>GLM-4.6V（2025.12.08，官方发布；属 2025 年末信息，细节以官方资料为准）延续 106B-A12B 旗舰并补了一个 9B 的 4.6V-Flash，上下文翻倍到 128K（SFT 序列长 131072）。但真正的代际标志是：<strong>首次在视觉模型中原生支持 Function Calling</strong>。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">工具循环</div><div class="flow-path">
+<span>用户指令 + 图像</span><i>→</i><span>GLM-4.6V</span><i>→</i><span>Function Call（图像/截图作为参数）</span><i>→</i><span>工具执行</span><i>→</i><span>结果图像回传为上下文</span><i>→</i><span>模型继续推理 / 输出</span>
+</div></div>
+<div class="flow-note">图 4 · "图像即参数、结果即上下文"：工具不再只收发文本，截图、生成图、标注图可以直接作为调用参数与返回值在多轮循环里流动。官方列举的场景：图文混排创作、视觉搜索、前端复刻与交互编辑。</div>
+</div>
+
+<p>这件事的意义不在于"又多了个工具调用特性"——文本模型早就有了——而在于它把视觉从<strong>输入模态</strong>升级成了<strong>操作对象与中间表示</strong>。此前 VLM 的图像是"被看"的：进来一次，变成描述。4.6V 的图像在 agent 循环里流动：模型可以把网页截图发给工具、把工具返回的渲染结果再读进来比对、反复迭代。前端复刻（看截图写代码、渲染、对比、改代码）就是这个范式的样板场景，它天然是一个"看图 → 行动 → 再看图"的闭环。</p>
+
+<h2 id="sec-5v">5 · GLM-5V-Turbo：把"原生多模态"押在视觉编程上（2026.04）</h2>
+
+<div class="highlight">
+<strong>时效声明</strong>：本节内容来自 2026.04.02 的官方发布信息，属 2026 年动态，细节（如 CogViT 结构、MTP 的具体形态）官方披露有限，以下仅基于已核实事实展开；另需特别说明：网传"GLM-5.2V"<strong>未能核实</strong>——官方 GLM-5.2 为文本旗舰，ModelScope 上出现的"GLM-5.2V"系第三方外挂 MoonViT 的社区组合版，并非官方视觉模型，请勿混为一谈。
+</div>
+
+<p>GLM-5V-Turbo 的官方定位非常聚焦：<strong>面向视觉编程的"原生多模态" Coding 基座</strong>。三个关键词拆开看：</p>
+
+<ul>
+<li><strong>原生多模态</strong>：预训练阶段即深度融合视觉与文本，而不是"先练好文本 LLM、再接视觉"。这与 2.3 章讨论的"早期融合 vs 后期拼接"之争直接相关——GLM 线绕了一圈（CogVLM 深层融合 → 4V 单流混训 → 5V 预训练原生融合），最终回到了"融合要早、要深"的立场，只是这次不靠 visual expert 这种显式结构，而是靠预训练数据与目标的原生混合。</li>
+<li><strong>CogViT + MTP</strong>：新一代自研视觉编码器 CogViT（名字回归 Cog 系，细节未公开），搭配兼容多模态的 MTP（多 token 预测）推理结构——文本侧的 MTP 加速技巧被扩展到视觉 token 流上，对长上下文（200K）下的代码-截图交替序列尤其有价值。</li>
+<li><strong>视觉编程</strong>：后训练用 30+ 任务协同 RL，原生支持画框、截图、读网页等多模态工具。画框（grounding 作为输出动作）、截图（环境感知）、读网页（视觉搜索）正好拼成"前端开发 agent"的最小工具集——4.6V 的 Function Calling 在这里被场景化、产品化了。</li>
+</ul>
+
+<p>从 4.1V 到 5V-Turbo 的脉络很清楚：4.1V 解决"想得深"，4.5V 解决"想得深且扛得住规模"，4.6V 解决"能动手"，5V-Turbo 则选定一个垂直场景（编程）把前三者打包成基座。榜单分数不再是发布叙事的主角。</p>
+
+<h2 id="sec-voice">6 · 语音线：GLM-4-Voice 三件套与 GLM-Realtime</h2>
+
+<p>与视觉线并行，GLM 还有一条独立的语音线。GLM-4-Voice（2024.10，arXiv:2412.02612）同样是清晰的三件套结构：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">语音理解</div><div class="flow-path">
+<span>语音波形</span><i>→</i><span>Tokenizer：Whisper encoder + VQ 瓶颈（ASR 监督）</span><i>→</i><span>12.5Hz 单码本离散 token（175bps）</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">主干</div><div class="flow-path">
+<span>GLM-4-Voice-9B（GLM-4-9B 续训约 1 万亿语音-文本交错 token）</span><i>→</i><span>Speech2Speech 解耦为 Speech2Text + Text2Speech 双目标</span><i>→</i><span>流式思考：文本与语音 token 交替输出</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">语音合成</div><div class="flow-path">
+<span>语音 token 流</span><i>→</i><span>Decoder：CosyVoice 式 Flow Matching</span><i>→</i><span>波形（最少 10 token 即可起流式合成）</span>
+</div></div>
+<div class="flow-note">图 5 · GLM-4-Voice 的三件套。Tokenizer 用 ASR 监督保证离散 token 携带语义而非纯声学信息，12.5Hz 的极低帧率把序列长度压到 LLM 友好区间；Decoder 只需 10 个 token（约 0.8 秒）即可开流，是低延迟对话的关键。</div>
+</div>
+
+<p>设计上有两处值得细读。<strong>其一是解耦的 Speech2Speech</strong>：不直接学"语音进、语音出"的端到端映射，而是拆成 Speech2Text 与 Text2Speech 两个目标联合训练——这让模型可以大量复用文本语料与文本能力，语音侧的 1 万亿交错 token 续训才不会稀释 GLM-4-9B 的语言智能。<strong>其二是流式思考</strong>：文本与语音交替输出，模型可以"先用文本想清楚、再用语音说出来"，把思考型范式提前一年带进了语音模态。</p>
+
+<p>GLM-Realtime（2025.01）把这条线推到产品形态：端到端音视频通话模型，输入视频/音频/文本、输出音频，支持 2 分钟记忆、随时打断与 Function Call——语音线反而比视觉线更早拿到工具调用能力。</p>
+
+<p><strong>为什么 GLM 走"视觉线、语音线分列"，而不是 Qwen 式的统一 omni？</strong><em>（以下为分析，非官方结论，存疑）</em>几个可能的解释：其一，语音线的 token 化方案（VQ 离散 token + Flow Matching 合成）与视觉线的连续特征差异很大，统一进一个主干需要额外的对齐工程，而 GLM-4-Voice 的"解耦双目标"本身就是一种回避统一难题的务实设计；其二，从节奏看，视觉线 2025 年处于 RLVR 与 agentic 的密集迭代期，合并一条模态会拖慢两条线的发布节奏；其三，Realtime 已通过"视频输入 + 音频输出"覆盖了通话这一最刚需的 omni 场景，统一模型的增量价值有限。截至 2026.08，官方确实未推出统一的 omni 模型，两条线仍分列——这一点与 Qwen-Omni 路线形成鲜明对比，留待 3.3 章与 3.5 章横向对比时再展开。</p>
+
+<h2 id="sec-threads">7 · 三条贯穿主线</h2>
+
+<h3>主线一：visual expert 为什么兴起又退场</h3>
+
+<p>visual expert 的兴起（2023）针对的是当时浅层对齐的两个痛点：融合深度不足、混训伤语言。它的退场（2024.06）也不是因为它错了，而是因为它解决第二个痛点的方式被更便宜的方案替代了：</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">visual expert（2023 的约束下）</div><div class="cl">
+<span class="step">· 结构复杂：每层双分支，训练显存与流水线组织成本高</span>
+<span class="step">· 参数冗余：17B 里视觉分支占相当比例，推理时 text-only 请求也要背着</span>
+<span class="step">· 与下游生态（vLLM 等推理框架）兼容性差，产品化困难</span>
+</div></div>
+<div class="compare-col"><div class="ch good">图文混训的进步（2024 的现实）</div><div class="cl">
+<span class="step">· 数据配比与课程设计成熟，语言损失被压到"轻微、可接受"</span>
+<span class="step">· 单流结构对训练/推理框架零改造成本</span>
+<span class="step">· 2×2 降采样等 token 压缩手段，让单流的算力劣势进一步缩小</span>
+</div></div>
+</div>
+
+<p>深层启示：一个结构创新能否存活，取决于它对抗的那个问题会不会被数据工程解决。visual expert 对抗的"混训伤语言"本质是数据问题，而数据问题的解决成本随时间下降，结构方案的成本却是恒定的。有意思的是，GLM-5V-Turbo 的"预训练原生融合"在精神上比 visual expert 更激进——融合深度只增不减，但实现手段从"改结构"彻底转向"改数据与目标"。</p>
+
+<h3>主线二：从 4.1V 起转向"思考型 VLM"</h3>
+
+<p>这条主线由三个互相咬合的决策构成。<strong>编码器换血</strong>（EVA → AIMv2）：为任意分辨率与视频原生让路，是"思考"的感知基础——思考再深，看不清长截图也白搭。<strong>RLVR + RLHF + RLCS 配方</strong>：把 R1 式方法从数学单点推广到全领域，RLCS 的课程采样负责防躺平，分领域 verifier 负责信号质量。<strong>弱 verifier 教训</strong>：全领域 RL 的最大风险不是某个领域学不好，而是弱信号领域的捷径污染全域——这是 GLM 给整个行业交的一份学费，也是 4.5V 能稳定放大到 MoE 基座的前提。这条主线的关键词是"后训练成为主战场"：4.1V 之后，GLM 视觉模型每代的核心变化几乎都发生在后训练侧（RL 配方、思考开关、协同 RL），而非预训练架构。</p>
+
+<h3>主线三：从"看懂图"到"用图干活"</h3>
+
+<p>第三张断层是定位迁移。2023–2024 的叙事是榜单与能力项（OCR、grounding、视频理解）；2025.12 的 4.6V 把 Function Calling 做成原生能力，图像变成 agent 循环里的参数与中间表示；2026.04 的 5V-Turbo 干脆把模型定位为"视觉编程基座"。串起来看，这是一条能力重心的迁移曲线：<em>感知（看得清）→ 认知（想得深）→ 行动（用得上）</em>。CogAgent 在 2023 年底埋下的 GUI 种子，绕了三年，以"前端复刻 + 画框 + 截图 + 读网页"的工具集形态落地。值得注意的是行动化对架构的反哺：MTP、200K 上下文、30+ 任务协同 RL，这些 5V-Turbo 的新特性全部是围绕"长链条 agent 循环"设计的——定位反过来定义了技术选型。</p>
+
+<h2 id="sec-summary">8 · 小结：GLM 线的启示</h2>
+
+<ul>
+<li><strong>编码器敢换血</strong>：EVA2-CLIP-E → EVA-CLIP-E(5B) → AIMv2-Huge → CogViT，四代四种编码器，每次替换都瞄准一个具体瓶颈（分辨率自由、视频原生、编程场景），而不是为换而换。相比之下很多团队的视觉前端一用到底。教训是双向的：换血有沉没成本，但抱着 CLIP 遗产不放的机会成本更高。</li>
+<li><strong>后训练是主战场</strong>：从 4.1V 起，GLM 视觉线的代际差异主要由后训练定义——RLVR/RLHF/RLCS 配方、弱 verifier 治理、thinking 开关、30+ 任务协同 RL。预训练架构趋于稳定后，后训练的工程深度成为差异化来源，这也是"思考型 VLM"浪潮里 GLM 给出的最完整答卷。</li>
+<li><strong>agentic 视觉是落点</strong>：4.6V 的原生 Function Calling 与 5V-Turbo 的视觉编程定位表明，这条线的终点不是更大的 VQA 分数，而是让图像进入 agent 的行动闭环。视觉模型的评价坐标正在从"理解基准"移向"任务完成率"。</li>
+<li><strong>分列的语音线是一个未完成的注脚</strong>：GLM-4-Voice / Realtime 证明了语音三件套的有效性，但截至 2026.08 两条线仍未合并。视觉线与语音线何时、以何种方式会师，是观察 GLM 下一步的最大悬念。</li>
+</ul>
+
+<div class="highlight">
+<strong>本章信息来源与存疑标注</strong>：CogVLM（arXiv:2311.03079）、GLM-4V-9B（arXiv:2408.16500）、GLM-4.1V/4.5V（arXiv:2507.01006）、GLM-4-Voice（arXiv:2412.02612）均有论文可查；GLM-4.6V、GLM-5V-Turbo、GLM-Realtime 信息来自官方发布（其中 5V-Turbo 为 2026.04 信息，披露细节有限）。"GLM-5.2V"未能核实（官方 GLM-5.2 为文本旗舰；ModelScope 相关版本系第三方外挂 MoonViT 的社区版）。第 6 节关于"视觉/语音分列"的动机讨论为作者分析，非官方表述，请读者自行判断。
+</div>
+
+</div>
+</body>
+</html>

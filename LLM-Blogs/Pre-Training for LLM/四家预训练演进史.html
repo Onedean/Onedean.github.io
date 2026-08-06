@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前沿模型实战拆解：Kimi / GLM / Qwen / DeepSeek 预训练演进史</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l3">
+<a href="#kimi"><span class="num">3.1.1</span>Kimi：k1.5 → K2 → K3</a>
+<a href="#glm"><span class="num">3.1.2</span>GLM：4 → 4.5 → 5</a>
+<a href="#qwen"><span class="num">3.1.3</span>Qwen：1 → 2.5 → 3 → 3-Next</a>
+<a href="#deepseek"><span class="num">3.1.4</span>DeepSeek：67B → V3 → V4</a>
+<a href="#synthesis"><span class="num">3.1.5</span>横向总结</a>
+</div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">前沿模型实战拆解：四家预训练演进史</h1>
+<div class="subtitle">Kimi / GLM / Qwen / DeepSeek —— 从各家有公开技术报告开始，逐代梳理 pre-training 的整体流程与技术改进（截至 2026-08 公开资料）</div>
+
+<p>如果说后训练的竞争是"算法与环境"，预训练的竞争就是"数据、架构与系统工程"。四家路线差异鲜明：<strong>Qwen 把数据规模堆到极致，DeepSeek 把架构与精度效率做到极致，Kimi 把 token 效率与优化器做到极致，GLM 把多阶段中训组织做到极致</strong>。本篇按家分章、按代梳理，最后横向对比；每家的完整细节见 3.2–3.5 深读篇。</p>
+
+<h2 id="kimi">3.1.1   ① Kimi：从 k1.5 的多模态底座到 K2 的 MuonClip</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>规模（参数/token）</th><th>pre-training 关键技术改进</th></tr>
+<tr><td>k1.5 base</td><td>2025.01</td><td>未公开</td><td>多模态联合预训练（文本+视觉）、128k 长上下文；报告重心在 RL，预训练披露有限</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>1.04T 总参 / 32B 激活，15.5T token</td><td><strong>Muon 千亿级首胜 + MuonClip（qk-clip）</strong>：全程零 loss spike；384 experts top-8 + 1 共享、MLA、160k 词表；<strong>token 效率优先</strong>：知识文本重述增广对冲数据受限上限；Muon LR 与 AdamW 的 RMS 对齐（muP 友好）</td></tr>
+<tr><td>K2.5</td><td>2025–2026</td><td>中间代</td><td>延续 K2 体系，为 K3 的 partial rollout 与 GRM 提供底座</td></tr>
+<tr><td>K3</td><td>2026.07</td><td>更大规模（报告口径）</td><td>延续 MuonClip 体系并扩大数据规模；加入面向 agentic 场景的知识图谱合成语料与 QAT 友好的低精度感知训练（配合后训练 XTML + QAT）；预训练侧公开增量有限，主战场在后训练（见 RL 系列 4.2）</td></tr>
+</table>
+
+<p>Kimi 线的主旋律是"同样 token 榨出更多能力"：别家堆数据量，Kimi 在优化器（Muon/MuonClip）与数据增广（重述）上做 token 效率。→ 深读：<a href="Kimi预训练拆解.html">Kimi：MuonClip 与 token 效率</a></p>
+
+<h2 id="glm">3.1.2   ② GLM：多阶段中训与"深模型"信仰</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>规模（参数/token）</th><th>pre-training 关键技术改进</th></tr>
+<tr><td>GLM-4</td><td>2024.06</td><td>未公开（9B 开源档 10T 级）</td><td>奠定中英双语数据底座与工具链</td></tr>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>355B 总参 / 32B 激活（Air：106B/12B），15T 通用 + 7T 中训</td><td><strong>确立"预训练 → 中训"两段式</strong>：中训 7T 注入推理/代码/repo 级数据与 agentic 语料；深模型取舍（92 层深而窄）；MoE loss-free 负载均衡 + MTP 层；QK-Norm；slime  infra 前身</td></tr>
+<tr><td>GLM-4.6 / 4.7</td><td>2025 下半年</td><td>迭代增强</td><td>中训数据与课程持续迭代，为 GLM-5 提供底座</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>更大规模 MoE</td><td>DSA 稀疏注意力进主线（确定性 top-k + indexer 冻结保证稳定）；数据规模与课程再升级；跨阶段蒸馏贯穿预训练-后训练全链路防遗忘</td></tr>
+<tr><td>GLM-5.2</td><td>2026</td><td>同代架构</td><td>预训练侧沿用 GLM-5 底座，主改进在长程 agentic RL（CompactionRL + SAO，见 RL 系列 4.3）</td></tr>
+</table>
+
+<p>GLM 线的主旋律是"组织方式创新"：把"预训练"拆成通用段 + 中训段 + 长上下文段，让每一段的数据配方可以独立迭代。→ 深读：<a href="GLM预训练拆解.html">GLM：多阶段中训与稀疏化</a></p>
+
+<h2 id="qwen">3.1.3   ③ Qwen：36T token 的数据工厂</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>规模（参数/token）</th><th>pre-training 关键技术改进</th></tr>
+<tr><td>Qwen1</td><td>2023.09</td><td>7B/14B/72B，3T token</td><td>151k BBPE 词表（中英优化）、untied embedding；奠定开源全家桶形态</td></tr>
+<tr><td>Qwen1.5</td><td>2024.02</td><td>0.5B–110B</td><td>补齐全尺寸矩阵，数据管线小迭代</td></tr>
+<tr><td>Qwen2</td><td>2024.06</td><td>含 57B-A14B MoE，7T token</td><td>29 语言 + 代码大幅增强；SwiGLU+RoPE+QKV bias+GQA 架构定稿</td></tr>
+<tr><td>Qwen2.5</td><td>2024.09</td><td>18T token</td><td>数据量再翻倍 + 配比精调；专家模型血统（Coder/Math）反哺通用数据</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td>235B-A22B MoE 等，36T token、119 语言</td><td><strong>三阶段预训练</strong>：S1 通用 30T+ → S2 推理增强（STEM/代码/推理数据上采样）→ S3 长上下文（32k）；MoE 128 experts 无共享 + global-batch 负载均衡；QK-Norm；ABF 频率扩展 + YaRN 到 131k；旗舰 → 小模型强到弱蒸馏替代小模型直接预训练</td></tr>
+<tr><td>Qwen3-Next</td><td>2025.09</td><td>80B-A3B</td><td><strong>混合线性注意力</strong>：Gated DeltaNet + Gated Attention 3:1 混排；原生 256k 上下文（外推 1M）；高稀疏度 MoE + 多 token 预测</td></tr>
+<tr><td>Qwen3 后续迭代</td><td>2025–2026</td><td>2507 系列等</td><td>以中训/后训练刷新为主，预训练底座稳定（公开粒度粗，以模型卡为主）</td></tr>
+</table>
+
+<p>Qwen 线的主旋律是"规模即正义 + 全家桶生态"：数据量每代翻倍、语言覆盖最广、尺寸矩阵最全，预训练配方（数据工厂）是它真正的护城河。→ 深读：<a href="Qwen预训练拆解.html">Qwen：36T token 的数据工厂</a></p>
+
+<h2 id="deepseek">3.1.4   ④ DeepSeek：架构与精度的双重革命</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>规模（参数/token）</th><th>pre-training 关键技术改进</th></tr>
+<tr><td>DeepSeek LLM 67B</td><td>2024.01</td><td>2T token</td><td>用 scaling law 做超参寻优的先驱实践</td></tr>
+<tr><td>V2</td><td>2024.05</td><td>236B-A21B，8.1T token</td><td><strong>MLA（KV 低秩压缩）+ DeepSeekMoE（细粒度 160 路由 + 2 共享）</strong>；训练成本较 67B 降 42.5%，KV cache 降 93%</td></tr>
+<tr><td>V3</td><td>2024.12</td><td>671B-A37B，14.8T token</td><td><strong>FP8 混合精度训练（细粒度 tile/block 量化 + 高精度累加）</strong>；aux-loss-free 负载均衡（sigmoid 偏置）；MTP；DualPipe 流水线；node-limited routing；两段式 YaRN 长上下文扩展（→128k）；全程仅 2.79M H800 卡时</td></tr>
+<tr><td>V3.1</td><td>2025.08</td><td>同构续训</td><td>hybrid thinking 底座；UE8M0 FP8 尺度格式适配国产芯片</td></tr>
+<tr><td>V3.2</td><td>2025.12</td><td>同构续训</td><td><strong>DSA 稀疏注意力</strong>（lightning indexer + top-k token 选择）经继续预训练接入，长上下文训练/推理成本大降</td></tr>
+<tr><td>V4</td><td>2026.04 预览 / 07 GA</td><td>Pro 1.6T/49B 与 Flash 284B/13B</td><td>1M 原生上下文；<strong>Hybrid Attention（CSA 4× + HCA 128×）</strong>+ KV cache 滑窗压缩；mHC 稳定残差；<strong>Muon 优化器进主线</strong>（继 Kimi 之后第二家）</td></tr>
+</table>
+
+<p>DeepSeek 线的主旋律是"效率工程即研究"：每一代都用架构（MLA/DSA/CSA）或数值（FP8）创新把单位智能的成本打穿一次。→ 深读：<a href="DeepSeek预训练拆解.html">DeepSeek：架构与精度革命</a></p>
+
+<h2 id="synthesis">3.1.5   横向总结</h2>
+
+<table class="simple">
+<tr><th>维度</th><th>Kimi</th><th>GLM</th><th>Qwen</th><th>DeepSeek</th></tr>
+<tr><td>数据策略</td><td>token 效率优先：重述增广、知识图谱合成</td><td>两段式：15T 通用 + 7T 中训（推理/Agent）</td><td>规模优先：36T、119 语言、三阶段课程</td><td>质效并重：14.8T，数学/代码占比逐代上调</td></tr>
+<tr><td>架构签名</td><td>MLA + 384 专家 MoE（K2）</td><td>深模型 + DSA（GLM-5）</td><td>GQA → 混合线性注意力（3-Next）</td><td>MLA → +DSA（V3.2）→ CSA+HCA（V4）</td></tr>
+<tr><td>优化器</td><td><strong>Muon + MuonClip（首发）</strong></td><td>AdamW 系（公开未强调切换）</td><td>AdamW 系</td><td>AdamW → <strong>Muon（V4）</strong></td></tr>
+<tr><td>精度</td><td>BF16 → QAT 友好（K3）</td><td>BF16</td><td>BF16</td><td><strong>FP8 混合精度（V3 首发）→ UE8M0（V3.1）</strong></td></tr>
+<tr><td>负载均衡</td><td>aux-loss-free</td><td>loss-free（4.5）</td><td>global-batch 均衡（Qwen3）</td><td><strong>aux-loss-free 偏置（V3 首发）</strong></td></tr>
+<tr><td>标志性贡献</td><td>MuonClip、token 效率</td><td>中训范式、跨阶段蒸馏</td><td>数据工厂、全家桶生态</td><td>MLA、FP8、MTP、DSA</td></tr>
+</table>
+
+<div class="highlight">
+<strong>四家预训练的共同演进方向（2023 → 2026）：</strong>① 数据：堆量 → 质量分类器 + 配比优化 → 合成/增广对冲枯竭，末端统一接"退火 + 长上下文扩展段"；② 架构：dense → MoE（aux-loss-free 成标配），注意力 GQA → MLA/稀疏/线性混合，全部由推理经济学驱动；③ 优化：AdamW 一统 → Muon(+Clip) 进入旗舰主线；④ 精度：BF16 → FP8 混合精度 + QAT 友好设计；⑤ 流程：单段预训练 → "通用预训练 + 中训 + 退火"多段式，与后训练的边界日益模糊。预训练不再是"一次性炼底座"，而是一条可持续刷新的流水线。
+</div>
+
+</div>
+</body>
+</html>

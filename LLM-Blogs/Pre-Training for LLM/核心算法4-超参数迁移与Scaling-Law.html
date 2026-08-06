@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 4：超参数迁移与 Scaling Law</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2 current"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l3">
+<a href="#chinchilla"><span class="num">2.4.1</span>Scaling Law 三部曲</a>
+<a href="#beyond"><span class="num">2.4.2</span>数据受限 / MoE / 精度</a>
+<a href="#mup"><span class="num">2.4.3</span>muP 宽度缩放规则</a>
+<a href="#mutransfer"><span class="num">2.4.4</span>muTransfer 工作流</a>
+<a href="#mup-ext"><span class="num">2.4.5</span>MoE / 深度 / Muon 下的扩展</a>
+<a href="#table"><span class="num">2.4.6</span>经验超参速查表</a>
+</div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 4：超参数迁移与 Scaling Law</h1>
+<div class="subtitle">预训练是最贵的实验，必须"未训先知"：用 scaling law 预测大模型的终值，用 muP 把小模型上调好的超参零成本搬到千亿规模</div>
+
+<h2 id="chinchilla">2.4.1   Scaling Law 三部曲：Kaplan → Chinchilla → 推理最优</h2>
+
+<p><strong>Kaplan et al. (2020)</strong>：loss 随参数量 $N$、数据量 $D$、算力 $C$ 幂律下降：</p>
+
+$$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad \alpha_N \approx 0.076$$
+
+<p>结论"模型大优先于数据多"统治了 GPT-3 时代（175B 只训 300B token）。<strong>Chinchilla（Hoffmann et al. 2022）</strong>用更细的三参数拟合推翻了这个比例：</p>
+
+$$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}, \quad E{\approx}1.69,\ A{\approx}406.4,\ B{\approx}410.7,\ \alpha{\approx}0.34,\ \beta{\approx}0.28$$
+
+<p>对 $C = 6ND$ 求最优解得 $D^* \approx 20N^*$——<strong>每参数约 20 token</strong>，且 $N^*$ 与 $D^*$ 应等比放大。GPT-3 量级模型按此标准欠训了 4 倍以上；Chinchilla 用 70B + 1.4T 打败 280B 的 Gopher。这就是"小而饱"时代的开端。</p>
+
+<p><strong>推理最优修正（2023 后）</strong>：Chinchilla 只算训练账。小模型推理便宜，于是工业界走向<strong>过度训练</strong>（overtraining）：Llama-3-8B 训 15T（$D/N \approx 1900$）、Qwen3-0.6B 训 36T（$D/N = 60000$）。Sardana &amp; Frankle 的 "Beyond Chinchilla-Optimal" 指出：把推理算力计入总账后，最优 $D/N$ 可达数百；代价是数据不够用了——这直接引出下一节。</p>
+
+<h2 id="beyond">2.4.2   数据受限、MoE 与精度的 scaling law</h2>
+
+<ul>
+<li><strong>数据受限 scaling</strong>（Muennighoff et al. 2023）：唯一数据不够时只能复读（multi-epoch）。结论：重复 ≤4 epoch 几乎无损（$R_D^* \approx 4$），超过 15 epoch 后新增数据价值趋零。这决定了"数据清洗与增广"比"堆量"更值钱（见 2.5 章，Kimi K2 的重述增广正是这一思想的工业版）。</li>
+<li><strong>MoE scaling</strong>：MoE 的"有效容量"介于激活参数与总参数之间；随总 expert 数增加，相对 dense 的 FLOPs 优势有对数衰减。经验：同等激活量下 MoE ≈ 1.3–2× dense 的等效算力，但通信与显存是隐藏税。</li>
+<li><strong>精度 scaling</strong>（Kumar et al. 2024, "Scaling Laws for Precision"）：低精度训练的有效参数量要打折扣，训练后量化（PTQ）损失随 $D/N$ 增大——<strong>过度训练越狠的模型越难量化</strong>。这解释了 Llama-3 比同期模型更"怕" INT4，也推动了 QAT/FP8 原生训练（DeepSeek V3/V4、Kimi K3 的 QAT 友好设计）。</li>
+</ul>
+
+<h2 id="mup">2.4.3   muP：让超参与宽度解耦</h2>
+
+<p>痛点：最优学习率随宽度 $d$ 漂移。标准参数化（SP）下，宽度翻倍，最优 LR 明显移动——你在 1B 上调好的超参，到 100B 上是错的，而大模型一次 LR 扫描就是几十万美元。</p>
+
+<p><strong>muP（Maximal Update Parametrization，Yang &amp; Hu 2021）</strong>通过一套初始化与学习率的宽度缩放规则，让"每层激活的更新幅度"不随宽度变化，从而<strong>最优超参（LR 等）在宽度维度上不变</strong>。核心规则（以宽度 $d$ 相对基准 $d_0$ 缩放）：</p>
+
+<table class="simple">
+<tr><th>参数</th><th>初始化方差</th><th>学习率</th><th>输出乘子</th></tr>
+<tr><td>Embedding</td><td>常数（如 1）</td><td>$\propto 1$（不随宽度缩）或用单独 LR</td><td>—</td></tr>
+<tr><td>隐藏层矩阵（$d_{out}\times d_{in}$）</td><td>$\propto 1/d_{in}$（fan-in）</td><td>$\propto 1/d_{in}$</td><td>—</td></tr>
+<tr><td>输出层 lm_head（读入宽度 $d$）</td><td>$\propto 1/d$（比 SP 更小）</td><td>$\propto 1/d$</td><td>logits 乘 $1/d$ 修正或并入初始化</td></tr>
+</table>
+
+<p>直觉：SP 里随宽度增大、每层的"更新/权重比"会漂移（有的层过更新、有的层欠更新）；muP 强制所有层的更新谱处于"最大且稳定"的临界状态，于是宽度只改变容量、不改变动力学。</p>
+
+<h2 id="mutransfer">2.4.4   muTransfer 工作流：小模型调参，大模型白拿</h2>
+
+<ol>
+<li><strong>选代理模型</strong>：与目标模型同架构、同数据、同分词器，仅宽度缩小（如 4096→256 维），深度可适度缩小；</li>
+<li><strong>代理上扫描</strong>：LR、init scale、warmup、weight decay 做网格/贝叶斯搜索（成本是目标模型的 1/1000 以下）；</li>
+<li><strong>按 muP 规则放大</strong>：LR 等"muP-不变量"直接照搬；初始化与乘子按上表缩放；</li>
+<li><strong>大模型一次性开训</strong>，用小步验证头几百步 loss 与代理外推一致。</li>
+</ol>
+
+<p>GPT-4 是 muTransfer 最著名的未公开细节应用（OpenAI 在 GPT-4 技术报告中明确致谢了 µTransfer）；Cerebras-GPT、miniMax-01 等公开复现验证了"zero-shot 超参迁移"在 10B+ 尺度成立。Kimi 的 Moonlight 则把 muP 扩展到了 Muon 优化器（下节）。</p>
+
+<h2 id="mup-ext">2.4.5   扩展：MoE、深度与 Muon</h2>
+
+<ul>
+<li><strong>MoE</strong>：专家内矩阵按 fan-in 正常缩放；router logits 需要随专家数 $E$ 修正温度（$\propto 1/\sqrt{E}$ 级别），否则 top-k 选择随规模变化漂移；aux-loss-free 偏置的更新速率也要按 $E$ 归一。</li>
+<li><strong>深度</strong>：muP 只管宽度。深度缩放（DeepNet 的 $\alpha \propto \sqrt{L}$ 残差分支缩放、或 per-layer LR 随深度衰减）需另配规则；目前工业界更常用"残差分支初始化 $\propto 1/\sqrt{L}$"的朴素版。</li>
+<li><strong>Muon × muP</strong>：Muon 更新 RMS ≈ $1/\sqrt{\max(m,n)}$ 不随 AdamW 体系变化，Kimi Moonlight 的做法是把更新乘上 $0.2\sqrt{\max(m,n)}$ 对齐 AdamW 的更新 RMS，于是 muP 的 LR 迁移规则原样适用——<strong>同一套 LR 表同时服务 AdamW 与 Muon</strong>，这是 Muon 能快速进生产线的关键设计。</li>
+</ul>
+
+<h2 id="table">2.4.6   经验超参速查表（dense，AdamW，BF16）</h2>
+
+<table class="simple">
+<tr><th>激活参数</th><th>峰值 LR</th><th>全局 batch（token）</th><th>warmup</th><th>备注</th></tr>
+<tr><td>0.5B</td><td>~3e-3 ～ 1e-3</td><td>0.5–1M</td><td>1–2k 步</td><td>小模型 LR 弹性大</td></tr>
+<tr><td>3B</td><td>~3e-4 ～ 6e-4</td><td>1–4M</td><td>2k 步</td><td>—</td></tr>
+<tr><td>7B</td><td>~3e-4</td><td>4M</td><td>2k 步</td><td>Llama-2/3 同档</td></tr>
+<tr><td>13B</td><td>~1.5e-4 ～ 3e-4</td><td>4M</td><td>2k 步</td><td>—</td></tr>
+<tr><td>70B</td><td>~1.5e-4</td><td>4–8M</td><td>2k 步</td><td>Llama-2 口径</td></tr>
+<tr><td>MoE 激活 20–37B（V3/K2 档）</td><td>~2e-4 ～ 3e-4（衰减段更低）</td><td>15–60M（含 ramp-up）</td><td>前 ~5% token</td><td>V3：14.8T 内 batch 3072→15360 序列</td></tr>
+</table>
+
+<p>其他几乎不随规模变的常数：$\beta_2{=}0.95$、$\epsilon{=}10^{-8}$、wd=0.1、clip=1.0、cosine/WSD 终值 LR = 峰值的 10% 左右。<strong>最敏感、最需要 muP/迁移的始终是峰值 LR 与初始化</strong>。</p>
+
+<div class="highlight">
+<strong>本章要点：</strong>① Chinchilla 的 $D{\approx}20N$ 是训练最优，但工业界为推理成本普遍过度训练到 $D/N$ 数百甚至上万；② 数据受限下复读 4 epoch 内近似无损，超过则必须靠增广与合成（衔接 2.5 章）；③ muP 让 LR/初始化与宽度解耦，代理模型调参成本降三个数量级；④ Muon 的"RMS 对齐"设计使其能直接复用 muP 体系——这是 2025 年后新项目的标准起手式。
+</div>
+
+</div>
+</body>
+</html>

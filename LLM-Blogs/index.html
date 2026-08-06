@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM 系列学习笔记</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2329;
+    --sub: #6b7280;
+    --accent: #6b7280;
+    --border: #e5e7eb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 72px 24px 48px;
+  }
+  header { text-align: center; margin-bottom: 48px; }
+  header h1 { font-size: 30px; font-weight: 700; letter-spacing: 0.5px; }
+  header p { margin-top: 10px; color: var(--sub); font-size: 15px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+    width: 100%;
+    max-width: 960px;
+  }
+  .card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 22px 18px;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px rgba(107, 114, 128, 0.12);
+    transform: translateY(-2px);
+  }
+  .card .num {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .card h2 { font-size: 17px; font-weight: 600; margin-top: 8px; }
+  .card p { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.6; }
+  .card .go { font-size: 12px; color: var(--accent); margin-top: 14px; display: inline-block; }
+  .bottom {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 960px;
+    margin-top: 18px;
+  }
+  .bottom .card { width: max(260px, calc((100% - 36px) / 3)); }
+  footer { margin-top: 56px; color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>LLM 系列学习笔记</h1>
+    <p>作者：onedean（陈伟） with K3 / opus-5</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" target="_blank" rel="noopener" href="Scaling%20for%20LLM/index.html">
+      <span class="num">01</span>
+      <h2>Scaling for LLM</h2>
+      <p>Scaling Law 系列：规模定律、算力与模型能力的关系。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Pre-Training%20for%20LLM/index.html">
+      <span class="num">02</span>
+      <h2>Pre-Training for LLM</h2>
+      <p>预训练系列教程：模型架构、训练目标与大规模训练实践。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Mid-Training%20for%20LLM/index.html">
+      <span class="num">03</span>
+      <h2>Mid-Training for LLM</h2>
+      <p>Mid-Training 系列：定位、动机与通用配方。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Post-Training%20for%20LLM/index.html">
+      <span class="num">04</span>
+      <h2>Post-Training for LLM</h2>
+      <p>后训练系列：SFT、RLHF 与对齐技术。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Data%20for%20LLM/index.html">
+      <span class="num">05</span>
+      <h2>Data for LLM</h2>
+      <p>数据系列教程：数据构建、清洗、配比与质量控制。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Eval%20for%20LLM/index.html">
+      <span class="num">06</span>
+      <h2>Eval for LLM</h2>
+      <p>评测系列教程：基准、指标与模型能力评估方法。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Multimodality%20for%20LLM/index.html">
+      <span class="num">07</span>
+      <h2>Multimodality for LLM</h2>
+      <p>多模态系列教程：视觉-语言模型与跨模态能力。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Infra%20for%20LLM/index.html">
+      <span class="num">08</span>
+      <h2>Infra for LLM</h2>
+      <p>基础设施系列教程：分布式训练、推理优化与系统工程。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+    <a class="card" target="_blank" rel="noopener" href="Frontier%20for%20LLM/index.html">
+      <span class="num">09</span>
+      <h2>Frontier for LLM</h2>
+      <p>前沿系列教程：Agent、推理能力与最新研究动向。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+  </div>
+
+  <div class="bottom">
+    <a class="card" target="_blank" rel="noopener" href="People%20for%20LLM/index.html">
+      <span class="num">10</span>
+      <h2>People for LLM</h2>
+      <p>人物系列：LLM 领域关键研究者与工程师的思想与实践。</p>
+      <span class="go">进入专题 →</span>
+    </a>
+  </div>
+
+  <footer>LLM Tutorial Series Index</footer>
+</body>
+</html>

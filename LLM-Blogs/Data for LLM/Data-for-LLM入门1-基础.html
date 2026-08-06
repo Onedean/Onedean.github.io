@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data for LLM 入门 1：基础</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --primary: #111;
+  --bg: #fff;
+  --card: #fff;
+  --text: #222;
+  --muted: #666;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'STIX Two Text', 'Noto Serif SC', 'CMU Serif', 'Times New Roman', serif;
+  background: var(--bg); color: var(--text); line-height:1.9; font-size:15px;
+}
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+.toc-inline { margin:28px 0 44px; padding:18px 0 8px; border-top:2px solid #000; }
+.toc-inline .toc-head { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#000; font-weight:700; margin-bottom:16px; }
+.toc-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 24px; }
+.toc-col .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#bbb; font-weight:700; margin-bottom:6px; }
+.toc-inline a { display:block; color:#333; text-decoration:none; font-size:13px; padding:3px 0; }
+.toc-inline a:hover { color:#000; text-decoration:underline; text-underline-offset:3px; }
+.toc-inline a .n { color:#bbb; font-size:11px; margin-right:7px; font-family:'SFMono-Regular','Consolas',monospace; }
+@media(max-width:900px){ .toc-cols { grid-template-columns:1fr; } }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+.backlink { margin-bottom:18px; }
+.backlink a { color:#666; font-size:12.5px; text-decoration:none; border:1px solid #ddd; padding:3px 10px; }
+.backlink a:hover { color:#000; border-color:#000; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+h4 { font-size:14px; color:#000; margin:20px 0 8px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre {
+  background:#f7f7f7; border-left:2px solid #000; padding:14px 18px;
+  margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7;
+}
+.formula, .formula-block {
+  background:#f7f7f7; padding:14px 18px;
+  margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px;
+  overflow-x:auto; border-left:2px solid #000;
+}
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual {
+  margin:18px 0 30px; padding:16px 18px;
+  background:#f7f7f7; border-left:3px solid #000;
+}
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.agent-trace { margin:18px 0 30px; padding:16px 18px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.agent-trace .trace-task { font-weight:700; color:#000; font-size:13.5px; margin-bottom:10px; line-height:1.55; }
+.trace-step { display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:baseline; margin:5px 0; }
+.trace-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#000; }
+.trace-tag.obs { color:#888; font-weight:400; }
+.trace-body span { display:inline-block; background:#fff; border:1px solid #ddd; padding:3px 8px; font-size:13px; }
+.trace-body.obs span { background:transparent; border:1px dashed #ccc; color:#666; font-style:italic; }
+.trace-body span.mutates { border:2px solid #000; font-weight:700; }
+.mut-tag { font-style:normal; font-size:10.5px; letter-spacing:.5px; background:#000; color:#fff; padding:2px 6px; margin-left:7px; vertical-align:middle; }
+.trace-reward { margin-top:12px; font-weight:700; color:#000; font-size:13px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.data { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:12.5px; }
+table.data th { text-align:left; border-bottom:2px solid #000; padding:6px 8px; font-size:12px; letter-spacing:.5px; }
+table.data td { border-bottom:1px solid #e5e5e5; padding:6px 8px; vertical-align:top; line-height:1.6; color:#333; }
+table.data tr td:first-child { font-weight:700; color:#000; white-space:nowrap; }
+.gen-block { background:#f7f7f7; border-left:3px solid #000; padding:14px 18px; margin:16px 0; }
+.gen-block .gt { font-size:13.5px; font-weight:700; color:#000; margin-bottom:8px; }
+.gen-block .gt .yr { font-weight:400; color:#888; font-size:11.5px; margin-left:8px; }
+.gen-block p { font-size:13px; margin-bottom:8px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){
+  .main { padding:24px 20px 80px; }
+  .flow-row { grid-template-columns:1fr; gap:4px; }
+}
+
+html { scroll-behavior:smooth; }
+ul, ol { margin: 0 0 12px 20px; }
+li { margin-bottom: 4px; }
+
+/* 系列侧边目录（仿 RL for LLM 系列） */
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 14px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; border:none; padding:0; margin-top:0; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .nav-home:hover { background:#e8e8e8; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+@media(max-width:1150px){ .toc-sidebar { display:none; } }
+h2.part { font-size:21px; margin:56px 0 22px; border-bottom:3px double #000; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Data for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="#why"><span class="num">1.1</span>为什么数据是第一瓶颈</a></div>
+<div class="l2 current"><a href="#lifecycle"><span class="num">1.2</span>数据在训练各阶段的形态</a></div>
+<div class="l2 current"><a href="#three-axes"><span class="num">1.3</span>质量 · 多样性 · 规模</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法：处理流水线</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#acq"><span class="num">2.1</span>数据采集</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#dedup"><span class="num">2.2</span>数据去重</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#filter"><span class="num">2.3</span>数据过滤</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#select"><span class="num">2.4</span>数据选择</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#mix"><span class="num">2.5</span>数据配比</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#synth"><span class="num">2.6</span>合成与蒸馏</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 核心算法：后训练与工程</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门3-后训练数据与工程实战.html#post"><span class="num">3.1</span>后训练数据</a></div>
+<div class="l2"><a href="Data-for-LLM入门3-后训练数据与工程实战.html#eng"><span class="num">3.2</span>工程实战</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM拆解1-Kimi系.html#kimi"><span class="num">4.1</span>Kimi 系</a></div>
+<div class="l2"><a href="Data-for-LLM拆解2-GLM系.html#glm"><span class="num">4.2</span>GLM 系</a></div>
+<div class="l2"><a href="Data-for-LLM拆解3-Qwen系.html#qwen"><span class="num">4.3</span>Qwen 系</a></div>
+<div class="l2"><a href="Data-for-LLM拆解4-DeepSeek系.html#deepseek"><span class="num">4.4</span>DeepSeek 系</a></div>
+</div></details>
+<details class="l1">
+<summary>5 · 收尾</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门4-趋势与参考.html#trend"><span class="num">5.1</span>总结：五条趋势</a></div>
+<div class="l2"><a href="Data-for-LLM入门4-趋势与参考.html#ref"><span class="num">5.2</span>参考资料</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Data for LLM 入门 1：基础</h1>
+<p class="subtitle">Data for LLM 从入门到前沿基础模型 —— 作者：陈伟</p>
+
+<p>Data for LLM 可以理解为：把互联网上杂乱的原始文本，变成一条可以被模型高效学进去的 token 流。模型架构和训练算法这些年差异越来越小，真正拉开差距的，是各家数据流水线的厚度。它处理的不是一段 prompt，而是下图这样一整条 pipeline：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">朴素做法</div>
+    <div class="flow-path"><span>爬网页</span><i>→</i><span>直接训练</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">现代做法</div>
+    <div class="flow-path"><span>采集</span><i>→</i><span>去重</span><i>→</i><span>过滤</span><i>→</i><span>选择</span><i>→</i><span>配比</span><i>→</i><span>合成增强</span><i>→</i><span>分阶段投喂</span></div>
+  </div>
+  <div class="flow-note">每个环节都有独立的方法论；环节之间的顺序、阈值和配比，本身就是各家技术报告里最核心的秘密。</div>
+</div>
+
+<p>本文分三部分：先讲基础概念，再逐章拆解流水线上每个环节的核心算法，最后按 Kimi、GLM、Qwen、DeepSeek 四家划分章节，从有公开技术报告的那一代开始，梳理每一代 data 部分的整体流程与技术改进，直到各家最新一代（K2.5 / GLM-4.7 / Qwen3.5 / DeepSeek-V4）。</p>
+
+<h2 class="part" id="part-1">1 · 基础篇</h2>
+<h2 id="why">1.1 为什么数据是 LLM 的第一瓶颈</h2>
+
+<p>Chinchilla scaling law 给出过一个朴素结论：模型参数量 $N$ 和训练 token 数 $D$ 应该同步扩展，最优配比大约是 $D \approx 20N$。但这个结论有个隐含前提——token 是无限供应的。现实中高质量文本是有限的：公开网页、书籍、论文、代码加起来大约在几十万亿 token 量级，而前沿模型的单次训练已经吃掉 15T～36T token。这就是大家说的 <b>data wall</b>（数据墙）。</p>
+
+<p>数据墙带来的直接后果是：数据工作的目标从「收得更多」变成了「每个 token 榨出更多学习信号」。Muennighoff 等人的 data-constrained scaling law 实验表明：高质量数据重复训练 4 个 epoch 以内，损失几乎和用新数据一样；超过之后才明显衰减。这给了一个重要的工程自由度——与其硬塞低质量新数据，不如把好数据多用几遍、换个写法再用几遍。后面 Kimi K2 的 rephrasing 策略就是这个思路的极致版。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch bad">2019–2022：堆量时代</div>
+    <div class="cl"><span class="step">Common Crawl 全量灌入</span><span class="step">简单规则过滤</span><span class="step">模型吃多少算多少</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">2023–2026：精炼时代</div>
+    <div class="cl"><span class="step">质量分桶 + 上采样</span><span class="step">语义去重 + 去污染</span><span class="step">合成改写扩充有效 token</span><span class="step">按阶段安排课程（curriculum）</span></div>
+  </div>
+</div>
+
+<p>另一个常被低估的事实：数据 pipeline 的预算常常超过训练本身。Qwen3 用 Qwen2.5 系列模型合成了数万亿 token 级别的数据；GLM-4.5 用 LLM 给数学科学文档打分再蒸馏小分类器；这些"用模型造数据"的成本，本身就是一次中等规模训练。数据不再是一次性资产，而是一个持续烧算力的生产过程。</p>
+
+<h2 id="lifecycle">1.2 数据在训练各阶段的形态</h2>
+
+<p>现代 LLM 训练不是一次性灌完所有数据，而是一条多阶段的流水线。每个阶段要的数据形态完全不同：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">预训练</div>
+    <div class="flow-path"><span>网页 / 书籍 / 代码</span><i>→</i><span>万亿级原始语料</span><i>→</i><span>通用先验</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">中期训练</div>
+    <div class="flow-path"><span>高质量上采样</span><i>→</i><span>推理 CoT / 长文档 / agentic 数据</span><i>→</i><span>能力定向增强</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">SFT</div>
+    <div class="flow-path"><span>指令-回答对</span><i>→</i><span>长 CoT 样本</span><i>→</i><span>行为格式</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">RL</div>
+    <div class="flow-path"><span>可验证 prompt</span><i>→</i><span>偏好对</span><i>→</i><span>任务环境</span><i>→</i><span>策略优化</span></div>
+  </div>
+  <div class="flow-note">同一个模型，在越靠后的阶段吃的数据越少、越精、越贵：预训练按万亿 token 计，SFT 按百万条计，RL prompt 集可能只有几万条但每条都带验证器。</div>
+</div>
+
+<p>几个阶段的关键差异，一张表说清楚：</p>
+
+<table class="data">
+<tr><th>阶段</th><th>数据形态</th><th>规模量级</th><th>核心数据问题</th></tr>
+<tr><td>预训练</td><td>无标注连续文本</td><td>10T–36T tokens</td><td>去重、过滤、配比、去污染</td></tr>
+<tr><td>中期训练 (mid-training)</td><td>精选上采样 + 合成推理/长文/agentic 语料</td><td>0.5T–7T tokens</td><td>上采样比例、长上下文课程、领域定向</td></tr>
+<tr><td>SFT</td><td>(instruction, response) 对，含长 CoT</td><td>数十万–数百万条</td><td>多样性、质量、拒绝采样、蒸馏来源</td></tr>
+<tr><td>偏好优化 (DPO/RLHF)</td><td>(chosen, rejected) 偏好对</td><td>数万–数十万对</td><td>标注一致性、奖励 hacking</td></tr>
+<tr><td>RLVR / Agentic RL</td><td>带验证器的 prompt 池 + 环境</td><td>数万–数百万任务</td><td>难度分布、可验证性、环境真实性</td></tr>
+</table>
+
+<p>读各代技术报告时，抓这个框架就够了：报告里每一段 data 描述，都能归到这条流水线的某一格。后面第三部分我们就按这个框架拆四家的演进。</p>
+
+<h2 id="three-axes">1.3 好数据的三个维度：质量 · 多样性 · 规模</h2>
+
+<p>评估一份语料，入门时先盯三个轴：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">质量 Quality</div><div class="cd">单个文档本身好不好：信息密度、教育价值、语法正确性、是否机器生成的垃圾页。决定了模型的「上限」。</div></div>
+  <div class="card"><div class="ct">多样性 Diversity</div><div class="cd">语料覆盖的分布宽不宽：领域、语言、文体、难度。决定了模型的「泛化」，也防止模式塌缩。</div></div>
+  <div class="card"><div class="ct">规模 Scale</div><div class="cd">token 总量与有效 epoch 数。决定了 scaling law 能走到哪一格。</div></div>
+  <div class="card"><div class="ct">纯度 Purity</div><div class="cd">有没有混进不该有的东西：评测集泄漏（contamination）、PII、版权内容、有害内容。决定了模型能不能被信任。</div></div>
+</div>
+
+<p>三个轴之间有真实的张力。质量和多样性常常冲突——严格的质量过滤会把语料筛成单一文体；规模和质量也冲突——Common Crawl 里高质量内容占比是个位数百分比。所有核心算法章节的本质，都是在这几个轴之间做权衡。</p>
+
+<p>还有一个隐蔽但致命的维度是<b>污染（contamination）</b>：评测集泄漏进训练语料，benchmark 分数就失去意义。GLM-4.5 报告里专门提到发现「大量模板自动生成、且质量分很高的网页」——这些页面对 MinHash 去重免疫，只能靠语义去重抓出来。污染检测一般用 n-gram 重叠（比如 13-gram 命中即剔除），各家做法差异很大，也是刷分争议的重灾区。</p>
+
+
+</div>
+</body>
+</html>

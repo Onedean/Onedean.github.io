@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Training for LLM 系列 · 总目录</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:#fff; color:#222; line-height:1.9; font-size:15px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:17px; color:#000; margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+a { color:#111; }
+.item { display:block; text-decoration:none; border-left:3px solid #000; background:#f7f7f7; padding:12px 16px; margin:10px 0; }
+.item:hover { background:#f0f0f0; }
+.item .t { font-size:15px; font-weight:700; color:#000; }
+.item .d { font-size:12.5px; color:#555; margin-top:3px; line-height:1.6; }
+.item .n { font-family:'SFMono-Regular','Consolas',monospace; font-size:11px; color:#aaa; margin-right:8px; }
+
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l2"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l2"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Mid-Training for LLM 系列 · 总目录</h1>
+<div class="subtitle">预训练与后训练之间的中场战事：长上下文扩展 · 数据退火 · 架构改造 —— 作者：陈伟</div>
+
+<h2>1 · 基础篇</h2>
+<a class="item" href="Mid-Training基础入门.html"><span class="n">1.1</span><span class="t">Mid-Training 零基础入门：定位·动机·通用配方</span><div class="d">什么是 mid-training（CPT / annealing / cooldown / long-context extension 别名对照）、为什么不一次训完（算力账·数据账·工程账）、四大目标（能力注入/长上下文/退火/架构迁移）、与预训练后训练的边界、通用检查单 + 最小长上下文扩展实战代码、评估与避坑清单。</div></a>
+
+<h2>2 · 核心算法系列</h2>
+<a class="item" href="Mid-Training核心算法1-长上下文扩展.html"><span class="n">2.1</span><span class="t">核心算法 1：长上下文扩展</span><div class="d">RoPE 外推失败的数学根源、PI / NTK / ABF / YaRN / LongRoPE 缩放家族对比（含 YaRN 分段公式）、长度课程设计（DeepSeek-V3 / K2 / GLM-4.5 / K3 / V4 五家课程图）、长程依赖数据（长度≠能力）、DSA 两阶段改造式扩展。</div></a>
+<a class="item" href="Mid-Training核心算法2-数据课程与退火.html"><span class="n">2.2</span><span class="t">核心算法 2：数据课程与退火</span><div class="d">退火为什么有效（末段数据记得牢）、cosine vs WSD 调度之争（含 WSD 公式）、数据混合从域级到实例级（DoReMi / RegMix / Qwen3 实例标注）、mid-training 特有数据类型、防遗忘三件套与 best-fit packing、Kimi K2 退火配方全拆解。</div></a>
+<a class="item" href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="n">2.3</span><span class="t">核心算法 3：架构改造与稳定训练</span><div class="d">为什么 mid-training 是换骨架的唯一窗口、DSA 无损稀疏化 vs 线性化的选型教训（GLM-5 消融）、QAT 介入点前移史（K2 Thinking INT4 → K3 MXFP4 → V4 FP4）、稳定性工具箱（QK-Clip / anticipatory routing / SwiGLU 钳位 / mHC）、优化器迁移与 MTP 追加、改造三问。</div></a>
+
+<h2>3 · 前沿模型实战拆解</h2>
+<a class="item" href="前沿模型Mid-Training拆解.html"><span class="n">3.1</span><span class="t">四家 mid-training 演进史：Kimi / GLM / Qwen / DeepSeek</span><div class="d">从各家公开技术报告开始，逐代梳理 mid-training 整体流程与技术改进：Kimi（k1.5→K2 退火→K3 的 1M 四阶段课程）、GLM（4.5 首个命名 mid-training 的报告→5 的 1.5T 与 DSA 选型消融→5.2）、Qwen（2.5 的 ABF→3 的三阶段范式→3-Next 架构原生 256K）、DeepSeek（V3 的 YaRN 两阶段→V3.1 回炉扩展→V3.2 的 DSA 持续训练→V4 的 1M 混合注意力），附横向对比与共同演进方向。</div></a>
+
+</div>
+</body>
+</html>

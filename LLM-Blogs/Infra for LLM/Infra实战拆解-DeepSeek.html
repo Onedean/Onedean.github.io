@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra实战拆解 · DeepSeek：从 V2 到 V4</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2 current"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+<div class="l3">
+<a href="#fireflyer"><span class="num">3.4.1</span>Fire-Flyer 底座</a>
+<a href="#v2"><span class="num">3.4.2</span>V2：MLA 与 HAI-LLM</a>
+<a href="#v3"><span class="num">3.4.3</span>V3：co-design 巅峰</a>
+<a href="#r1"><span class="num">3.4.4</span>R1</a>
+<a href="#v32"><span class="num">3.4.5</span>V3.1 / V3.2：DSA</a>
+<a href="#v4"><span class="num">3.4.6</span>V4</a>
+<a href="#summary"><span class="num">3.4.7</span>小结</a>
+</div>
+</div></details>
+</div>
+<div class="main">
+
+<h1>前沿模型实战拆解 · DeepSeek：从 V2 到 V4 的 Infra 演进</h1>
+<div class="subtitle">从 V2 到 V4——截至 2026-08 公开资料</div>
+
+<p>DeepSeek 是本系列拆解的四家中唯一一家把 infra 当作核心竞争力的公司：它的技术报告里，基础设施（训练框架、并行策略、数值精度、通信库、存储系统）的篇幅与算法几乎相当，且逐代都把工程细节写到可以直接复现的颗粒度。这意味着 DeepSeek 的演进路线不只是一条"模型能力线"，更是一条公开的"算法-系统 co-design 教学线"：MLA 为什么省、FP8 怎么训、MoE 通信怎么藏、长上下文成本怎么打下来，每一步都有明确的工程因果链。本文按代际梳理其 Infra 整体流程与技术改进，从 Fire-Flyer 集群底座一直追到 V4。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Infra 整体流程</th><th>关键技术改进</th></tr>
+<tr><td>Fire-Flyer 底座</td><td>2024（3FS 于 2025 开源）</td><td>万卡级 AI-HPC 集群：训练框架 + 并行通信 + 分布式存储三层底座</td><td>HFReduce 通信优化；hfai 训练框架；3FS（RDMA + SSD 高吞吐分布式文件系统）</td></tr>
+<tr><td>DeepSeek-V2</td><td>2024.05</td><td>H800 集群 + 自研 HAI-LLM 框架训练 MoE 模型</td><td>MLA 压缩 KV cache；DeepSeekMoE 细粒度专家 + 共享专家</td></tr>
+<tr><td>DeepSeek-V3</td><td>2024.12</td><td>2048 张 H800，约 2.788M GPU hours 完成预训练 + 长上下文扩展 + 后训练</td><td>DualPipe 双向流水线；FP8 混合精度训练；auxiliary-loss-free 负载均衡 + 节点限制路由；MTP 训推协同</td></tr>
+<tr><td>R1</td><td>2025.01</td><td>完全沿用 V3 训练与推理 infra</td><td>重点在 RL 算法（GRPO 等），系统侧无新增披露</td></tr>
+<tr><td>V3.1 / V3.2</td><td>2025.08 / 2025.12</td><td>长上下文训练与推理的成本攻坚</td><td>UE8M0 FP8 scale 格式；DSA 稀疏注意力（lightning indexer + token 级稀疏），O(L²) → O(Lk)</td></tr>
+<tr><td>V4</td><td>2026.04 预览 / 2026.07 GA</td><td>面向 Agent 长轨迹负载的架构-系统协同设计</td><td>1M 上下文 + KV cache 滑窗压缩；Hybrid Attention（CSA + HCA）；mHC 稳定超深训练；Muon 优化器进主线</td></tr>
+</table>
+
+<h2 id="fireflyer">Fire-Flyer 集群与底座（2024）</h2>
+
+<p>DeepSeek 的 infra 故事不是从模型开始，而是从集群开始。其母公司幻方在模型出圈之前就已建成万卡级 A100 集群 Fire-Flyer AI-HPC，并以论文形式公开了整体架构。这一层底座解决的是所有后续模型训练的三个共性问题：<strong>通信效率、训练框架、存储吞吐</strong>。</p>
+
+<ul>
+<li><strong>HFReduce</strong>：针对大规模数据并行的梯度通信优化。核心思路是软硬协同的 allreduce——通过通信拓扑感知的规约调度和计算-通信重叠，降低万卡规模下同步式数据并行的通信占比。对梯度通信原理不熟悉的读者可回到<a href="训练Infra核心算法.html">核心算法篇 · 训练</a>的通信章节对照。</li>
+<li><strong>hfai 训练框架</strong>：幻方自研的集群训练框架，负责任务调度、容错与分布式执行，是后来 HAI-LLM 的前身。其价值不在单点技术，而在于把"万卡集群的日常可用性"工程化——断点续训、故障定位、资源碎片化治理都在这一层解决。</li>
+<li><strong>3FS（Fire-Flyer File System）</strong>：2025 年 2 月随"开源周"正式开源的高吞吐分布式文件系统。设计要点是利用 RDMA 网络直连大容量 SSD 池，把数千块 SSD 的吞吐聚合起来，为训练数据读取、checkpoint 落盘提供远超传统并行文件系统的带宽。值得注意的是 3FS 的叙事定位：它不仅服务训练，也为后续的 <strong>KV cache 卸载与共享</strong>场景打底——存储底座被明确当作训推一体 infra 的一部分来设计，这与 Mooncake 把 KV cache 池化的思路遥相呼应（参见<a href="推理Infra核心算法.html">核心算法篇 · 推理</a>）。</li>
+</ul>
+
+<p>Fire-Flyer 的意义在于：<strong>底座先行</strong>。当 2024 年各家还在为千卡集群的稳定性头疼时，DeepSeek 的通信库、框架、存储三件套已经过内部大模型的长期打磨，这让后续 V2/V3 的激进工程选择（FP8、EP 64 路）有了可落地的土壤。</p>
+
+<h2 id="v2">DeepSeek-V2（2024.05）：架构省钱的起点</h2>
+
+<p>V2 是 DeepSeek 路线的确立之作，其全部架构创新都可以用一句话概括：<strong>首先服务于显存与带宽的经济学</strong>。</p>
+
+<h3>MLA：把 KV cache 压成低秩向量</h3>
+<p>标准 MHA 在推理时要为每层每头缓存完整的 K、V，KV cache 随序列长度线性膨胀，是长序列推理显存与带宽的第一杀手（KV cache 经济学详见<a href="推理Infra核心算法.html">核心算法篇 · 推理</a>）。MLA（Multi-head Latent Attention）的做法是把多头的 K、V 联合压缩到一个低秩 latent 向量上，缓存时只存这个 latent 向量，使用时再上行投影还原出各头的 K、V。公开口径下，V2 的 KV cache 降至约 1/10 量级，生成吞吐获得数倍提升（论文未给出更细粒度的统一数字，此处按公开表述取"约"）。MLA 是后来一切 DeepSeek 推理 infra 的地基——没有 KV cache 的大幅压缩，后续的 PD 分离、KV cache 池化、长上下文服务成本都无从谈起。</p>
+
+<h3>DeepSeekMoE：细粒度专家 + 共享专家</h3>
+<p>V2 沿用并细化 MoE 路线：把 FFN 专家切得更细（细粒度专家），同时保留若干"共享专家"承接通用知识。细粒度切分提升专家组合的表达能力，共享专家缓解路由不均衡下的知识冗余。这一架构选择直接决定了后续所有 DeepSeek 模型的 infra 命题——<strong>专家并行（EP）的通信与负载均衡</strong>将成为系统设计的核心矛盾（EP 基础见<a href="Infra基础入门-分布式并行.html">基础篇 · 分布式并行</a>）。</p>
+
+<h3>HAI-LLM 训练框架</h3>
+<p>V2 在 H800 集群上训练，使用自研 HAI-LLM 训练框架。框架层面对外披露的细节有限，公开报告未披露更多关于调度与容错的实现细节，但可以确认的是：从这一代起，DeepSeek 的模型设计与训练框架开始由同一团队协同演进——这正是 V3 能做到极致 co-design 的组织前提。</p>
+
+<div class="highlight">V2 的 Infra 意义：确立了"架构创新首先服务于显存与带宽经济学"的 DeepSeek 路线。此后每一代模型，问的第一个问题都是"这个结构在 GPU 上跑起来要花多少钱"，而不是"这个结构理论上好不好"。</div>
+
+<h2 id="v3">DeepSeek-V3（2024.12）：co-design 的巅峰</h2>
+
+<p>V3 是全行业的一记"成本宣言"：671B 总参、37B 激活的 MoE 模型，在 <strong>2048 张 H800</strong> 上完成训练，全流程消耗约 <strong>2.788M H800 GPU hours</strong>——其中预训练约 2.664M、长上下文扩展约 0.119M、后训练约 0.005M。按约 $2/卡时的市场租金折算，总训练成本约 <strong>557.6 万美元</strong>。这个数字的冲击力不在于绝对值，而在于它把"前沿模型的训练成本"从传闻变成了可核算的工程账目：账能算清，路线就能被审计、被复现、被追赶。</p>
+
+<p>支撑这笔账的是四大 Infra 支柱，逐一拆解如下。</p>
+
+<h3>DualPipe：把流水线气泡和 all-to-all 通信一起藏起来</h3>
+<p>V3 的并行映射本身就是一个教科书案例：<strong>PP 跨节点、EP 64 路（跨 8 节点）、ZeRO-1 数据并行，完全不用 TP</strong>。不用 TP 的原因非常直白——H800 受出口管制影响，节点内 NVLink 带宽被阉割到约 400GB/s，张量并行那种高频、大流量的节点内通信在这种硬件上不划算。这是"硬件约束反向塑造并行策略"的典型：与其在不擅长的通信维度上硬扛，不如把并行度全部转移到流水线维和专家维。</p>
+<p>DualPipe 在此基础上做双向流水线并行：从流水线两端同时喂入 micro-batch，前向与反向在管道内交错推进，并把 attention 计算与 MoE 的跨节点 all-to-all 专家通信做细粒度重叠——通信被拆成可以与计算穿插执行的小块，等计算把通信"盖住"。结果是流水线气泡显著小于经典的 1F1B 调度，且 EP 引入的跨节点 all-to-all 通信被大量隐藏在计算之下。流水线并行的基础调度（1F1B、气泡分析）可对照<a href="训练Infra核心算法.html">核心算法篇 · 训练</a>。</p>
+
+<h3>FP8 混合精度训练：首次超大规模公开验证</h3>
+<p>V3 是首个在超大规模（数千卡、数万亿 token）上公开验证 FP8 训练的工作。其方案的关键不在"用了 FP8"，而在于一整套<strong>让 FP8 不掉精度</strong>的工程细节：</p>
+<ul>
+<li><strong>细粒度量化</strong>：权重按 128×128 分块（block-wise）缩放，激活按 1×128 的 tile（tile-wise）缩放。相比 per-tensor 的单一缩放因子，细粒度分块把量化误差约束在局部，避免个别大幅值元素拉爆整块的动态范围。</li>
+<li><strong>在线量化</strong>：缩放因子在训练过程中动态计算，而非离线校准，保证量化分布跟随训练漂移。</li>
+<li><strong>累加精度策略</strong>：FP8 GEMM 在 Tensor Core 内累加一定步数后，每隔一段就把部分和 promote 到 CUDA core 做 FP32 高精度累加，压制长链累加的精度损失。</li>
+<li><strong>精度敏感组件保留高精度</strong>：embedding、输出头、部分注意力算子等对数值敏感的模块保留 BF16/FP32，不为省显存而冒收敛风险。</li>
+</ul>
+<p>这套组合拳的结论是：FP8 训练在前沿规模上可以做到与 BF16 基本无损的收敛，同时显存与算力开销显著下降——它把 FP8 从"推理量化技巧"升级成了"训练范式选项"。</p>
+
+<h3>跨节点 EP 与负载均衡：不用辅助损失，也不让通信爆炸</h3>
+<p>64 路专家并行跨 8 节点，意味着每个 token 的 FFN 计算可能触发跨节点 all-to-all 通信，而 MoE 的老问题——专家负载不均——会被放大成通信热点。V3 的解法有三层：</p>
+<ul>
+<li><strong>Auxiliary-loss-free 负载均衡</strong>：传统做法加一个辅助损失惩罚不均衡，但辅助损失会损伤主任务性能。V3 改为给路由打分加一个可动态调整的 bias：负载高的专家 bias 下调、负载低的上调，路由分布被拉向均衡而梯度目标不被污染。</li>
+<li><strong>节点限制路由（node-limited routing）</strong>：每个 token 最多被发往约 4 个节点，从路由规则上限制 all-to-all 的通信域，避免"一个 token 惊动整个集群"的最坏情况。</li>
+<li><strong>EPLB（后随开源周放出）</strong>：面向推理与训练的显式专家负载均衡器——通过冗余专家（给热点专家多放副本）加启发式打包，把专家在 GPU 间的放置问题做成可工程化调度的优化问题。</li>
+</ul>
+
+<h3>训练-推理 co-design：MTP 与框架协同</h3>
+<p>V3 引入 MTP（Multi-Token Prediction，多 token 预测）模块：训练时，每个位置不只预测下一个 token，而是预测后续多个 token，增强训练信号密度；推理时，这些 MTP 头可直接用于<strong>投机解码</strong>——用小开销的草稿预测换取主模型的一次性多 token 验证，提升解码吞吐（投机解码机制见<a href="推理Infra核心算法.html">核心算法篇 · 推理</a>）。这是"训练时为推理埋点"的典型案例：同一个模块，训练阶段涨能力，推理阶段降延迟。训练框架 HAI-LLM 与集群调度、通信库协同演进，支撑上述所有策略的稳定落地。</p>
+
+<h3>2025.02 开源周五件套：把整套 infra 栈交出去</h3>
+<p>V3 发布两个月后，DeepSeek 用连续五天的"开源周"把 infra 栈的核心组件分批开源，影响远超单次模型发布：</p>
+<div class="card-grid">
+<div class="card"><div class="ct">FlashMLA</div><div class="cd">面向 Hopper 架构的 MLA decode kernel，把 V2 提出的 MLA 落到高性能解码实现，变长序列下充分吃满 H800/H100 的显存带宽。</div></div>
+<div class="card"><div class="ct">DeepEP</div><div class="cd">首个开源的专家并行通信库。NVLink + RDMA 双域，提供高吞吐 kernel（训练/推理 prefill）与低延迟 kernel（decode）两套实现，并支持 FP8 下发。</div></div>
+<div class="card"><div class="ct">DeepGEMM</div><div class="cd">约 300 行核心代码的 FP8 GEMM 库，JIT 编译、免重依赖，在 Hopper 上达到 1350+ TFLOPS，直接支撑 V3 式 FP8 训练的矩阵乘底座。</div></div>
+<div class="card"><div class="ct">DualPipe / EPLB</div><div class="cd">双向流水线调度与专家负载均衡器的开源实现，把 V3 报告里的并行策略变成可复用代码。</div></div>
+</div>
+<div class="card" style="margin-top:10px;"><div class="ct">3FS + Smallpond</div><div class="cd">存储与数据处理的组合拳：3FS 提供 RDMA + SSD 的高吞吐底座，Smallpond 是其上的轻量数据处理框架，把训练数据、checkpoint、KV cache 场景的存储底座整体开放。</div></div>
+
+<div class="highlight">V3 一节可以记住一个公式：成本宣言 = DualPipe（藏通信）× FP8（省显存算力）× EP 治理（控路由）× 开源（放大影响）。四者缺一个，557.6 万美元这笔账都算不出来。</div>
+
+<h2 id="r1">R1（2025.01）：沿用 infra，赢在算法</h2>
+
+<p>R1 完全沿用 V3 的训练与推理 infra，训练成本未单独披露。它的突破集中在 RL 算法侧（大规模强化学习、GRPO 等，参见<a href="RL-Infra核心算法.html">核心算法篇 · RL Infra</a>），系统侧没有新增公开技术。这一点本身值得注意：<strong>当 infra 足够稳定，算法团队可以把它当作无需操心的地面</strong>——这正是 infra 工作的最高评价。</p>
+
+<h2 id="v32">V3.1 / V3.2（2025.08 / 2025.12）：长上下文降本</h2>
+
+<p>V3 解决了"训得起"，V3.1 与 V3.2 要解决的问题是"长上下文用得起"。</p>
+
+<p><strong>V3.1（2025.08）</strong>有两个值得记录的 infra 信号。其一是采用 <strong>UE8M0 FP8 scale</strong> 数据格式——一种无符号 8 位指数、0 位尾数的缩放因子表示，官方明确其为"面向下一代国产芯片的协同设计"，即数值格式与国产硬件的指令集/量化单元联合演进，延续硬件约束塑造算法的一贯路线。其二是 hybrid thinking：思考与非思考模式统一在一个模型内切换，推理侧无需维护两套部署。</p>
+
+<p><strong>V3.2（2025.12）</strong>的核心是 <strong>DSA（DeepSeek Sparse Attention）</strong>。动机很直接：标准注意力的复杂度是 $O(L^2)$，长上下文下注意力本身成为训练与推理的第一成本项。DSA 的结构分两级：</p>
+<ul>
+<li><strong>Lightning indexer</strong>：一个低开销的轻量打分器（FP8 计算），快速为每个 query 粗筛出最相关的 token 候选集；</li>
+<li><strong>Fine-grained token 级稀疏注意力</strong>：主注意力只在 indexer 选出的 top-$k$ token 上计算，复杂度从 $O(L^2)$ 降到 $O(Lk)$。</li>
+</ul>
+<p>与 MLA 的"压缩每个 token 的表示"不同，DSA 是"减少参与计算的 token 数"，两者在 V3.2 中叠加：MLA 控制单 token 的 cache 成本，DSA 控制注意力的计算成本。工程侧，DeepSeek 为 DSA 配套了基于 TileLang 生态的 kernel 实现并开放，保证稀疏模式在真实硬件上能跑出理论收益。效果是长上下文训练与推理成本大幅下降，官方 API 价格随之下调约一半——架构降本再次直接转化为商业定价，与 V3 的成本宣言一脉相承。</p>
+
+<h2 id="v4">V4（2026.04 预览 / 2026.07 GA）：面向 Agent 的架构-系统协同</h2>
+
+<p>V4 的目标负载非常明确：Agent 与 Coding 场景的长轨迹、长上下文。一次 Agent 任务可能累积数十万乃至上百万 token 的交互历史，KV cache 与注意力成本若不加控制，推理经济性会直接崩掉。V4 的架构选择全部围绕这个负载画像展开。</p>
+
+<ul>
+<li><strong>1M 上下文 + KV cache 滑窗压缩</strong>：支持约 1M 量级的上下文窗口，配合 KV cache 的滑窗式压缩策略，把超长历史的缓存占用约束在可控范围——承认"并非所有历史都同等重要"，在 cache 层做有损但有界的取舍。</li>
+<li><strong>Hybrid Attention（CSA 4× + HCA 128×）</strong>：两级压缩注意力机制，以约 4 倍与约 128 倍两档压缩率分层处理不同范围的历史依赖，把 DSA 开启的"长上下文降本"路线再往下打一档。公开报告未披露两级结构更多实现细节，但方向清晰：用层级化的近似注意力替代全量注意力，是 V2 的 MLA → V3.2 的 DSA → V4 的 Hybrid Attention 这条线的自然延伸。</li>
+<li><strong>mHC（manifold-constrained hyper-connections）</strong>：面向超深网络的残差连接改造，通过流形约束稳定极深模型的训练动力学——深度增加带来的训练不稳定被结构性地压制，为更大模型规模扫清训练侧障碍。</li>
+<li><strong>Muon 优化器进主线</strong>：Muon（对矩阵参数做近似正交化的二阶风格优化器）在 V4 中成为主线优化器，与行业趋势一致（Kimi K2 已率先验证大规模可行性），进一步压缩达到同等效果所需的训练步数。</li>
+<li><strong>Pro / Flash 双档</strong>：Pro 约 1.6T 总参、49B 激活；Flash 284B 总参、13B 激活。双档策略把同一套架构-系统栈复用到两个成本带，高能力档服务复杂 Agent 任务，轻量档服务高并发场景。</li>
+</ul>
+
+<div class="highlight">V4 的 Infra 逻辑可以总结为一句：一切架构选择明确服务 Agent/Coding 的长轨迹、长上下文负载。模型设计的起点不再是"基准榜单"，而是"目标负载下每 token 的边际成本"。</div>
+
+<h2 id="summary">横向小结：算法-系统 co-design 的极致</h2>
+
+<p>把 Fire-Flyer 到 V4 连成一条线，DeepSeek 的主旋律清晰可见：</p>
+
+<div class="highlight">
+<p><strong>① 每项架构创新都带配套 kernel 与通信库。</strong>MLA 配 FlashMLA，MoE 配 DeepEP 与 EPLB，FP8 配 DeepGEMM，DSA 配 TileLang kernel——架构与实现从不分离发布，保证理论收益能在硬件上兑现。</p>
+<p><strong>② 硬件约束反向塑造算法。</strong>H800 的 NVLink 带宽阉割（约 400GB/s）直接导致不用 TP、转向 DualPipe 双向流水线和节点限制路由；UE8M0 格式为国产芯片协同设计。约束不是障碍，而是设计输入。</p>
+<p><strong>③ 训练成本与 API 价格成为公开的工程宣言。</strong>约 2.788M GPU hours、约 557.6 万美元、API 降价约一半——DeepSeek 反复把 infra 收益折算成公开账目，逼全行业按同一套成本纪律竞争。</p>
+<p><strong>④ 分批开源整套 infra 栈。</strong>从 HFReduce、3FS 到开源周五件套，DeepSeek 把通信库、GEMM、流水线调度、负载均衡、存储逐层开放，实质抬高了全行业的工程水位——这也是它 infra 披露最充分的最终注脚：披露本身，就是竞争力的一部分。</p>
+</div>
+
+</div>
+</body>
+</html>

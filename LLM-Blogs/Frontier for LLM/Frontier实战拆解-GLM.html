@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 实战拆解 · GLM 篇：把 harness 拉进训练循环</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2 current"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l3">
+<a href="#overview"><span class="num">3.2.1</span>代际总览</a>
+<a href="#g45"><span class="num">3.2.2</span>GLM-4.5：agentic 定位</a>
+<a href="#g5"><span class="num">3.2.3</span>GLM-5：跨阶段蒸馏与 HCM</a>
+<a href="#g52"><span class="num">3.2.4</span>GLM-5.2：可训练压缩 + 异步</a>
+<a href="#line"><span class="num">3.2.5</span>Frontier 主线</a>
+</div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 实战拆解 · GLM 篇</h1>
+<div class="subtitle">GLM-4.5 → GLM-5 → GLM-5.2：把 harness（压缩、上下文管理）拉进训练循环，把跨阶段遗忘交给蒸馏（截至 2026-08 公开资料）</div>
+
+<h2 id="overview">3.2.1   代际总览（Frontier 视角）</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Frontier 成分</th><th>对应支柱</th></tr>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>确立"agentic 模型"定位；slime 异步 RL 框架雏形（训推分离、高吞吐 rollout）</td><td>harness / 基建</td></tr>
+<tr><td>GLM-4.6 / 4.7</td><td>2025 下半年</td><td>编码与 agent 能力持续爬坡；为 GLM-5 的数据筛选与冷启动供基础模型（老模型喂养新模型）</td><td>数据自产雏形</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td><strong>多阶段 RL + 跨阶段蒸馏防遗忘</strong>；HCM 分层上下文管理；RepoLaunch 1 万+ 可验证 SWE 环境；三级审美 reward</td><td>持续学习 + harness + 环境</td></tr>
+<tr><td>GLM-5.2</td><td>2026</td><td><strong>CompactionRL（可训练压缩）</strong> + SAO（single-rollout 异步训练）——harness 的记忆策略变成策略本身</td><td>记忆可训练（harness ∩ 权重）</td></tr>
+</table>
+
+<h2 id="g45">3.2.2   GLM-4.5（2025.07）：先把"agentic"立成第一公民</h2>
+
+<p>GLM-4.5 的 frontier 意义是方向性的：它公开把模型定位从"聊天模型"改成"agentic 模型"——后训练流程里单独划出 agentic RL 阶段，并搭了 slime 异步 RL 框架的雏形。单看每一项都不新鲜，但合在一起是一个宣言：<strong>工具调用、多轮交互、长程执行不再是 SFT 数据里的一种格式，而是训练流程里独立优化的一等目标</strong>。这一步决定了 GLM 后来所有 frontier 投入的落点。</p>
+
+<h2 id="g5">3.2.3   GLM-5（2026.02）：持续学习与 harness 的工业答案</h2>
+
+<p>GLM-5 的多阶段 RL（推理 → 智能体 → 通用对齐）撞上了一个经典的持续学习问题：<strong>后一阶段把前一阶段的能力练没了</strong>。学术界的答案是正则/回放/隔离（2.4 章三族），GLM 的答案是第四条路——<strong>跨阶段蒸馏</strong>：每阶段训完把能力蒸回统一模型，遗忘问题用"合并"而非"硬扛"解决。这与 Kimi K3 的"9 专家 + MOPD"是同一问题的两种组织形态。</p>
+
+<p>另外两个 frontier 组件：</p>
+<ul>
+<li><strong>HCM 分层上下文管理：</strong>把上下文按层次组织、淘汰与召回——harness 级的记忆设计直接进入长程 RL 的轨迹质量。这是 2.1 章"上下文工程"组件在旗舰训练里的落地。</li>
+<li><strong>RepoLaunch 万级可验证 SWE 环境：</strong>自动从真实 repo 构建可执行、可验证（单测判分）的训练环境，规模 1 万+。与 K3 的五类环境同向：<strong>环境制造流水线化</strong>；不同在于 GLM 更聚焦 SWE 单域做深。</li>
+<li><strong>三级审美 reward：</strong>对不可验证的主观质量（文案、UI 审美）用分层评判体系给信号——Kimi Self-Critique 之外的另一种"自评驯服"路线。</li>
+</ul>
+
+<h2 id="g52">3.2.4   GLM-5.2（2026）：CompactionRL——记忆第一次变成可训练对象</h2>
+
+<p>GLM-5.2 是整个 Frontier 版图里一个真正的范式时刻：<strong>harness 里原本写死的记忆策略（怎么压缩上下文），被拉进了 RL 的训练目标</strong>。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">传统</div>
+    <div class="flow-path"><span>轨迹撞窗口上限</span><i>→</i><span>harness 写死规则做摘要</span><i>→</i><span>摘要不参与训练</span><i>→</i><span>压缩质量是盲区</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">CompactionRL</div>
+    <div class="flow-path"><span>撞上限</span><i>→</i><span>模型自己写摘要（摘要 token 进 RL、共享终局奖励）</span><i>→</i><span>压成分段逻辑轨迹</span><i>→</i><span>token-level loss + cross-trajectory GAE 修分段信用</span></div>
+  </div>
+  <div class="flow-note">消融只换摘要器（执行策略不动）SWE 差 6.5 分（49.0→55.5）——摘要决定后续动作能看到什么，是性能关键决策，所以非训不可。有效 horizon 撑到约 4×。</div>
+</div>
+
+<p>为什么这件事重要：2.4 章说记忆的写入策略是开放问题（"写什么、怎么写"），SEAL 用 RL 学"怎么把知识写进权重"，CompactionRL 用 RL 学"怎么把历史写进摘要"——<strong>两者是同一个思想在两种载体上的实现</strong>。harness 与权重的边界，在这里第一次被系统性地打通了。</p>
+
+<p>配套的 SAO（single-rollout 异步）解决的是另一端的 frontier 基建问题：长轨迹 + 异步之下 GRPO 组采样结构性失效，退回 single-rollout critic PPO，用 DIS 双侧掩码、价值三件套、Skip-Obs GAE 把稳定性修好。异步、长程、可恢复——这是百万级轨迹训练的工程前提。</p>
+
+<div class="highlight">
+<strong>⚠ 证据边界（诚实声明）：</strong>CompactionRL 与 SAO 两篇论文各自声明"已部署到 GLM-5.2(750B-A40B) 的 RL 产线"，但两篇合计零条 750B 实验数字（实验分别在 GLM-4.5-Air / GLM-4.7-Flash 30B 与 Qwen3-30B 上做）；"两者如何拼接"的接口描述是机制兼容的合理重构，论文未同框描述。Frontier 拆解的原则：论文明说的、合理推断的、无法证实的，分开摆。
+</div>
+
+<h2 id="line">3.2.5   GLM 的 Frontier 主线</h2>
+
+<div class="highlight">
+<strong>GLM 线的 Frontier 哲学：harness 不是部署附件，是训练变量；遗忘不靠正则硬扛，靠蒸馏合并。</strong>用 2.2 章分层说：GLM 主攻 L1（HCM、上下文工程）与 L1∩L2 的交界（可训练压缩——harness 组件变成策略 token），持续学习用"先分阶段、再蒸馏"的工程方案落地。它不碰环境自生成的广度（Kimi 路线），而是把"长程任务的 harness 与记忆"单点打穿。如果说 Kimi 把 frontier 做在环境的<strong>规模</strong>上，GLM 把 frontier 做在记忆的<strong>深度</strong>上。
+</div>
+
+<p>→ 算法细节深读见《RL for LLM 系列》4.3：<em>GLM-5.2 长程任务的 RL 怎么做？</em></p>
+
+</div>
+</body>
+</html>

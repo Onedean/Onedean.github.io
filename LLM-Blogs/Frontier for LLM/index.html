@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier for LLM 系列教程 · 总目录</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:#fff; color:#222; line-height:1.9; font-size:15px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:17px; color:#000; margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+a { color:#111; }
+.item { display:block; text-decoration:none; border-left:3px solid #000; background:#f7f7f7; padding:12px 16px; margin:10px 0; }
+.item:hover { background:#f0f0f0; }
+.item .t { font-size:15px; font-weight:700; color:#000; }
+.item .d { font-size:12.5px; color:#555; margin-top:3px; line-height:1.6; }
+.item .n { font-family:'SFMono-Regular','Consolas',monospace; font-size:11px; color:#aaa; margin-right:8px; }
+
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门：定义·全景·度量</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness：模型外的能力放大器</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI：递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement：自改进与自奖励</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆：让经验可累积</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇：2.5 → 3 → Thinking 系列</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇：V3 → R1 → V4</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结与路线图</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Frontier for LLM 系列教程 · 总目录</h1>
+<div class="subtitle">从"什么是前沿能力"到自改进、Harness、持续学习，再到四家旗舰模型的 Frontier 实战拆解 —— 作者：陈伟</div>
+
+<p>本系列是《RL for LLM 系列教程》的姊妹篇。RL 系列回答的是"怎么训"——PPO/GRPO/GSPO、agentic RL、on-policy 蒸馏；本系列回答的是"训完之后，能力还能从哪来"——Harness 脚手架、递归自我改进（RSI）、自奖励、持续学习与记忆、环境自生成、自动科研。如果说 RL 是引擎，Frontier 讲的就是整车：让系统<strong>不停靠下一次预训练，也能持续变强</strong>的全部机制。</p>
+
+<h2>1 · 基础篇</h2>
+<a class="item" href="Frontier基础入门.html"><span class="n">1.1</span><span class="t">Frontier 零基础入门：定义·全景·度量</span><div class="d">什么是"前沿能力"；三个时代（预训练 Scaling → 后训练 Reasoning → Frontier 自增强）；四大支柱（Harness / 自改进 / 持续学习 / 环境生成）；METR 时间地平线；2026 年 RSI 文献地图（1250 篇综述：弱 RSI 为主，强 RSI 未至）。</div></a>
+
+<h2>2 · 核心算法篇</h2>
+<a class="item" href="Frontier核心1-Harness.html"><span class="n">2.1</span><span class="t">Harness：模型外的能力放大器</span><div class="d">Lilian Weng 的 harness 定义；agent loop / 工具接口 / 上下文工程 / 持久状态 / 子代理编排；SWE-agent ACI 到 Claude Code 的接口收敛；K3 white-box 动态换壳；ACE 与 Self-Harness 让脚手架自我改进；最小 harness 代码。</div></a>
+<a class="item" href="Frontier核心2-RSI递归自我改进.html"><span class="n">2.2</span><span class="t">RSI：递归自我改进</span><div class="d">I.J. Good → Gödel Machine → 现代 LLM RSI；弱 RSI vs 强 RSI；L0–L4 分层（上下文 / 权重 / 脚手架 / 评价器）；两条通路的代表作：DGM（SWE-bench 20→50，权重冻结）与 SEAL（self-edits + RL）；失败模式与安全红线。</div></a>
+<a class="item" href="Frontier核心3-Self-Improvement自改进.html"><span class="n">2.3</span><span class="t">Self-Improvement：自改进与自奖励</span><div class="d">STaR / ReST-EM 自举循环；Self-Instruct；Constitutional AI / RLAIF；Self-Rewarding LM；SPIN 自博弈；工业实践：Kimi Self-Critique 闭环、锦标赛 GRM、R1-Zero 纯规则涌现；熵塌缩与自评偏置。</div></a>
+<a class="item" href="Frontier核心4-持续学习与记忆.html"><span class="n">2.4</span><span class="t">持续学习与记忆：让经验可累积</span><div class="d">灾难性遗忘与三大解法族；外部记忆 → 上下文记忆 → 参数记忆（TTT / SEAL / LoRA 插件）；更新时间的连续谱（inference/training 二分正在溶解）；睡眠阶段整合；Voyager 式 skill 沉淀；GLM 跨阶段蒸馏的工业答案。</div></a>
+<a class="item" href="Frontier核心5-自进化Agent与自动科研.html"><span class="n">2.5</span><span class="t">自进化 Agent 与自动科研</span><div class="d">ADAS / AFlow 自动设计 agent 系统；评价器共进化（Red Queen Gödel Machine、Escher-Loop）；群体进化 SAGE 与 experience graphs；AI Scientist v1/v2；PaperBench / MLE-bench / MLGym 现状；AlphaEvolve；"经验时代"宣言。</div></a>
+
+<h2>3 · 前沿模型实战拆解</h2>
+<a class="item" href="Frontier实战拆解-Kimi.html"><span class="n">3.1</span><span class="t">Kimi 篇：环境自造 + 自评奖励 + 分工合并</span><div class="d">k1.5（partial rollout 雏形）→ K2（agentic 数据合成、Self-Critique 闭环）→ K2.5（锦标赛 GRM）→ K3（9 专家 RL、MOPD、TaskSynth 知识图谱造题、五类可验证环境、AgentENV 5100 万沙箱）。</div></a>
+<a class="item" href="Frontier实战拆解-GLM.html"><span class="n">3.2</span><span class="t">GLM 篇：把 harness 拉进训练循环</span><div class="d">GLM-4.5（agentic 定位）→ GLM-5（多阶段 RL + 跨阶段蒸馏防遗忘、HCM 分层上下文、RepoLaunch 万级 SWE 环境）→ GLM-5.2（CompactionRL 可训练压缩、SAO 异步 single-rollout）。</div></a>
+<a class="item" href="Frontier实战拆解-Qwen.html"><span class="n">3.3</span><span class="t">Qwen 篇：范式定义者与自调节涌现</span><div class="d">Qwen2.5（两阶段 RLHF）→ QwQ → Qwen3（四阶段范式、熵控制、模式融合涌现预算控制）→ GSPO（序列级比率）→ Thinking 系列；开源生态成为 frontier 研究的公共底座。</div></a>
+<a class="item" href="Frontier实战拆解-DeepSeek.html"><span class="n">3.4</span><span class="t">DeepSeek 篇：涌现、架构铺路、后训练即升级</span><div class="d">V3（GRPO 对齐）→ R1（R1-Zero 纯 RL 涌现）→ V3.1 / V3.2（hybrid thinking、DSA）→ V4（1M 上下文、KV 滑窗压缩）→ V4-Flash-0731（只重做后训练，TerminalBench 61.8→82.7）。</div></a>
+<a class="item" href="Frontier实战拆解-横向总结.html"><span class="n">3.5</span><span class="t">横向总结与路线图</span><div class="d">四家 Frontier 策略对比（环境规模 / 长程记忆工程 / 范式与生态 / 架构+刷新）；映射到 L0–L4 RSI 分层；2026 下半年展望：弱 RSI 工业化、评价器在环外、harness 成为主战场。</div></a>
+
+</div>
+</body>
+</html>

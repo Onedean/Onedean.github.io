@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eval 零基础入门：概念·指标·代码</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+<div class="l3">
+<a href="#what"><span class="num">1.1.1</span>什么是评测</a>
+<a href="#why"><span class="num">1.1.2</span>评测与训练的共生关系</a>
+<a href="#pipeline"><span class="num">1.1.3</span>评测流水线五要素</a>
+<a href="#metrics"><span class="num">1.1.4</span>基础指标族</a>
+<a href="#taxonomy"><span class="num">1.1.5</span>评测的三条技术路线</a>
+<a href="#practice"><span class="num">1.1.6</span>实战：60 行 eval harness</a>
+<a href="#pitfalls"><span class="num">1.1.7</span>新手最常见的五个坑</a>
+<a href="#roadmap"><span class="num">1.1.8</span>通往前沿评测的路线图</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Eval 零基础入门：概念·指标·代码</h1>
+<div class="subtitle">给大模型时代读者的评测第一课 —— 不假设任何评测工程背景，只用直觉、最少的公式和能跑起来的代码</div>
+
+<p>评测（Evaluation, 简称 Eval）研究的是一件事：<strong>如何用一个有限、可执行的程序，去近似回答一个无限、主观的问题——"这个模型到底有多好？"</strong>。它和训练的关系就像秤和健身：训练让模型变强，评测告诉你变强了多少、强在哪、以及——最容易被忽视的——你量的这个数到底可不可信。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">训练（Training）</div>
+    <div class="cl">目标：让损失下降、奖励上升<br>信号：梯度<br>失败模式：过拟合、reward hacking<br>节奏：连续、海量 step</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">评测（Evaluation）</div>
+    <div class="cl">目标：对能力做无偏、低方差的测量<br>信号：指标数值 + 置信区间<br>失败模式：污染、饱和、裁判偏差<br>节奏：离散、少数关键 checkpoint</div>
+  </div>
+</div>
+
+<p>为什么 RLVR 时代之后评测突然变得和训练一样重要？因为整条后训练流水线都由评测驱动：RL 的 reward 就是一个实时评测器，checkpoint 选择靠 eval 曲线，发布决策靠 benchmark 表。<strong>评测器的质量直接给训练质量封顶</strong>——judge 有 5% 的系统性偏差，RL 就会把它放大成模型的行为缺陷。看懂这篇，后面各章的 pass@k、Bradley-Terry、SWE-bench 执行式评测，都只是"把这里的流水线换成对应领域的版本"。</p>
+
+<h2 id="what">1.1.1   什么是评测</h2>
+
+<p>一个评测系统在数学上只有三个组成部分：<strong>任务分布</strong> $\mathcal{D}$、<strong>评分函数</strong> $s$、<strong>汇总统计量</strong> $M$。给定模型 $\pi$，评测的目标是估计一个期望：</p>
+
+<div class="formula">
+$$
+\text{Score}(\pi) = \mathbb{E}_{x \sim \mathcal{D}} \left[ s\big(\pi(x),\, x\big) \right] \approx M\left( \{\, s(\pi(x_i), x_i) \,\}_{i=1}^{N} \right)
+$$
+</div>
+
+<p>左边是"我们真正想知道的"——模型在任务总体上的能力；右边是"我们实际能做的"——在 $N$ 道题的有限样本上算一个统计量。<strong>评测的全部困难都来自这个约等号</strong>：样本够不够（统计学）、题目是不是从想要的分布里抽的（代表性）、打分函数 $s$ 量的是不是真能力（效度）。</p>
+
+<p>用三个例子建立直觉：</p>
+
+<table class="simple">
+<tr><th>评测</th><th>任务分布 $\mathcal{D}$</th><th>评分函数 $s$</th><th>汇总 $M$</th></tr>
+<tr><td>MMLU</td><td>57 学科多选题</td><td>预测选项 = 正确选项 → 1，否则 0</td><td>样本均值（accuracy）</td></tr>
+<tr><td>AIME</td><td>30 道竞赛题，答案是整数</td><td>抽取答案与标准答案相等 → 1</td><td>pass@1（采样 $k$ 次取均值）</td></tr>
+<tr><td>Chatbot Arena</td><td>真实用户的开放问题</td><td>人类 pairwise 投票：A 胜 / B 胜 / 平</td><td>Bradley-Terry 拟合出的 Elo 分</td></tr>
+</table>
+
+<p>注意第三个例子和前两个的本质区别：评分函数不再是程序化的"对/错"，而是人或模型的主观偏好。这正是 2.2、2.3 两章要处理的对象——<strong>当 $s$ 本身是一个带噪声的模型时，怎么把它校准成可信的测量工具</strong>。</p>
+
+<div class="highlight">
+<strong>一句话记住本篇的主线：</strong>评测 = 用有限样本 + 可执行打分，去估计一个无法直接计算的能力期望。所有评测方法论都是围绕"让这个估计更准（无偏）、更稳（低方差）、更省（低成本）"展开的。
+</div>
+
+<h2 id="why">1.1.2   评测与训练的共生关系</h2>
+
+<p>在 RLVR 范式里，评测不再只是训练结束后的"验收环节"，它渗透进训练循环的每一层：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">训练循环</div>
+    <div class="flow-path"><span>采样 rollout</span><i>→</i><span>verifier 打分（= 微型评测器）</span><i>→</i><span>advantage → 梯度更新</span><i>↺</i></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">开发循环</div>
+    <div class="flow-path"><span>内部 holdout eval</span><i>→</i><span>选 checkpoint / 调配方</span><i>→</i><span>公开 benchmark 验收</span><i>→</i><span>写技术报告</span></div>
+  </div>
+  <div class="flow-note">内层的 verifier 是"每步都在跑的评测"，外层的 benchmark 是"发布前才跑的评测"。两者共享同一套打分技术——RL 的 rule-based reward 就是 2.1 章的客观题评测器，RLHF 的 reward model 就是 2.2 章的 judge。</div>
+</div>
+
+<p>这个共生关系带来一个尖锐的问题，叫 <strong>Goodhart 定律</strong>：<em>"一个测量一旦成为目标，它就不再是好的测量。"</em> 当某个 benchmark 的分数被当作训练目标或宣传指标，模型会针对它过拟合——分数涨了，真能力没涨。DeepSeek-R1 报告里有一个诚实的例子：R1 的 IF-Eval（指令遵循）反而低于 V3，因为推理导向的 RL 专门优化了数学/代码分布，通用指令遵循能力被牺牲。评测体系的价值恰恰在于<strong>用多维度、抗污染的基准组合，让单点过拟合无处可藏</strong>。</p>
+
+<p>因此在读任何技术报告时，都要带着三个问题看它的评测部分：</p>
+
+<ol>
+  <li><strong>测了什么</strong>：基准组合覆盖了哪些能力维度？缺失了什么（比如只报数学不报指令遵循）？</li>
+  <li><strong>怎么测的</strong>：采样参数、prompt 模板、打分器、答案抽取规则——协议不同，分数不可比；</li>
+  <li><strong>可信吗</strong>：样本量多大？方差多大？训练数据和评测集有没有泄漏？</li>
+</ol>
+
+<h2 id="pipeline">1.1.3   评测流水线五要素</h2>
+
+<p>任何一次评测，无论多简单或多复杂，都可以拆成五个环节。这个分解是本系列所有章节的通用骨架：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">五要素</div>
+    <div class="flow-path"><span>① 数据集</span><i>→</i><span>② Prompt 构造</span><i>→</i><span>③ 推理生成</span><i>→</i><span>④ 打分</span><i>→</i><span>⑤ 汇总报告</span></div>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 数据集</div><div class="cd">题目 + 标准答案 + 元信息（难度、领域、时间戳）。关键属性：规模、分布、新鲜度（防污染）。AIME 只有 30 题——规模直接决定方差，2.5 章展开。</div></div>
+  <div class="card"><div class="ct">② Prompt 构造</div><div class="cd">zero-shot 还是 few-shot？CoT 还是直答？system prompt 写不写？R1 报告明确要求 zero-shot，因为 few-shot 反而伤它的性能——prompt 是协议的一部分，不是细节。</div></div>
+  <div class="card"><div class="ct">③ 推理生成</div><div class="cd">温度、top-p、max tokens、采样次数。R1 全系用 temp=0.6 / top-p=0.95 / 32K 上限 / 每题 64 个样本——这四个数本身就是结论的一部分。</div></div>
+  <div class="card"><div class="ct">④ 打分</div><div class="cd">规则匹配 / 执行测试 / LLM 裁判 / 人工。这是各章的主战场：2.1 讲规则，2.2 讲裁判，2.4 讲执行。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">⑤ 汇总报告</div><div class="cd">均值之外报不报方差？pass@1 还是 cons@k？报不报置信区间？GLM-4.5 报 Avg@32，DeepSeek 报 cons@64，这些选择都会影响横向可比性。</div></div>
+  <div class="card"><div class="ct">贯穿：协议版本化</div><div class="cd">五要素的任何一项变了，分数就不可比。严肃的实验室把评测协议当代码管理——版本号、changelog、回归测试，2.5 章讲这套基建。</div></div>
+</div>
+
+<p>看技术报告时的一个实操技巧：<strong>先找推理协议脚注</strong>。GLM-4.5 报告写明 SWE-bench Verified 用 OpenHands v0.34.0、限 100 轮迭代、历史截断防超 128K、temp=0.6/top_p=1.0——没有这行小字，64.2 这个分数就无法复现也无法公平比较。协议披露完整度，本身就是一家实验室评测工程成熟度的信号。</p>
+
+<h2 id="metrics">1.1.4   基础指标族</h2>
+
+<p>把常用指标按"打分函数 $s$ 的形态"分成四族，每族记住一个代表和一个坑：</p>
+
+<h3>正确率族：Accuracy / EM / F1</h3>
+
+<p>最朴素的一族。每道题输出 0 或 1，汇总为均值：</p>
+
+<div class="formula">
+$$
+\text{Acc} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}\big[ s(\hat{y}_i) = y_i \big]
+$$
+</div>
+
+<p><strong>EM</strong>（Exact Match）要求输出与答案逐字相同（通常先做归一化：小写、去标点、去冠词）；<strong>F1</strong> 放松到词袋级别的重叠（SQuAD 风格），适合答案较长的抽取式 QA。坑：EM 对"答案对但格式不符"一律判 0——模型输出 "The answer is 42" 而标准是 "42"，朴素 EM 会误判。<strong>所以现代评测几乎都在 EM 前面加一道答案抽取</strong>，这是 2.1 章的核心算法。</p>
+
+<h3>似然族：Perplexity / Bits-per-Byte</h3>
+
+<p>不生成任何内容，直接看模型给参考文本的概率：</p>
+
+<div class="formula">
+$$
+\text{PPL} = \exp\left( -\frac{1}{T} \sum_{t=1}^{T} \log \pi_\theta(x_t \mid x_{<t}) \right)
+$$
+</div>
+
+<p>PPL 低 = 模型认为这段文本"不意外"。它是预训练阶段最稳定的信号：不需要答案抽取、不怕格式问题、方差极小，适合监控 base model 的训练进度。坑：PPL 只测"模仿分布"，测不出指令遵循、推理、agent 能力——后训练时代它退居二线，让位给生成式评测。</p>
+
+<h3>采样族：pass@k 与 avg@k</h3>
+
+<p>当输出是代码或竞赛答案这类"可执行验证"的东西，单个样本的 0/1 噪声太大，就采样 $n$ 次看统计规律：</p>
+
+<div class="formula">
+$$
+\text{pass@}k = \mathbb{E}_{x \sim \mathcal{D}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]
+$$
+</div>
+
+<p>$n$ 是总采样数，$c$ 是其中通过数。$k{=}1$ 时就是平均正确率；$k$ 大时度量的是"给 $k$ 次机会至少对一次"——反映能力的上限而非期望。这个公式的推导和它为什么是无偏估计，2.1 章完整展开。R1 报告用 64 次采样估 pass@1，就是这一族的标准实践。</p>
+
+<h3>偏好族：win-rate 与 Elo</h3>
+
+<p>当任务没有标准答案（开放对话、写作），评分函数变成"两个输出谁更好"的相对比较。A 对 B 的胜率、以及从大量两两对局拟合出的 Elo / Bradley-Terry 分数，是 Arena 类评测的基础。坑：win-rate 强烈依赖裁判（人或 LLM）的偏差结构，2.2、2.3 两章专门处理。</p>
+
+<h2 id="taxonomy">1.1.5   评测的三条技术路线</h2>
+
+<p>按"打分函数由什么构成"，整个评测领域只有三条路线，本系列的核心算法篇逐一展开：</p>
+
+<table class="simple">
+<tr><th>路线</th><th>打分器</th><th>适用任务</th><th>代表基准</th><th>本系列章节</th></tr>
+<tr><td>规则匹配</td><td>正则 / 符号等价 / 单元测试</td><td>数学、代码、选择题</td><td>MMLU、AIME、HumanEval</td><td>2.1</td></tr>
+<tr><td>模型裁判</td><td>LLM judge / reward model</td><td>开放生成、指令遵循、写作</td><td>MT-Bench、AlpacaEval、Arena-Hard</td><td>2.2、2.3</td></tr>
+<tr><td>环境执行</td><td>沙箱 + 状态断言 / 环境 reward</td><td>SWE、工具调用、多轮 agent</td><td>SWE-bench、τ-bench、Terminal-Bench</td><td>2.4</td></tr>
+</table>
+
+<p>演进方向很清晰：模型越强，规则匹配能覆盖的任务越少，评测越依赖后两条路线——而后两条路线的打分器本身就是带噪声、带偏差的系统，<strong>评测从"写脚本"变成了"构建并校准一个测量系统"</strong>。这是为什么 2025–2026 的技术报告里，Evaluation 一节的篇幅越来越长。</p>
+
+<h2 id="practice">1.1.6   实战：60 行代码写一个 eval harness</h2>
+
+<p>理论到此为止，现在把五要素跑起来。任务：评一个模型在 5 道小学算术题上的 accuracy——麻雀虽小，数据、prompt、推理、抽取、打分、汇总一个不缺。</p>
+
+<pre><code>import re, random
+
+# ---- ① 数据集 ----
+DATA = [
+    {"q": "小明有 3 个苹果，又买了 5 个，一共有几个？", "a": "8"},
+    {"q": "一本书 42 页，每天读 6 页，几天读完？",       "a": "7"},
+    {"q": "12 乘以 4 等于多少？",                         "a": "48"},
+    {"q": "100 减去 37 等于多少？",                       "a": "63"},
+    {"q": "3 的平方加上 4 的平方等于多少？",              "a": "25"},
+]
+
+def fake_model(prompt):
+    """② 被测对象：此处用随机数模拟一个'准确率 80%'的模型。
+       真实场景里换成 vLLM / OpenAI API 调用。"""
+    gold = re.search(r"GOLD:(\d+)", prompt).group(1)
+    return f"计算过程省略。\n最终答案是 \\boxed{{{gold}}}" if random.random() < 0.8 \
+           else "计算过程省略。\n最终答案是 \\boxed{999}"
+
+# ---- ④ 打分器：答案抽取 + EM ----
+def extract_answer(text):
+    m = re.findall(r"\\boxed\{([^}]*)\}", text)
+    return m[-1].strip() if m else None
+
+def score(pred, gold):
+    return int(pred is not None and pred == gold)
+
+# ---- 主循环：② prompt → ③ 推理 → ④ 打分 → ⑤ 汇总 ----
+results = []
+for item in DATA:                      # 数据集遍历
+    prompt = f"{item['q']}\n请把最终答案写在 \\boxed{{}} 中。\nGOLD:{item['a']}"
+    output = fake_model(prompt)        # 推理（真实场景：带温度/采样次数）
+    pred = extract_answer(output)      # 抽取
+    results.append(score(pred, item["a"]))
+
+acc = sum(results) / len(results)      # ⑤ 汇总
+print(f"Accuracy: {acc:.3f}  ({sum(results)}/{len(results)})")</code></pre>
+
+<p>跑几次你会发现 accuracy 在 0.6–1.0 之间跳——<strong>这就是抽样方差的直观体验</strong>：5 道题太少，单题对错就能让总分波动 ±20%。把 DATA 换成 500 题再跑，波动会收敛到 ±2% 量级。这个朴素实验是 2.5 章"置信区间与样本量"的全部直觉来源。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">代码里的评测</div>
+    <div class="flow-path"><span>DATA = 任务分布样本</span><i>→</i><span>prompt 模板 = 协议</span><i>→</i><span>extract = 打分器核心</span><i>→</i><span>均值 = 统计量</span></div>
+  </div>
+  <div class="flow-note">把 fake_model 换成真实 API、把 boxed 抽取换成单元测试执行，你就得到 HumanEval；再换成 LLM judge 打分，你就得到 MT-Bench；把"题目"换成 GitHub issue、把打分换成跑测试，你就得到 SWE-bench。骨架完全一样。</div>
+</div>
+
+<p>练习建议，按顺序改代码体会每个概念：</p>
+
+<ol>
+  <li>把 <code>extract_answer</code> 改成朴素的全文 EM（直接比较 output 和 gold），观察 accuracy 如何暴跌——体会答案抽取的必要性；</li>
+  <li>把数据集复制成 500 题，跑 10 次，画 accuracy 的分布——体会样本量与方差；</li>
+  <li>给 prompt 加一段误导性的 few-shot 示例，观察分数变化——体会 prompt 协议是结果的一部分；</li>
+  <li>把打分器换成"调用另一个 LLM 判断对错"，你就亲手跨过了 2.1 → 2.2 的分界线。</li>
+</ol>
+
+<h2 id="pitfalls">1.1.7   新手最常见的五个坑</h2>
+
+<table class="simple">
+<tr><th>坑</th><th>症状</th><th>药方</th></tr>
+<tr><td>分数无协议</td><td>"我们 MMLU 85"——几 shot？什么模板？哪个子集？</td><td>任何分数必须绑定完整协议五要素，否则不可比</td></tr>
+<tr><td>小样本当真</td><td>AIME 30 题，单题 = 3.3 分，一次采样就下结论</td><td>avg@k / cons@k + 置信区间，2.5 章</td></tr>
+<tr><td>训练集泄漏</td><td>基准分数奇高但泛化差</td><td>n-gram 去污染 + 新鲜题目复核，2.5 章</td></tr>
+<tr><td>judge 当上帝</td><td>GPT-4 说谁好谁就赢，不问 judge 偏差</td><td>位置交换、长度控制、人评校准，2.2 章</td></tr>
+<tr><td>唯分数论</td><td>只报 pass 率，不看成本：一个任务烧 200 美元也叫"解决"</td><td>报 token / 时间 / 金钱成本，2.4 章</td></tr>
+</table>
+
+<h2 id="roadmap">1.1.8   通往前沿评测的路线图</h2>
+
+<p>从这篇的 5 题小评测到四家的旗舰模型评测体系，中间的概念对应关系是一张完整的地图：</p>
+
+<table class="simple">
+<tr><th>本篇概念</th><th>前沿形态</th><th>展开章节</th></tr>
+<tr><td>boxed 抽取 + EM</td><td>符号等价检查、单元测试执行、混合抽取管线</td><td>2.1</td></tr>
+<tr><td>fake_model 打分</td><td>LLM judge + rubric + 偏差校正</td><td>2.2</td></tr>
+<tr><td>accuracy 均值</td><td>win-rate / Elo / Bradley-Terry 排名</td><td>2.3</td></tr>
+<tr><td>静态题目</td><td>沙箱环境 + 用户模拟 + 多轮交互</td><td>2.4</td></tr>
+<tr><td>5 题方差跳动</td><td>置信区间、avg@k、污染审计、eval 版本化</td><td>2.5</td></tr>
+<tr><td>一次跑分</td><td>Kimi/GLM/Qwen/DeepSeek 的完整评测体系</td><td>3.1–3.4</td></tr>
+</table>
+
+<p>下一步建议按顺序读：2.1 先把"客观题怎么打分"做扎实——它是 RLVR 的 reward 之源，也是理解一切评测的起点；然后 2.2 / 2.3 处理主观评测；2.4 进入 agent 时代；2.5 收束统计学与工程基建。最后 3.x 看四家如何把这些零件组装成各自的发布级评测体系。</p>
+
+</div>
+</body>
+</html>

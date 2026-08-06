@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>林俊旸 Junyang Lin · Qwen · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2 current"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a>
+<div class="l3">
+<a href="#overview"><span class="num">§</span>人物速览</a>
+<a href="#interviews"><span class="num">§</span>访谈索引</a>
+<a href="#s1"><span class="num">1.8.1</span>魔搭社区深度访谈（2024-04）</a>
+<a href="#s2"><span class="num">1.8.2</span>中国AIGC产业峰会演讲（2024-04）</a>
+<a href="#s3"><span class="num">1.8.3</span>极客公园圆桌（2025-06）</a>
+<a href="#s4"><span class="num">1.8.4</span>AGI-Next 峰会演讲（2026-01）</a>
+<a href="#s5"><span class="num">1.8.5</span>X 长文：Agentic Thinking（2026-03）</a>
+<a href="#quotes"><span class="num">§</span>金句</a>
+<a href="#view"><span class="num">§</span>技术观与行业判断</a>
+<a href="#links"><span class="num">§</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>林俊旸（Junyang Lin）</h1>
+<p class="subtitle">阿里通义千问 Qwen 技术负责人（2023–2026），Qwen 开源生态的核心推动者，阿里史上最年轻的 P10 技术专家。</p>
+
+<h2 id="overview">人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">阿里通义实验室 Qwen（通义千问）技术负责人（2023.4–2026.3）；2025 年 5 月晋升阿里 P10，为阿里历史上最年轻的 P10；2026 年 3 月卸任离任。</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">Qwen / Qwen2 / Qwen2.5 / Qwen3 系列模型；超大规模 MoE 模型 M6；多模态统一框架 OFA（ICML 2022）；Chinese-CLIP。</div></div>
+<div class="card"><div class="ct">背景</div><div class="cd">北京大学外语类硕士（2019 年毕业），非典型计算机科班出身；毕业后加入阿里达摩院，从搜索推荐场景的 NLP 与多模态研究起步。</div></div>
+<div class="card"><div class="ct">社区角色</div><div class="cd">X/Twitter 上最活跃的中国大模型负责人之一，亲自答疑开发者；ICLR 2025 SCI-FM Workshop 特邀主题演讲；OpenDevin（后 OpenHands）早期发起人之一。</div></div>
+</div>
+<p>林俊旸 2019 年硕士毕业后加入阿里巴巴达摩院，先后参与 M6、OFA、Chinese-CLIP 等阿里 AI 里程碑项目。2023 年 4 月通义千问发布后，他出任 Qwen 技术负责人，主导了 Qwen 从 7B 起步到全尺寸、全模态模型家族的开源进程，使 Qwen 成为全球影响力最大的开源大模型系列之一。2025 年 10 月，他亲手组建 Qwen 具身智能团队，推动模型能力从虚拟世界走向物理世界。2026 年 3 月，林俊旸从阿里离任，引发全球开源社区广泛关注；他在朋友圈留言"qwen 的兄弟们，按照原来安排继续干，没问题的"。离任后他在 X 发表长文《From "Reasoning" Thinking to "Agentic" Thinking》，系统阐述了对行业范式转移的判断。</p>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>编号</th><th>媒体/场合</th><th>时间</th><th>主题</th></tr>
+<tr><td>1.8.1</td><td>魔搭社区「螺旋上升」人物专访</td><td>2024-04</td><td>通义千问开源一周年：抉择、国际化与 OpenDevin</td></tr>
+<tr><td>1.8.2</td><td>量子位·中国 AIGC 产业峰会演讲</td><td>2024-04</td><td>融入生态、多语言、长序列与多模态 Agent</td></tr>
+<tr><td>1.8.3</td><td>极客公园圆桌（与孔令鹏、曹越同台）</td><td>2025-06</td><td>预训练瓶颈、强化学习、幻觉与软硬一体</td></tr>
+<tr><td>1.8.4</td><td>AGI-Next 前沿峰会演讲 + 圆桌</td><td>2026-01</td><td>Towards a Generalist Agent：Qwen 全模态版图与中美差距</td></tr>
+<tr><td>1.8.5</td><td>X 长文（离职后首发）</td><td>2026-03</td><td>From "Reasoning" Thinking to "Agentic" Thinking</td></tr>
+</table>
+
+<h2 id="s1">1.8.1 访谈录 · 魔搭社区《通义千问一周年，开源狂飙路上的抉择与思考》（2024 年 4 月）</h2>
+<p>魔搭社区「螺旋上升——大模型人物专访」系列第一期，在通义千问发布整一年之际对话林俊旸，是少有的关于 Qwen 开源心路历程的长篇自述。彼时 Qwen1.5 刚登上 LMSYS Chatbot Arena 开源第一梯队。</p>
+<h3>这一年：从震撼到入场</h3>
+<ul>
+<li>2022 年 12 月看到 ChatGPT"觉得非常神奇"，超出此前对 LLM 的认知；2023 年 1 月开始自研，4 月 11 日通义千问正式发布——"对我们来说是非常有感触的一个日子"。</li>
+<li>早期目标很务实：先做一个"还 OK 的模型"，追上 GPT-3.5，把预训练和 alignment 每个环节做扎实。</li>
+<li>"做一个中等的模型其实相对不难"，真正的差距在于有没有下苦功：数据量是否够大、数据清洗有没有思考和逻辑。</li>
+<li>最大的挑战在心理层面：团队大量资源只投入一到两个模型，实验失败几率很高，"技术层面今天看没有那么难，难的是大家沉下心来坐在一起把一件事干成"。</li>
+<li>2023 年 8 月首次开源 Qwen-7B；72B 发布后"比原来高出一整个台阶"；到 1.5 系列，自认为进入开源模型第一梯队（Arena 前十，后被 Command-R-Plus 超越）。</li>
+<li>闭源模型比开源版本更强（千亿参数级别），开源与闭源并行推进。</li>
+</ul>
+<h3>开源反思与国际化</h3>
+<ul>
+<li>"如果能再来一次，我们会在开源上做得更激进一些。"开源后收到大量反馈——代码问题、环境跑不起来、第三方评估——直接推动了 post-training（SFT、RLHF/DPO）的大幅优化。</li>
+<li>最崇敬的对手"毫无疑问是 Mistral"：7B 质量极高，Mixtral 引领 MoE 潮流，且"以玩家的心态"做社区，线下活动多、与开发者深入交流。</li>
+<li>72B 发布后走访香港、新加坡，发现"很多人甚至没听过千问"，深受触动；由此调研并补齐 llama.cpp、ollama、Transformers 等过去忽视的生态，"易用性是帮助项目推进的重要因素"。</li>
+<li>坦承当时开源生态由 Llama 主导（ollama、LlamaIndex、LLaMA-Factory 皆以其为中心），Qwen 作为新进者要思考"以什么形式参与到社区生态里、怎么帮助更多人"。</li>
+<li>国际化的真实反馈：越南开发者基于 Qwen1.5-14B 继续训练出高质量越南语模型；新加坡 SEA-LION 团队基于 Qwen1.5 做出东南亚语模型 Sailor。</li>
+</ul>
+<h3>OpenDevin 与组织观</h3>
+<ul>
+<li>OpenDevin 起源于半夜看到 Devin 的发布视频，被其 SWE-bench 分数震撼；想法是把全球做 code 的 researcher 聚在一起，形成合力。</li>
+<li>头号维护者 Robert Brennan 曾从晚上六点连续提交 PR 到凌晨四点；项目"run 起来之后甚至不需要初创者太操心"。</li>
+<li>"这个项目究竟属于谁？它属于整个开源社区，不属于我或某一个核心开发者。"</li>
+<li>长远目标：用开源模型把代码能力做到尽可能高，摆脱 GPT-4、Claude-3 等昂贵闭源 API 的束缚，"追上甚至超越 GPT-4"；OpenDevin 应该 more than Devin——让每个人拥有自己的 AI 助手。</li>
+<li>团队信念：像 OpenAI 那样，"如果你不信奉 AGI，你可能就不会加入"；大模型团队需要这种信念才能集中有限资源做有意义的事，而不是做很多细碎的实验。</li>
+</ul>
+
+<h2 id="s2">1.8.2 访谈录 · 量子位中国 AIGC 产业峰会演讲（2024 年 4 月）</h2>
+<p>在量子位主办的中国 AIGC 产业峰会上，林俊旸以"大模型对很多人来说不够用，打造多模态 Agent 是关键"为题，系统分享了 Qwen 开源十个月的经验。</p>
+<h3>开源与生态</h3>
+<ul>
+<li>开源节奏：从 7B、14B 起步，到 Qwen1.5 系列覆盖 0.5B、1.8B 到 72B 全尺寸，外加一个 14B 级 MoE（激活约 2.7B）。</li>
+<li>开发者反馈"72B 太大、14B 不够用"，于是快速补发 32B——表现接近 72B，某些方面优于 MoE。</li>
+<li>Qwen 代码官方融入 HuggingFace Transformers 代码库；ollama 等第三方框架可一键运行 Qwen——"开源大模型要更深地融入整个生态，才能给用户带来便捷的使用体验"。</li>
+</ul>
+<h3>能力指标体系</h3>
+<ul>
+<li>除基础 Benchmark 外，多语言、长序列和 Agent 能力是衡量大模型的关键指标。</li>
+<li>多语言：Qwen"本质上是多语言的，而非仅仅是中英双语"，团队专门做了多语言能力检测与优化。</li>
+<li>长序列："一直没有卷长文本"，因为不仅要保证长、还要保证效果；32k 版本表现稳定，大海捞针评估证明长序列可落地实用功能。</li>
+<li>Post-training：通过数据等方面的优化"让大模型的潜力爆发"。</li>
+<li>Agent：路径之一是做更多数据标注、研究 tool use。</li>
+<li>多模态（Qwen-VL）："大语言模型发展下去终将变成多模态模型，一个非常智能的模型不仅要有语言能力，还应该融入对视觉、语音的理解"；当年重点关注视频模态，思考如何打造 VL-Agent。</li>
+</ul>
+
+<h2 id="s3">1.8.3 访谈录 · 极客公园圆桌《三位顶流 AI 技术人罕见同台》（2025 年 6 月）</h2>
+<p>Qwen3 发布后不久，林俊旸与阶跃星辰孔令鹏、智源曹越同台，讨论 Transformer 可解释性、强化学习与预训练瓶颈等行业"罗生门"。</p>
+<h3>幻觉与可解释性</h3>
+<ul>
+<li>被问"RL 是否加剧幻觉"时自揭其短："幻觉我们确实没有办法控制"，当前要解决两件事——用强化学习把幻觉降下来，以及用 SAE（稀疏自编码器）找到与问题相关的特征并压抑它们。</li>
+<li>态度务实："就算做强化学习发现有幻觉问题也不可怕，就看接下来怎么解决。"</li>
+</ul>
+<h3>预训练瓶颈与架构</h3>
+<ul>
+<li>对"预训练边际效应递减已达瓶颈"保留疑问："去年说预训练要结束了成为共识，今年大家疯狂追求非共识，美国的新非共识是'预训练还没结束'——我不知道该高兴还是不高兴。"</li>
+<li>以自家经验反驳瓶颈论："我们还有好多数据没放进去，放一次提升一次；把模型改改、放大一点，性能又提升一次。如果你觉得千问做得还可以，那预训练大有可为。"</li>
+<li>软硬一体判断："主要我们也没得选，只能用 GPU 训练。问过懂硬件的朋友，他说 GPU 不太适合训 Transformer……中国反而有一定的机会做软硬一体。"</li>
+</ul>
+
+<h2 id="s4">1.8.4 访谈录 · AGI-Next 前沿峰会《Towards a Generalist Agent》（2026 年 1 月 10 日）</h2>
+<p>由清华大学基础模型北京市重点实验室与智谱 AI 发起，唐杰、杨植麟、林俊旸、姚顺雨罕见同台。林俊旸系统回顾 Qwen 2025 年进展并预告下一代架构，圆桌环节给出引发广泛传播的中美差距判断。这是他任内最后一次大型公开演讲。</p>
+<h3>主题：从 Model 到 Agent</h3>
+<ul>
+<li>标题几经修改："原来叫 Towards a Generalist Model，后来觉得 model 是比什么都大的东西；agent 也许是更大的概念——人和动物很大的差别是可以自主使用工具。"</li>
+<li>训练范式已变：过去一切靠输入输出标注，今天"只要解决了推理、解决了评估，就可以发挥想象力"——"这也是我一个干语言模型的人敢斗胆扬言要做 VLA 和机器人的原因"。</li>
+<li>产品观："模型即产品"——把 Qwen 模型聚合成类 ChatGPT 的入口（qwen.ai），"本来算法的同学产品意识没那么强，做着做着就有感觉了"。</li>
+</ul>
+<h3>开源史与小模型的初心</h3>
+<ul>
+<li>开源起点为 2023 年 8 月 3 日，"很多事情有机缘巧合的成分"。</li>
+<li>1.8B 小模型源自内部实验需求；师弟提议开源时他曾不理解（"2023 年几乎不可用"），师弟答："很多硕士生博士生没有机器资源，1.8B 开源出去，很多同学就有机会毕业了"——"这是很好的初心"。</li>
+<li>手机厂商找上门要 3–4B 模型，型号越做越多，"跟服务大家多多少少有点关系"；但内心追求不止于服务开发者，而是 Multimodal Foundation Agent。</li>
+</ul>
+<h3>Qwen3 系列与全模态版图</h3>
+<ul>
+<li>多语言：支持 119 种语言及方言。缘起是韩国朋友批评"你们的模型根本不懂任何含义"，以及巴基斯坦开发者请求支持乌尔都语——"如果你的想法不是帮助全人类，我觉得不如不做"。</li>
+<li>长上下文：对外做到 1M 以上，内部已做到好几个 M；"想形成有自我认知的模型，上下文首先得足够长"。</li>
+<li>Thinking 与 Instruct 合并的教训：4 月版数据没做好，"超过 90% 的客户不再使用 Thinking 模型"；7 月版把数据做得更好后，客户明显反馈"模型比以前聪明了很多"。</li>
+<li>Coding：从解竞赛题转向 Software Engineer——打开文件夹、多轮环境交互；SWE-bench 做到 70 分以上、Terminal-Bench 名列前茅。他坦言最大的 >1T 模型"我确实没有推动将其开源出来，虽然我也很想"。</li>
+<li>VL 首次"不再变笨"：与 235B 语言模型智力持平；但仍有趣味短板——AI 分不清图像中物体的左右朝向（"活体的方向"案例）。</li>
+<li>Qwen-Image：8 月生成图"AI 感很重"，12 月已接近真实摄影；"编辑是比生成更大的需求"，2511 版本重点修复编辑后人物位置偏移问题——"如果不是开源社区告诉我们，这辈子都想不到有这个问题"。</li>
+<li>理解-生成一体化：解几何题卡住时模型可自主生成辅助线标注图形再继续推理，他视之为"迈向 AGI 的重要阶梯"。</li>
+<li>Omni：Talker 能听能说，语音对标 2.5 Pro 水平；目标是"三进三出"（文本/视觉/音频进，文本/音频/视觉出）。</li>
+<li>下一代架构：选择 Linear Context（线性注意力与 Transformer 混合），与 Kimi"殊途同归"。</li>
+</ul>
+<h3>圆桌：中美差距与 Agent 哲学</h3>
+<ul>
+<li>算力判断："美国的 Compute 可能整体比我们大 1–2 个数量级；他们大量算力投入下一代 Research，我们光交付就占据绝大部分 Compute。"</li>
+<li>约束创新论："创新发生在有钱人还是穷人手里？穷的话，比如算法-Infra 联合优化，如果你真的很富，就没有动力做这个事情。"</li>
+<li>广受引用的判断："未来 3–5 年内中国团队做到全球领先的概率大概 20%，这已经是非常乐观的估计。"</li>
+<li>模型即产品："Manus 确实很成功，但套壳是不是未来，这本身也是个话题"；托管式 Agent 时代，"模型就是 Agent 本身，Agent 就是产品本身"。</li>
+<li>安全观："我最担心的不是 AI 说不该说的话，而是它做不该做的事。就像培养小孩，要给它注入正确的方向。"</li>
+<li>AGI 的魅力在长尾："当年做推荐系统想解马太效应基本奔着死路去；今天 AGI 就在解这个问题——全世界任何角落都找不到答案，你却帮我解决，这就是 AI 最大的魅力。"</li>
+</ul>
+
+<h2 id="s5">1.8.5 访谈录 · X 长文《From "Reasoning" Thinking to "Agentic" Thinking》（2026 年 3 月）</h2>
+<p>2026 年 3 月从阿里离任后，林俊旸在 X 发表英文长文，首次披露 Qwen3 合并思考/执行模式的内部尝试为何未竟全功，并给出行业范式转移的完整论证。以下为其中文转述要点。</p>
+<h3>推理时代的复盘</h3>
+<ul>
+<li>o1 首次把"思考"变成可训练、可展示的正式能力；DeepSeek-R1 证明推理式训练可在原始实验室之外复现和扩展。</li>
+<li>一旦模型沿更长推理轨迹思考，RL 就不再是微调后的轻量附加步骤，而是系统工程问题：大规模推演、高吞吐验证、稳定策略更新、高效采样——"推理模型的出现与其说是建模的故事，不如说是基础设施的故事"。</li>
+</ul>
+<h3>Qwen3 合并之路为何走不通</h3>
+<ul>
+<li>理想方案：一个模型统一思考与执行，推理力度低/中/高可调，模型自主判断思考时长。Qwen3 的混合思考模式与四阶段后训练（含"思考模式融合"）是这次公开尝试。</li>
+<li>最难的不是模型兼容，而是数据：执行模式追求直接、简洁、低延迟（改写、打标、结构化提取），思考模式追求花更多 token、探索多路径——两种行为特征互相拉扯，数据不精心策划则"两头都不行"。</li>
+<li>2025 下半年转而分开发布独立的执行版与思考版（30B、235B 两个规格）：商业部署要高吞吐、低成本、可控，合并没有明显好处。</li>
+<li>方法论总结："理论上的最优方案和实践中的最优方案，往往不是同一个东西。"</li>
+</ul>
+<h3>行业两派与真正的转折点</h3>
+<ul>
+<li>分开做：以 Qwen 为代表；合并做：Anthropic（Claude 3.7 Sonnet 混合推理、思考预算可调）、智谱 GLM-4.5、DeepSeek V3.1。</li>
+<li>关键在合并是否"有机"：若两种模式像"别扭地缝在一起的人格"，体验就不自然；成功的合并需要平滑的推理力度光谱与自适应切换。</li>
+<li>核心判断：行业正从推理式思考（想明白再说）走向智能体式思考（边想边干边调整）——何时停止思考开始行动、按什么顺序调用工具、整合嘈杂观察、失败后修改计划、长程保持连贯。</li>
+<li>他在 Qwen3 博客中写下的判断："我们正在从训练模型的时代，过渡到训练智能体的时代。"</li>
+</ul>
+<h3>智能体时代的基础设施</h3>
+<ul>
+<li>Agentic RL 中环境本身是训练系统的一部分：工具服务器、浏览器、终端、沙箱、API 层、记忆系统、编排框架；编程智能体的流水线 GPU 利用率远低于经典推理 RL。</li>
+<li>"SFT 时代大家痴迷数据多样性，智能体时代应该痴迷环境质量"：稳定性、真实性、覆盖度、难度梯度、反馈丰富度、抗作弊能力。环境构建正从附属项目变成创业方向。</li>
+<li>最大隐患是奖励作弊（reward hacking）：能搜索的模型学会直接查答案，编程智能体利用仓库里的未来信息或绕过任务捷径——"更好的工具让模型更有用，也扩大了虚假优化的攻击面"。</li>
+<li>竞争优势迁移：从更好的 RL 算法，转向更好的环境设计、训练与推理的紧密集成、系统工程能力、闭合决策与后果之间反馈回路的能力。</li>
+<li>更远愿景：核心智能将来自多智能体的组织协作（编排者—专家—子智能体）；演进路线是"训练模型→训练智能体→训练系统"；智能体式思考将取代过长的静态独白式推理。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>"如果你的想法不是帮助全人类，我觉得不如不做（大模型）。"
+<span class="src">—— AGI-Next 前沿峰会演讲，2026 年 1 月</span></blockquote>
+<blockquote>"未来 3–5 年内中国团队做到全球领先的概率，大概 20%，这已经是非常乐观的估计。"
+<span class="src">—— AGI-Next 前沿峰会圆桌，2026 年 1 月</span></blockquote>
+<blockquote>"Manus 确实很成功，但套壳是不是未来，这本身也是个话题……模型就是 Agent 本身，Agent 就是产品本身。"
+<span class="src">—— AGI-Next 前沿峰会圆桌，2026 年 1 月</span></blockquote>
+<blockquote>"（最崇敬的对手）毫无疑问是 Mistral……他们以玩家的心态看待一些事情，非常酷。"
+<span class="src">—— 魔搭社区专访，2024 年 4 月</span></blockquote>
+<blockquote>"我们正在从训练模型的时代，过渡到训练智能体的时代。"
+<span class="src">—— Qwen3 博客 / X 长文《From "Reasoning" Thinking to "Agentic" Thinking》，2025–2026</span></blockquote>
+<blockquote>"理论上的最优方案和实践中的最优方案，往往不是同一个东西。"
+<span class="src">—— X 长文，2026 年 3 月</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+<h3>开源是"自进化"的飞轮</h3>
+<p>林俊旸是中文大模型圈最坚定的开源派之一。他的逻辑始终是实用主义的：开源社区的反馈让团队发现"这辈子都想不到"的问题（如图像编辑的像素级偏移），社区反哺使模型快速迭代，形成良性循环——他将此称为模型的"自我进化"。同时他毫不回避开源的代价：公开承认 >1T 旗舰模型未能开源的遗憾。</p>
+<h3>预训练未死，RL 潜力未尽</h3>
+<p>面对"预训练已结束"的流行论断，他以一手经验反驳——数据每放一次提升一次。对强化学习，他认为全球范围内潜力远未打出来；RL 最大的工程价值是"修问题比以前容易"：一个小数据点、甚至无需标注，只要有 Query 就能训一训合并进去。</p>
+<h3>多模态与具身是终局方向</h3>
+<p>"人有眼睛和耳朵才能更好地理解世界，模型也一样。"从 2022 年设计"中央大脑"式多模态系统，到 2025 年组建具身智能团队、扬言做 VLA 和机器人，他的终局想象一以贯之：理解-生成一体化的 Omni 模型（三进三出），最终走向能在物理世界行动的 Agent。他把"生成辅助线帮助推理"这类理解-生成闭环视为迈向 AGI 的阶梯。</p>
+<h3>对中美差距的清醒</h3>
+<p>他的判断以"约束下的创新"为骨架：承认 1–2 个数量级的算力差距与"交付吃掉研究算力"的结构性劣势，同时指出资源受限反而倒逼算法-Infra 联合优化乃至模型-芯片协同设计（阿里芯片团队曾找他预测"三年后模型还是不是 Transformer"，因为流片需要三年）。20% 的领先概率不是悲观，而是"非常乐观的估计"。</p>
+<h3>做"帮助全人类"的模型</h3>
+<p>从 1.8B"让学生有机会毕业"的开源初心，到 119 种语言（含乌尔都语这类被忽视语言），再到"模型即产品"的普惠入口，他的技术价值观高度一致：大模型不应只是考试测评中的学霸，而应成为真正服务真实需求的 Agent。</p>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li>魔搭社区「螺旋上升」：《通义千问一周年，开源狂飙路上的抉择与思考》（2024-04）</li>
+<li>量子位：《阿里林俊旸：大模型对很多人来说不够用，打造多模态 Agent 是关键》（2024-04）</li>
+<li>极客公园：《三位顶流 AI 技术人罕见同台，谈了谈 AI 行业最大的"罗生门"》（2025-06）</li>
+<li>量子位：《张钹、杨强与唐杰、杨植麟、林俊旸、姚顺雨（3 万字发言实录）》（2026-01）</li>
+<li>新浪财经：《阿里千问林俊旸：乐观估计，未来 3-5 年中国 AI 团队全球领先的概率为 20%》（2026-01）</li>
+<li>林俊旸 X 长文：《From "Reasoning" Thinking to "Agentic" Thinking》（2026-03，中文转述见新浪科技）</li>
+<li>腾讯新闻：《从北大外语硕士到阿里最年轻 P10：林俊旸的千问三年》（2026-03）</li>
+<li>虎嗅：《阿里能从"林俊旸时刻"学到什么？》（2026-03）</li>
+</ul>
+<p style="color:#888;font-size:12.5px;margin-top:32px;">本页内容基于公开报道与演讲实录整理，引语均来自可查来源；整理时间 2026 年 8 月。</p>
+</div>
+</body>
+</html>

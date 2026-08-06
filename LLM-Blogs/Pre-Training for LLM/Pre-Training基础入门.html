@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Training 零基础入门：概念·公式·代码</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+<div class="l3">
+<a href="#ntp"><span class="num">1.1.1</span>next-token prediction</a>
+<a href="#pipeline"><span class="num">1.1.2</span>全流程鸟瞰</a>
+<a href="#scale"><span class="num">1.1.3</span>规模经济学：6ND</a>
+<a href="#code"><span class="num">1.1.4</span>80 行微型预训练</a>
+<a href="#eval"><span class="num">1.1.5</span>评估：PPL 与下游基准</a>
+<a href="#roadmap"><span class="num">1.1.6</span>通往工业级的路线图</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Pre-Training 零基础入门：概念·公式·代码</h1>
+<div class="subtitle">next-token prediction、交叉熵与困惑度、6ND 规模经济学、全流程鸟瞰、80 行手写微型 GPT —— 本系列的起点</div>
+
+<p>预训练（pre-training）是大语言模型一切能力的源头：把海量文本切成 token，让模型反复预测下一个 token，把人类语言与知识的统计结构压缩进参数。后训练（SFT/RL）只是在这个"知识底座"上做对齐与激发。本篇用最小数学和一段可运行代码，把预训练的核心概念一次讲清，并给出通往工业级预训练（本系列第 2、3 章）的路线图。</p>
+
+<h2 id="ntp">1.1.1   next-token prediction：一个目标函数撑起整个行业</h2>
+
+<p>给定一段文本，分词器把它切成 token 序列 $x_1, x_2, \dots, x_T$。语言模型对序列的概率做自回归分解：</p>
+
+$$p(x_1,\dots,x_T) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{&lt;t})$$
+
+<p>预训练就是最大化训练语料的对数似然，等价于最小化<strong>交叉熵损失</strong>：</p>
+
+$$\mathcal{L}(\theta) = -\frac{1}{T}\sum_{t=1}^{T} \log p_\theta(x_t \mid x_{&lt;t})$$
+
+<p>每一步，模型读入前缀 $x_{&lt;t}$，输出词表上的概率分布，与真实下一个 token 的 one-hot 算交叉熵。这就是全部——没有人工标注，数据本身就是标签，所以也叫<strong>自监督学习</strong>。</p>
+
+<p>评估这个目标的常用指标是<strong>困惑度</strong>（perplexity, PPL），即交叉熵的指数：</p>
+
+$$\mathrm{PPL} = \exp\!\big(\mathcal{L}\big)$$
+
+<p>直觉：PPL = 模型在预测每个 token 时"平均犹豫于多少个候选"。PPL 从 $\infty$ 降到 8，意味着模型把每步的有效候选压缩到了 8 个左右。训练 loss 曲线是预训练最重要的健康指标，工业界盯着它看 spike、看收敛斜率、看与 scaling law 预测的偏差。</p>
+
+<div class="highlight">
+<strong>为什么"预测下一个词"能学出推理能力？</strong>因为要做好这个预测，模型必须 internally 建模语法、事实、常识、代码逻辑乃至数学推导——文本里什么都有，预测压力逼模型把世界的压缩表示学进权重。OpenAI 从 GPT-1 到 GPT-4 赌的就是这一句话；四家国产旗舰（本系列第 3 章）也都建立在这同一个目标函数上。
+</div>
+
+<h2 id="pipeline">1.1.2   预训练全流程鸟瞰</h2>
+
+<p>一次工业级预训练由六个环节构成。本系列第 2 章会逐个展开：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">① 数据</div><div class="flow-path"><span>CommonCrawl/书籍/代码/论文</span><i>→</i><span>抽取清洗</span><i>→</i><span>去重</span><i>→</i><span>质量过滤</span><i>→</i><span>配比混合</span><i>→</i><span>去污染</span></div></div>
+<div class="flow-row"><div class="flow-label">② 分词</div><div class="flow-path"><span>原始文本</span><i>→</i><span>BPE/BBPE tokenizer</span><i>→</i><span>token id 序列</span><i>→</i><span>打包成定长样本</span></div></div>
+<div class="flow-row"><div class="flow-label">③ 架构</div><div class="flow-path"><span>embedding</span><i>→</i><span>N × (RMSNorm + Attention + RMSNorm + FFN/MoE)</span><i>→</i><span>lm_head</span></div></div>
+<div class="flow-row"><div class="flow-label">④ 优化</div><div class="flow-path"><span>AdamW / Muon</span><i>→</i><span>warmup + cosine/WSD 调度</span><i>→</i><span>grad clip</span><i>→</i><span>BF16/FP8</span></div></div>
+<div class="flow-row"><div class="flow-label">⑤ 并行</div><div class="flow-path"><span>DP 数据并行</span><i>+</i><span>TP 张量并行</span><i>+</i><span>PP 流水并行</span><i>+</i><span>EP 专家并行</span><i>+</i><span>SP/CP 序列并行</span></div></div>
+<div class="flow-row"><div class="flow-label">⑥ 评估</div><div class="flow-path"><span>held-out PPL</span><i>→</i><span>下游基准（MMLU/GSM8K/HumanEval…）</span><i>→</i><span>决定是否进入后训练</span></div></div>
+<div class="flow-note">环节①和④是本系列第 2.5、2.3 章的主角，②③⑤对应第 2.1、2.2 章与分布式工程（不在本系列重点），⑥贯穿始终。第 2.4 章的超参数迁移（muP）回答"这些环节的超参在小模型上调好后如何放大到千亿规模"。</div>
+</div>
+
+<h2 id="scale">1.1.3   规模经济学：$C \approx 6ND$</h2>
+
+<p>预训练是一门"烧钱换 loss"的生意，首先要会算账。对 dense Transformer，一次前向+反向的总计算量近似为：</p>
+
+$$C \approx 6\,N\,D \quad (\text{FLOPs})$$
+
+<p>其中 $N$ 是参数量、$D$ 是训练 token 数。系数 6 = 前向 2 倍（每个参数一次乘加）× 反向约 2 倍于前向。举例：7B 模型训 1T tokens：</p>
+
+$$C \approx 6 \times 7\times10^{9} \times 10^{12} = 4.2\times10^{22}\ \text{FLOPs}$$
+
+<p>一张 H800 约 990 TFLOPS（FP16 峰值）按 MFU 40% 算有效 400 TFLOPS，需要约 $4.2\times10^{22}/(4\times10^{14}) \approx 10^{8}$ 卡·秒 ≈ 1200 卡·天。这就是"千卡训一个月"量级的由来。</p>
+
+<p>算力预算固定时，$N$ 和 $D$ 怎么分？Chinchilla（Hoffmann et al., 2022）给出训练最优解 $D \approx 20N$（每参数 20 token）；但推理也要花钱，所以工业界普遍<strong>过度训练</strong>：Llama-3-8B 训 15T（$D/N \approx 1900$），Qwen3-0.6B 训 36T。第 2.4 章会完整展开。</p>
+
+<table class="simple">
+<tr><th>模型规模</th><th>典型 token 量</th><th>$D/N$</th><th>算力量级</th></tr>
+<tr><td>1B 级（教学/验证）</td><td>1–3T</td><td>1000+</td><td>百卡·天</td></tr>
+<tr><td>7–9B 级</td><td>10–15T</td><td>1500+</td><td>千卡·月</td></tr>
+<tr><td>200B+ 级 MoE（激活 20–37B）</td><td>15–36T</td><td>—</td><td>万卡·月（如 DeepSeek-V3：2.79M H800 GPU 时）</td></tr>
+</table>
+
+<h2 id="code">1.1.4   80 行手写一个微型预训练</h2>
+
+<p>下面是一个最小但完整的预训练程序：字符级分词、标准 GPT 结构、AdamW、cosine 调度，在任何带 GPU 的笔记本上几分钟就能跑通。它和 DeepSeek-V3 共享同一个目标函数，差别只在规模与工程。</p>
+
+<pre><code>import math, torch, torch.nn as nn, torch.nn.functional as F
+
+# ---------- 数据：任意文本语料 ----------
+text = open("corpus.txt", encoding="utf-8").read()      # 例如几十万字的小说
+chars = sorted(set(text));  V = len(chars)
+stoi = {c:i for i,c in enumerate(chars)}
+data = torch.tensor([stoi[c] for c in text], dtype=torch.long)
+
+# ---------- 超参 ----------
+D_MODEL, N_HEAD, N_LAYER, CTX = 256, 4, 4, 128
+BATCH, STEPS, LR = 64, 3000, 3e-4
+
+# ---------- 模型：最小 GPT ----------
+class Block(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(D_MODEL); self.attn = nn.MultiheadAttention(D_MODEL, N_HEAD, batch_first=True)
+        self.ln2 = nn.LayerNorm(D_MODEL); self.ffn  = nn.Sequential(
+            nn.Linear(D_MODEL, 4*D_MODEL), nn.GELU(), nn.Linear(4*D_MODEL, D_MODEL))
+    def forward(self, x):
+        T = x.size(1); mask = torch.triu(torch.ones(T, T, device=x.device), 1).bool()
+        h = self.ln1(x);  a,_ = self.attn(h, h, h, attn_mask=mask, need_weights=False); x = x + a
+        return x + self.ffn(self.ln2(x))
+
+class GPT(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.emb = nn.Embedding(V, D_MODEL); self.pos = nn.Embedding(CTX, D_MODEL)
+        self.blocks = nn.Sequential(*[Block() for _ in range(N_LAYER)])
+        self.ln = nn.LayerNorm(D_MODEL); self.head = nn.Linear(D_MODEL, V)
+    def forward(self, idx):
+        x = self.emb(idx) + self.pos(torch.arange(idx.size(1), device=idx.device))
+        return self.head(self.ln(self.blocks(x)))          # (B, T, V)
+
+model = GPT().cuda();  print(f"params: {sum(p.numel() for p in model.parameters())/1e6:.1f}M")
+opt = torch.optim.AdamW(model.parameters(), lr=LR, betas=(0.9, 0.95), weight_decay=0.1)
+
+def get_batch():
+    ix = torch.randint(len(data)-CTX-1, (BATCH,))
+    x = torch.stack([data[i:i+CTX]   for i in ix]).cuda()
+    y = torch.stack([data[i+1:i+CTX+1] for i in ix]).cuda()
+    return x, y
+
+# ---------- 训练循环：next-token prediction ----------
+for step in range(STEPS):
+    x, y = get_batch()
+    logits = model(x)
+    loss = F.cross_entropy(logits.view(-1, V), y.view(-1))   # 唯一的损失函数
+    lr = LR * min((step+1)/100, 0.5*(1+math.cos(math.pi*step/STEPS)))   # warmup+cosine
+    for g in opt.param_groups: g["lr"] = lr
+    opt.zero_grad(); loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    if step % 200 == 0: print(f"step {step:4d}  loss {loss.item():.3f}  ppl {math.exp(loss.item()):.1f}")
+
+# ---------- 采样 ----------
+idx = torch.zeros(1, 1, dtype=torch.long).cuda()
+for _ in range(300):
+    logits = model(idx[:, -CTX:])[:, -1]
+    idx = torch.cat([idx, torch.multinomial(F.softmax(logits, -1), 1)], 1)
+print("".join(chars[i] for i in idx[0].tolist()))</code></pre>
+
+<p>跑通它，你就理解了预训练的 80%。剩下的 20%——更大词表的分词器、更深的架构、更省的优化器、敢放大规模的超参规则、以及占成本大头的数据流水线——正是第 2 章的五篇。</p>
+
+<h2 id="eval">1.1.5   评估：PPL 与下游基准</h2>
+
+<ul>
+<li><strong>held-out PPL</strong>：留出语料上的困惑度，监控收敛与数据配比变化的即时信号；注意不同分词器之间 PPL 不可直接比较（词表越大单 token 信息越多）。</li>
+<li><strong>下游基准</strong>：MMLU / CMMLU（知识）、GSM8K / MATH（数学）、HumanEval / MBPP（代码）、HellaSwag / ARC（常识）。预训练中期就会开始跑，用于数据配比和 checkpoint 选择。</li>
+<li><strong>去污染</strong>：基准测试题一旦混入训练语料，下游分数全部失真，因此去污染（n-gram 重叠检测）是数据流水线的必备环节（见第 2.5 章）。</li>
+<li><strong>scaling law 外推</strong>：在小规模上拟合 loss 曲线外推大规模终值，用来"未训先知"（见第 2.4 章）。</li>
+</ul>
+
+<h2 id="roadmap">1.1.6   通往工业级预训练的路线图</h2>
+
+<table class="simple">
+<tr><th>环节</th><th>关键问题</th><th>对应章节</th></tr>
+<tr><td>分词器</td><td>词表多大？BPE 还是 Unigram？多语言/代码/数字怎么照顾？</td><td>2.1 分词器</td></tr>
+<tr><td>架构</td><td>RMSNorm/RoPE/GQA 已是标配；MoE 怎么路由？KV cache 怎么省？</td><td>2.2 模型架构</td></tr>
+<tr><td>优化器</td><td>AdamW 够用吗？Muon 为什么省 token？训练崩了怎么办？</td><td>2.3 优化器</td></tr>
+<tr><td>超参数</td><td>LR/初始化/宽度缩放的规则；小模型调参如何迁移到大模型？</td><td>2.4 超参数迁移与 Scaling Law</td></tr>
+<tr><td>数据</td><td>清洗、去重、配比、课程与退火——成本大头与质量上限</td><td>2.5 数据工程</td></tr>
+<tr><td>实战</td><td>四家旗舰逐代拆解：每个决策在真实报告里长什么样</td><td>第 3 章（3.1–3.5）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>一句话总结：</strong>预训练 = 自监督 next-token prediction + scale。所有工业级技巧（分词、架构、优化器、muP、数据配比）都是在回答同一个问题：<strong>在给定算力预算下，把 loss 压得更低、更稳、更可预测</strong>。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.2 深读 · 数据专题：数据墙、重复数据与数据配比 — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2 current"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l3">
+<a href="#wall"><span class="num">2.2.1</span>数据墙时间表</a>
+<a href="#repeat"><span class="num">2.2.2</span>重复数据的折算公式</a>
+<a href="#quality"><span class="num">2.2.3</span>数据质量：去重与过滤</a>
+<a href="#mixture"><span class="num">2.2.4</span>数据配比：DoReMi 与 DataComp</a>
+<a href="#synthetic"><span class="num">2.2.5</span>合成数据与 model collapse</a>
+</div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>2.2 · 深读 · 数据专题：数据墙、重复数据与数据配比</h1>
+<p class="subtitle">前沿篇 · Chinchilla 公式假设新鲜数据无限——这个假设 2026 年前后就要到期了</p>
+
+<h2 id="wall">2.2.1 · 数据墙：公开文本还能撑多久</h2>
+
+<p>Epoch AI（Villalobos et al., 2024）的估计是这个领域的基准参考：公开网页文本的有效存量约 300T tokens 量级；如果再把质量过滤、去重算进去，真正"高质量可用"的部分还要打折。而头部实验室的训练数据消耗正以每年数倍的速度增长——LLaMA-3 已经用了 15T tokens。按这个速度外推，<strong>高质量公开文本存量将在 2026–2028 年间被训练需求追上</strong>，这就是"数据墙"。</p>
+
+<div class="highlight">
+注意数据墙的精确含义：不是"互联网上没有更多文本了"，而是"继续按 Chinchilla 式配方 scale，新鲜、高质量、可合法使用的文本 token 供给将先于算力成为瓶颈"。绕过它的方式——重复、合成、多模态、私有数据——每一个都会改写经典公式的适用性。
+</div>
+
+<h2 id="repeat">2.2.2 · 数据受限 Scaling：重复数据的折算公式</h2>
+
+<p><a href="https://arxiv.org/abs/2305.16264">Muennighoff et al. 2023</a> 把 Chinchilla 的参数化推广到数据受限场景。核心思想：设有 $U_D$ 个<strong>不重复</strong> token，重复训练 $R_D$ 个 epoch，那么这 $D = U_D (1+R_D)$ 个 token 只相当于 $D'$ 个<em>有效</em>新鲜 token：</p>
+
+<div class="formula">
+$$
+D' = U_D + U_D \, R_D^{*} \left(1 - e^{-R_D / R_D^{*}}\right), \qquad R_D^{*} \approx 15
+$$
+</div>
+
+<p>直觉：第一次重复几乎等价于新数据，之后每多重复一轮，边际价值按指数衰减，到 $R_D \approx 15$ 轮左右时新信息基本榨干。把 $D'$ 代回 Chinchilla 公式 $L = E + A/N^\alpha + B/(D')^\beta$ 即可预测数据受限下的 loss。实验结论值得背下来：</p>
+
+<table class="data">
+  <tr><th>重复轮数</th><th>价值</th><th>实践含义</th></tr>
+  <tr><td>≤ 4 epochs</td><td>≈ 新鲜数据的 95%+</td><td>数据不够先重复几轮，几乎无代价</td></tr>
+  <tr><td>4 – 16 epochs</td><td>边际递减明显</td><td>值得，但要把省下的算力转投参数</td></tr>
+  <tr><td>&gt; 16 epochs</td><td>≈ 0 新信息</td><td>不如停手，或换合成/配比路线</td></tr>
+</table>
+
+<p>数据受限时还有一个分配推论：$D$ 撞墙后，$D'/D$ 的衰减使 $B/(D')^\beta$ 项下不去，此时把算力多分给 $N$ 比硬凑 20 tokens/param 更优——compute-optimal 曲线在数据墙附近会"拐弯"。</p>
+
+<h2 id="quality">2.2.3 · 数据质量：去重、过滤与信息密度</h2>
+
+<p>重复不限于"多训几个 epoch"——语料库内部本身就大量近似重复。质量侧的三板斧：</p>
+
+<ol>
+  <li><strong>去重。</strong>文档级 MinHash/LSH 近重复去除 + 语义级去重（SemDeDup，用 embedding 聚类删语义冗余）。C4 类语料去重后可瘦身 10–50% 且模型更好——等效于把 $D'$ 公式里的"虚重复"挤掉。</li>
+  <li><strong>质量过滤。</strong>启发式规则（行长度、符号比例）、分类器（用高质量种子训 fastText/小模型打分）、perplexity 过滤。质量过滤改变的是 Chinchilla 公式的 $E$ 和 $\beta$：好数据让同一 token 携带更多可学信号。</li>
+  <li><strong>信息密度。</strong>代码、数学、教科书式文本的"每 token 信息密度"显著高于网页闲聊。phi 系列证明了这一点：小模型 + 高密度数据可以打出越级表现。</li>
+</ol>
+
+<p>对 scaling 的含义：报实验时必须声明数据管线，否则两条 loss 曲线可能差在过滤而非规模——这也是各家 tokens/param 数字横向比较时最大的暗坑。</p>
+
+<h2 id="mixture">2.2.4 · 数据配比：DoReMi 与 DataComp</h2>
+
+<p>真实语料是多域混合（网页、代码、论文、书籍……），比例怎么定？传统做法是拍脑袋 + 跑消融，2023 年后出现了系统方法：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">DoReMi（2023）</div><div class="cd">先训小 proxy 模型，用 Group DRO 最小化各域最坏 excess loss，学出域权重，再把权重迁移到大模型。280M proxy 学出的配比可直接用于 8B 模型。</div></div>
+  <div class="card"><div class="ct">RegMix（2024）</div><div class="cd">把"配比 → loss"本身当作回归问题：训一批小模型拟合配比响应曲面，再外推最优配比。把配比选择也变成了一条 scaling 曲线。</div></div>
+  <div class="card"><div class="ct">DataComp(-LM)（2023–24）</div><div class="cd">基准化思路：固定算力和模型，只比数据管线。结论是同预算下数据管线优劣可差出数个百分点——比很多架构改动都大。</div></div>
+  <div class="card"><div class="ct">实践结论</div><div class="cd">固定预算下优化配比的收益，常常相当于 1.5–2 倍算力扩张。"配方 scaling" 是目前性价比最高的 scaling 维度。</div></div>
+</div>
+
+<h2 id="synthetic">2.2.5 · 合成数据与 model collapse</h2>
+
+<p>数据墙的终极解法候选是用模型生成数据。phi 系列（"Textbooks Are All You Need"）证明高质量合成教科书数据可以让小模型越级打怪；但 <a href="https://www.nature.com/articles/s41586-024-07566-y">Shumailov et al. 2024（Nature）</a> 给出了反面警告：迭代地用模型生成数据训下一代模型，分布尾部会逐步丢失，方差塌缩，最终"model collapse"——稀有模式先消失，然后整体质量退化。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch good">合成数据什么时候有效</div>
+    <div class="cl"><span class="step">有 verifier / 环境反馈把关（数学证明、可执行代码）</span><span class="step">人工策划 + 模型改写（phi 式教科书）</span><span class="step">合成数据只占混合的一部分，新鲜真实数据打底</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch bad">什么时候危险</div>
+    <div class="cl"><span class="step">无过滤的自产自销迭代训练</span><span class="step">目标恰是尾部能力（长尾知识、罕见风格）</span><span class="step">把合成数据当免费午餐无限叠加</span></div>
+  </div>
+</div>
+
+<p>从 scaling 视角看，合成数据的影响可以形式化为：它扩大的是 $U_D$（有效不重复 token 存量），但只有当生成-过滤管线保持分布尾部时，$U_D$ 的扩张才是真的。这仍是开放研究问题，也是数据墙之后最关键的变量。</p>
+
+<div class="chap-nav">
+  <a href="ch4-frontier.html">← 上一章：2.1 三条新战线总览</a>
+  <a href="ch7-inference.html">下一章：2.3 深读 · 推理时计算 →</a>
+</div>
+</div>
+</body>
+</html>

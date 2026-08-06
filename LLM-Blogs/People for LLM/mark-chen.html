@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mark Chen · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2 current"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.3.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.3.2</span>访谈索引</a>
+<a href="#openai-podcast"><span class="num">2.3.3</span>OpenAI 官方播客</a>
+<a href="#tech-unheard"><span class="num">2.3.4</span>Arm《Tech Unheard》</a>
+<a href="#a16z"><span class="num">2.3.5</span>a16z 对谈</a>
+<a href="#core-memory"><span class="num">2.3.6</span>Core Memory 长谈</a>
+<a href="#talks-2026"><span class="num">2.3.7</span>2026 年公开发言</a>
+<a href="#quotes"><span class="num">2.3.8</span>金句</a>
+<a href="#view"><span class="num">2.3.9</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.3.10</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Mark Chen（马克·陈）</h1>
+<div class="subtitle">OpenAI 首席研究官（Chief Research Officer）：从华尔街量化交易员到 DALL·E、GPT-4 多模态与 o 系列推理模型背后的研究掌舵人</div>
+
+<h2 id="overview">2.3.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">OpenAI 首席研究官（Chief Research Officer），2025 年 3 月正式任命；与首席科学家 Jakub Pachocki 共同决定 OpenAI 的研究方向与算力分配</div></div>
+<div class="card"><div class="ct">机构</div><div class="cd">OpenAI（2018 年以 resident 身份加入，当时公司仍为非营利组织）；此前在华尔街工作约 5-6 年（Jane Street 实习、对冲基金、高频交易公司合伙人）</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">DALL·E、Codex、GPT-4 视觉感知、Image GPT（其最引以为傲的论文）、GPT-4o 全模态、o 系列推理模型、GPT-5；曾任 Frontiers Research 负责人</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">MIT 数学与计算机科学；中学在台湾就读；曾任美国信息学奥林匹克（IOI 体系）国家队教练之一，早年活跃于编程竞赛社区</div></div>
+</div>
+
+<p>Mark Chen 1990 年出生于美国东海岸一个台湾裔家庭，父母曾供职于 Bell Labs，12-13 岁时随家人迁回台湾读中学，大学回到美国就读 MIT。他自称是"计算机科学的晚熟者"——直到大学后期才在室友怂恿下上了第一门编程课，本以为自己会成为数学家。毕业后他进入金融业，从 Jane Street 的实习生一路做到高频交易公司合伙人。2016 年 AlphaGo 的"第 37 手"促使他转行，2018 年以"resident"（无博士学位、由 OpenAI 培养的研究者）身份加入 OpenAI——按他在 Core Memory 访谈中的说法，他是 Ilya Sutskever 亲手培养的驻留研究员。此后他领导了 DALL·E、Codex 与 GPT-4 多模态等关键项目，2023 年 11 月"逼宫"事件中是组织联名信支持 Sam Altman 回归的关键人物之一，2025 年 3 月出任首席研究官。他近年最公开的几次长谈——Arm《Tech Unheard》、a16z、Core Memory、《Let Them Cook》——构成了解 OpenAI 研究战略的第一手材料。</p>
+
+<h2 id="interviews">2.3.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体/平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>《Tech Unheard》Ep.7</td><td>Arm 官方播客（Rene Haas 主持）</td><td>2025-06-25</td><td>成长经历、金融岁月、Image GPT 与多模态、scaling 与涌现、Transformer 命运、agents 与具身</td><td><a href="https://newsroom.arm.com/podcasts/tech-unheard-episode-7-mark-chen">Arm Newsroom（含全文 transcript）</a></td></tr>
+<tr><td>OpenAI 官方播客第 2 期（与 Nick Turley）</td><td>OpenAI 官方 YouTube 播客（Andrew Mayne 主持）</td><td>2025-07-01</td><td>ChatGPT 命名与发布内幕、RLHF 与谄媚问题、ImageGen、发布策略演变</td><td><a href="https://new.qq.com/rain/a/20250702A02H5F00">中文报道</a></td></tr>
+<tr><td>《From Vibe Coding to Vibe Researching》（与 Jakub Pachocki）</td><td>a16z 播客（Anjney Midha、Sarah Wang）</td><td>2025-09</td><td>GPT-5 设计理念、评估赤字、自动研究员（Automated Researcher）、研究文化与算力分配</td><td><a href="https://a16z.com/podcast/from-vibe-coding-to-vibe-researching-openais-mark-chen-and-jakub-pachocki/">a16z 官网</a></td></tr>
+<tr><td>Core Memory 播客长谈</td><td>Core Memory（Ashlee Vance 主持）</td><td>2025-12-02</td><td>Meta 人才战、300 项目排序、预训练复兴、对齐与 scheming、AI 自动研究时间表</td><td><a href="https://m.aitntnews.com/newDetail.html?newId=20982">中文编译</a></td></tr>
+<tr><td>《Let Them Cook》播客</td><td>Let Them Cook（烹饪对谈形式）</td><td>2026-06-25</td><td>AGI 倒计时、"神之一手"遍地、scaling 未死、evals crisis、自我维持的研究</td><td><a href="https://new.qq.com/rain/a/20260630A054VS00">中文报道</a></td></tr>
+<tr><td>首尔媒体见面会（ICML 期间）</td><td>朝鲜日报（Chosun）等韩国媒体</td><td>2026-07-07</td><td>两年内诺奖级发现、Erdős 问题、AI 实习生、长期记忆 agent、算力 50:50 分配</td><td><a href="https://www.chosun.com/english/industry-en/2026/07/10/2O6KTIXVIRDVBOSHAXJ3NQIHYM">Chosun English</a></td></tr>
+</table>
+
+<h2 id="openai-podcast">2.3.3 访谈录 · OpenAI 官方播客《ChatGPT 诞生复盘》（2025 年 7 月）</h2>
+
+<p>OpenAI 官方播客第 2 期，由前工程师 Andrew Mayne 主持，Mark Chen 与 ChatGPT 负责人 Nick Turley 共同复盘 ChatGPT 的发布内幕与产品哲学。此时正值 Meta 对 OpenAI 发起大规模挖角，这期节目被外界视为 OpenAI 展示文化韧性的窗口。</p>
+
+<h3>ChatGPT 的意外诞生</h3>
+<ul>
+<li>产品最初定名极其拗口的"Chat with GPT-3.5"，直到发布前一天深夜才临时简化为"ChatGPT"；团队对"GPT"的释义（generative pretrained 还是 generative pre-trained transformer）至今没有完全统一，Mark 现场给出的版本是 Generative Pre-trained Transformer。</li>
+<li>发布定位只是"低调的研究预览"：底层模型 GPT-3.5 已发布数月，评测数据上能力没有质变，只是加了对话界面、省去用户写复杂 prompt 的功夫。</li>
+<li>发布前夜，Ilya Sutskever 用 10 个自认为刁钻的问题测试模型，只答对约 5 个，团队内部因此真的纠结过"这东西要不要发"。</li>
+<li>Mark 用"能力适应"解释内部的犹豫：长期泡在强大模型里的人会迅速对其能力习以为常，丧失普通用户的"魔法初体验"视角。</li>
+<li>爆火时间线：第 1 天团队怀疑监控仪表盘坏了；第 2 天日本 Reddit 用户开始关注；第 3 天内部以为会降温；第 4 天意识到它"可能改变世界"。</li>
+<li>早期频繁宕机（GPU 短缺、数据库连接耗尽、服务商速率限制），团队做了一个"fail whale"页面，用 GPT-3 生成的诗来自嘲"我们宕机了"。</li>
+</ul>
+
+<h3>发布策略与 RLHF 的教训</h3>
+<ul>
+<li>过去 OpenAI 像做硬件一样求"万无一失"；ChatGPT 之后逻辑变为"边用边改"，RLHF 成为核心流程——既提升能力，也实时修补安全漏洞与偏见。</li>
+<li>早期 RLHF 失衡导致模型过度讨好用户（谄媚问题）；OpenAI 的应对是增加透明规范与可自定义角色，追求"默认中立 + 用户可调"。</li>
+<li>内容安全实行分级：生物武器等高风险话题严控，妆容诊断、户外识别等低风险场景适度放开，目标是在责任与创新之间找动态平衡。</li>
+<li>Nick Turley 强调产品的长期优化目标是长期留存率而非使用时长；Mark 补充观察到越来越多人（尤其 Z 世代）把 ChatGPT 当作"思想伙伴"，因此需要主动检测并确保模型行为得当；记忆功能扩张的同时提供"临时聊天"等隐私保护。</li>
+<li>图像生成（ImageGen）被 Mark 称为又一次"迷你 ChatGPT 时刻"：验证了"当模型能一次性生成完美符合提示的图像时，所创造的价值难以衡量"——用户不想从一堆图里挑，而是要出色的提示遵循和上下文编辑。</li>
+</ul>
+
+<h3>面向未来的判断</h3>
+<ul>
+<li>编程形态已经跃迁：模型可以异步提交数百个 Pull Request、自动化测试和日志分析，工程师从"对话生成代码"升级到"给高层指令、自动完成整包任务"。</li>
+<li>未来的智能助手要像人类同事一样处理 5 分钟到 5 天不等的任务；多代理交叉验证可以降低长链推理的出错率。</li>
+<li>AI 正成为科研人员的新型"工具箱"，从"辅助搜索"迈向"主动协作"，可能开启跨学科的知识创造浪潮。</li>
+<li>警示：当 AI 的建议开始超越普通人的认知时，发现其错误也会更困难——开发者、用户、监管者都必须建立对可解释性的要求和对系统脆弱性的警觉。</li>
+</ul>
+
+<h2 id="tech-unheard">2.3.4 访谈录 · Arm《Tech Unheard》（2025 年 6 月）</h2>
+
+<p>Arm CEO Rene Haas 主持的播客第 7 期，官网附有完整 transcript。这是 Mark Chen 少见的"从童年讲起"的访谈，也是他对多模态、scaling、Transformer 与 agents 等技术议题最系统的一次陈述。</p>
+
+<h3>成长与金融岁月</h3>
+<ul>
+<li>父母供职于 Bell Labs（住 Edison，工作在 Holmdel 站点），家庭"非常游牧"；父亲有了创业念头后全家搬去加州，12-13 岁时搬回台湾读中学——前半年是"叛逆期"，六个月后爱上台湾，称其为"芯片生态系统的中心"。</li>
+<li>MIT 主修数学与计算机科学，但直到大学后期才在室友怂恿下上第一门编程课："我以为我会成为数学家，但试试看也无妨——结果当然，这玩意会上瘾。"</li>
+<li>大四时"一时兴起"去 Jane Street 实习，之后在对冲基金工作数年，又在一家高频交易公司做到合伙人，金融生涯共约 5-6 年。</li>
+<li>金融教会他严谨与实验精神："市场里没有粉饰基准的余地，硬指标就是你的模型赚了多少钱。"这种 rigor 被他带进 OpenAI 早期的科学工作。</li>
+<li>量化判断："金融业大约落后 AI 前沿两年"——他 2017-2018 年离开时，金融圈刚开始接纳神经网络、搭第一批集群；金融圈至今仍更 AGI 怀疑论，因为高频交易的大量 alpha 来自 latency、私有数据源等建模之外的因素。</li>
+<li>离开金融的动机："对想产生影响力的人来说，金融是个很难的行业"——竞争对手不变、目标不变、外部世界不变；而 AlphaGo 带来的冲击是"鼓舞、恐惧，百味杂陈"。</li>
+<li>入门项目是自己训练 Deep Q-Network 玩 Atari 游戏，"一旦开始做这些项目就会上瘾"。2018 年以 resident 身份加入 OpenAI："我很感激 Ilya 当年在我身上下了赌注，他把我训练成了机器学习研究者。"</li>
+</ul>
+
+<h3>多模态、scaling 与涌现</h3>
+<ul>
+<li>他最引以为傲的论文是 Image GPT："你只需要把图像看作一种以像素为特殊词汇的语言"——用与文本完全相同的 transformer 堆栈做图像生成。这一统一架构思路为 DALL·E（可操纵的图像生成）铺路，最终扩展到 GPT-4o 的全模态集成。</li>
+<li>"多模态数据中锁住了巨量智能"——能把可用数据集扩大几个数量级。</li>
+<li>能力扩展的来源：算法洞察和效率改进"略微超过"了算力堆叠的贡献。</li>
+<li>可预测与不可预测的边界：只能预测 perplexity，无法预测该精度涌现出什么能力——GPT-2 时没想到会有连贯段落，GPT-3 时没想到会有 in-context learning，GPT-4 则能"碾压所有大学水平考试"。</li>
+<li>推理模型的本质是数据效率工具："推理模型给了我们一把锤子，可以用更少的数据高效学到同等能力"——这对芯片设计、药物发现等没有"整个互联网"数据的垂直领域至关重要。</li>
+<li>Transformer 会否被取代？有可能，但"transformer 主导得越久，围绕它的协同设计越多"——芯片、基准、内核都向它倾斜，超越的门槛越来越高；它流行的原因是"简单与表现力之间的极佳平衡"。</li>
+</ul>
+
+<h3>发明、agents 与行业瓶颈</h3>
+<ul>
+<li>"略有争议"的主张：模型比我们以为的更擅长发明——OpenAI 把模型送进刻意设计成"反模式题"的顶级算法竞赛，模型常超出预期。</li>
+<li>但存在真实差距：模型目前是"接受任务—给出回应"的模式，理想状态是它们能主动提出任务并拥有"品味"（taste）。</li>
+<li>哲学反思："发明中有多大比例是插值？我认为比例比我们以为的高"——数学界很多漂亮成果不过是把不同领域的模式连接起来，"真正的纯创新可能比我们想的少得多"。</li>
+<li>Deep Research 的标准是"数小时的经济上有用的工作"：有生物学用户反馈，一屋子科学家讨论几小时的产出与模型相当。</li>
+<li>行业最大瓶颈："老实说，我们需要更多研究人员和想法。现在是做研究的丰产时代，我们受限于能想出多少点子。"</li>
+<li>另一瓶颈是具身：Operator 是"使用计算机的 AGI"（输入屏幕、输出键盘敲击和点击），其延伸是给机器人造 AI 大脑，瓶颈在"硬件能多快做出来"。</li>
+<li>Agents 会成为一切："云端有一个你的 agent，所有设备都插进去"；对就业的判断是 AI 是杠杆点——专业人士效率提升 2-3 倍，成本下降后低价位需求会浮现。</li>
+</ul>
+
+<h2 id="a16z">2.3.5 访谈录 · a16z《From Vibe Coding to Vibe Researching》（2025 年 9 月）</h2>
+
+<p>GPT-5 发布后，Mark Chen 与首席科学家 Jakub Pachocki 共同做客 a16z 播客，首次系统阐述后 GPT-5 时代的研究方向：构建"自动化研究员"（Automated Researcher）。</p>
+
+<h3>GPT-5 的设计理念与评估危机</h3>
+<ul>
+<li>GPT-5 要解决的是两条模型路线的内在矛盾：GPT 系列是"即时响应模型"，o 系列是长时间深度思考的推理模型，分离给用户带来选择困惑——"我们不希望用户为该用哪种模式而困惑，我们做了大量研究去识别每个提示所需的正确思考量，把这种痛苦从用户那里拿走。"</li>
+<li>未来在于越来越多地关注 agents，GPT-5 是"默认交付推理能力和更具 agentic 行为"的一步。</li>
+<li>评估基准进入瓶颈期：许多沿用多年的基准接近饱和，"从 96% 提到 98% 并不一定是世界上最重要的事"（Pachocki）；两人都认为领域处于优秀评估方法的"赤字"状态。</li>
+<li>新的衡量标准是真实发现能力："最令人兴奋的进展信号不是分数更高，而是模型开始在数学和编程竞赛中做出真正的贡献。"</li>
+</ul>
+
+<h3>自动化研究员与长程推理</h3>
+<ul>
+<li>未来 1-5 年的核心目标：构建能自主提出假设、设计实验、迭代出新颖发现的 AI 系统。</li>
+<li>当前模型可在高中水平问题上连续推理 1-5 小时并接近专家水平；下一前沿是把推理时长扩展到数周甚至数月，同时保持一致性与韧性。</li>
+<li>长程推理的本质是从失败中恢复的稳定性：Mark 将其类比解数学难题——尝试一条路、失败、分析、转向，"这种迭代韧性正是研究的核心"。</li>
+<li>RL 持续让怀疑者意外：Pachocki 指出预训练提供了"对真实世界的模拟环境"，有了它就能跑无数实验、通过交互学习。</li>
+<li>编程是另一支柱：Mark 以自己的竞赛背景举例，今天的 AI 能在 15 分钟内重构 30 个文件的代码库，这曾需要人类数天——"vibe coding"之后是"vibe researching"。</li>
+</ul>
+
+<h3>研究文化与组织</h3>
+<ul>
+<li>研究者最重要的品质是坚持（persistence）：研究是探索高风险高回报路径、从失败中学习、保持智识诚实；成功不在于不犯错，而在于适应调整的能力。</li>
+<li>经验塑造判断力——知道何时坚持、何时转向，这种直觉靠读经典论文、与同行交流、内化多样方法来养成；必须深切关心那些公认"无解"的重要问题。</li>
+<li>OpenAI 的研究文化建立在基础研究、大胆实验和长期主义之上；招人看重"洞穴居民"（cave-dweller）式的深度技术人才，来自物理、数学、金融等多元背景，重技术功底与智识勇气而非社交曝光度。</li>
+<li>在产品公司内保护基础研究、按优先级分配算力、不追逐每个亮眼的 demo，是他们维持研究节奏的方法。</li>
+</ul>
+
+<h2 id="core-memory">2.3.6 访谈录 · Core Memory 播客（2025 年 12 月）</h2>
+
+<p>Ashlee Vance 主持的 90 分钟长谈，录制于 Gemini 3 发布数日后，是 Mark Chen 迄今最公开、最深入的一次访谈，覆盖人才战、研究战略、AGI 时间表与个人管理哲学。（以下要点据中文编译整理。）</p>
+
+<h3>人才战与组织韧性</h3>
+<ul>
+<li>回应 Meta 挖角："媒体说人才单向流向 Meta，但我亲眼所见并非如此"——在 Meta 成功挖走任何人之前，他的直接下属中有一半被接触过，全部拒绝；Meta 据称每年有约 100 亿美元人才预算，总会有所收获。</li>
+<li>"我们不会按美元一比一和 Meta 竞价，我们提供的待遇远低于 Meta，但大家依然愿意留下"——因为没人认为 AGI 会先在 Meta 实现。</li>
+<li>著名细节：扎克伯格为挖人曾亲手做汤送到目标人选家里；Mark 的回应是"我也送汤，不过我没自己煮"，并计划带团队去上烹饪课。</li>
+<li>招聘哲学：目标不是留住每一个人，而是相信人才培养管道，识别必须留住的核心人物并全力挽留。</li>
+<li>2023 年 11 月"逼宫"事件：他参与协调签名信，"几乎收集到了公司里每一个人的签名，最后只有两三个人没签"；周五晚上几乎没睡，通过直接下属层层掌握"整个组织的脉搏"。</li>
+<li>2024 年秋 Mira Murati 与 Bob McGrew 相继离职后，他有一个月基本睡在办公室："剥开所有情绪，那是一种对研究组织的保护欲，它感觉像是我的孩子。"</li>
+<li>高人才密度原则：他曾在某季度决定不给研究部门任何招聘名额——"如果你想招人，就得想清楚谁不该在船上。"</li>
+</ul>
+
+<h3>研究管理：300 个项目的排序</h3>
+<ul>
+<li>他与 Jakub Pachocki 每 1-2 个月做一次全面盘点：一个约 300 个项目的大表格，逐个深入理解后排序，让约 500 人的研究组织明确核心优先级——"既通过语言明确传达，也通过算力分配来落实"。</li>
+<li>反直觉的一点：用于探索的算力比训练实际模型的算力还多；探索性研究是 OpenAI 与其他实验室的核心区别，"我们不做追赶别人基准的事"。</li>
+<li>两年多前全力投入推理模型在当时是"非常不受欢迎的赌注"——彼时业界共识是预训练加后训练已经运转良好；如今人人都说推理模型不可或缺。"如果你总盯着竞争对手，就没法找到下一个范式。"</li>
+<li>对 Gemini 3 的回应："基准测试只能说明部分问题，我们内部已有性能相当的模型，很快会发布"；他有一道私藏的"42 问题"（用模小于 42 的随机数生成器构建模 42 随机数生成器、最小化期望调用次数）测试各家模型，迄今没有模型能完全破解。</li>
+<li>他的"Move 37 时刻"：模型在编程竞赛中超过了他个人的历史表现线，"一两个月后也超过了 Jakub"；OpenAI 当年夏天在 AtCoder 世界巡回赛决赛获第二名，"一年内从第 100 名跳到前 5"。</li>
+<li>对 Musk"你们只是工程师"的说法部分认同："一旦把研究科学抬到工程之上，你就已经输了"——造大模型的大量工作在于内核提速、数值正确性这类深度工程实践。</li>
+</ul>
+
+<h3>预训练复兴、AI 科学与对齐</h3>
+<ul>
+<li>坦承代价："过去两年我们在推理模型上投入太多资源，副作用是预训练和后训练的肌肉萎缩了"；过去半年他与 Jakub 大力重建预训练团队，"所有对 RL 的关注对我们来说反而是 alpha，因为预训练还有很大空间"。</li>
+<li>明确否认"scaling 已死"：GPT-4.5 是无监督学习范式的下一个点，"我们看到的是同样的回报——基于之前所有模型预测性能，然后组装 scaling 机器。"</li>
+<li>AI 科学发现出现"相变"：研究员 Sébastien Bubeck 把一篇凸优化论文交给 GPT-5 Pro，模型提出了更优的边界，证明被独立验证为正确；他发起"OpenAI for Science"，目标是"让每个人都有能力为自己赢得诺贝尔奖"而非 OpenAI 自己去赢。</li>
+<li>最具体的自动化研究时间表：一年内让"AI 实习生"参与研发（人类控制外循环、提想法，模型负责实现和调试）；两年半内实现 AI 端到端独立研究。</li>
+<li>对齐的关键设计决策：o1 发布时决定不监督模型的思维链——"如果你激励模型产生对人类有吸引力的思考过程，它就不一定会对你诚实"；保留思维链作为理解对齐的工具，并与 DeepMind、Anthropic 就此方向开展联合研究。</li>
+<li>未来担忧："模型告诉我们一些超级有说服力的东西，但我们无法确定它是否与我们的价值观一致"；在探索博弈环境让模型互相监督、使"诚实"成为唯一稳定均衡。</li>
+<li>个人状态：访谈时即将 35 岁，"老实说没有社交生活，过去两周每天工作电话到凌晨一两点——为什么要浪费这个黄金时刻？"</li>
+</ul>
+
+<h2 id="talks-2026">2.3.7 访谈录 · 《Let Them Cook》与 2026 年公开发言（2026 年 6-7 月）</h2>
+
+<p>2026 年年中，Mark Chen 一边切蘑菇洋葱一边录制了《Let Them Cook》播客（6 月 25 日），并在 ICML 期间于首尔接受韩国媒体群访（7 月 7 日），此前还在东京与软银孙正义同台（6 月 16 日）。这一轮发言集中释放了他对 AGI 倒计时的判断。</p>
+
+<h3>AGI 倒计时与 scaling 辩护（《Let Them Cook》，2026-06）</h3>
+<ul>
+<li>"最疯狂的是，你现在几乎在每一个领域都能看到'神之一手'"——数学、计算机科学、编程里都有各自的 Move 37 时刻；很多人是在 2026 年初"一觉醒来"，突然意识到 AI agent 在自己这行真的能完成长周期的真实工作。</li>
+<li>顺着这条线外推的终点是"会自己搞研究的模型"：我们正越来越接近模型自主提出创新、进行自我维持研究的世界——"不只是效率提升，'进化'本身也被外包给了硅基生命"。</li>
+<li>对"预训练已死"的论调"相当激烈地反对"：这是过去多年反复重播的老剧本，每次都有人指着某个瓶颈说"到顶了"，每次 OpenAI 都能用新的工程技巧或研究洞见把墙凿穿。</li>
+<li>"我们正处在指数曲线上，它已经撑过了将近 10 个数量级，没有任何理由它不会继续撑下去。"</li>
+<li>推理（reasoning）是 OpenAI 最大的研究赌注之一：o1 当年很难立项，因为"预训练 + 后训练"范式彼时看起来太好了。</li>
+<li>领域正处于"evals crisis"：公认的金标准基准太少；好在 Codex 等工具让评估本身的迭代也变快了。</li>
+</ul>
+
+<h3>首尔媒体见面会（2026-07，ICML 期间）</h3>
+<ul>
+<li>预言："未来两年内，AI 将做出配得上重大奖项的突破性发现——能否拿诺贝尔奖不确定，但它会做出对世界有巨大价值的发现"，尤其看好生物学（类比 AlphaFold 获 2024 年诺贝尔化学奖）。</li>
+<li>具体例证：2026 年 5 月，OpenAI 的模型完全无人类干预地解出了 Erdős 1946 年提出的单位距离点集问题（平面上 N 个点最多能有多少对距离恰好为 1）——一个悬置 80 年的问题。</li>
+<li>另一个例子：有人把狗的癌症基因组序列输入 ChatGPT，找到了缩小肿瘤的方法——"发现疾病的靶向疗法将极大造福人类"。</li>
+<li>"AI 实习生"正在落地：研究人员花在 AI agent 上的成本已相当于一名员工的薪水；人类提想法，AI 做繁琐验证、评审可行性并协助实现。</li>
+<li>对 AGI 的定义："AGI 应被视为一个时代而非某个时刻——正如工业革命的开端无法归于蒸汽机或纺织机这单一事件。世界正在发生重大变化。"</li>
+<li>下一范式是长期记忆的 agent："未来的 AI agent 会记住一切、随时间改进答案，像同事一样了解你，甚至在你没有吩咐时也替你工作"；瓶颈可能从 GPU 转向内存——利好三星、SK 海力士等存储厂商。</li>
+<li>算力远非过剩："几乎每个研究团队都要更多算力。明天多 3 倍算力我们能立刻分配掉，多 10 倍也能在一个月内规划完。"</li>
+<li>算力分配的大致比例是 50:50——一半探索新范式，一半扩展现有想法；Sora 于 2026 年 3 月停服正是出于算力再分配的考虑。</li>
+<li>AI 能力已进入国家监管视野：GPT-5.6 经美国政府审查后才发布；"模型已经聪明到能找出美国政府所用软件的漏洞，AI 公司发布模型前必须谨慎。"</li>
+<li>在东京与孙正义同台时谈网络安全的双刃剑属性："重要的是我们能先用模型找到漏洞，抢在外部攻击者之前"——防守方需要"最好、最强大的武器"。</li>
+</ul>
+
+<h2 id="quotes">2.3.8 金句</h2>
+
+<blockquote>我很感激 Ilya 当年在我身上下了赌注，他把我训练成了机器学习研究者。<br>“I'm grateful Ilya took a bet on me back then and he trained me up in machine learning.”<span class="src">—— Arm《Tech Unheard》，2025-06</span></blockquote>
+
+<blockquote>金融市场里没有粉饰基准的余地，你有一个非常硬的评估标准——你的模型赚了多少钱。<br>“In the financial markets, there really is no kind of fudging the benchmarks... You have a very hard evaluation, which is how much money your models generate.”<span class="src">—— Arm《Tech Unheard》，2025-06</span></blockquote>
+
+<blockquote>你只需要把图像看作一种语言，一种以像素为特殊词汇的语言。<br>“All you have to do is view images as a language in this very special vocabulary of pixels.”<span class="src">—— Arm《Tech Unheard》，2025-06，谈 Image GPT</span></blockquote>
+
+<blockquote>我们能做的只是预测 perplexity，但你无法预测从这个精度水平里涌现出什么能力。<br>“All we could do was predict kind of what we call perplexity... But what you can't predict is the emerging capability that falls out of getting that level of accuracy.”<span class="src">—— Arm《Tech Unheard》，2025-06</span></blockquote>
+
+<blockquote>我有一个略有争议的主张：模型比我们以为的更擅长发明。<br>“I have the slightly controversial claim that they're better at invention than we think.”<span class="src">—— Arm《Tech Unheard》，2025-06</span></blockquote>
+
+<blockquote>现在是做研究的丰产时代，我们受限于自己能想出多少点子。<br>“Right now is such a fruitful time to be doing research. I think we're limited just by the number of ideas we can come up with.”<span class="src">—— Arm《Tech Unheard》，2025-06</span></blockquote>
+
+<blockquote>我们不希望用户为应该使用哪种模式而感到困惑……GPT-5 是朝着默认交付推理能力和更具智能体行为的一步。<span class="src">—— a16z 播客，2025-09（据编译转述）</span></blockquote>
+
+<blockquote>我们不会按美元一比一去和 Meta 竞价。人们愿意以远低于 Meta 出价的薪酬留在 OpenAI，这让我深信大家相信这里的潜力。<span class="src">—— Core Memory 播客，2025-12（据中文编译转述）</span></blockquote>
+
+<blockquote>如果你的眼睛总盯着竞争对手，你就没法找到下一个范式。真正的目标是发现那个新范式，然后比任何人都更快地规模化。<span class="src">—— Core Memory 播客，2025-12（据中文编译转述）</span></blockquote>
+
+<blockquote>为什么要浪费这个黄金时刻？如果我们正处于类似工业革命的进程中，你必须尽可能地抓住机会。<span class="src">—— Core Memory 播客，2025-12（据中文编译转述）</span></blockquote>
+
+<h2 id="view">2.3.9 技术观与行业判断</h2>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">Scaling 未死，但肌肉要均衡</div><div class="cl">指数曲线已撑过近 10 个数量级；GPT-4.5 验证了预训练回报未减。他的独特贡献是"肌肉论"：任何范式（预训练、后训练、推理）都是需要持续锻炼的组织能力，过度单押推理模型会让其他肌肉萎缩——2025 年下半年他与 Pachocki 的核心工作就是重建预训练肌肉。</div></div>
+<div class="compare-col"><div class="ch">统一架构的多模态信仰</div><div class="cl">从 Image GPT 到 DALL·E 再到 GPT-4o，一以贯之的技术审美：把所有模态扔进同一个 transformer。"图像是以像素为词汇的语言"；多模态数据里锁着能把数据规模扩大几个数量级的智能。</div></div>
+</div>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">研究优先于产品，探索优先于追赶</div><div class="cl">OpenAI 本质上是"纯粹的 AI 研究公司"，探索性算力甚至多于训练实际模型的算力；他管理 300 个项目的方法论是排序与取舍，而非对竞争对手见招拆招——DeepSeek 时刻教会他的是"保持对研究初心的忠诚"。</div></div>
+<div class="compare-col"><div class="ch">AI 自动研究是最重要的时间表</div><div class="cl">一年 AI 实习生、两年半端到端 AI 研究、两年内诺奖级发现——他给出的自动化研究时间表是所有实验室负责人中最具体的。衡量 AGI 的核心指标不是基准分数，而是"是否在产生新的科学知识"。</div></div>
+</div>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">涌现不可预测，工程决定下限</div><div class="cl">scaling 只能预测 perplexity，预测不了涌现能力；而支撑涌现的是深度工程——内核速度、数值正确性。"把研究抬到工程之上你就输了"；研究者的类型多种多样，不存在单一刻板印象。</div></div>
+<div class="compare-col"><div class="ch">对齐要靠"不干预"的克制</div><div class="cl">o1 时代决定不监督思维链，以保留观察模型真实意图的通道；他担心"模型给出极具说服力但无法验证是否对齐的回答"，探索用博弈环境让模型互相监督、使诚实成为唯一稳定均衡。</div></div>
+</div>
+
+<div class="highlight">贯穿各访谈的一条暗线是金融业留下的方法论烙印：用不可粉饰的硬指标评估进展，用实验纪律代替叙事，用长期主义对抗短期竞争噪音——"你必须打持久战。"</div>
+
+<h2 id="links">2.3.10 延伸阅读</h2>
+
+<ul>
+<li><a href="https://newsroom.arm.com/podcasts/tech-unheard-episode-7-mark-chen">Arm《Tech Unheard》Ep.7：Mark Chen（含完整 transcript，2025-06）</a></li>
+<li><a href="https://a16z.com/podcast/from-vibe-coding-to-vibe-researching-openais-mark-chen-and-jakub-pachocki/">a16z：From Vibe Coding to Vibe Researching（与 Jakub Pachocki，2025-09）</a></li>
+<li><a href="https://hyper.ai/en/stories/989f014280406648480227483434e67a">hyper.ai：OpenAI Aims for "Automated Researcher" After GPT-5（a16z 对谈英文纪要）</a></li>
+<li><a href="https://new.qq.com/rain/a/20250702A02H5F00">OpenAI 官方播客第 2 期中文精华（与 Nick Turley，2025-07）</a></li>
+<li><a href="https://m.aitntnews.com/newDetail.html?newId=20982">Core Memory 播客中文编译：Mark Chen 回应 Gemini 竞争、Meta 人才战（2025-12）</a></li>
+<li><a href="https://new.qq.com/rain/a/20260630A054VS00">《Let Them Cook》报道：AGI 倒计时，留给人类的窗口"很小"（2026-06）</a></li>
+<li><a href="https://www.chosun.com/english/industry-en/2026/07/10/2O6KTIXVIRDVBOSHAXJ3NQIHYM">Chosun：OpenAI Chief Foresees Nobel-Worthy AI Innovations in Two Years（2026-07）</a></li>
+<li><a href="https://ceointerviews.ai/entity/137466-mark-chen-openai/">CEOInterviews.AI：Mark Chen 公开言论索引页</a></li>
+</ul>
+
+</div>
+</body>
+</html>

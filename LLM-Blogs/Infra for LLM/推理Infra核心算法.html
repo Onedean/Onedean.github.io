@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推理 Infra 核心算法：KV Cache·PD 分离·投机解码·量化·Kernel</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2 current"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l3">
+<a href="#profile"><span class="num">2.2.1</span>负载画像与 SLO</a>
+<a href="#batch"><span class="num">2.2.2</span>Continuous batching</a>
+<a href="#paged"><span class="num">2.2.3</span>PagedAttention</a>
+<a href="#kvwar"><span class="num">2.2.4</span>KV cache 战争</a>
+<a href="#pd"><span class="num">2.2.5</span>PD 分离</a>
+<a href="#spec"><span class="num">2.2.6</span>投机解码</a>
+<a href="#quant"><span class="num">2.2.7</span>量化</a>
+<a href="#kernel"><span class="num">2.2.8</span>Kernel 层</a>
+</div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">推理 Infra 核心算法：KV Cache·PD 分离·投机解码·量化·Kernel</h1>
+<div class="subtitle">训练优化的是"一次跑完"，推理优化的是"永远在线"——吞吐、延迟、显存的三体问题</div>
+
+<p>推理和训练的根本区别：训练是一个可以离线规划的大作业，推理是一个 7×24 小时、请求随机到达、长短不一、还要满足延迟 SLO 的在线服务。本篇按"调度 → 显存管理 → 架构协同 → 单请求加速 → 数值 → kernel"的顺序，把现代 LLM serving 栈拆到底。</p>
+
+<h2 id="profile">2.2.1   负载画像与 SLO：prefill 和 decode 是两种生物</h2>
+
+<p>基础篇的 roofline 已经指出：prefill 是大 GEMM（算力受限），decode 是逐 token 读权重（带宽受限）。在线服务用两个延迟指标刻画用户体验：<strong>TTFT</strong>（Time To First Token，由 prefill 速度决定）和 <strong>TPOT</strong>（Time Per Output Token，由 decode 速度决定）。所有 serving 优化都可以归类为"在不爆显存的前提下，同时压低 TTFT 和 TPOT"。而显存的最大的不确定来源，就是 KV cache。</p>
+
+<h2 id="batch">2.2.2   Continuous batching：让 GPU 永远满转</h2>
+
+<p>朴素 static batching：攒够一个 batch 一起跑，最短的请求生成完了也要等最长的——GPU 一半时间在陪跑。<strong>Continuous batching（Orca，2022）</strong>把调度粒度从"请求"细化到"迭代"：每生成一步，完成的请求立刻退出、排队的请求立刻补位。这一个改动通常带来数倍吞吐提升，是所有现代 serving 引擎（vLLM、SGLang、TGI、TensorRT-LLM）的地基。</p>
+
+<div class="flow-row"><div class="flow-label">每步迭代</div><div class="flow-path"><span>调度器检查：有请求完成？</span><i>→</i><span>释放其 KV cache 块</span><i>→</i><span>队列中有新请求且显存够？</span><i>→</i><span>插入 prefill（或 chunked prefill 混排）</span><i>→</i><span>整个 batch 跑一步 decode</span></div></div>
+
+<p>变体：<strong>chunked prefill</strong> 把长 prompt 的 prefill 切成小块，和 decode 混排在同一个 step 里，避免一个 32K 的长 prompt 把全车人堵住——用一点 TTFT 换 TPOT 的平稳。</p>
+
+<h2 id="paged">2.2.3   PagedAttention：KV cache 的操作系统时刻</h2>
+
+<p>Continuous batching 解决"算"的浪费，但 KV cache 的"存"还有两大浪费：① 为每个请求预分配 max_len 的连续显存，实际用不满（内部碎片）；② 请求大小不一、随到随走，显存被撕成碎块（外部碎片）。vLLM 论文的实测口径：朴素管理下有效利用率只有三四成。</p>
+
+<p><strong>PagedAttention</strong> 借鉴操作系统虚拟内存：KV cache 按固定大小的 block（如 16 token）切页，逻辑页通过 block table 映射到物理页，按需分配、用完即还。碎片几乎归零，显存利用率接近满载；分页还带来两个副产品：① <strong>共享</strong>——parallel sampling / beam search 的公共前缀物理上只存一份（copy-on-write）；② <strong>prefix cache</strong>——跨请求的相同前缀（系统提示、few-shot）直接复用物理页，这是后来 RadixAttention（SGLang，按 radix tree 组织复用）和一切 KV 池化的起点。</p>
+
+<h2 id="kvwar">2.2.4   KV cache 战争：从减头数到稀疏化</h2>
+
+<p>KV cache 的大小是"每 token 字节数 × 总 token 数"，两条战线分别压这两个因子：</p>
+
+<table class="simple">
+<tr><th>战线</th><th>技术</th><th>机制</th><th>效果量级</th></tr>
+<tr><td rowspan="4">压每 token 字节数</td><td>GQA / MQA</td><td>多个 Q 头共享少量 KV 头</td><td>KV 降 4–8 倍（Qwen2 起成标配）</td></tr>
+<tr><td><strong>MLA</strong></td><td>KV 联合低秩压缩成 latent 向量，用时上投影</td><td>再降约一个量级（DeepSeek-V2 起，<a href="Infra实战拆解-DeepSeek.html">拆解页</a>）</td></tr>
+<tr><td>KV 量化</td><td>KV cache 存 FP8/INT8/INT4</td><td>再降 2–4 倍，精度损失可控</td></tr>
+<tr><td>滑窗 / 压缩</td><td>只留最近窗口或对远端 KV 做汇聚压缩</td><td>长上下文线性封顶（V4 滑窗压缩）</td></tr>
+<tr><td>压总 token 数 / 计算量</td><td><strong>稀疏注意力（DSA 等）</strong></td><td>每步只与 top-k 相关 token 做注意力（lightning indexer 选）</td><td>O(L²) → O(Lk)，长上下文成本骤降（V3.2）</td></tr>
+</table>
+
+<p>注意 MLA 与稀疏注意力代表两种哲学：前者<strong>把 KV 变小但全看</strong>，后者<strong>KV 还在但只看一部分</strong>。2026 年的前沿模型（V4 的 CSA+HCA 混合注意力、GLM 的 DSA）都在把两者组合使用。</p>
+
+<h2 id="pd">2.2.5   PD 分离：两种生物分开养</h2>
+
+<p>既然 prefill（算力受限）和 decode（带宽受限）的资源画像完全不同，混部在同一张卡上必然互相拖累：长 prefill 插入会拉长全车的 TPOT，decode 占着显存又限制 prefill 批量。<strong>PD 分离（prefill/decode disaggregation）</strong>把两类请求路由到两个集群：prefill 集群用大 batch 追求算力利用率，算完把 KV cache 通过 RDMA 传给 decode 集群，后者用大 batch decode 摊薄权重读取。</p>
+
+<div class="flow-row"><div class="flow-label">PD 分离</div><div class="flow-path"><span>请求进入</span><i>→</i><span>调度器（cache-aware：prefix 命中高的优先）</span><i>→</i><span>Prefill 集群（大 batch，算力饱和）</span><i>→</i><span>KV 经 RDMA 写入池/直传</span><i>→</i><span>Decode 集群（大 batch，带宽饱和）</span><i>→</i><span>流式返回</span></div></div>
+
+<p>生产级代表是 Moonshot 的 <strong>Mooncake</strong>：以 KV cache 为中心的分离架构——独立的分布式 KV cache 池（GPU 显存 + CPU 内存 + SSD 分层）、cache-aware 调度最大化 prefix 命中，在 Kimi 生产环境支撑了公开口径约 75% 的额外请求承载（<a href="Infra实战拆解-Kimi.html">Kimi 拆解页</a>）。PD 分离的代价是多一次 KV 传输和两套容量的配比难题（prefill:decode 卡数比随流量画像动态变化），中小规模部署通常仍选混部。</p>
+
+<h2 id="spec">2.2.6   投机解码：用多余算力换带宽</h2>
+
+<p>decode 带宽受限意味着算力大量闲置——投机解码（speculative decoding）把闲置算力变成加速：用小模型（或模型自己的辅助头）先"猜" k 个 token，大模型<strong>一次前向并行验证</strong>这 k 个位置，接受其中与自身分布一致的前缀。期望每步产出 > 1 个 token，而验证成本约等于 1 步普通 decode。</p>
+
+<div class="formula">
+期望加速 ≈ E[接受长度 + 1] / 单次验证成本<br>
+接受率是关键变量：draft 与大模型越一致，接受越长
+</div>
+
+<table class="simple">
+<tr><th>方案</th><th>draft 从哪来</th><th>特点</th></tr>
+<tr><td>独立小模型</td><td>同系列小模型（如 7B 给 70B 打草稿）</td><td>需要维护两个模型 + tokenizer 对齐</td></tr>
+<tr><td>Medusa / EAGLE</td><td>大模型上额外训练的预测头 / 轻量回归器</td><td>单模型部署，社区推理引擎广泛支持</td></tr>
+<tr><td><strong>MTP（DeepSeek）</strong></td><td>训练时就存在的多 token 预测模块</td><td>训练-推理 co-design：训练时增强监督信号，推理时直接当 draft 用（V3/V4 主线，Qwen3-Next 跟进）</td></tr>
+</table>
+
+<p>Agent 长输出、代码生成这类"局部可预测性强"的负载接受率高，投机收益最大——这也是 MTP 从"训练 trick"变成 2026 年旗舰标配的原因。</p>
+
+<h2 id="quant">2.2.7   量化：推理侧的主战场</h2>
+
+<p>训练侧量化（FP8 训练）解决算力，推理侧量化解决的是带宽与显存：decode 每步读一遍权重，权重从 BF16 压到 FP8/INT8/INT4，读取量同比缩小，TPOT 直接改善；显存省下来还能塞更大 batch 或更长上下文。</p>
+
+<table class="simple">
+<tr><th>路线</th><th>代表</th><th>说明</th></tr>
+<tr><td>weight-only</td><td>GPTQ / AWQ（W4A16）</td><td>只压权重到 4bit，计算时反量化；显存收益最大，带宽收益打折</td></tr>
+<tr><td>W8A8</td><td>SmoothQuant、FP8（vLLM/SGLang）</td><td>权重激活都 8bit，真上 Tensor Core；需处理激活离群值</td></tr>
+<tr><td>训练时对齐</td><td>QAT（Kimi K3 冷启动）、UE8M0（V3.1）</td><td>训练阶段就按低精度分布对齐，部署零损失——前沿模型的新趋势</td></tr>
+</table>
+
+<p>MoE 量化有额外好处：专家总量大但激活少，量化后整套专家更容易全量驻留显存，避免专家换入换出。</p>
+
+<h2 id="kernel">2.2.8   Kernel 层：IO 感知的最后一公里</h2>
+
+<p>框架层的所有优化，最后都要落到 kernel 把 HBM 读写次数压到理论下限。<strong>FlashAttention</strong> 是范式确立者：注意力计算的 FLOPs 是 $O(N^2 d)$、朴素实现的 HBM 读写也是 $O(N^2)$（要物化 attention 矩阵）——它本身算术强度不低，却被 $N^2$ 的中间矩阵读写拖成带宽受限。FlashAttention 用 tiling + 在线 softmax 把 Q/K/V 块留在 SRAM 里算完，<strong>计算量不变、HBM 读写从 $O(N^2)$ 降到 $O(N)$</strong>，同时省掉 $O(N^2)$ 显存。</p>
+
+<div class="formula">
+核心不等式：SRAM（几十 MB）放不下 N×N，但放得下若干 tile<br>
+→ 分块计算 + 在线归一化（running max / running sum）<br>
+→ 精确注意力（非近似），速度与显存双赢
+</div>
+
+<p>FlashAttention 确立的"IO 感知"方法论此后被复用到每一类瓶颈 kernel：</p>
+<ul>
+<li><strong>FlashMLA</strong>（DeepSeek 开源）：MLA 的 decode kernel，latent KV 直接在低秩形式上算，Hopper 上打满带宽；</li>
+<li><strong>DeepGEMM</strong>（DeepSeek 开源）：约 300 行核心的 FP8 GEMM，JIT 编译适配各种形状，兼顾训练与推理；</li>
+<li><strong>TileLang 生态</strong>：V3.2 的 DSA 稀疏注意力 kernel 族（indexer、sparse top-k 注意力），把"稀疏"真正变成"省时"而不是"省纸面 FLOPs"；</li>
+<li>融合算子（RMSNorm、RoPE、SwiGLU 融合）：每个都省一两次全量 HBM 往返，聚沙成塔。</li>
+</ul>
+
+<div class="highlight">
+<strong>本篇要点：</strong>① serving 三体问题 = 吞吐 × 延迟 × 显存，KV cache 是枢纽变量；② continuous batching + PagedAttention 是现代引擎地基（vLLM/SGLang）；③ 架构层 MLA/稀疏注意力与系统层 PD 分离/KV 池化在同一场战争的两条战线；④ 投机解码把 decode 的闲置算力变现，MTP 让它成为训练-推理 co-design 的标准件；⑤ kernel 层的统一方法论是 IO 感知。当推理引擎被搬回训练循环里做 rollout，就进入了 <a href="RL-Infra核心算法.html">RL Infra 篇</a>。
+</div>
+
+</div>
+</body>
+</html>

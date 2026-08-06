@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Training 核心算法 1：长上下文扩展</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l3">
+<a href="#rope"><span class="num">2.1.1</span>RoPE 为什么会外推失败</a>
+<a href="#scaling"><span class="num">2.1.2</span>缩放家族：PI / NTK / ABF / YaRN</a>
+<a href="#curriculum"><span class="num">2.1.3</span>长度课程设计</a>
+<a href="#data"><span class="num">2.1.4</span>长程依赖数据：长度≠能力</a>
+<a href="#sparse"><span class="num">2.1.5</span>稀疏注意力时代的改造式扩展</a>
+<a href="#summary"><span class="num">2.1.6</span>总结</a>
+</div>
+<div class="l2"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l2"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Mid-Training 核心算法 1：长上下文扩展</h1>
+<div class="subtitle">RoPE 缩放家族 · 长度课程 · 长程依赖数据 · 稀疏注意力改造 —— 从 4K 到 1M token 的工程与数学 · 作者：陈伟</div>
+
+<p>长上下文扩展是 mid-training 里历史最久、配方最成熟的一类任务：DeepSeek-V3 的 YaRN 两阶段、Qwen3 的长上下文阶段、Kimi K3 的 1M 四阶段课程，本质都是它的实例。本篇按"位置编码数学 → 缩放方法 → 训练课程 → 数据 → 稀疏化改造"的顺序拆。</p>
+
+<h2 id="rope">2.1.1   RoPE 为什么会外推失败</h2>
+
+<p>RoPE 把位置 $m$ 编码为对 query/key 向量的逐维旋转。第 $i$ 维的旋转角频率为：</p>
+
+<div class="formula">
+$$
+\theta_i = b^{-2i/d}, \qquad \text{旋转角} = m\theta_i
+$$
+</div>
+
+<p>其中 $b$ 是基频（base frequency，经典值 10,000），$d$ 是 head 维度。低频维（$\theta_i$ 大）旋转慢、编码长程位置；高频维旋转快、编码局部位置。训练时模型只见过 $m \in [0, L_{\text{train}}]$ 的旋转角；推理时一旦 $m &gt; L_{\text{train}}$，旋转角落在<strong>训练分布之外</strong>，注意力 logits 失准，困惑度爆炸。所有位置编码扩展方法回答的都是同一个问题：<strong>怎么让超出训练长度的位置，重新落回模型"见过"的旋转角范围内</strong>——或者，用少量训练让模型适应新的角度分布。</p>
+
+<h2 id="scaling">2.1.2   缩放家族：PI / NTK / ABF / YaRN / LongRoPE</h2>
+
+<table class="simple">
+<tr><th>方法</th><th>核心改动</th><th>要不要训练</th><th>特点与代价</th></tr>
+<tr><td><strong>PI</strong>（Position Interpolation, Chen et al. 2023）</td><td>位置线性压缩 $m \to m/s$，$s=L'/L$</td><td>少量微调（~千步）</td><td>把所有维度一起压缩，高频维被压坏 → 局部细节受损</td></tr>
+<tr><td><strong>NTK-aware</strong></td><td>不改位置，改基频 $b \to b \cdot s^{d/(d-2)}$</td><td>可零训练（短扩展）</td><td>高频少动、低频多动；但"一刀切"的 NTK 在大幅扩展时仍损失</td></tr>
+<tr><td><strong>ABF</strong>（Adjusted Base Frequency, Xiong et al. 2023）</td><td>直接把 $b$ 调大（10,000 → 1,000,000）</td><td><strong>配合继续训练</strong></td><td>Qwen2.5/Qwen3 的选择：简单直接，靠 mid-training 让模型适应新基频</td></tr>
+<tr><td><strong>YaRN</strong>（Peng et al. 2023）</td><td>NTK-by-parts 分段插值 + 注意力温度缩放 $\sqrt{1/t}$</td><td>可零训练外推，也可少量训练</td><td>按维度波长分三段：高频不外推、低频插值、中间平滑过渡；DeepSeek-V3/K2 用它到 128K</td></tr>
+<tr><td><strong>LongRoPE</strong>（Microsoft, 2024）</td><td>非均匀插值，逐维搜索最优缩放</td><td>少量微调</td><td>最精细但需搜索成本，工程上不主流</td></tr>
+</table>
+
+<p>YaRN 的分段思想值得展开。按波长 $\lambda_i = 2\pi/\theta_i$ 把维度切成三段：</p>
+
+<div class="formula">
+$$
+\gamma(r) = \begin{cases} 0, &amp; r &lt; \alpha \quad \text{（高频：不外推，保持原样）}\\ \frac{r-\alpha}{\beta-\alpha}, &amp; \alpha \le r &lt; \beta \quad \text{（过渡带：线性混合）}\\ 1, &amp; r \ge \beta \quad \text{（低频：完全插值）} \end{cases}
+$$
+</div>
+
+<p>再对注意力 logits 乘以温度修正 $\sqrt{1/t} \approx 0.1\ln s + 1$，补偿插值导致的注意力分布"变平"。2025 年后工业界的通行做法是<strong>训练式 ABF/YaRN + 推理时 YaRN/DCA 再外推 4 倍</strong>：Qwen3 训练到 32K（ABF 把基频提到 1M），推理时挂 YaRN + Dual Chunk Attention 宣称 4× 扩展能力；Kimi K2 退火后接 YaRN 到 128K。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">DCA（Dual Chunk Attention）</div>
+    <div class="cl">零训练的推理时技巧：把长序列切块，块内用原位置、块间用相对位置重映射，避免超出训练范围的位置出现。Qwen 系与 YaRN 搭配使用。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">免训练 vs 训练式扩展</div>
+    <div class="cl">免训练方法（NTK/YaRN/DCA）适合<b>推理应急</b>；要稳定获得长程能力，必须在目标长度上<b>真的训</b>——位置编码只解决"角度不越界"，长程注意力模式只能靠数据学出来。</div>
+  </div>
+</div>
+
+<h2 id="curriculum">2.1.3   长度课程设计：逐级翻倍，贵算力后置</h2>
+
+<p>没人直接拿 1M 序列从头训。工业界统一采用<strong>渐进式长度课程</strong>——把昂贵的长序列计算集中在训练预算的尾部：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">DeepSeek-V3</div><div class="flow-path"><span>14.8T @ 4K 主训练</span><i>→</i><span>YaRN 阶段一：4K→32K（~1000 步）</span><i>→</i><span>阶段二：32K→128K（~1000 步）</span></div></div>
+<div class="flow-row"><div class="flow-label">Kimi K2</div><div class="flow-path"><span>15.5T @ 4K 主训练</span><i>→</i><span>退火 400B @ 4K</span><i>→</i><span>长上下文激活 60B @ 32K</span><i>→</i><span>YaRN → 128K</span></div></div>
+<div class="flow-row"><div class="flow-label">GLM-4.5</div><div class="flow-path"><span>预训练 @ 4K</span><i>→</i><span>mid-train 环节一：→32K（repo 代码）</span><i>→</i><span>环节三：32K→128K（长文档+agent）</span></div></div>
+<div class="flow-row"><div class="flow-label">Kimi K3</div><div class="flow-path"><span>预训练课程：8K→64K</span><i>→</i><span>cooldown 课程：256K→1M</span><i>·</i><span>四阶段，长序列算力集中在小预算尾部</span></div></div>
+<div class="flow-row"><div class="flow-label">DeepSeek V4</div><div class="flow-path"><span>4K→16K→64K→1M 逐步扩展</span><i>·</i><span>先 1T token 密集注意力预热，再引入稀疏注意力</span></div></div>
+<div class="flow-note">共同模式：主训练永远停在短上下文（4K/8K）；每级长度扩展配几百 B 到 1T+ token；最大长度永远放在最后一步，并配合 RoPE 基频调整或稀疏注意力改造。</div>
+</div>
+
+<p>为什么逐级翻倍而不是一步到位？两个原因：其一，$O(L^2)$ 的注意力成本使长序列训练极其昂贵，逐级训练让模型先在便宜的长度上学会"远程注意"的雏形，再迁移到更长的长度，收敛所需 token 更少；其二，每级之间可以插入评估（NIAH/PPL），出问题能回退到上一级 checkpoint，而不是整条训练报废。</p>
+
+<h2 id="data">2.1.4   长程依赖数据：长度 ≠ 能力</h2>
+
+<p>Kimi K3 报告里有一句点破本质的话：<em>长度本身并不带来长程能力</em>。把窗口扩到 1M，模型可能只是学会了在 1M 的输入里继续只看局部——注意力退化成局部模式。长上下文 mid-training 的数据侧有三条军规：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 长文档要上采样</div><div class="cd">真正长且连贯的文档/视频天然稀缺，不人为上采样，长上下文分布会被短序列淹没（K3：冷却期专门上采样长文档，并配专门清洗管线去近重复、截断文件、无效日志）。Qwen3 的长上下文语料也有显式配比：75% 长度 16K-32K，25% 长度 4K-16K。</div></div>
+  <div class="card"><div class="ct">② 合成"必须看全"的任务</div><div class="cd">K3 的做法：把多模态文档和子任务精心排列拼接，使任务<strong>只有注意到散布在整个 1M 上下文里的信息才能解</strong>——强迫注意力在目标尺度上工作，防止退化为局部模式。NIAH 式的 key-value 检索、跨文档 QA、仓库级代码（跨文件依赖）都是同一思路。</div></div>
+  <div class="card"><div class="ct">③ 仓库级代码是天然长程数据</div><div class="cd">GLM-4.5 把同一仓库的代码文件拼接，学习跨文件依赖，并引入模型筛选过的 GitHub issue/PR/commit——既扩长度（到 32K）又注入软件工程能力，一举两得。</div></div>
+  <div class="card"><div class="ct">④ best-fit packing</div><div class="cd">长文档绝不随机截断。GLM-4.5 的对比：预训练阶段随机截断可当数据增强，mid-training 阶段必须 best-fit packing——截断的推理链和半截仓库代码是负资产。</div></div>
+</div>
+
+<h2 id="sparse">2.1.5   稀疏注意力时代的"改造式扩展"</h2>
+
+<p>128K 之后，dense 注意力的成本连训练都难以承受，主流路线转向<strong>稀疏/混合注意力</strong>，长上下文扩展问题随之变成"架构改造 + 扩展"的复合问题。标杆案例是 DeepSeek V3.2 的 DSA（DeepSeek Sparse Attention）两阶段持续训练：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">阶段一</div><div class="flow-path"><span>Dense Warm-up</span><i>·</i><span>冻结主模型，只训 lightning indexer</span><i>·</i><span>KL 对齐主注意力分布</span><i>·</i><span>1000 步 / 2.1B tokens</span></div></div>
+<div class="flow-row"><div class="flow-label">阶段二</div><div class="flow-path"><span>Sparse Training</span><i>·</i><span>引入 top-k（k=2048）token 选择，全模型联合训练</span><i>·</i><span>indexer 继续 KL 对齐</span><i>·</i><span>15000 步 / 943.7B tokens</span></div></div>
+<div class="flow-note">从 V3.1-Terminus（128K dense）出发，总投入约 946B tokens（主训练的 ~6%），性能不降，128K prefilling 成本近似常数。GLM-5 报告用同样范式在 9B 基座上消融对比：线性注意力变体（GDN/SimpleGDN）即使保留一半全注意力层，RULER@128K 仍最高掉 5.69 分、RepoQA@128K 掉 7.33 分——有损压缩的固有信息损失；DSA 式"索引 + 无损选择"成为两家共同答案。</div>
+</div>
+
+<p>另一条路线是<strong>架构原生混合</strong>：Qwen3-Next（3×Gated DeltaNet + 1×Gated Attention）与 Kimi K3（3×KDA + 1×Gated MLA + 全局层）从零预训练就是混合主干，长上下文靠线性状态的固定大小记忆 + 周期全局注意力承载，不再需要"扩展"——K3 甚至报告模型<em>无需任何 RoPE 修改即可直接外推到 1M</em>（KDA 层本身无位置编码）。这预示着本篇技术（RoPE 缩放家族）的适用对象正在从"所有模型"收缩为"dense 注意力模型的改造场景"。</p>
+
+<h2 id="summary">2.1.6   总结</h2>
+
+<p>本篇四个要点：第一，RoPE 外推失败的根源是旋转角出界，PI/NTK/ABF/YaRN 是同一问题的四种角度重映射，工业界主流是<strong>ABF/YaRN + 继续训练</strong>，推理时再用 YaRN/DCA 免费放大 4 倍；第二，长度课程逐级翻倍、贵算力后置，主训练永远短上下文；第三，长度不等于能力——长文档上采样 + "必须看全"的合成任务 + best-fit packing 缺一不可；第四，128K 之后进入稀疏注意力时代，DSA 两阶段改造（先对齐 indexer、再联合稀疏训练）成为新范式，混合线性架构则可能让"扩展"本身成为历史。下一篇看数据侧：<a href="Mid-Training核心算法2-数据课程与退火.html">数据课程与退火</a>。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前沿模型实战拆解：Kimi / GLM / Qwen / DeepSeek 后训练演进</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1" open>
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l3">
+<a href="#kimi"><span class="num">4.1.1</span>Kimi：k1.5 → K2 → K3</a>
+<a href="#glm"><span class="num">4.1.2</span>GLM：4.5 → 5 → 5.2</a>
+<a href="#qwen"><span class="num">4.1.3</span>Qwen：2.5 → 3 → GSPO</a>
+<a href="#deepseek"><span class="num">4.1.4</span>DeepSeek：V3 → R1 → V4</a>
+<a href="#synthesis"><span class="num">4.1.5</span>横向总结</a>
+</div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">前沿模型实战拆解：四家后训练演进史</h1>
+<div class="subtitle">Kimi / GLM / Qwen / DeepSeek —— 从各家有公开技术报告开始，逐代梳理 post-training 的整体流程与技术改进（截至 2026-08 公开资料）</div>
+
+<p>四家国产前沿模型的后训练路线各不相同，但放在一起看，演进方向高度一致：<strong>奖励从人类偏好走向可验证规则，算法从 PPO 走向组内相对系，能力生产从"单模型端到端"走向"多专家分工 + 蒸馏合并"，瓶颈从算法走向环境与基础设施</strong>。本篇按家分章、按代梳理，最后横向对比。</p>
+
+<h2 id="kimi">4.1.1   ① Kimi：从 k1.5 的 RLVR 到 K3 的"分工再合并"</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>post-training 流程</th><th>关键技术改进</th></tr>
+<tr><td>k1.5</td><td>2025.01</td><td>SFT → long-CoT RL（RLVR）→ long2short 蒸馏</td><td>确立 Kimi 系 RL 算法：squared mirror-descent 目标 $(r - \bar{r} - \tau\log\frac{\pi_\theta}{\pi_{old}})^2$，组内均值 baseline、无 critic；partial rollout 雏形、长度惩罚、课程采样</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>大规模 agentic 数据合成 → SFT → 联合 RL（真实+模拟工具环境）</td><td>沿用 k1.5 算法 + Budget Control（按任务定 token 预算，超支判负）+ PTX loss 防遗忘 + 温度衰减；非可验证任务引入 <strong>Self-Critique Rubric Reward</strong>：模型自评当 judge，judge 用可验证 rollout 持续校准（闭环）</td></tr>
+<tr><td>K2.5</td><td>2025–2026</td><td>（K3 报告引用的中间代）</td><td>确立两件 K3 沿用的机制：partial rollout 按 prompt 整组 dispatch、锦标赛式二元比较 GRM</td></tr>
+<tr><td>K3</td><td>2026.07</td><td>SFT 冷启动（XTML + QAT）→ <strong>3 domain × 3 effort = 9 专家分别 RL</strong> → <strong>MOPD 蒸馏合并</strong>成一个模型</td><td>Reasoning-Effort RL（per-problem 预算 + 超支罚 −1 + τ 退火）；Agentic GRM（rubric-scorepad 协议 + 话痨预算）；<strong>Environment Scaling</strong>：知识图谱 TaskSynth 造题、五类可验证环境、white-box 动态换壳；AgentENV microVM 沙箱（5100 万实例）</td></tr>
+</table>
+
+<p>Kimi 线的主旋律是"算法不变、规模与环境变"：从 k1.5 到 K3，核心 RL 目标函数几乎没动（组内均值 baseline 的 critic-free 家族），每一代的跃升来自环境（agentic 合成 → 五类可验证环境）和组织方式（单模型 → 9 专家分工 + MOPD 合并）的升级。</p>
+
+<p>→ 深读：<a href="Kimi-K3百万token-Agentic-RL.html">Kimi K3 百万 token 的 agentic RL 怎么做？</a></p>
+
+<h2 id="glm">4.1.2   ② GLM：从 GRPO+IcePop 到长程 single-rollout</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>post-training 流程</th><th>关键技术改进</th></tr>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>SFT → 推理 RL → agentic RL</td><td>确立"agentic 模型"定位；slime 异步 RL 框架雏形</td></tr>
+<tr><td>GLM-4.6 / 4.7</td><td>2025 下半年</td><td>迭代增强</td><td>编码与 agent 能力持续爬坡，为 GLM-5 的数据筛选和冷启动提供基础模型</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>SFT（三种思考模式 + 专家 RL/拒绝采样改数据，错误片段保留但 mask）→ <strong>多阶段 RL</strong>：推理 RL → 智能体 RL → 通用对齐 RL</td><td><strong>GRPO + IcePop</strong>（修训推分布失配，去 KL、clip-higher 0.2/0.28、组 32、fully on-policy）；异步 slime（TITO 直通 token、双侧 IS 掩码）；<strong>跨阶段蒸馏</strong>防多阶段遗忘；DSA 稳定性（确定性 top-k + indexer 冻结）；1 万+ 可验证 SWE 环境（RepoLaunch）；三级审美 reward；HCM 分层上下文管理</td></tr>
+<tr><td>GLM-5.2</td><td>2026</td><td>长程 agentic RL：CompactionRL + SAO</td><td>认清 GRPO 组采样在"要压缩 + 要异步"下的结构性不匹配，<strong>退回 single-rollout critic PPO</strong>：可训练压缩 + token-level loss + cross-trajectory GAE 修分段信用；DIS 双侧掩码 + 价值三件套 + Skip-Obs GAE 稳异步训练</td></tr>
+</table>
+
+<p>GLM 线的主旋律是"工程现实主义"：不迷信单一算法，而是承认不同场景需要不同骨架——通用推理用 GRPO+IcePop（组相对），超长程任务退回 critic PPO（单轨迹），遗忘问题用蒸馏而非正则解决。多阶段 RL + 跨阶段蒸馏的组织方式，和 Kimi 的多专家 + MOPD 是同一问题的两种答案。</p>
+
+<p>→ 深读：<a href="GLM-5.2长程任务RL.html">GLM-5.2 长程任务的 RL 怎么做？</a></p>
+
+<h2 id="qwen">4.1.3   ③ Qwen：四阶段范式与 GSPO 的算法修正</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>post-training 流程</th><th>关键技术改进</th></tr>
+<tr><td>Qwen2.5</td><td>2024.09</td><td>SFT → 离线 RLHF（DPO）→ 在线 RLHF（GRPO）</td><td>确立 SFT + 两阶段 RLHF 的基本盘</td></tr>
+<tr><td>QwQ-32B</td><td>2025.03</td><td>推理导向 RL 预览</td><td>验证 GRPO 在数学/代码 RLVR 上的可行性，为 Qwen3 探路</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td><strong>四阶段</strong>：① 长 CoT 冷启动 SFT（数学/代码/STEM，两阶段过滤，小样本低步数防过拟合）→ ② 推理 RL（GRPO，3995 组 query-verifier 对）→ ③ 思维模式融合（/think 与 /no_think 混合 SFT）→ ④ 通用 RL（20+ 任务的奖励系统）；旗舰 → 小模型<strong>强到弱蒸馏</strong></td><td>大 batch + 多 rollout + off-policy 训练提升样本效率；<strong>熵控制</strong>（保持稳定或缓增，全程免调参，235B 在 170 步 RL 里 AIME'24 70.1 → 85.1）；模式融合后<em>涌现</em>思考预算控制（到阈值截断思考直接作答，非显式训练）；/think、/no_think 双模态合一</td></tr>
+<tr><td>GSPO</td><td>2025.07</td><td>算法层修正（应用于 Qwen3 后续迭代）</td><td>发现 GRPO 训 MoE 时每次更新约 10% 专家路由变化（此前靠 Routing Replay 硬对齐）；<strong>序列级重要性比率（几何平均 + 长度归一）</strong>替代 token 级，无需 Routing Replay 即稳定收敛，成为 Qwen 系后续 RL 标配</td></tr>
+<tr><td>Qwen3 后续迭代</td><td>2025–2026</td><td>Thinking 版本持续更新（如 Thinking-2507 系列）</td><td>GSPO 全面落地；agentic 能力与长上下文持续增强（公开报告粒度较粗，以博客/模型卡为主）</td></tr>
+</table>
+
+<p>Qwen 线的主旋律是"范式定义者"：四阶段流程（冷启动 → 推理 RL → 模式融合 → 通用 RL）几乎成了开源社区的标准模板，R1 的流水线与它在精神上互通；GSPO 则是四家中对 GRPO 本体做出的最重要算法修正——把重要性比率从 token 级提到序列级，直指 MoE + 长 CoT 的失稳根源。</p>
+
+<p>→ 算法细节见：<a href="Reasoning-RL入门与实战.html">Reasoning RL 入门与实战</a>（PPO/GRPO/DAPO/GSPO 对比节）</p>
+
+<h2 id="deepseek">4.1.4   ④ DeepSeek：R1 点燃 RLVR，V4 走向"后训练即升级"</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>post-training 流程</th><th>关键技术改进</th></tr>
+<tr><td>V3</td><td>2024.12</td><td>SFT → GRPO RLHF</td><td>把 GRPO（DeepSeekMath 提出）用于通用对齐</td></tr>
+<tr><td>R1</td><td>2025.01</td><td><strong>R1-Zero</strong>：base 模型纯 GRPO + 规则奖励直接 RL（无 SFT）；<strong>R1</strong>：冷启动 SFT → 推理导向 RL → 拒绝采样 + 全能力 SFT → 全场景 RL；另发 6 个蒸馏小模型</td><td>证明推理行为可以纯 RL 涌现（长思考、aha moment）；确立"规则化可验证奖励 + 组内相对优势"范式；确立"小模型蒸馏优于小模型直接 RL"的产业共识</td></tr>
+<tr><td>V3.1</td><td>2025.08</td><td>hybrid thinking：思考/非思考融合进一个模型</td><td>与 Qwen3 模式融合殊途同归</td></tr>
+<tr><td>V3.2</td><td>2025.12</td><td>延续 GRPO 体系</td><td>DSA（DeepSeek Sparse Attention）进主线，长上下文训练推理成本大降——架构为 RL 长轨迹铺路</td></tr>
+<tr><td>V4</td><td>2026.04 预览 / 2026.07 GA</td><td>面向 Agent/Coding 的 post-training；Pro（1.6T/49B）与 Flash（284B/13B）双档</td><td>1M 上下文 + KV cache 滑窗压缩；Hybrid Attention（CSA 4× + HCA 128×）、mHC 稳定残差、Muon 优化器；架构创新明确服务 Agent 与 Coding 场景</td></tr>
+<tr><td>V4-Flash-0731</td><td>2026.07.31</td><td><strong>架构参数完全不动，仅重新做一遍后训练</strong></td><td>"后训练即升级"的标志性案例：TerminalBench 61.8 → 82.7，DeepSWE 7.3 → 54.4，智能指数 +10——agentic RL 后训练单独就能制造一次代际跃升</td></tr>
+</table>
+
+<p>DeepSeek 线的主旋律是"少即是多"：R1 用最简的规则奖励 + GRPO 点燃了整个 RLVR 时代；V4-Flash-0731 则给出另一个极端证明——预训练不变、只重做后训练，Agent 能力就能追平旗舰。另有注脚：推理专线 R2 截至 2026-08 仍未发布（公开报道指向性能未达预期与国产芯片训练受阻），V 系成为承载 agentic 能力的主力线。</p>
+
+<h2 id="synthesis">4.1.5   横向总结</h2>
+
+<table class="simple">
+<tr><th>维度</th><th>Kimi</th><th>GLM</th><th>Qwen</th><th>DeepSeek</th></tr>
+<tr><td>RL 算法骨架</td><td>k1.5 式 squared mirror-descent（critic-free）</td><td>GRPO+IcePop；长程退回 critic PPO（SAO）</td><td>GRPO → GSPO（序列级比率）</td><td>GRPO（发明者）</td></tr>
+<tr><td>奖励来源</td><td>规则 + Self-Critique rubric + 锦标赛 GRM</td><td>规则 + 三级审美 + 单测环境</td><td>规则 + 20+ 任务奖励系统</td><td>规则为主（RLVR 原点）</td></tr>
+<tr><td>组织方式</td><td>9 专家分工 + MOPD 合并</td><td>多阶段 RL + 跨阶段蒸馏</td><td>四阶段串联 + 强到弱蒸馏</td><td>端到端 + 蒸馏小模型</td></tr>
+<tr><td>标志性贡献</td><td>Environment Scaling、百万 token agentic RL 工程</td><td>异步 slime、IcePop、长程 single-rollout</td><td>四阶段范式、GSPO</td><td>RLVR 范式本身、后训练即升级</td></tr>
+</table>
+
+<div class="highlight">
+<strong>四家的共同演进方向（2024 → 2026）：</strong>① 奖励：人类偏好 → 可验证规则 → 自评/锦标赛补不可验证任务；② 算法：PPO → 组内相对系（GRPO/GSPO/IcePop/mirror-descent），长程场景局部回归 critic PPO；③ 组织：单模型端到端 → 分工（多专家/多阶段）+ 蒸馏合并（MOPD/跨阶段蒸馏/强到弱）；④ 瓶颈：算法创新 → 环境与基建（可验证环境规模、训推一致性、沙箱与异步框架）。V4-Flash-0731 证明了这条路的终点形态：预训练定型后，竞争力主要靠后训练流水线持续刷新。
+</div>
+
+</div>
+</body>
+</html>

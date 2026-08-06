@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.1 未来：争论、边界与总结 — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+<div class="l3">
+<a href="#wall"><span class="num">3.1.1</span>争论一：预训练撞墙了吗</a>
+<a href="#emergence"><span class="num">3.1.2</span>争论二：loss ≠ 能力</a>
+<a href="#future"><span class="num">3.1.3</span>值得关注的方向</a>
+<a href="#summary"><span class="num">3.1.4</span>总结：带走的四件事</a>
+</div>
+</div></details>
+</nav>
+<div class="main">
+<h1>3.1 · 未来：争论、边界与总结</h1>
+<p class="subtitle">展望篇 · Scaling 撞墙了吗？loss 可预测等于能力可预测吗？</p>
+
+<h2 id="wall">3.1.1 · 争论一：预训练 Scaling 撞墙了吗</h2>
+
+<p>2024 年底，多家媒体报道头部实验室的新一代旗舰模型提升不及预期，"Scaling 撞墙论"一度成为热点。把这个争论拆开看，双方其实都没说错：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">"撞墙"一方的证据</div>
+    <div class="cl"><span class="step">高质量公开文本存量见底，数据墙真实存在（2.2.1）</span><span class="step">$L \propto C^{-0.05}$ 级别的指数意味着 loss 每降一点都要数量级算力</span><span class="step">loss 的下降向"用户可感知的能力"的转化在变弱</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">"没撞墙"一方的证据</div>
+    <div class="cl"><span class="step">推理 scaling 与 RL scaling 开辟了新算力维度（2.1.2、2.1.3）</span><span class="step">多模态、合成数据、数据配比优化仍在压低 $E$（不可约损失项）</span><span class="step">行业算力投入仍在指数增长，头部模型能力持续刷新</span></div>
+  </div>
+</div>
+
+<p>更准确的说法是：<strong>单一维度的预训练 scaling 边际收益在递减，但 scaling 的维度在增加</strong>。算力的流向从"预训练一根柱子"变成"预训练 + RL 后训练 + 推理时计算"三根柱子。Scaling Law 作为方法论没有死，死的是"只堆预训练"的单一策略。</p>
+
+<h2 id="emergence">3.1.2 · 争论二：loss 可预测 ≠ 能力可预测</h2>
+
+<p>Scaling Law 预测的是 loss，但业界真正关心的是下游能力。这两者之间的关系比想象中微妙。</p>
+
+<h3>3.1.2.1 · 涌现能力（emergent abilities）之争</h3>
+
+<p><a href="https://arxiv.org/abs/2206.07682">Wei et al. 2022</a> 提出：某些能力（如多步算术、instruction following）在小模型上接近随机水平，跨过某个规模后突然"涌现"。如果涌现是真实的，scaling 的未来就不可预测——你无法外推一个还没出现的能力。</p>
+
+<p><a href="https://arxiv.org/abs/2304.15004">Schaeffer et al. 2023（Are Emergent Abilities a Mirage?，NeurIPS 2023 最佳论文）</a> 给出了反方解释：很多"涌现"是<strong>度量指标的假象</strong>。比如"答案完全匹配才得分"的指标会把平滑增长的底层能力变成阶跃式的表面曲线；换成连续指标（如 token 级编辑距离），曲线立刻变平滑。含义是：底层能力大概率随 loss 平滑增长，突变的是我们的尺子。</p>
+
+<div class="highlight">
+实践结论：预测下游能力时，选连续、平滑的指标，scaling 曲线就保持可预测；用 0/1 离散指标，任何平滑进步都会看起来像"涌现"。
+</div>
+
+<h3>3.1.2.2 · 下游能力的 scaling 研究</h3>
+
+<p>后续工作（如 <a href="https://arxiv.org/abs/2403.03296">Gadre et al. 2024</a> 等）尝试直接建立"预训练 loss → 下游任务表现"的映射：先由 scaling law 预测 loss，再由 loss 与下游指标的单调关系预测能力。这条路在 MMLU 类任务上基本可行，但对 agentic、长链推理类任务仍不稳定——这仍是开放问题。</p>
+
+<h2 id="future">3.1.3 · 未来值得关注的方向</h2>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Agentic Scaling</div><div class="cd">当模型的产出从单段答案变成长轨迹（工具调用、多轮决策），"能力随算力"的曲线怎么定义？trajectory 长度本身成了新的 scaling 维度。</div></div>
+  <div class="card"><div class="ct">数据质量与配比</div><div class="cd">DoReMi、DataComp 等工作表明：固定预算下优化数据混合比例，收益可超过单纯加量（2.2.4）。"配方 scaling"比"数量 scaling"更便宜。</div></div>
+  <div class="card"><div class="ct">稀疏架构（MoE）</div><div class="cd">激活参数与总参数分离后，C ≈ 6ND 的近似失效，scaling 公式需要按激活算力重写（2.4.4）；不同粒度 MoE 的幂律仍在探索中。</div></div>
+  <div class="card"><div class="ct">推理-训练联合优化</div><div class="cd">训练成本 + 生命周期推理成本一起进目标函数，最优配比向"小模型、多数据、强推理"移动——LLaMA-3 式的高 tokens/param 就是先兆。</div></div>
+</div>
+
+<h2 id="summary">3.1.4 · 总结：入门之后该带走的四件事</h2>
+
+<ol>
+  <li><strong>三个变量一条线。</strong>loss 随 $N$、$D$、$C$ 幂律下降，log-log 下是直线；$C \approx 6ND$ 把三者绑成一个分配问题。</li>
+  <li><strong>配比比总量更讲究。</strong>Chinchilla 的核心遗产是 $N^* \propto C^{0.46}$、$D^* \propto C^{0.54}$ 与 20 tokens/param；Kaplan 的翻车提醒我们：实验点没训到位，拟合出来的就是错觉。</li>
+  <li><strong>方法可复现。</strong>log 空间 + Huber + 多起点拟合 $L = E + A/N^\alpha + B/D^\beta$，1.3 节 80 行代码就能跑；IsoFLOP 是最直观的预算分配工具。</li>
+  <li><strong>框架在演化。</strong>数据受限、推理时计算、RL compute 都在被纳入同一套"幂律 + 外推"的方法论；loss 可预测但能力未必，选平滑指标再谈外推。</li>
+</ol>
+
+<p>Scaling Law 可能是深度学习历史上最接近"工程科学"的发现：它不解释智能为什么有效，但它让"要不要训、训多大、花多少钱"从信仰变成算术。读懂它，你就拿到了大模型时代的成本会计手册。</p>
+
+<div class="chap-nav">
+  <a href="ch8-hyper.html">← 上一章：2.4 深读 · 超参与架构专题</a>
+  <a href="index.html">返回总目录 →</a>
+</div>
+</div>
+</body>
+</html>

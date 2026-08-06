@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · Kimi：从 k1.5 的 RLVR 评测到 K3 的"环境即评测"</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l3">
+<a href="#k15"><span class="num">3.1.1</span>k1.5：RLVR 评测协议确立</a>
+<a href="#k2"><span class="num">3.1.2</span>K2：agentic 评测套件</a>
+<a href="#k2t"><span class="num">3.1.3</span>K2 Thinking：带工具的上限评测</a>
+<a href="#k3"><span class="num">3.1.4</span>K3：9 专家的评测组织</a>
+<a href="#lessons"><span class="num">3.1.5</span>Kimi 评测哲学总结</a>
+</div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">实战拆解 · Kimi：从 k1.5 的 RLVR 评测到 K3 的"环境即评测"</h1>
+<div class="subtitle">从各家公开技术报告出发，逐代梳理评测部分的整体流程与技术改进 —— Kimi 篇（截至 2026-08 公开资料）</div>
+
+<p>Kimi 线的评测演进和它的训练演进是同一条河：k1.5 把 RLVR 立起来，评测就是"可验证基准的组合"；K2 转向 agentic，评测换成"真实环境与用户模拟"；K3 把训练组织成 9 个专家，评测也随之变成"分域分层 + 合并验收"的两级体系。总览：</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>评测主线</th><th>评测侧关键技术改进</th></tr>
+<tr><td>k1.5</td><td>2025.01</td><td>long-CoT 数学/代码可验证基准</td><td>确立多次采样 pass@1 口径；自建数学符号等价检查器；long2short 的双轨对照评测</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>agentic 四件套：SWE-bench / Tau2 / ACEBench / Terminal</td><td>non-thinking 定位的口径纪律；单次尝试（无 test-time scaling）声明；Self-Critique judge 的校准闭环</td></tr>
+<tr><td>K2 Thinking</td><td>2025 下半年</td><td>上限型基准 + 带工具口径</td><td>HLE 区分"纯模型 / 带工具"两档；BrowseComp 搜索型评测进主表；INT4 QAT 前后的精度回归评测</td></tr>
+<tr><td>K3</td><td>2026.07</td><td>分域专家评测 + 合并模型验收</td><td>Reasoning-Effort 曲线（准确率 vs token 预算）；锦标赛式 GRM 用于主观域评测；AgentENV 可验证环境 = 训练集与评测集同源</td></tr>
+</table>
+
+<h2 id="k15">3.1.1   k1.5：RLVR 评测协议的确立（2025.01）</h2>
+
+<p>k1.5 与 R1 同期，是最早把"long-CoT RL"做进旗舰模型的公开报告之一。它的评测部分确立了两个沿用至今的口径：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">多次采样 pass@1</div><div class="cd">数学/代码基准全部用多次采样估 pass@1（而非单次贪心），把 2.5 章的方差控制写进协议。AIME、MATH-500、LiveCodeBench 均按此口径报告，并同时给出 long-CoT 与 long2short 两个版本的对照。</div></div>
+  <div class="card"><div class="ct">自建等价检查器</div><div class="cd">报告明确提到为数学评测构建了更鲁棒的答案等价判断——因为公开脚本（minerva 风格）在分数、区间、多解等边角案例上误判率高。评测器质量被当作一等工程问题对待，这正是 2.1 章"评测器即奖励"的自觉。</div></div>
+</div>
+
+<p>k1.5 评测里最有信息量的不是分数本身，而是 <strong>long2short 对照实验</strong>：把长思考模型的能力蒸馏进短思考模型后，用同一套基准分别评测——短模型以 1/8 左右的 token 成本保住大部分准确率。这开创了一个新评测维度：<strong>效率-准确率权衡曲线</strong>，后来在 K2 的 Budget Control 和 K3 的 Reasoning-Effort 评测里不断放大。</p>
+
+<h2 id="k2">3.1.2   K2：agentic 评测套件（2025.07）</h2>
+
+<p>K2 的定位是"开源非思考模型的 agentic 上限"，评测组合完全围绕这个定位设计——主表几乎全是 2.4 章的执行式基准：</p>
+
+<table class="simple">
+<tr><th>基准</th><th>K2 得分</th><th>评测对象</th><th>协议要点</th></tr>
+<tr><td>SWE-bench Verified</td><td>65.8</td><td>真实 GitHub issue 修复</td><td>单次尝试、无 test-time scaling——刻意用最保守口径</td></tr>
+<tr><td>SWE-bench Multilingual</td><td>47.3</td><td>多语言仓库修复</td><td>同上</td></tr>
+<tr><td>Tau2-Bench</td><td>66.1</td><td>多轮工具调用（用户模拟）</td><td>τ 系修订版，pass 率口径</td></tr>
+<tr><td>ACEBench (En)</td><td>76.5</td><td>agent 综合能力</td><td>函数调用 + 多步任务</td></tr>
+<tr><td>LiveCodeBench v6</td><td>53.7</td><td>竞赛代码</td><td>时间窗版本（v6），防污染口径</td></tr>
+<tr><td>AIME 2025 / GPQA-D / OJBench</td><td>49.5 / 75.1 / 27.1</td><td>推理上限</td><td>全部 non-thinking，无扩展思考</td></tr>
+</table>
+
+<p>三个值得学的方法论决策：</p>
+
+<ol>
+  <li><strong>non-thinking 全口径</strong>：所有分数都在不启用扩展思考的模式下产出。这给对比方画了一条清晰基线——"thinking 增益"留给了后续 K2 Thinking，两代分工明确，避免了"同一代模型两种口径混着报"的混乱；</li>
+  <li><strong>单次尝试声明</strong>：SWE-bench 特意注明 single-attempt、无多数投票无重试。agentic 评测里"给几次机会"是隐形参数，K2 选择最严口径以坐实"agentic 能力"的叙事；</li>
+  <li><strong>Self-Critique 的评测-训练闭环</strong>：不可验证任务（写作、开放问答）用模型自评当 judge，judge 再用可验证任务上的 rollout 持续校准——这是 2.2 章"持续校准"原则的训练侧实现，让主观域的 reward 和评测共用同一个被校准过的裁判。</li>
+</ol>
+
+<h2 id="k2t">3.1.3   K2 Thinking：带工具的上限评测（2025 下半年）</h2>
+
+<p>K2 Thinking 把评测重心移向"上限型基准"，并引入一个影响深远的口径划分：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">HLE 两档</div>
+    <div class="flow-path"><span>纯模型档：无工具闭卷</span><i>vs</i><span>带工具档：搜索 + 代码解释器全开</span></div>
+  </div>
+  <div class="flow-note">带工具档分数显著更高——它测的是"模型 × 工具系统"的整体能力而非裸模型。K2 Thinking 把两档并列报告，从此 HLE 分数引用必须带口径后缀。BrowseComp 同样进入主表，搜索型 agent 的持久检索能力第一次成为旗舰对比项。</div>
+</div>
+
+<p>这一代还有一个工程性评测创新：<strong>QAT（量化感知训练）的精度回归评测</strong>。K2 Thinking 采用 INT4 量化感知训练，评测管线里加入"量化前 vs 量化后"的全基准回归，证明 4-bit 推理下分数不掉——把"部署精度"正式纳入评测矩阵，而不只是训练结束时跑一次高分。</p>
+
+<h2 id="k3">3.1.4   K3：9 专家的评测组织与"环境即评测"（2026.07）</h2>
+
+<p>K3 把训练组织成 3 domain × 3 effort = 9 个专家分别 RL，再 MOPD 合并。评测体系随之裂变成两级，这是组织方式倒逼评测设计的最典型案例：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">第一级：专家验收</div>
+    <div class="flow-path"><span>每个专家在其 domain × effort 格子内评</span><i>→</i><span>Reasoning-Effort 曲线：准确率 vs token 预算</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">第二级：合并验收</div>
+    <div class="flow-path"><span>MOPD 合并后的单模型重跑全基准</span><i>→</i><span>对照 9 专家各自的最高分，验收"零压缩"承诺</span></div>
+  </div>
+</div>
+
+<p>四个评测侧的关键设计：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Reasoning-Effort 曲线</div><div class="cd">不再报单个分数点，而是报"每个 token 预算下的准确率"整条曲线（低/中/高三档 effort 各是一段）。这直接继承 k1.5 long2short 的效率维度，并把它变成可操作的发布指标：用户按预算选档，评测按档验收。</div></div>
+  <div class="card"><div class="ct">锦标赛式 GRM 评测</div><div class="cd">主观域（写作、对话）的评测从"绝对分"换成"锦标赛"：候选输出两两对局、二元比较累计积分——2.3 章 Bradley-Terry 思想的内部化，降低了对裁判绝对打分尺度的依赖。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">环境即评测</div><div class="cd">Environment Scaling 造出的五类可验证环境（知识图谱 TaskSynth 题、white-box 动态换壳环境）同时是训练集和评测集的来源——评测分布与训练分布同源但实例隔离（动态换壳防记忆），从机制上同时对抗污染与 Goodhart。</div></div>
+  <div class="card"><div class="ct">百万 token 长程评测</div><div class="cd">AgentENV microVM 沙箱支撑百万 token 级轨迹的执行式评测，成本与确定性由基建兜底（5100 万实例规模）——2.4 章沙箱一节的工业级形态。</div></div>
+</div>
+
+<h2 id="lessons">3.1.5   Kimi 评测哲学总结</h2>
+
+<div class="highlight">
+<strong>四条主线：</strong>① <strong>口径即叙事</strong>——K2 的 non-thinking 单次尝试、K2 Thinking 的带工具两档，每一代都用口径选择把"我们想证明什么"写进评测协议；② <strong>效率是正式指标</strong>——从 long2short 到 Reasoning-Effort 曲线，准确率-成本权衡始终是主表的一部分而非附录；③ <strong>裁判持续校准</strong>——Self-Critique 闭环让主观域评测器随模型一起进化；④ <strong>环境同源</strong>——K3 把评测分布建进训练环境工厂，评测与训练的关系从"事后验收"变成"同厂出品"。贯穿始终的底色：<strong>评测器质量 = 训练质量的上限</strong>。
+</div>
+
+<p>→ 对比阅读：<a href="实战拆解-DeepSeek.html">DeepSeek 篇</a>（同样从 RLVR 出发，走向"后训练即升级"的评测证据链）；<a href="实战拆解-GLM.html">GLM 篇</a>（同样重 agentic，但走分阶段多基准路线）。</p>
+
+</div>
+</body>
+</html>

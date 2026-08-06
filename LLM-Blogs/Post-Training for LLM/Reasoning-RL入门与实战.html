@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reasoning RL 入门与实战</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --primary: #111;
+  --bg: #fff;
+  --card: #fff;
+  --text: #222;
+  --muted: #666;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'STIX Two Text', 'Noto Serif SC', 'CMU Serif', 'Times New Roman', serif;
+  background: var(--bg); color: var(--text); line-height:1.9; font-size:15px;
+}
+.toc-sidebar {
+  position:fixed; left:0; top:0; width:240px; height:100vh;
+  background:#fafafa; color:#222; overflow-y:auto;
+  padding:24px 16px; z-index:100; border-right:1px solid #ddd;
+}
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a {
+  display:block; color:#555; text-decoration:none;
+  padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent;
+}
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .sub { padding-left:18px; font-size:11.5px; color:#888; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+.toc-inline { margin:28px 0 44px; padding:18px 0 8px; border-top:2px solid #000; }
+.toc-inline .toc-head { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#000; font-weight:700; margin-bottom:16px; }
+.toc-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 24px; }
+.toc-col .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#bbb; font-weight:700; margin-bottom:6px; }
+.toc-inline a { display:block; color:#333; text-decoration:none; font-size:13px; padding:3px 0; }
+.toc-inline a:hover { color:#000; text-decoration:underline; text-underline-offset:3px; }
+.toc-inline a .n { color:#bbb; font-size:11px; margin-right:7px; font-family:'SFMono-Regular','Consolas',monospace; }
+@media(max-width:900px){ .toc-cols { grid-template-columns:1fr; } }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre {
+  background:#f7f7f7; border-left:2px solid #000; padding:14px 18px;
+  margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7;
+}
+.formula, .formula-block {
+  background:#f7f7f7; padding:14px 18px;
+  margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px;
+  overflow-x:auto; border-left:2px solid #000;
+}
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual {
+  margin:18px 0 30px; padding:16px 18px;
+  background:#f7f7f7; border-left:3px solid #000;
+}
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.agent-trace { margin:18px 0 30px; padding:16px 18px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.agent-trace .trace-task { font-weight:700; color:#000; font-size:13.5px; margin-bottom:10px; line-height:1.55; }
+.trace-step { display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:baseline; margin:5px 0; }
+.trace-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#000; }
+.trace-tag.obs { color:#888; font-weight:400; }
+.trace-body span { display:inline-block; background:#fff; border:1px solid #ddd; padding:3px 8px; font-size:13px; }
+.trace-body.obs span { background:transparent; border:1px dashed #ccc; color:#666; font-style:italic; }
+.trace-body span.mutates { border:2px solid #000; font-weight:700; }
+.mut-tag { font-style:normal; font-size:10.5px; letter-spacing:.5px; background:#000; color:#fff; padding:2px 6px; margin-left:7px; vertical-align:middle; }
+.trace-reward { margin-top:12px; font-weight:700; color:#000; font-size:13px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){
+  .toc-sidebar { transform:translateX(-240px); }
+  .main { margin-left:0; padding:24px 20px 80px; }
+  .flow-row { grid-template-columns:1fr; gap:4px; }
+}
+html { scroll-behavior:smooth; }
+ul, ol { margin: 0 0 12px 20px; }
+li { margin-bottom: 4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2 current"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+<div class="l3">
+<a href="#what"><span class="num">1.2.1</span>什么是 Reasoning RL</a>
+<a href="#rlhf"><span class="num">1.2.2</span>从 RLHF 到 RLVR</a>
+<a href="#taxonomy"><span class="num">1.2.3</span>方法全景：主流路线分类</a>
+<a href="#ppo"><span class="num">1.2.4</span>PPO 回顾</a>
+<a href="#grpo"><span class="num">1.2.5</span>GRPO 详解</a>
+<a href="#compare-algos"><span class="num">1.2.6</span>PPO/GRPO/DAPO/GSPO 对比</a>
+<a href="#r1"><span class="num">1.2.7</span>案例：DeepSeek-R1</a>
+<a href="#practice"><span class="num">1.2.8</span>实战：TRL 训练数学推理</a>
+<a href="#pitfalls"><span class="num">1.2.9</span>训练踩坑与诊断</a>
+<a href="#bridge"><span class="num">1.2.10</span>通向 Agentic RL</a>
+<a href="#summary"><span class="num">1.2.11</span>总结</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Reasoning RL 详细入门与实战：从 PPO 到 GRPO 到 R1</h1>
+<div class="subtitle">读懂 DeepSeek-R1 背后的训练方法 —— 可验证奖励、组内相对优势，以及一次完整的数学推理训练实战</div>
+
+<p>Reasoning RL 指用强化学习直接提升大模型的<strong>推理能力</strong>：数学解题、代码生成、逻辑推导。它的标志不是"模型会输出思考过程"，而是训练范式的转变——用<strong>可验证的对错</strong>代替人类偏好打分，让模型在大量 rollout 中自己摸索出更有效的推理路径。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">SFT</div>
+    <div class="flow-path"><span>题目</span><i>→</i><span>模仿标准解题过程</span><i>→</i><span>上限 = 标注质量</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">Reasoning RL</div>
+    <div class="flow-path"><span>题目</span><i>→</i><span>采样多条解法</span><i>→</i><span>答案对 +1 / 错 0</span><i>→</i><span>更新策略</span></div>
+  </div>
+  <div class="flow-note">SFT 模仿已有解法，RL 在试错中发现新解法——这是 R1-Zero 能"涌现"出自我反思能力的原因。</div>
+</div>
+
+<p>这篇的结构：先讲清楚奖励从"人类偏好"变成"可验证对错"这一步为什么关键；再把两个主力算法 PPO 和 GRPO 推导到能看代码的程度；然后精读 DeepSeek-R1；最后用 TRL 的 GRPOTrainer 跑一次完整的数学推理训练。</p>
+
+<h2 id="what">1.2.1   什么是 Reasoning RL</h2>
+
+<p>把 LLM 看成策略 $\pi_\theta$，一道题就是一个 episode：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">状态 $s_t$</div><div class="cd">prompt（题目）+ 已生成的 token。模型看到的一切上下文。</div></div>
+  <div class="card"><div class="ct">动作 $a_t$</div><div class="cd">生成下一个 token。整条回答就是一串动作序列。</div></div>
+  <div class="card"><div class="ct">策略 $\pi_\theta$</div><div class="cd">LLM 本身：softmax 给出的 token 概率分布。</div></div>
+  <div class="card"><div class="ct">奖励 $R$</div><div class="cd">回合结束时给一次：答案对 +1，错 0；可附加格式奖励。</div></div>
+</div>
+
+<p>这里有一个重要简化：LLM 的"环境"是确定的文本拼接——生成了 token，状态就追加这个 token，没有外部随机性。所以 Reasoning RL 本质上是一个<strong>单轮（single-turn）、稀疏奖励、确定性转移</strong>的 MDP。它的难点不在环境，而在动作空间巨大（词表 × 长度）和奖励极稀疏（整段回答只有一个对错信号）。</p>
+
+<div class="highlight">
+<strong>为什么不用 value 方法？</strong> 理论上可以，但 LLM 的 token 级状态空间太大，学 Q 表不现实；而且最终只关心"整段回答对不对"，天然适合轨迹级的策略梯度方法。这就是为什么这个领域几乎全是 PPO / GRPO 家族的 policy gradient 方法。
+</div>
+
+<h2 id="rlhf">1.2.2   从 RLHF 到 RLVR</h2>
+
+<p>传统 RLHF 用人类偏好训练一个 reward model，再用它给回答打分。这条路对齐"有用、无害"很有效，但对数学推理有两个硬伤：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch bad">Reward Model 打分</div>
+    <div class="cl"><span class="step">RM 可能被 hack：模型学会写得"看起来对"</span><span class="step">RM 自己也分不清复杂推理的对错</span><span class="step">标注偏好昂贵，规模上不去</span><span class="step">RM 分数有噪声，限制 reward 精度</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">可验证奖励（RLVR）</div>
+    <div class="cl"><span class="step">数学：最终答案与标准答案精确匹配</span><span class="step">代码：单元测试通过与否</span><span class="step">规则判定，零成本、零噪声、无限量</span><span class="step">奖励无法被"写得好看"欺骗</span></div>
+  </div>
+</div>
+
+<p>RLVR（Reinforcement Learning with Verifiable Rewards）的关键洞察是：<strong>数学和代码这类任务自带完美的奖励函数</strong>。答案对不对，用程序一秒判定，不需要人类也不需要 reward model。这使得训练信号既精确又可无限扩展——瓶颈从"标注质量"变成"题目数量和算力"。</p>
+
+<p>一个典型的规则化奖励函数长这样：</p>
+
+<pre><code>def reward(response, ground_truth):
+    r = 0.0
+    # 格式奖励：必须按要求输出 <answer>...</answer>
+    if re.search(r"&lt;answer&gt;.+&lt;/answer&gt;", response, re.S):
+        r += 0.2
+    else:
+        return 0.0  # 格式不对直接 0 分
+    # 正确性奖励：抽取的答案与标准答案匹配
+    pred = extract_answer(response)
+    if pred == ground_truth:
+        r += 1.0
+    return r</code></pre>
+
+<p>注意格式奖励的设计哲学：它不是为了"好看"，而是让答案<strong>可以被程序抽取</strong>——抽不出答案就无法验证，无法验证就没有学习信号。R1 论文里 format reward 只用来保证结构，正确性奖励才是训练的主引擎。</p>
+
+<h2 id="taxonomy">1.2.3   方法全景：主流路线分类</h2>
+
+<p>2023 年 RLHF 爆发以来，提升模型推理能力的方法已经长成一个大家族。算法名字很多，但按"训练信号从哪来、策略怎么更新"可以分成四条主流路线。先建立这张地图，再看具体算法就不会迷路：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">路线一</div>
+    <div class="flow-path"><span>Critic 系</span><i>→</i><span>学价值网络估 baseline</span><i>→</i><span>PPO 及其变体</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">路线二</div>
+    <div class="flow-path"><span>组内相对系</span><i>→</i><span>同题多解互相打分</span><i>→</i><span>GRPO / DAPO / GSPO / Dr.GRPO</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">路线三</div>
+    <div class="flow-path"><span>过程奖励系</span><i>→</i><span>给每一步推理打分</span><i>→</i><span>PRM / MCTS 搜索引导</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">路线四</div>
+    <div class="flow-path"><span>免在线 RL 系</span><i>→</i><span>离线迭代 + 偏好优化</span><i>→</i><span>ReST / RAFT / DPO / STaR</span></div>
+  </div>
+  <div class="flow-note">当前（2025 年后）大模型推理训练的主战场是路线二：省掉 critic、规则奖励、工程简单、效果扎实。R1、Qwen3、Kimi K2/K3、GLM-5 都走这条路——这一判断到 2026 年的最新旗舰模型依然成立（详见下方一览表）。</div>
+</div>
+
+<h3>旗舰模型都在用什么：2025–2026 一览</h3>
+
+<p>路线二不是一个具体算法，而是一个家族。各家的共同点是<strong>无 value network、baseline 来自组内均值</strong>，但比率处理和正则项各有变体：</p>
+
+<table class="simple">
+<tr><th>模型</th><th>时间</th><th>算法骨架</th><th>组内相对思想体现在哪</th><th>各家特色</th></tr>
+<tr><td>DeepSeek-R1</td><td>2025.01</td><td>GRPO</td><td>组内均值/std 标准化 advantage</td><td>纯规则奖励，RL 直接涌现长思考与自我反思</td></tr>
+<tr><td>Qwen3 系列</td><td>2025</td><td>GSPO</td><td>组内 advantage 不变，比率改为序列级几何平均</td><td>治 MoE + 长 CoT 下 token 级比率失稳</td></tr>
+<tr><td>Kimi K2</td><td>2025.07</td><td>k1.5 式策略优化（squared mirror-descent 目标）</td><td>目标函数 $\big(r(x,y_i) - \bar{r}(x) - \tau \log \frac{\pi_\theta}{\pi_\text{old}}\big)^2$，$\bar{r}(x)$ 即组内均值</td><td>不用 PPO clip，用平方损失 + log-ratio 正则；非可验证任务用 Self-Critique Rubric Reward（模型自评当 judge，judge 用可验证 rollout 持续校准）</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>GRPO + IcePop</td><td>组归一化 advantage 沿用原始 GRPO 定义，组大小 32</td><td>IcePop 修正训练/推理引擎分布失配；去 KL 项；ε_low=0.2 / ε_high=0.28（即 DAPO 的 Clip-Higher）；fully on-policy</td></tr>
+<tr><td>Kimi K3</td><td>2026.07</td><td>延续 K2 的 critic-free 框架 + partial rollout</td><td>每题采 K 条轨迹，组内均值 baseline</td><td>3 领域 × 3 档推理力度 = 9 个 RL 专家，再用 MOPD（同策略蒸馏）合并成一个模型——蒸馏也实现为同一个 RL trainer 里的 token 级 reward</td></tr>
+</table>
+
+<div class="highlight">
+<strong>一个容易混淆的点：</strong>Kimi K2/K3 报告里出现的 "critic" 指的不是 value network，而是<strong>自评 judge</strong>——给非可验证任务（写作、报告）打 rubric 分的评价模型，相当于可学习的 reward model。它和 PPO 里估计 $V(s)$ 的 critic 是两回事。判断是否"路线二"的标准只看一点：<strong>advantage 的 baseline 是不是来自组内统计而非价值网络</strong>——Kimi 和 GLM 都满足。
+</div>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① Critic 系：PPO 家族</div><div class="cd">训练一个 value model 估计每步价值，用 GAE 算 advantage。信号细、理论成熟，但要多养一个和 actor 差不多大的网络。代表：InstructGPT/ChatGPT 的 RLHF、VC-PPO（值校准）、VAPO（字节，把 value-based 方法重新做上 SOTA）。</div></div>
+  <div class="card"><div class="ct">② 组内相对系：GRPO 家族</div><div class="cd">同一题采 G 条回答，用组内均值当 baseline、标准化当 advantage，无 critic。代表：GRPO（DeepSeekMath/R1）、DAPO（字节，开源 SOTA 配方）、GSPO（Qwen，序列级重要性比率）、Dr. GRPO（去长度/标准差偏差）。</div></div>
+  <div class="card"><div class="ct">③ 过程奖励系：PRM / 搜索引导</div><div class="cd">不只看最终答案，给每个推理步打分（PRM），或用 MCTS 搜索高质量轨迹再学习。信号更密，但标注/训练 PRM 很贵，且易被 hack。代表：Math-Shepherd、PRM800K、rStar-Math、AlphaMath。</div></div>
+  <div class="card"><div class="ct">④ 免在线 RL 系：离线迭代</div><div class="cd">不做在线策略梯度：采样 → 筛好的 → SFT/偏好优化，反复迭代。工程最简单、最早出圈，但上限和在线 RL 有差距。代表：STaR（自举 CoT）、ReST/ReST-EM、RAFT（拒绝采样微调）、DPO/KTO（偏好直接优化）。</div></div>
+</div>
+
+<p>四条路线不是互斥的，实际系统经常组合使用：R1 的流水线 = 冷启动 SFT（路线四的拒绝采样思想）+ 在线 GRPO（路线二）；很多团队的 PRM 只用来做数据筛选（路线三服务路线四），而不是直接进 RL 循环。入门建议的路线是：<strong>先吃透路线二的 GRPO 家族（本篇重点），知道路线一的 PPO 作为对照，路线三、四了解思想即可</strong>。</p>
+
+<table class="simple">
+<tr><th>路线</th><th>baseline / 信号来源</th><th>奖励粒度</th><th>优点</th><th>代价</th></tr>
+<tr><td>Critic 系（PPO）</td><td>value 网络 + GAE</td><td>token 级</td><td>信号细、方差低</td><td>多一个大模型，critic 难训准</td></tr>
+<tr><td>组内相对系（GRPO 家族）</td><td>组内平均奖励</td><td>回答级 → 广播到 token</td><td>省 critic、工程简单、规则奖励</td><td>同对同错组无梯度、需调探索</td></tr>
+<tr><td>过程奖励系（PRM）</td><td>每步打分模型 / 搜索统计</td><td>推理步级</td><td>credit assignment 最细</td><td>PRM 贵且易被 hack</td></tr>
+<tr><td>免在线 RL 系（ReST/DPO）</td><td>无需梯度信号，只筛选</td><td>回答级</td><td>工程最简单、稳定</td><td>上限低于在线 RL</td></tr>
+</table>
+
+<h2 id="ppo">1.2.4   PPO 回顾</h2>
+
+<p>PPO（Proximal Policy Optimization）是 RLHF 时代的标准算法。复习第一篇的策略梯度核心结构——<strong>log 概率 × 优势</strong>，PPO 在它外面加了两个工程装置。</p>
+
+<p><strong>第一，重要性采样。</strong>rollout 是旧策略 $\pi_{\theta_\text{old}}$ 采的，当前策略 $\pi_\theta$ 已经更新过，直接用旧数据算梯度会有偏差。用概率比修正：</p>
+
+<div class="formula">
+$$
+r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_\text{old}}(a_t \mid s_t)}
+$$
+</div>
+
+<p><strong>第二，clip。</strong>如果某一步更新让 $r_t$ 偏离 1 太远，说明策略变化太猛，容易崩。把目标函数 clip 住：</p>
+
+<div class="formula">
+$$
+\mathcal{L}^{\text{CLIP}}(\theta) = \mathbb{E}_t \left[ \min \left( r_t(\theta) \hat{A}_t,\; \text{clip}\big( r_t(\theta),\, 1-\varepsilon,\, 1+\varepsilon \big) \hat{A}_t \right) \right]
+$$
+</div>
+
+<p>这条式子的直觉：当 advantage 为正（好动作），$r_t$ 增大到 $1+\varepsilon$ 就不再继续奖励；当 advantage 为负（坏动作），$r_t$ 减小到 $1-\varepsilon$ 就不再继续惩罚。<strong>每次更新只允许小步走</strong>，这就是"Proximal"的含义。</p>
+
+<p>PPO 的 advantage 由 critic（value model）估计，常用 GAE：</p>
+
+<div class="formula">
+$$
+\hat{A}_t^{\text{GAE}} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}, \qquad \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)
+$$
+</div>
+
+<p>于是 RLHF 的 PPO 需要在显存里同时放四个模型：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Actor（policy）</div><div class="cd">被训练的 LLM，生成回答、接受梯度。</div></div>
+  <div class="card"><div class="ct">Critic（value）</div><div class="cd">和 actor 差不多大的网络，估计每个 token 位置的价值。</div></div>
+  <div class="card"><div class="ct">Reward Model</div><div class="cd">给整段回答打分（RLVR 中被规则替代）。</div></div>
+  <div class="card"><div class="ct">Reference Model</div><div class="cd">冻结的初始模型，KL 约束防止跑偏。</div></div>
+</div>
+
+<p>四个大模型同时在场，显存和工程复杂度都很高——这正是 GRPO 要解决的问题。</p>
+
+<h2 id="grpo">1.2.5   GRPO 详解</h2>
+
+<p>GRPO（Group Relative Policy Optimization）由 DeepSeekMath 提出、在 R1 上发扬光大。核心思想一句话：<strong>不用 critic，用同一道题的多条回答互相打分</strong>。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">PPO</div>
+    <div class="flow-path"><span>1 道题</span><i>→</i><span>1 条回答</span><i>→</i><span>critic 估计 baseline</span><i>→</i><span>advantage</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">GRPO</div>
+    <div class="flow-path"><span>1 道题</span><i>→</i><span>G 条回答（组）</span><i>→</i><span>组内平均 = baseline</span><i>→</i><span>advantage</span></div>
+  </div>
+  <div class="flow-note">critic 的活被"组内平均奖励"替代——省掉一整个 value 网络的显存和训练成本。</div>
+</div>
+
+<p>具体流程：对每道题 $q$，用旧策略采样 $G$ 条回答 $\{o_1, \dots, o_G\}$，各拿奖励 $\{R_1, \dots, R_G\}$。第 $i$ 条回答的 advantage 就是它的奖励在组内的标准化：</p>
+
+<div class="formula">
+$$
+\hat{A}_i = \frac{R_i - \text{mean}(\{R_1, \dots, R_G\})}{\text{std}(\{R_1, \dots, R_G\})}
+$$
+</div>
+
+<p>直觉非常朴素：<strong>比同组其他解法好就鼓励，比同组差就惩罚</strong>。同一道题答对的回答被提升概率，答错的被压低；组内平均天然充当 baseline，起到和 critic 一样的降方差作用。整条回答共享同一个 advantage，然后套进 PPO 风格的 clip 目标：</p>
+
+<div class="formula">
+$$
+\mathcal{L}_{\text{GRPO}}(\theta) = \mathbb{E}_{q, \{o_i\}} \left[ \frac{1}{G} \sum_{i=1}^{G} \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} \min \left( r_{i,t} \hat{A}_i,\; \text{clip}(r_{i,t}, 1\pm\varepsilon) \hat{A}_i \right) - \beta\, \mathbb{D}_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]
+$$
+</div>
+
+<p>比 PPO 多出来的最后一项是 KL 惩罚：防止模型为了追求奖励偏离语言能力本身（比如退化成乱码也能拿 format 分）。$\beta$ 控制约束强度，R1-Zero 里 $\beta$ 较小以鼓励探索。</p>
+
+<p>看一个具体的组内打分例子，题目"3+4×5=?"，$G=4$：</p>
+
+<div class="agent-trace">
+  <div class="trace-task">题目：3 + 4 × 5 = ?（标准答案 23）· 采 4 条回答</div>
+  <div class="trace-step"><div class="trace-tag">回答 1</div><div class="trace-body act"><span>先乘后加：4×5=20，3+20=23</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R = 1.0</div><div class="trace-body obs"><span>答对 → A = (1.0 − 0.5) / 0.58 ≈ +0.87</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 2</div><div class="trace-body act"><span>3+4=7，7×5=35</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R = 0.0</div><div class="trace-body obs"><span>运算顺序错 → A ≈ −0.87</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 3</div><div class="trace-body act"><span>先算乘法 4×5=20，3+20=23</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R = 1.0</div><div class="trace-body obs"><span>答对 → A ≈ +0.87</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 4</div><div class="trace-body act"><span>答案是 35</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R = 0.0</div><div class="trace-body obs"><span>答错且无过程 → A ≈ −0.87</span></div></div>
+  <div class="trace-reward">mean = 0.5，std ≈ 0.58 → 正确回答的 token 概率被提升，错误的被压低</div>
+  <div class="flow-note">注意：回答 1 和 3 的<strong>推理过程不同但都对</strong>——GRPO 不规定怎么思考，只筛选结果，有效的思考方式会自然胜出。</div>
+</div>
+
+<p>GRPO 有一个必须知道的退化情况：<strong>当组内所有回答同对或同错时，std 接近 0、advantage 全为 0，这条样本不产生梯度</strong>。太简单（全对）和太难（全错）的题都学不到东西。这就是"难度课程"问题的来源——很多后续工作（如 DAPO 的 dynamic sampling）都在处理它。</p>
+
+<h2 id="compare-algos">1.2.6   算法对比：PPO / GRPO / DAPO / GSPO</h2>
+
+<p>GRPO 是起点但不是终点。2025 年两个最重要的后续工作是字节的 <a href="https://arxiv.org/abs/2503.14476">DAPO</a>（开源社区第一个在 AIME 上复现并超过 R1-Zero 量级效果的完整配方）和 Qwen 的 <a href="https://arxiv.org/abs/2507.18071">GSPO</a>（Qwen3 系列使用的算法）。它们没有推翻 GRPO，而是各修了几处具体的"病"。先把四个算法的流程并排画出来：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">PPO</div>
+    <div class="flow-path"><span>采 1 条回答</span><i>→</i><span>critic 估计每 token 价值</span><i>→</i><span>GAE 算 advantage</span><i>→</i><span>token 级比率 + 对称 clip ±0.2</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">GRPO</div>
+    <div class="flow-path"><span>同题采 G 条</span><i>→</i><span>组内均值/std 算 advantage</span><i>→</i><span>token 级比率 + 对称 clip</span><i>→</i><span>每条序列先取均值，再按组平均</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">DAPO</div>
+    <div class="flow-path"><span>同题采 G 条</span><i>→</i><span>丢掉全对/全错组</span><i>→</i><span>token 级比率 + 非对称 clip（0.2 / 0.28）</span><i>→</i><span>全组 token 平等求均值</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">GSPO</div>
+    <div class="flow-path"><span>同题采 G 条</span><i>→</i><span>组内 advantage（同 GRPO）</span><i>→</i><span>序列级比率（token 比率的几何平均）</span><i>→</i><span>整条序列只 clip 一次</span></div>
+  </div>
+  <div class="flow-note">四个算法共享同一副骨架：rollout → advantage → 重要性比率 → clip。差别只在三个零件上：<strong>baseline 谁给、比率按什么粒度算、损失按什么粒度聚合</strong>。</div>
+</div>
+
+<h3>一图看懂：三个关键零件的差异</h3>
+
+<table class="simple">
+<tr><th>维度</th><th>PPO</th><th>GRPO</th><th>DAPO</th><th>GSPO</th></tr>
+<tr><td>baseline 来源</td><td>critic 网络（GAE）</td><td>组内平均奖励</td><td>组内平均奖励</td><td>组内平均奖励</td></tr>
+<tr><td>重要性比率粒度</td><td>token 级</td><td>token 级</td><td>token 级</td><td><strong>序列级</strong>（几何平均）</td></tr>
+<tr><td>clip 方式</td><td>对称 ±ε</td><td>对称 ±ε</td><td><strong>非对称</strong>：下限 0.2 / 上限 0.28</td><td>序列级对称 clip</td></tr>
+<tr><td>损失聚合</td><td>token 均值</td><td>先序列均值再组均值</td><td><strong>全组 token 平等</strong>（token 级均值）</td><td>序列级</td></tr>
+<tr><td>KL 项</td><td>有</td><td>有（β 可调）</td><td>去掉</td><td>可选</td></tr>
+<tr><td>特殊机制</td><td>GAE、critic</td><td>组内标准化</td><td>dynamic sampling、overlong 软惩罚</td><td>长度归一化比率</td></tr>
+<tr><td>提出方 / 年份</td><td>OpenAI 2017</td><td>DeepSeek 2024</td><td>字节 2025</td><td>Qwen 2025</td></tr>
+</table>
+
+<h3>DAPO 修了什么病</h3>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Clip-Higher（非对称 clip）</div><div class="cd">症状：训练后期 entropy 塌缩，输出越来越单一。处方：clip 上限从 0.2 放宽到 0.28——低概率的"探索性 token"被允许更大幅度地提升概率，多样性活下来了。</div></div>
+  <div class="card"><div class="ct">Dynamic Sampling</div><div class="cd">症状：全对/全错组 advantage 全零，白烧算力。处方：采样后直接丢掉零方差组，补采直到凑满一个有效 batch——每一步梯度都是"有信息量"的。</div></div>
+  <div class="card"><div class="ct">Token-Level Loss</div><div class="cd">症状：GRPO 先对每条序列取均值，长回答里每个 token 的梯度被摊薄——长而好的 CoT 学不充分，长而坏的回答也罚不动，间接导致长度失控。处方：不按序列平均，全组所有 token 平等求均值。</div></div>
+  <div class="card"><div class="ct">Overlong 软惩罚</div><div class="cd">症状：超长回答被截断后直接判 0 分，可能误伤"本来思路正确但话多"的样本。处方：设一个缓冲区间，长度惩罚从零线性增加，超过上限才重罚。</div></div>
+</div>
+
+<h3>GSPO 修了什么病</h3>
+
+<p>GRPO/DAPO 的重要性比率是 <strong>token 级</strong>的：每个 token 各算一个比率、各 clip 一次。短回答没问题，但长 CoT 下会出两件事：</p>
+
+<ol>
+  <li><strong>方差累积</strong>：几百上千个 token 的比率噪声层层叠加，个别 token 的极端比率（比如 3.0）会主导梯度，clip 又在不断放大这种"单点噪声"的影响；</li>
+  <li><strong>MoE 训练不稳</strong>：混合专家模型里单个 token 的路由变化就可能让比率剧烈波动，Qwen 团队发现 token 级目标训 MoE 长链推理时容易直接训崩。</li>
+</ol>
+
+<p>GSPO 的处方：把重要性比率提到<strong>序列级</strong>——对整条回答的 token log 比率取平均再取指数（即几何平均），整条序列只有一个比率、只 clip 一次：</p>
+
+<div class="formula">
+$$
+s_i(\theta) = \exp\left( \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} \log \frac{\pi_\theta(o_{i,t} \mid q, o_{i,&lt;t})}{\pi_{\theta_\text{old}}(o_{i,t} \mid q, o_{i,&lt;t})} \right), \qquad \mathcal{L} = -\frac{1}{G}\sum_{i=1}^{G} \min\left( s_i \hat{A}_i,\; \text{clip}(s_i, 1\pm\varepsilon)\, \hat{A}_i \right)
+$$
+</div>
+
+<p>直觉：token 级比率问的是"这一步该不该更常走"，序列级比率问的是"<strong>这条回答整体该不该更常出现</strong>"——后者才是组内相对奖励真正关心的问题，而且天然把单点噪声平均掉了。</p>
+
+<p>顺提一个同家族的重要修正：<strong>Dr. GRPO</strong>（2025）指出原版 GRPO 的两个统计偏差——除以 std 会让难题/易题组被过度加权，按序列长度取均值会让长错误回答罚得太轻（变相鼓励变长）。处方是去掉这两处归一化，只用 $R_i - \text{mean}(R)$ 配固定常数归一，让优化目标回到无偏。</p>
+
+<h3>同一个例子，四种算法各算什么</h3>
+
+<p>还是"3 + 4 × 5 = ?"这道题，采 4 条回答。这次补上每条回答的 token 长度，看差异在哪：</p>
+
+<div class="agent-trace">
+  <div class="trace-task">题目：3 + 4 × 5 = ?（答案 23）· G = 4 · 奖励 = 正确性 1.0 + 格式 0.2</div>
+  <div class="trace-step"><div class="trace-tag">回答 1</div><div class="trace-body act"><span>正确 · 120 token</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R₁ = 1.2</div><div class="trace-body obs"><span>组内 advantage ≈ +0.83</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 2</div><div class="trace-body act"><span>正确 · 300 token（思考较长）</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R₂ = 1.2</div><div class="trace-body obs"><span>组内 advantage ≈ +0.83</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 3</div><div class="trace-body act"><span>错误 · 80 token</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R₃ = 0.0</div><div class="trace-body obs"><span>组内 advantage ≈ −1.10</span></div></div>
+  <div class="trace-step"><div class="trace-tag">回答 4</div><div class="trace-body act"><span>错误 · 400 token（又错又啰嗦）</span></div></div>
+  <div class="trace-step"><div class="trace-tag obs">R₄ = 0.0</div><div class="trace-body obs"><span>组内 advantage ≈ −1.10</span></div></div>
+  <div class="trace-reward">mean(R) = 0.6，std ≈ 0.55</div>
+</div>
+
+<p>四个算法在这一组数据上的差别：</p>
+
+<table class="simple">
+<tr><th>算法</th><th>advantage</th><th>比率与 clip</th><th>这一组怎么进损失</th></tr>
+<tr><td>PPO</td><td>critic 逐 token 给，可能学出"先乘后加那一步价值高"</td><td>每个 token 一个比率，±0.2 各 clip 一次</td><td>token 级 GAE 信号直接进损失</td></tr>
+<tr><td>GRPO</td><td>四条各 ±0.83 / ∓1.10，广播到各自所有 token</td><td>同 PPO 粒度，但信号是回答级</td><td>每条序列先各自取均值——<strong>回答 1（120 token）和回答 2（300 token）对损失的贡献一样大</strong></td></tr>
+<tr><td>DAPO</td><td>同 GRPO</td><td>下限 0.2 / 上限 0.28，正向 token 允许更大更新</td><td>全组 900 个 token 平等：回答 2 贡献 300/900，回答 4 的 400 个错误 token <strong>被足额惩罚</strong>，不再被序列均值摊薄</td></tr>
+<tr><td>GSPO</td><td>同 GRPO</td><td>每条回答只算一个比率（几何平均），整条 clip 一次</td><td>回答 2 里某个 token 比率突然到 2.5 也不会单独被 clip——整条回答平均后比率 1.05，正常更新</td></tr>
+</table>
+
+<h3>统一代码：四个算法只差几行</h3>
+
+<p>下面这段 PyTorch 风格的代码把四个算法放进同一个框架——你会看到它们的差异总共只有十几行。输入是同一道题的一组 rollout：<code>logp_new / logp_old</code> 是每条回答每个 token 的 log 概率，<code>R</code> 是规则奖励，<code>mask</code> 是 padding 掩码：</p>
+
+<pre><code>import torch
+
+def clip_obj(ratios, adv, eps_low, eps_high):
+    """PPO 系通用的 clip 目标：ratios 与 adv 同形状，返回逐元素损失"""
+    unclipped = ratios * adv
+    clipped = torch.clamp(ratios, 1 - eps_low, 1 + eps_high) * adv
+    return -torch.min(unclipped, clipped)
+
+# ---- 输入：同一题的 G 条 rollout ----
+# logp_new, logp_old: [G, T]   R: [G]   mask: [G, T]
+G, T = logp_new.shape
+ratios_tok = torch.exp(logp_new - logp_old)        # [G, T] token 级重要性比率
+
+# ============ PPO（对照组） ============
+# adv 来自 critic + GAE，逐 token 给定（此处省略 critic 的训练）
+# loss_ppo = clip_obj(ratios_tok, adv_gae, 0.2, 0.2)[mask.bool()].mean()
+
+# ============ GRPO ============
+adv = (R - R.mean()) / (R.std() + 1e-8)            # [G] 组内标准化
+adv_tok = adv[:, None].expand(G, T)                # 广播到每个 token
+per_seq = (clip_obj(ratios_tok, adv_tok, 0.2, 0.2) * mask).sum(1) / mask.sum(1)
+loss_grpo = per_seq.mean()                         # 先按序列均值，再按组均值
+
+# ============ DAPO：三处改动 ============
+if R.std() > 1e-8:                                 # ③ Dynamic Sampling：全对/全错组直接跳过
+    adv = (R - R.mean()) / (R.std() + 1e-8)
+    loss_dapo = ((clip_obj(ratios_tok, adv[:, None], 0.2, 0.28)  # ① Clip-Higher
+                  * mask).sum() / mask.sum())                    # ② Token-Level：全组 token 平等
+
+# ============ GSPO：换比率的粒度 ============
+seq_log_ratio = ((logp_new - logp_old) * mask).sum(1) / mask.sum(1)   # [G] 序列平均 log 比率
+s = torch.exp(seq_log_ratio)                                          # 几何平均比率，每条序列一个
+adv = (R - R.mean()) / (R.std() + 1e-8)
+loss_gspo = clip_obj(s, adv, 0.2, 0.2).mean()      # 整条序列只 clip 一次</code></pre>
+
+<p>对着代码再回看那张对比表，会发现"算法之争"落地上就是三个开关：<strong>advantage 谁给（critic 还是组内均值）、比率按 token 还是按序列、损失按序列平均还是按 token 平均</strong>。理解了这三个开关各自治什么病，再出新的 GRPO 变体你也能一眼定位它改了哪个零件。</p>
+
+<div class="highlight">
+<strong>选型速记：</strong>从零起步用 GRPO（TRL 现成）；训长 CoT 或发现长度失控/熵塌缩，上 DAPO 的四件套；训 MoE 或发现 token 级比率噪声大、loss 尖峰频繁，换 GSPO；critic 系（PPO/VAPO）只在你有充足算力且需要 token 级细信号时才值得。
+</div>
+
+<h2 id="r1">1.2.7   案例：DeepSeek-R1</h2>
+
+<p><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> 是 Reasoning RL 的标志性工作。它最重要的实验是 R1-Zero：<strong>直接从 base model 出发，不做任何 SFT，纯用 GRPO + 规则奖励训练</strong>，观察到了推理能力的自发涌现。</p>
+
+<p>R1-Zero 的配置简单到出人意料：</p>
+
+<ol>
+  <li><strong>模板</strong>：强制模型输出 <code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code> 结构；</li>
+  <li><strong>奖励</strong>：正确性（数学答案匹配 / 代码测试通过）+ 格式（结构是否合规），全是规则，没有 reward model；</li>
+  <li><strong>算法</strong>：GRPO，组内相对优势。</li>
+</ol>
+
+<p>训练中出现两个现象级观察：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch good">思考长度持续增长</div>
+    <div class="cl">训练过程中 &lt;think&gt; 的平均长度稳定上升——模型自发学会"想得更久"，test-time scaling 从训练里长了出来</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch good">"Aha moment"</div>
+    <div class="cl">模型自发出现自我反思：中途发现错误、说"等等，重新检查"、换一条路再推——这些行为没有人教过</div>
+  </div>
+</div>
+
+<p>这两个现象共同说明一件事：<strong>推理行为可以是 RL 训练的产物，而不只是模仿学习的产物</strong>。只要奖励信号诚实（答案真的对才给分），长思考、自我验证这些"看起来像智能"的行为会因为它们能提高正确率而被选择出来。</p>
+
+<p>R1-Zero 也有明显缺陷：输出语言混杂、可读性差。完整的 R1 用多阶段流水线解决：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">R1 流水线</div>
+    <div class="flow-path"><span>冷启动 SFT（少量高质量 CoT）</span><i>→</i><span>推理导向 RL</span><i>→</i><span>拒绝采样 + SFT（全能力）</span><i>→</i><span>全场景 RL</span></div>
+  </div>
+  <div class="flow-note">先用几千条人工精选的长思考数据"教格式"，再上 RL"练能力"，最后用拒绝采样把推理能力泛化到写作、问答等全场景。</div>
+</div>
+
+<p>对想复现的人来说，R1 给出的工程启示比算法本身更值钱：base model 的质量决定上限（R1 基于 V3-Base）；拒绝采样（用训练中的模型生成数据、筛对的留下来做 SFT）是免费的性能放大器；小模型不要硬训 RL，直接蒸馏 R1 的输出效果更好。</p>
+
+<h2 id="practice">1.2.8   实战：用 TRL 训练数学推理</h2>
+
+<p>现在动手。目标：用 GRPO 让一个 1.5B 小模型学会解 GSM8K 风格的小学数学题，并输出 <code>&lt;think&gt;/&lt;answer&gt;</code> 结构。用 HuggingFace TRL 的 GRPOTrainer，单张 24G 卡可跑（配 LoRA + vLLM 更快）。</p>
+
+<p><strong>第一步：装环境。</strong></p>
+
+<pre><code>pip install "trl>=0.15" transformers datasets peft accelerate</code></pre>
+
+<p><strong>第二步：准备数据和奖励函数。</strong>奖励函数是整条链路里最需要自己写好的部分：</p>
+
+<pre><code>import re
+from datasets import load_dataset
+
+# GSM8K：每题有 question 和带 #### 最终答案的 solution
+ds = load_dataset("openai/gsm8k", "main", split="train")
+
+SYSTEM = """先推理，再给答案。严格使用以下格式：
+&lt;think&gt;你的推理过程&lt;/think&gt;
+&lt;answer&gt;最终数字&lt;/answer&gt;"""
+
+def to_prompt(ex):
+    ex["prompt"] = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": ex["question"]},
+    ]
+    ex["truth"] = ex["answer"].split("####")[-1].strip().replace(",", "")
+    return ex
+
+ds = ds.map(to_prompt)
+
+def extract(text):
+    m = re.search(r"&lt;answer&gt;\s*(.*?)\s*&lt;/answer&gt;", text, re.S)
+    return m.group(1).replace(",", "") if m else None
+
+# TRL 的奖励函数签名：接收 completions 和其余数据列，返回 float 列表
+def reward_correct(completions, truth, **kw):
+    outs = []
+    for comp, t in zip(completions, truth):
+        text = comp[0]["content"]
+        pred = extract(text)
+        outs.append(2.0 if pred is not None and pred == t else 0.0)
+    return outs
+
+def reward_format(completions, **kw):
+    outs = []
+    for comp in completions:
+        text = comp[0]["content"]
+        ok = re.match(r"^&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;$",
+                      text, re.S)
+        outs.append(0.5 if ok else 0.0)
+    return outs</code></pre>
+
+<p>设计要点：正确性奖励权重大（2.0），格式奖励小（0.5）——格式是手段不是目的，权重倒挂会导致模型只学格式不学推理。</p>
+
+<p><strong>第三步：配置并启动 GRPO 训练。</strong></p>
+
+<pre><code>from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    output_dir="grpo-gsm8k",
+    learning_rate=1e-6,
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=8,
+    num_generations=8,        # G：每道题采 8 条回答做组内比较
+    max_prompt_length=512,
+    max_completion_length=512,
+    temperature=1.0,          # 保持探索，别太贪心
+    beta=0.0,                 # KL 系数；先关掉简化实验，稳定后可加回 0.04
+    logging_steps=5,
+    save_steps=100,
+)
+
+trainer = GRPOTrainer(
+    model="Qwen/Qwen2.5-1.5B-Instruct",
+    reward_funcs=[reward_correct, reward_format],  # 多个奖励自动相加
+    args=config,
+    train_dataset=ds,
+)
+trainer.train()</code></pre>
+
+<p><strong>第四步：读训练曲线。</strong>需要盯的指标和它们的健康形态：</p>
+
+<table class="simple">
+<tr><th>指标</th><th>健康形态</th><th>危险信号</th></tr>
+<tr><td>reward（总奖励）</td><td>缓慢爬升、有波动</td><td>长期不动（题太难/太易）或尖峰后崩</td></tr>
+<tr><td>rewards/...（分项）</td><td>correct 分量占比持续变大</td><td>format 分量涨、correct 不涨 → 在学格式不学推理</td></tr>
+<tr><td>completion_length</td><td>适度增长（思考变长）</td><td>无限膨胀 → 模型在用长度刷存在感</td></tr>
+<tr><td>frac_reward_zero_std</td><td>占比低</td><td>占比高 → 组内全对/全错太多，题难度不匹配</td></tr>
+<tr><td>KL / entropy</td><td>KL 缓升、entropy 缓降</td><td>entropy 骤降 → 多样性塌缩，只会一种解法</td></tr>
+</table>
+
+<p>算力不够跑全量的话，把数据集切到 500 条、训练 200 步，也能看到 reward 从 0.1 量级爬到 0.5 量级的清晰趋势——足以验证整条链路。</p>
+
+<h2 id="pitfalls">1.2.9   训练踩坑与诊断</h2>
+
+<p>Reasoning RL 的坑大多有一个共同根源：<strong>奖励函数定义了什么，模型就优化什么——字面意义上的</strong>。</p>
+
+<h3>第一，Reward hacking。</h3>
+
+<p>模型会找到奖励函数的任何漏洞。答案判重用 <code>in</code> 判断，模型就输出包含所有可能答案的长串；格式检查太松，模型就在 <code>&lt;answer&gt;</code> 里堆砌文本。判分逻辑必须写成"精确抽取 + 精确匹配"，并定期人工抽查高分样本——高分低质是 hacking 的典型信号。</p>
+
+<h3>第二，格式塌缩与语言混杂。</h3>
+
+<p>纯正确性奖励下，模型可能放弃格式、混杂中英文推理。R1 的解法是冷启动 SFT 先锚定格式，再 RL。小模型尤其需要这一步：base 能力弱时，让它同时探索"格式"和"推理"两个维度，往往两头都学不好。</p>
+
+<h3>第三，难度失配：advantage 全零。</h3>
+
+<p>前面讲过，组内全对或全错时梯度为零。如果训练 reward 长期不动，先查 <code>frac_reward_zero_std</code>。解法是做难度筛选：用 pass@k 预估每题难度，只保留通过率在 10%–90% 之间的题；或者按难度排课程，先易后难。</p>
+
+<h3>第四，长度失控。</h3>
+
+<p>思考变长是能力增长的信号，但失控的长度是灾难：显存爆炸、截断率上升、有效信息密度下降。对策包括：加长度惩罚（超过阈值扣分）、限制 <code>max_completion_length</code>、或对截断样本直接给 0 分迫使模型学会"在预算内想完"。</p>
+
+<h3>第五，熵塌缩。</h3>
+
+<p>训练后期模型输出越来越单一，组内 8 条回答几乎一样——探索死了，reward 也停了。监控 entropy 曲线，必要时调大温度、调小 KL 系数，或用 clip-higher（DAPO 提出：对正 advantage 放宽 clip 上限）保护探索。</p>
+
+<h2 id="bridge">1.2.10   通向 Agentic RL</h2>
+
+<p>Reasoning RL 和 Agentic RL 的算法是同一套（GRPO / PPO 原样可用），差别在<strong>环境</strong>：</p>
+
+<table class="simple">
+<tr><th></th><th>Reasoning RL</th><th>Agentic RL</th></tr>
+<tr><td>环境</td><td>确定性文本拼接，无外部世界</td><td>搜索、浏览器、代码执行、API，有真实状态</td></tr>
+<tr><td>轨迹</td><td>单轮：prompt → 完整回答</td><td>多轮：action ↔ observation 交替</td></tr>
+<tr><td>奖励</td><td>最终答案对错</td><td>任务完成度 + 环境状态 + 副作用检查</td></tr>
+<tr><td>关键技术点</td><td>奖励判定、难度课程、熵管理</td><td>observation masking、turn 级 credit、环境工程</td></tr>
+</table>
+
+<p>从这篇到 Agentic RL，只需要新增一个概念：<strong>observation token 不参与训练</strong>。环境返回的内容（搜索结果、API 响应）要 mask 掉，模型只对自己生成的 action token 算梯度——这个细节在本系列参考文章《Agentic RL 入门》里讲得很透，建议作为下一篇阅读。</p>
+
+<h2 id="summary">1.2.11   总结</h2>
+
+<p>Reasoning RL 的主线只有三步：第一，把奖励从"人类偏好"换成"可验证对错"，让训练信号精确且无限量；第二，用组内相对优势（GRPO）替代 critic，把 RLHF 的四个模型砍到两个，工程上终于可行；第三，诚实的奖励 + 足够的探索，会让长思考、自我反思这些推理行为自发涌现——R1-Zero 证明了这一点。</p>
+
+<p>动手时记住优先级：先把奖励函数写对（精确判定、防 hack），再让难度匹配模型水平（避免 advantage 全零），最后才是调算法超参。绝大多数"RL 不 work"的问题，出在前两步。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · 四家横向对比：同一件事，四种答案</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2 current"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+<div class="l3">
+<a href="#dim1"><span class="num">3.5.1</span>① 编码器从哪来</a>
+<a href="#dim2"><span class="num">3.5.2</span>② 分辨率策略</a>
+<a href="#dim3"><span class="num">3.5.3</span>③ 位置编码</a>
+<a href="#dim4"><span class="num">3.5.4</span>④ 连接器</a>
+<a href="#dim5"><span class="num">3.5.5</span>⑤ 预训练组织</a>
+<a href="#dim6"><span class="num">3.5.6</span>⑥ 后训练配方</a>
+<a href="#dim7"><span class="num">3.5.7</span>⑦ Omni 完成度</a>
+<a href="#dim8"><span class="num">3.5.8</span>⑧ 开放程度</a>
+<a href="#chrono"><span class="num">3.5.9</span>编年总表与趋势</a>
+</div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">实战拆解 · 四家横向对比：同一件事，四种答案</h1>
+<div class="subtitle">Kimi / GLM / Qwen / DeepSeek 的多模态路线，在七个维度上的分岔与合流（截至 2026-08 公开资料） —— 作者：陈伟</div>
+
+<p>拆开四家的技术报告，会发现它们都在回答同一个问题——怎么让 LLM 看见、听见——但答案的组织方式明显不同：Qwen 把多模态当成基础设施来建，逐代打磨位置编码与 ViT；Kimi 把视觉当成"嫁接在强文本上的器官"，先借力再独立；GLM 把后训练当成主战场，思考型 VLM 的配方最激进；DeepSeek 则把效率执念贯穿到每一个 token，还独自养着一条统一理解与生成的 Janus 线。分岔源于判断不同，而到 2026 年，四家又在同一个终点合流：<strong>原生多模态——视觉不再是后缀，而是底座的一部分</strong>。本篇按维度横切，事实口径与四个分章一致。</p>
+
+<h2 id="dim1">3.5.1   ① 视觉编码器从哪来：从"借 CLIP"到"自己训"</h2>
+
+<table class="simple">
+<tr><th>厂商</th><th>起点</th><th>中途</th><th>最新（2026）</th><th>路径特征</th></tr>
+<tr><td>Kimi</td><td>k1.5 未公开；Kimi-VL 用 SigLIP-SO-400M 初始化 MoonViT</td><td>K2.5 MoonViT-3D（仍 SigLIP 初始化，图像/视频共享参数）</td><td>K3 MoonViT-V2 <strong>从零用 NTP 训练，弃 SigLIP 初始化</strong>（理由：联合训练稳定性，效果持平）</td><td>借力 → 放大 → 独立</td></tr>
+<tr><td>GLM</td><td>CogVLM 用 EVA2-CLIP-E</td><td>GLM-4.1V 换 AIMv2-Huge（自回归预训练的 ViT）</td><td>GLM-5V-Turbo 新一代 CogViT（细节官方披露有限）</td><td>每代都敢换血</td></tr>
+<tr><td>Qwen</td><td>Qwen-VL 用 OpenCLIP ViT-bigG</td><td>Qwen2.5-VL <strong>从零训练 ViT</strong>（window attention + 2D-RoPE）</td><td>Qwen3-VL 又回到 SigLIP-2 初始化</td><td>先自研、后务实</td></tr>
+<tr><td>DeepSeek</td><td>DeepSeek-VL 用 SigLIP-L + SAM-B 混合</td><td>VL2 退回单 SigLIP-SO400M + tiling</td><td>V4 自研 DeepSeek-ViT（3×3 空间压缩 + CSA 压缩稀疏注意力）</td><td>混合 → 简化 → 自研</td></tr>
+</table>
+
+<p>四家的起点出奇一致——都是别人训好的 CLIP 系编码器，这是 2023-2024 年性价比最高的选择：视觉表征白拿，只需训桥。而 2025-2026 年不约而同走向自主化，动机也一致：CLIP 的对比损失带全局偏置，细节与空间信息弱，且编码器与 LLM 分开优化存在目标错配。分歧只在"怎么自主"：Qwen 最激进（Qwen2.5-VL 整塔从零），Kimi 最耐心（借了三代才在 K3 独立），DeepSeek 最功利（V4 的 ViT 是为 KV 压缩服务的）。</p>
+
+<h2 id="dim2">3.5.2   ② 分辨率策略：固定 → 动态 → tiling → 超高分辨率</h2>
+
+<table class="simple">
+<tr><th>路线</th><th>代表</th><th>机制</th><th>代价/收益</th></tr>
+<tr><td>固定分辨率</td><td>CogVLM（224²/490²）、Qwen-VL（448²）、Janus（384²）</td><td>resize/crop 到固定输入</td><td>最简单；信息损失大，极端宽高比失真</td></tr>
+<tr><td>原生动态分辨率</td><td>Qwen2-VL（NaViT）、Kimi-VL（packing + 2D-RoPE）、GLM-4.1V（2D-RoPE + 绝对位置嵌入双三次插值）</td><td>去掉绝对位置编码或做插值，任意分辨率 patch 打包进序列</td><td>token 数随分辨率涨；保真度最高，成主流</td></tr>
+<tr><td>切块 tiling</td><td>DeepSeek-VL2（m×n≤9 块 + 全局缩略图）</td><td>大图切成 384² 块分别编码，加 separator 特殊 token</td><td>实现简单、复用固定分辨率 ViT；块间边界信息断裂</td></tr>
+<tr><td>超高分辨率</td><td>Kimi K3（最高 3584²）、Kimi-VL-Thinking-2506（1792²，3.2M 像素）</td><td>动态分辨率推到极限，靠长上下文底座承接</td><td>token 成本高；文档/GUI/高清感知上限最高</td></tr>
+</table>
+
+<p>分辨率之争的本质是 token 预算之争。值得注意的是 DeepSeek-VL2 的 tiling 在四家中独树一帜——它没有追求 ViT 的原生变分辨率能力，而是把问题转移到"切块 + 特殊 token 拼接"，换取 ViT 的极简。这是典型的 DeepSeek 式取舍：不在编码器上花钱，在组织方式上省钱。</p>
+
+<h2 id="dim3">3.5.3   ③ 位置编码：Qwen 的隐形主战场</h2>
+
+<table class="simple">
+<tr><th>厂商</th><th>方案</th><th>要点</th></tr>
+<tr><td>Qwen</td><td>M-RoPE（t/h/w 三分量）→ Interleaved-MRoPE + 文本时间戳对齐</td><td>LLM 侧 RoPE 拆成时间/高/宽；原版按块切分频率导致时序信息集中在高频维，Qwen3-VL 改为交错分配改善长视频；并引入显式"时间戳-帧"交错文本 token</td></tr>
+<tr><td>GLM</td><td>ViT 侧 2D-RoPE → LLM 侧 3D-RoPE（GLM-4.5V）</td><td>视频每帧后插时间索引 token；3D-RoPE 思路与 M-RoPE 同源</td></tr>
+<tr><td>Kimi</td><td>仅视觉侧 2D-RoPE（MoonViT 内）</td><td>LLM 侧不做多维拆解；K2.5 靠时序 patch'n pack + temporal pooling 处理视频</td></tr>
+<tr><td>DeepSeek</td><td>无特殊设计</td><td>VL2 用 newline/separator 特殊 token 表达块位置；V4 靠 CSA 压缩注意力</td></tr>
+</table>
+
+<p>位置编码是多模态里最不性感但最出效果的部件：视频能不能定位到秒、长视频会不会丢时序，很大程度上是位置编码问题而不是模型能力问题。Qwen 在这条线上投入最深——从 M-RoPE 到 Interleaved-MRoPE 到文本时间戳对齐，三代都在修同一个部件，这与它"2 小时视频、任意帧率"的产品目标直接相关。其余三家则把时序问题交给 pooling（Kimi）、索引 token（GLM）或干脆暂缓（DeepSeek）。</p>
+
+<h2 id="dim4">3.5.4   ④ 连接器：殊途同归 MLP + 压缩</h2>
+
+<p>2023 年还是连接器战国时代：Qwen-VL 用单层 cross-attention adapter（256 query 压定长），CogVLM 用每层 visual expert 深层融合，BLIP-2 遗产 Q-Former 随处可见。到 2025-2026 年，四家全部收敛到同一形态：<strong>2×2 空间压缩（pixel shuffle / merger）+ 两层 MLP</strong>。</p>
+
+<table class="simple">
+<tr><th>厂商</th><th>早期</th><th>最新</th></tr>
+<tr><td>Kimi</td><td>两层 MLP + pixel shuffle 2×2（Kimi-VL 起即如此）</td><td>K3 同构，未变</td></tr>
+<tr><td>GLM</td><td>SwiGLU MLP adapter + visual expert（CogVLM）→ Conv+SwiGLU（CogVLM2）</td><td>MLP adapter（GLM-4.1V 起 visual expert 已退场）</td></tr>
+<tr><td>Qwen</td><td>cross-attn adapter 256 query（Qwen-VL）</td><td>MLP merger 2×2（Qwen2-VL 起），Qwen3-VL 加 DeepStack 多层注入</td></tr>
+<tr><td>DeepSeek</td><td>混合 MLP adaptor（高低分双路）</td><td>pixel shuffle + MLP（VL2）；V4 由 CSA 注意力承担压缩</td></tr>
+</table>
+
+<p>收敛的理由很简单：MLP 无状态、可联合训练、对端到端最友好；query-based 压缩损失细粒度信息，cross-attn 深层融合改 KV 结构、工程代价大。视觉侧唯一的创新余地在"压缩率"而非"连接方式"——DeepSeek-V4 把 3×3 空间压缩 + CSA 直接做进 ViT，K3 把上限推到 3584² 倒逼压缩，都是同一个问题的不同解法。query-based 压缩没有死，只是搬去了音频侧（omni 的帧率压力太大，必须压）。</p>
+
+<h2 id="dim5">3.5.5   ⑤ 预训练组织：多模态从后缀变成底座</h2>
+
+<table class="simple">
+<tr><th>阶段</th><th>组织方式</th><th>代表</th></tr>
+<tr><td>后接视觉（late-fusion）</td><td>冻结/部分冻结文本 LLM，分阶段接入视觉（对齐 → 联合预训练 → 退火）</td><td>四家早期全部：Qwen-VL 三阶段、DeepSeek-VL 三阶段（70% 文本回放 + modality warm-up）、GLM-4.1V、Kimi-VL 四阶段</td></tr>
+<tr><td>文本 checkpoint 续训</td><td>在训好的强文本模型末段 checkpoint 上做大规模图文联合续训</td><td>Kimi K2.5：从 K2 末段 checkpoint 联合预训练 15T 视觉-文本 tokens</td></tr>
+<tr><td>原生早融合（early-fusion）</td><td>视觉 token 与文本 token 从头共享同一 NTP 目标，不再分"文本模型 + 视觉插件"</td><td>Kimi K3（视觉从零 NTP）、Qwen3.5（取消 -VL 变体，官方博客口径）、GLM-5V-Turbo（预训练即深度融合）</td></tr>
+</table>
+
+<p>这条线索是四年演进里最重要的结构变化。后接视觉的前提是"文本资产太贵，不能冒险"——所以 DeepSeek-VL 要 70% 文本回放，Kimi-VL 要把 ViT 单独训好再联合。K2.5 的 15T 续训是中间路线：文本已经够强，敢让它带着视觉再训一轮。而 K3/Qwen3.5/5V-Turbo 的原生融合说明前提变了——<strong>视觉数据管线成熟、算力够用、文本能力已可在混训中维持</strong>，于是"多模态"从模型名字的后缀（-VL、-V）变成了预训练的默认配置。</p>
+
+<h2 id="dim6">3.5.6   ⑥ 后训练配方：可验证奖励 + 预算控制</h2>
+
+<table class="simple">
+<tr><th>厂商</th><th>思考型 VLM 配方</th><th>特色机制</th></tr>
+<tr><td>GLM</td><td>SFT 长 CoT 冷启动 → RLVR + RLHF + RLCS 课程采样，分领域可验证奖励</td><td>thinking/non-thinking 混训（/nothink 切换）；教训：弱 verifier 导致全域崩溃</td></tr>
+<tr><td>Kimi</td><td>Joint SFT → long-CoT SFT → RL（online mirror descent）</td><td>长度惩罚；Thinking-2506 思考长度 −20% 且更准；k1.5 起即 joint text-vision RL</td></tr>
+<tr><td>Qwen</td><td>SFT（分 thinking/non-thinking）→ strong-to-weak 蒸馏 → RL（推理 + 通用奖励）+ 工具集成 RL</td><td>针对语言混杂/重复加罚；agent 工具链直接进 RL</td></tr>
+<tr><td>DeepSeek</td><td>双专家 cold-start → GRPO → 合并 → on-policy 蒸馏（V4 视觉原语五段式）</td><td>bbox/point 作为思维链中的"视觉原语"，推理与感知共用一个思考通道</td></tr>
+</table>
+
+<p>四家的后训练已经高度同构：可验证奖励是硬通货（几何、计数、OCR、GUI 坐标、工具调用结果都能程序化判分），区别只在奖励之外各加什么——GLM 加课程（RLCS）、Kimi 加预算（长度惩罚）、Qwen 加工具、DeepSeek 加原语。另一个共性是<strong>长度/预算控制成为标配</strong>：视觉推理的思考链比文本更容易膨胀，不加约束会直接烧掉延迟与成本。</p>
+
+<h2 id="dim7">3.5.7   ⑦ Omni 完成度：只有 Qwen 交卷了</h2>
+
+<table class="simple">
+<tr><th>厂商</th><th>音频入</th><th>音频出</th><th>统一 omni 模型</th><th>状态</th></tr>
+<tr><td>Qwen</td><td>AuT 编码器（12.5Hz，2000 万小时从零训练）</td><td>Talker + multi-codebook + 因果 ConvNet Code2Wav（首包 234ms）</td><td>Qwen2.5-Omni → Qwen3-Omni → Qwen3.5-Omni（2026，官方博客口径）</td><td>唯一全栈产品线，已迭代三代</td></tr>
+<tr><td>GLM</td><td>GLM-4-Voice tokenizer（12.5Hz 单码本）</td><td>Flow Matching decoder（最少 10 token 起播）</td><td>无——视觉线（5V-Turbo）与语音线（GLM-Realtime）分列</td><td>两条线各自完整，未合并</td></tr>
+<tr><td>Kimi</td><td>Kimi-Audio tokenizer（12.5Hz）</td><td>flow-matching detokenizer + BigVGAN（4 token look-ahead）</td><td>无——Kimi-Audio 是独立侧线，K3 报告仅覆盖 text/image/video</td><td>侧线未合流</td></tr>
+<tr><td>DeepSeek</td><td>无</td><td>无（V4 音频能力无官方佐证）</td><td>无</td><td>未涉足音频；生成线走 Janus 系（图像）</td></tr>
+</table>
+
+<p>Omni 的难度不在模型而在流式工程：编码要 block-wise、对齐要 TMRoPE 式时间编码、合成要 look-ahead 控制、首包延迟要压到几百毫秒——这套东西 Qwen 磨了三代才到 234ms。GLM 与 Kimi 各自握有完整的音频技术件，但都选择不合流（GLM 分列、Kimi 侧线），合理推测是旗舰模型的训练成本与稳定性风险使然。统一理解<strong>生成</strong>则是另一条少有人走的路：只有 DeepSeek 用 Janus 系认真做过（解耦双编码器），且 2025 年后未见更新——图像生成的投入产出比，对以文本旗舰为核心的厂商始终不够划算。</p>
+
+<h2 id="dim8">3.5.8   ⑧ 开放程度：四种开放策略</h2>
+
+<table class="simple">
+<tr><th>厂商</th><th>开放策略</th><th>代表口径</th></tr>
+<tr><td>Qwen</td><td>全尺寸、全模态、Apache 2.0 系开源</td><td>Qwen3-VL 从 2B 到 235B-A22B、Qwen3-Omni 30B-A3B 均开放权重</td></tr>
+<tr><td>DeepSeek</td><td>文本先开、视觉跟进</td><td>V4 发布时开源仅文本权重，视觉能力灰度 API，官方称视觉权重 2026 Q3 开源</td></tr>
+<tr><td>Kimi</td><td>小尺寸开源、旗舰闭源</td><td>Kimi-VL-A3B 系（16B/2.8B 激活）开源；K2.5/K3 旗舰以报告 + API 为主</td></tr>
+<tr><td>GLM</td><td>中小档开源</td><td>GLM-4V-9B、GLM-4.1V-9B、4.5V/4.6V 的 Flash 档开放，旗舰走 API</td></tr>
+</table>
+
+<p>开放策略本质是生态策略：Qwen 用全尺寸开源换标准制定权（M-RoPE、Thinker-Talker 都成为事实范式）；DeepSeek 用"文本先开"维持话题与可控性的平衡；Kimi 与 GLM 用小尺寸开源维持开发者心智，旗舰留作商业壁垒。</p>
+
+<h2 id="chrono">3.5.9   编年总表与趋势判断</h2>
+
+<table class="simple">
+<tr><th>时间</th><th>Kimi</th><th>GLM</th><th>Qwen</th><th>DeepSeek</th></tr>
+<tr><td>2023</td><td>—</td><td>CogVLM（visual expert）</td><td>Qwen-VL / Qwen-Audio</td><td>—</td></tr>
+<tr><td>2024</td><td>—</td><td>CogVLM2 → GLM-4V；GLM-4-Voice</td><td>Qwen2-VL（NaViT+M-RoPE）；Qwen2-Audio；QvQ</td><td>DeepSeek-VL；Janus；JanusFlow；VL2</td></tr>
+<tr><td>2025</td><td>k1.5（joint RL）→ Kimi-VL → Kimi-Audio</td><td>4.1V-Thinking → 4.5V → 4.6V（Function Calling）；GLM-Realtime</td><td>Qwen2.5-VL（从零 ViT）→ Qwen3-VL（Interleaved-MRoPE+DeepStack）；2.5-Omni → 3-Omni</td><td>Janus-Pro；V3 系纯文本；DeepSeek-OCR</td></tr>
+<tr><td>2026</td><td>K2.5（15T 续训）→ K3（原生融合）</td><td>GLM-5V-Turbo（视觉编程）</td><td>Qwen3.5（取消 -VL 后缀）；Qwen3.5-Omni</td><td>V4（DeepSeek-ViT + 视觉原语）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>五个趋势判断：</strong><br>
+① <strong>编码器自主化</strong>：借 CLIP 的时代结束，2026 年四家最新代全部自研或从零训练视觉塔。<br>
+② <strong>位置编码精耕</strong>：M-RoPE → Interleaved-MRoPE 说明多模态的头部收益仍在基础部件，而非花哨结构。<br>
+③ <strong>原生融合成终局</strong>：后接视觉是过渡形态，"多模态 = 预训练默认配置"在 2026 年成为旗舰共识。<br>
+④ <strong>后训练与文本同构</strong>：思考型 VLM 的配方（长 CoT 冷启动 + 可验证奖励 + 预算控制）与文本推理完全同构，多模态后训练没有独立的方法论。<br>
+⑤ <strong>Omni 的门槛在流式工程</strong>：模型结构（Thinker-Talker、codec）已无秘密，差距在延迟工程与数据流水线——这决定了 omni 短期仍是少数玩家的游戏。
+</div>
+
+<p>分章深读：<a href="实战拆解-Kimi.html">3.1 Kimi</a> · <a href="实战拆解-GLM.html">3.2 GLM</a> · <a href="实战拆解-Qwen.html">3.3 Qwen</a> · <a href="实战拆解-DeepSeek.html">3.4 DeepSeek</a>。核心算法背景见第 2 篇各章：<a href="核心算法-视觉编码器与图像Token化.html">视觉编码器</a>、<a href="核心算法-模态对齐与连接器.html">连接器</a>、<a href="核心算法-多模态预训练.html">预训练</a>、<a href="核心算法-多模态后训练.html">后训练</a>、<a href="核心算法-音频与Omni.html">音频 Omni</a>、<a href="核心算法-统一理解与生成.html">统一理解生成</a>。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 4：Agentic 与长程任务评测</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2 current"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l3">
+<a href="#shift"><span class="num">2.4.1</span>从文本评测到环境评测</a>
+<a href="#bfcl"><span class="num">2.4.2</span>BFCL：函数调用的 AST 判分</a>
+<a href="#swebench"><span class="num">2.4.3</span>SWE-bench：执行式评测</a>
+<a href="#tau"><span class="num">2.4.4</span>τ-bench：用户模拟与 pass^k</a>
+<a href="#browse"><span class="num">2.4.5</span>BrowseComp / HLE：搜索型评测</a>
+<a href="#infra"><span class="num">2.4.6</span>沙箱基础设施</a>
+<a href="#cost"><span class="num">2.4.7</span>成本与效率指标</a>
+</div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 4：Agentic 与长程任务评测</h1>
+<div class="subtitle">当模型的输出不再是文本而是对环境的一串操作，评测对象从"回答"变成"轨迹"，打分器从匹配变成执行 —— 本章拆解 2025–2026 旗舰报告里的四类 agentic 基准</div>
+
+<h2 id="shift">2.4.1   从文本评测到环境评测</h2>
+
+<p>传统评测的样本是 $(\text{问题}, \text{回答}) \to \text{分数}$；agentic 评测的样本是 $(\text{任务}, \text{环境}) \to \text{轨迹} \to \text{分数}$。多出来的两个对象改变了一切：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">环境（Environment）</div><div class="cd">带状态的系统：代码仓库 + 测试套件、数据库 + API、浏览器 + 互联网、终端 + 文件系统。模型的动作会<strong>改变环境状态</strong>，后续观察依赖之前所有动作——这就是 1.1 章说的 POMDP。</div></div>
+  <div class="card"><div class="ct">轨迹（Trajectory）</div><div class="cd">多轮"思考 → 工具调用 → 观察"序列。评测的输入从一段文本变成整条轨迹，长度从几千 token 涨到几十万（K3 百万级），成本和方差都指数上升。</div></div>
+</div>
+
+<p>打分也随之分裂成两层，这是本章的元结构：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Outcome 评测（结果导向）</div>
+    <div class="cl">只检查环境的最终状态：测试是否全过？数据库是否变成目标状态？答案是否出现在最终回复里？客观、便宜、抗 hacking——主流选择。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Process 评测（过程导向）</div>
+    <div class="cl">检查轨迹本身：工具调用序列是否合理？有没有绕路、幻觉调用、危险操作？信息量大但需要 judge 或过程奖励模型，贵且有偏差。</div>
+  </div>
+</div>
+
+<p>实践共识是<strong>以 outcome 为主、process 为辅</strong>：outcome 决定分数，process 用于归因分析和训练信号。τ-bench 官方甚至发现过程约束（要求按规定顺序调工具）会被模型"演戏"绕过——表面合规、实质跑偏，进一步强化"只信最终状态"的原则。</p>
+
+<h2 id="bfcl">2.4.2   BFCL：函数调用的 AST 判分</h2>
+
+<p>Berkeley Function Calling Leaderboard（BFCL）评测的是最基本的 agent 能力：把自然语言请求翻译成正确的函数调用。它的判分算法很有代表性——<strong>不执行、不比字符串，而是比抽象语法树（AST）</strong>：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">AST 判分</div>
+    <div class="flow-path"><span>模型输出 JSON 调用</span><i>→</i><span>解析为 AST</span><i>→</i><span>函数名匹配 + 参数键值匹配（类型感知）</span><i>→</i><span>0/1</span></div>
+  </div>
+  <div class="flow-note">AST 匹配容忍参数顺序不同、容忍 <code>5</code> vs <code>"5"</code> 这类类型表示差异，但不容忍参数值错误。v3 起加入多轮与多步场景：后续调用依赖前面调用的返回，判分需按依赖链核对。</div>
+</div>
+
+<p>GLM-4.5 报 BFCL v3 (Full) 77.8、Qwen3-235B 报 70.8——注意版本后缀：BFCL 从 v1 的单次调用、v2 的多函数并行，演进到 v3 的多轮状态依赖，<strong>版本不同分数不可比</strong>。函数调用看似是"客观题"，但 v3 的多轮版本已经把环境的隐藏状态引入了判分，是从 2.1 章到本章的过渡形态。</p>
+
+<h2 id="swebench">2.4.3   SWE-bench：执行式评测的教科书</h2>
+
+<p>SWE-bench 是 agentic 编码评测的基准形态：给模型一个真实 GitHub issue + 完整仓库，要求产出补丁（patch）。判分完全交给执行：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">判分流</div>
+    <div class="flow-path"><span>checkout 仓库</span><i>→</i><span>应用模型补丁</span><i>→</i><span>跑 FAIL_TO_PASS 测试（issue 修复后应通过）</span><i>→</i><span>跑 PASS_TO_PASS 测试（原本通过的不能弄坏）</span><i>→</i><span>全过 = resolved</span></div>
+  </div>
+</div>
+
+<p>双测试集设计是它的精髓：<strong>FAIL_TO_PASS 验证"修好了"，PASS_TO_PASS 验证"没修坏"</strong>。缺了后者，模型可以用"重写整个文件顺便修 bug"的破坏性补丁刷分。指标 resolved rate = 补丁让全部相关测试通过的实例比例。</p>
+
+<p>SWE-bench 还是"防污染设计"的样板：原版 2294 个实例 → 人工筛出 500 个高质量子集 <strong>Verified</strong>（OpenAI 主导）→ 各家再出多语言版、多模态版。2025 年后报告普遍用 Verified：K2 报 65.8（单次尝试、无 test-time scaling）、GLM-4.5 报 64.2。同时留意<strong>评测框架是分数的一部分</strong>：GLM-4.5 明确写用 OpenHands v0.34.0、限 100 轮迭代、128K 上下文截断、temp=0.6——同一个模型换 scaffold（SWE-agent / OpenHands / Claude Code），分数可差 10 分以上。比模型不比框架，是 SWE-bench 读数的第一纪律。</p>
+
+<h2 id="tau">2.4.4   τ-bench：用户模拟与 pass^k</h2>
+
+<p>τ-bench（Sierra）评的是客服场景的多轮工具调用：模型扮演客服 agent，与一个 <strong>LLM 模拟的用户</strong>对话，操作一组 API（改订单、退机票），最终数据库状态与目标状态比对判分。它的两个创新都成了行业标准：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">用户模拟器（User Simulator）</div><div class="cd">用一个 LLM 扮演持有特定诉求的用户，按隐藏指令与 agent 交互。评测从"静态题目"变成"动态对弈"——agent 的每个回复都影响用户下一句。GLM-4.5 注明"为 retail 和 airline 域使用优化的用户模拟器"，因为模拟器本身的质量直接左右分数。</div></div>
+  <div class="card"><div class="ct">pass^k（一致性指标）</div><div class="cd">同一任务独立跑 $k$ 次，<strong>全部成功</strong>的概率。pass^1 是平均水平，pass^8 测的是可靠性——客服场景里"8 次搞砸 1 次"是不可接受的。它和 2.1 章 pass@k 是镜像指标：一个量上限，一个量下限。</div></div>
+</div>
+
+<div class="formula">
+$$
+\text{pass@}k = \mathbb{E}\left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right] \;\; \text{（至少一次成功）}
+\qquad\qquad
+\text{pass^}k = \mathbb{E}\left[ \frac{\binom{c}{k}}{\binom{n}{k}} \right] \;\; \text{（全部成功）}
+$$
+</div>
+
+<p>K2 报 Tau2-Bench 66.1、GLM-4.5 报 τ-bench retail 79.7 / airline 60.4。注意 K2 用的是 <strong>Tau2</strong>——τ-bench 的修订版（修复了原版部分标注噪声、更新用户模拟），两代分数同样不可比。多轮 + 用户模拟 + 状态断言这三件套，使 τ 系成为工具调用能力的事实标准，也把"评测需要一个 LLM 参演"制度化——评测成本里开始包含"模拟器的推理成本"。</p>
+
+<h2 id="browse">2.4.5   BrowseComp 与 HLE：搜索型与上限型评测</h2>
+
+<p>两个 2025 年后旗舰报告的常客，代表长程评测的两个极端：</p>
+
+<table class="simple">
+<tr><th>基准</th><th>任务形态</th><th>判分</th><th>设计意图</th><th>读数示例</th></tr>
+<tr><td>BrowseComp</td><td>1266 道"需要反复搜索才能找到答案"的问题，答案短而确定但极难定位</td><td>LLM judge 核对最终答案</td><td>测 browsing agent 的持久搜索与多跳推理；刻意做到"答不出"基线低</td><td>GLM-4.5 带浏览工具 26.4%（o4-mini-high 28.3）；报告还给出"准确率随交互轮数增长"的 test-time scaling 曲线</td></tr>
+<tr><td>HLE（Humanity's Last Exam）</td><td>2500 道各学科博士级难题，多模态</td><td>规则 + judge（GLM-4.5 注明文本子集、gpt-4o 判分）</td><td>测学术能力上限——故意设计成"当前模型得分都很低"的抗饱和基准</td><td>GLM-4.5 14.4；K2 Thinking 系把 HLE 带工具（搜索+代码）作为主打指标</td></tr>
+</table>
+
+<p>这两个基准标志评测思路的转变：<strong>从"测已会的能力"转向"测能力的边界"</strong>。MMLU 90+ 之后失去区分度，HLE 故意把难度拉到天花板之上，让未来几年都有刻度可用。K2 Thinking 起，HLE 开始区分"纯模型"与"带工具"两档口径——带工具分数显著更高，比较时必须确认口径。BrowseComp 则示范了另一个趋势：<strong>把"调用工具的过程"纳入评测主体</strong>，GLM 报告里那条"准确率随交互轮数上升"的曲线，本身就是对 agent 测试时扩展能力的测量。</p>
+
+<h2 id="infra">2.4.6   沙箱基础设施：评测的隐藏成本</h2>
+
+<p>执行式评测把"打分"变成了"运维"。一个生产级 agentic 评测集群需要：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">环境实例化</div><div class="cd">每道题一个隔离环境：Docker 容器或 microVM（K3 的 AgentENV 用 microVM，支撑 5100 万实例规模的训练+评测）。要求：秒级启动、状态可快照、网络可控。</div></div>
+  <div class="card"><div class="ct">确定性保障</div><div class="cd">时间冻结、网络 mock、随机种子固定。环境的不确定性会污染分数方差——同一轨迹跑两次结果不同，评测就废了。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">并发与成本</div><div class="cd">SWE-bench 全量 500 实例 × 每实例几十轮 × 几十万 token，单次评测是数千美元、数小时级。评测预算成为发布节奏的约束条件，也催生了"小样本日常回归 + 全量发布评测"的双层结构。</div></div>
+  <div class="card"><div class="ct">轨迹存证</div><div class="cd">完整轨迹落盘可审计（GLM-4.5 公开了 CC-Bench 全部 52 个任务的轨迹）。轨迹是归因分析的原料：失败是模型不行、框架不行还是题目有问题？</div></div>
+</div>
+
+<h2 id="cost">2.4.7   成本与效率指标：别只看 resolved rate</h2>
+
+<p>长程任务里，"做成"只是半个故事，"花多少做成"是另半个。前沿报告开始标配效率维度：</p>
+
+<table class="simple">
+<tr><th>指标</th><th>定义</th><th>实例</th></tr>
+<tr><td>token 成本</td><td>每任务平均消耗 token（输入+输出）</td><td>GLM-4.5 在 CC-Bench 报告各模型 token 用量对比</td></tr>
+<tr><td>工具调用成功率</td><td>格式合法且执行成功的调用占比</td><td>GLM-4.5 90.6% vs Claude Sonnet 4 89.5% vs K2 86.2%</td></tr>
+<tr><td>轮数 / 时长</td><td>完成任务所需交互轮数或墙钟时间</td><td>BrowseComp 的轮数-准确率曲线</td></tr>
+<tr><td>金钱成本</td><td>按 API 定价折算的每任务成本</td><td>agent 榜单（如部分 SWE 榜）开始并列"成本-性能"帕累托前沿</td></tr>
+</table>
+
+<div class="highlight">
+<strong>本章的决策框架：</strong>① 单步工具调用 → BFCL（AST 判分）；② 真实编码任务 → SWE-bench Verified（执行判分，锁死 scaffold）；③ 多轮对话式工具使用 → τ-bench 系（用户模拟 + pass^k）；④ 搜索与研究型 agent → BrowseComp / HLE 带工具档；⑤ 任何长程评测 → 同时报 outcome 分与成本分，轨迹存盘。训练侧呼应：可验证环境（K3 五类环境、GLM 1 万+ SWE 环境）用的判分器和本章完全同款——又一次"评测器即奖励"。
+</div>
+
+<p>下一章收束方法论：样本量、置信区间、污染审计与评测基建——让前面所有章节的分数"可信"的最后一层。</p>
+
+</div>
+</body>
+</html>

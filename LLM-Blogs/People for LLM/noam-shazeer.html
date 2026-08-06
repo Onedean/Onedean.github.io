@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noam Shazeer · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2 current"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.2.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.2.2</span>访谈索引</a>
+<a href="#iv-nopriors"><span class="num">2.2.3</span>No Priors（2023.04）</a>
+<a href="#iv-20vc"><span class="num">2.2.4</span>20VC（2023）</a>
+<a href="#iv-a16z"><span class="num">2.2.5</span>a16z（2023.09）</a>
+<a href="#iv-fortune"><span class="num">2.2.6</span>Fortune（2024.08）</a>
+<a href="#iv-dwarkesh"><span class="num">2.2.7</span>Dwarkesh（2025.02）</a>
+<a href="#talk-hotchips"><span class="num">2.2.8</span>Hot Chips 演讲（2025.08）</a>
+<a href="#quotes"><span class="num">2.2.9</span>金句</a>
+<a href="#view"><span class="num">2.2.10</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.2.11</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Noam Shazeer（诺姆·沙泽尔）</h1>
+<p class="subtitle">Transformer 共同发明者、稀疏 MoE 先驱、Character.AI 联合创始人——三进三出 Google 之后，2026 年 6 月加入 OpenAI 任架构研究负责人。</p>
+
+<h2 id="overview">2.2.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">现任职务</div>
+<div class="cd">OpenAI 架构研究负责人（Lead for Architecture Research，2026 年 6 月起）。此前为 Google 工程副总裁、Gemini 模型联合负责人（2024.08–2026.06，与 Jeff Dean、Oriol Vinyals 并列为 Gemini 三位 co-lead）。</div>
+</div>
+<div class="card">
+<div class="ct">代表发明</div>
+<div class="cd">Transformer（2017，据其个人主页：亲自设计了 multi-head attention 与残差架构，并写出首个超过 SOTA 的可运行实现）；Sparsely-Gated Mixture of Experts（2017）；Mesh-TensorFlow（2018，首个在超算上训练巨型 Transformer 的实用系统）；T5（2019）；LaMDA 主要贡献者。</div>
+</div>
+<div class="card">
+<div class="ct">创业经历</div>
+<div class="cd">2021 年与 Daniel De Freitas 联合创办 Character.AI 并任 CEO——先于 ChatGPT 上线的 Transformer 聊天机器人产品；2023 年 3 月完成 1.5 亿美元融资（a16z、Elad Gil 等领投），估值 10 亿美元。2024 年 8 月，Google 以约 27 亿美元技术授权交易将其与核心团队招回。</div>
+</div>
+<div class="card">
+<div class="ct">荣誉与早年</div>
+<div class="cd">1994 年代表美国参加国际数学奥林匹克（IMO）并获满分（据《纽约时报》当年报道）；TIME 100 AI（2023）；2026 年 2 月当选美国国家工程院（NAE）院士。2000 年底加入 Google 时工号属最早一批，导师是 Jeff Dean。</div>
+</div>
+</div>
+
+<p>Noam Shazeer 2000 年 12 月加入 Google，早期改进搜索拼写纠错、写出 AdSense 核心的 PHIL 算法；2012 年回归加入 Google Brain，从零自学深度学习，此后接连发明或共同发明了现代 LLM 的几乎所有主干技术：Transformer、稀疏 MoE、Mesh-TensorFlow、T5。2021 年因 Google 拒绝发布他参与推动的聊天机器人 Meena/LaMDA 而离职创办 Character.AI，2024 年 8 月被 Google 以约 27 亿美元交易请回、共同领导 Gemini，2026 年 6 月再度离开、加入 OpenAI 负责架构研究——Sam Altman 称"从 OpenAI 创立之初，Noam 就是我最想合作的人之一，等了十年"。他以"咬下每一颗子弹"（bites every bullet）式的极致外推著称：世界 GDP 很快增长百倍、数据中心里跑一百万个自动化研究员、活到公元 3000 年。</p>
+
+<h2 id="interviews">2.2.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 场合</th><th>标题</th><th>时间</th><th>核心话题</th></tr>
+<tr><td>2.2.3</td><td>No Priors（Elad Gil &amp; Sarah Guo）</td><td>Your AI Friends Have Awoken</td><td>2023.04</td><td>Google 早年、Transformer 诞生、Meena/LaMDA 始末、创业动机、幻觉与情感陪伴</td></tr>
+<tr><td>2.2.4</td><td>20VC（Harry Stebbings）E1055</td><td>How We Spent $2M to Train a Single AI Model and Grew Character.ai to 20M Users</td><td>2023</td><td>B2C 信念、语言建模史、MoE 起源自述、炼金术论、CEO 角色</td></tr>
+<tr><td>2.2.5</td><td>a16z AI Revolution（对谈 Sarah Wang）</td><td>Universally Accessible Intelligence</td><td>2023.09（2023.08 录制）</td><td>AGI-first + product-first、垂直整合、全球算力估算</td></tr>
+<tr><td>2.2.6</td><td>Fortune（Allie Garfinkle 专访）</td><td>Character.AI's Noam Shazeer on What We Know About AI—and What We Don't</td><td>2024.08</td><td>"为什么 LLM 有效？"、炼金术、存在主义视角</td></tr>
+<tr><td>2.2.7</td><td>Dwarkesh Podcast（与 Jeff Dean 双人）</td><td>25 Years at Google: From PageRank to AGI</td><td>2025.02</td><td>硬件与算法协同、推理经济学、并行探索、fast takeoff、智能爆炸</td></tr>
+<tr><td>2.2.8</td><td>Hot Chips 2025 主题演讲</td><td>Predictions for the Next Phase of AI</td><td>2025.08</td><td>"LLM 想要什么"：FLOPs、内存带宽、网络、低精度与确定性</td></tr>
+</table>
+
+<p>说明：部分二手资料称 Shazeer 2024 年 8 月曾上单期 Dwarkesh Podcast，经核实 Dwarkesh 频道 2024 年并无其单人访谈，唯一一期为 2025 年 2 月与 Jeff Dean 的双人长谈（其中确有"每 12 年加入一次 Google"的段子，被误记为 2024 年播出）。本页按核实后的信息收录。</p>
+
+<h2 id="iv-nopriors">2.2.3 访谈录 · No Priors《Your AI Friends Have Awoken》（2023 年 4 月）</h2>
+
+<p>背景：Character.AI 刚完成 1.5 亿美元融资、估值 10 亿美元之际，Elad Gil 与 Sarah Guo 采访了 CEO 身份的 Shazeer。这是他创业后最完整的一次自述，覆盖 Google 早年、Transformer 起源与出走始末。官网有全文 transcript。</p>
+
+<h3>Google 早年与转向深度学习</h3>
+<ul>
+<li>面试题即拼写纠错：他当年在 Google 面试中围绕 spell checking 给出的方案，后来真的在 Google 实现了；早期还与 George Harik 写出了广告定向系统 PHIL / Phil Clusters，成为 AdSense 的核心。</li>
+<li>加入 Google 的初心很朴素："先赚些钱，以后就能长期做 AI 研究"——他后来承认"完全按计划实现了"。</li>
+<li>2012 年加入 Google Brain 前从未做过深度学习，只因"那是一群看起来极聪明的人"；他坦承最初几年"在一堆事情上彻底失败，直到摸到门道"。</li>
+<li>对深度学习的"开窍"时刻：意识到深度学习的本质优势是适配现代硬件——芯片擅长矩阵乘法、计算量远大于通信量的任务，因此比任何其他方法快几个数量级。</li>
+</ul>
+
+<h3>Transformer 的诞生</h3>
+<ul>
+<li>他约 2015 年起做语言建模（最初用 RNN），称之为"世界上最好的问题"：定义极简（预测下一个词）、训练数据近乎无限；做好了就是"AI complete"。</li>
+<li>Transformer 的发起者是 Jakob Uszkoreit——"这些 RNN 太烦人了，我们找个更好的东西替代它"；Shazeer 在隔壁工位 overhear 到讨论，主动加入："That sounds great. Let me help you guys."</li>
+<li>他解释技术动机：RNN 必须串行逐词处理，长序列无法并行；Transformer 像卷积一样一次性并行处理整个序列，恰好榨干现代硬件的并行能力。</li>
+<li>对 attention 的理解：为序列中每个词建一个巨大的 key-value  associative memory，然后模糊、可微分地"查表"；self-attention 的洞察在于用同一机制回看本序列的过去——"而且它在 GPU 上跑得极好"。</li>
+<li>Transformer 论文 2017 年发表时几乎无人问津（"came out to crickets"），如今被引超 12.5 万次（Fortune 2024 年专访中亦确认此细节）。</li>
+</ul>
+
+<h3>Meena / LaMDA 与出走 Google</h3>
+<ul>
+<li>联创 Daniel De Freitas 从小在巴西就立志造开放域聊天机器人，加入 Google Brain 后以 20% 项目启动 Meena，招募"一支 20% 志愿者大军"，甚至四处"乞讨别人的 TPU 配额"（panhandling people's TPU quota）。</li>
+<li>Shazeer 在内部记分板上注意到"这个叫 Meena 的东西为什么有 30 个 TPU 配额"，随后加入，把 Meena 搬上巨型语言模型，成为"内部病毒式爆款"，后更名 LaMDA。</li>
+<li>Google 不发布聊天机器人的原因："大公司对'可能说出任何话'的产品有顾虑……无非是风险与收益的权衡"；创业公司的优势是跑得更快。Blake Lemoine"觉醒"事件上新闻时，两人已经离开 Google。</li>
+<li>创业判断："把技术变好两倍的方法有很多，但最大的是证明它值万亿美元——用一个对数十亿人明显有价值的应用来说服所有人。"</li>
+</ul>
+
+<h3>产品观、幻觉与招人</h3>
+<ul>
+<li>他是"文本原教旨主义者"："一张图值一千个词，但它有一百万个像素——文本的信息密度高一千倍"；核心智能将来自文本模型。</li>
+<li>对幻觉的态度："我有点喜欢幻觉，它们挺好玩的。我们把它当作 feature。"最先跑出来的应用（娱乐、情感支持）正是幻觉作为特点的场景。</li>
+<li>情感不需要顶级智能："一只狗就很擅长情感支持，但它的语言能力很糟糕。"Character 用户中日活发消息用户平均在线约 2 小时。</li>
+<li>招人标准（Daniel 的标尺）：动机必须介于"burning desire 与 childhood dream"之间，因此拒掉过许多优秀但动机不达标的人；当时 22 名员工中 21 人是工程师。</li>
+</ul>
+
+<h2 id="iv-20vc">2.2.4 访谈录 · 20VC《How We Spent $2M to Train a Single AI Model and Grew Character.ai to 20M Users》（2023 年）</h2>
+
+<p>背景：Harry Stebbings 的 20VC 第 1055 期。访谈时 Character.AI 约 2000 万用户、每天 4.5 亿条消息。Shazeer 系统讲述了他的技术史观与 CEO 方法论。</p>
+
+<h3>Google 烙印与 B2C 信念</h3>
+<ul>
+<li>拼写纠错项目细节：Google 当时用第三方拼写校正（基于 5 万词人工字典），对网页搜索极不适用——用户搜"turbotax"会被提示无关词；他从"用户为什么不满"入手重做，此前负责的 Paul Buchheit（Gmail 之父）后来成了 Character.AI 投资人。</li>
+<li>在 Google 二十年最大的收获："如果你有一种非常通用的技术，能用到数十亿种场景、普通人都能用，就应该把它推向数十亿人。"早年很多人认为 B2B 才赚钱，结果证明 B2C 才是更大的机会。</li>
+<li>Character.AI 直接师承 Google 模式：从基础研究到产品、直接面向消费者；他明确不认同"先做基础模型公司、再做行业应用"的 B2B 路线。</li>
+<li>增长三要素：终于有人发布了（大公司顾忌品牌风险不敢发）、产品足够通用让用户自己找用途、世界上有巨大的倾诉需求——"数十亿人觉得没人可说话"。</li>
+</ul>
+
+<h3>技术史观与 MoE 起源自述</h3>
+<ul>
+<li>2016 年的聊天机器人热潮死于规则系统：数百万条手写规则、极其脆弱、无法扩展；神经语言模型路线则"可扩展"——一切归结为同一个简单目标：给定前缀，预测下一个词。</li>
+<li>模型大小 vs 数据大小：真正的限制因素是训练计算量——更大模型 + 更长训练时间叠加，所以人们不断造更强的超算；他透露当时 Character 的模型"是去年夏天花约 200 万美元算力训出来的"。</li>
+<li>MoE 的起源是一次失败：2012 年他尝试 sparse computation 惨败，因为没理解该领域成功的前提是"硬件在密集矩阵乘上快几个数量级"；想通之后，他把稀疏性建立在密集构建块之上——2017 年发表 Sparsely-Gated MoE，"这个想法现在才开始被广泛应用"。</li>
+<li>他把之后的连续成功归因于"神的干预，加上对硬件机制与计算的定量理解"。</li>
+</ul>
+
+<h3>行业判断与 CEO 方法论</h3>
+<ul>
+<li>"最好的应用还没被发明出来。我们处在类似电的发明、或计算机发明的时刻——最酷的东西是什么，现在没人知道。"</li>
+<li>对领域的定性："现在很像炼金术，没人确切知道什么会奏效。"负面结果很难甄别（可能只是 bug），真正有价值的是被实验验证的正面结果。</li>
+<li>预测时间表："事情会发展得非常快，未来 1 到 3 年内会看到非常多很酷的事情。"（2023 年语境）</li>
+<li>从研究员到 CEO 的心态转变："我不以事情多有趣来衡量，而以它多有用来衡量……更像是'我想推动这项技术，做什么最有效'。"</li>
+<li>为什么必须是独立公司而非巨头内部项目："初创公司比大公司跑得更快，大公司会因担心影响现有产品而拖慢速度。"</li>
+</ul>
+
+<h2 id="iv-a16z">2.2.5 访谈录 · a16z《Universally Accessible Intelligence》（2023 年 9 月）</h2>
+
+<p>背景：a16z"AI Revolution"系列对谈，2023 年 8 月在旧金山活动现场录制，对谈人为 a16z 合伙人 Sarah Wang，9 月 25 日发布图文版。这是 Shazeer 对 Character.AI 战略最凝练的一次表述。</p>
+
+<h3>战略：AGI-first 与 product-first 的统一</h3>
+<ul>
+<li>核心定位："我们的目标是既做一家 AGI 公司、又做一家产品优先的公司——方法是选一个能逼着我们做正确事情的产品。"产品的质量完全取决于 AI 的智能程度，由此形成正反馈。</li>
+<li>刻意避开 mission-critical 场景：一旦做关键任务，就会被诱惑去写各种不可泛化的专用规则；坚持单一通用模型服务海量用例。</li>
+<li>AGI 的第一个用例是"AI 朋友"："世界上有数十亿孤独的人——这实际上是个很酷的问题，也是 AGI 很酷的第一个用例。"</li>
+<li>坚持垂直整合的全栈公司：自研模型 + 自有应用，可以在技术栈每一层快速创新，并把用户数据（谨慎、不侵犯隐私地）转化为反馈飞轮。</li>
+</ul>
+
+<h3>Scaling 与"人人可得的智能"</h3>
+<ul>
+<li>"Scaling laws 会带我们走很远"：更大、更聪明的模型会持续解锁新能力；theory of mind（理解他人信念与意图）这类性质会随规模自然涌现。</li>
+<li>他在对谈中现场做了全球算力容量的费米估算：大规模部署 AI 其实没那么贵，推理成本将持续下降，"使用最大模型的成本将远低于大多数人时间的价值"。</li>
+<li>核心叙事："互联网开启了'人人可得的信息'（universally accessible information）的时代，我们正进入'人人可得的智能'（universally accessible intelligence）的时代。"</li>
+<li>对安全的表态：承认 AGI 收益与风险需要平衡，甚至提到为确保负责任发展，某种"全球性的暂停"可能是必要的——这是他公开言论中少见的审慎面。</li>
+</ul>
+
+<h2 id="iv-fortune">2.2.6 访谈录 · Fortune《What We Know About AI—and What We Don't》（2024 年 8 月）</h2>
+
+<p>背景：Fortune 记者 Allie Garfinkle 的面对面专访，2024 年 8 月 2 日刊出——恰逢 Google 宣布 Character.AI 交易的同一周（采访完成于交易公布前数周）。这是 Shazeer 在 CEO 任内最后一次深度专访，也是他最"哲学"的一次。</p>
+
+<h3>"没人真正理解发生了什么"</h3>
+<ul>
+<li>被问"你希望别人问你、但从来没人问的问题是什么"，他沉默良久后回答："大概是——为什么大语言模型有效？"</li>
+<li>他自己对这个问题的回答："我最好的猜测是神的仁慈（divine benevolence）。这很难，没人真正理解发生了什么。这是一门非常实验性的科学……更像炼金术，或者中世纪的化学。你做实验，对为什么有效有一些直觉，有些直觉是对的，有些不是，然后总结出看似有效的配方，再试着放大它。"</li>
+<li>论文《Attention Is All You Need》发表时"无人问津"（came out to crickets），到 2024 年已被引用超过 12.5 万次——他对此的平静反应衬托了这项工作的滞后承认。</li>
+<li>历史类比："一个中世纪的人走进这间会议室，看到免提电话和白板，会觉得那是魔法或神迹。同样，我们对未来世界的模样也几乎没有参照系。"</li>
+<li>对"AI 时代人的意义"之问，他把问题引向宗教层面："人类总会找到自己的目的……这更像一个宗教问题。"</li>
+</ul>
+
+<h3>人物侧写（记者观察）</h3>
+<ul>
+<li>记者笔下的 Shazeer：思考时双手捂脸、"神游"到别处寻找数学上完美的答案；温暖但害羞，幽默感"略微癫狂却完全面无表情"；接受采访的决心是"和善且谨慎地"做——他疑似并不喜欢面对媒体。</li>
+<li>采访时 Character.AI 正传出被 xAI 洽购的消息（The Information 报道，公司拒绝置评）；一周后，去向揭晓：Google 以约 27 亿美元授权交易将 Shazeer、De Freitas 及研究团队带回 DeepMind。</li>
+<li>这次专访与交易官宣同日刊出，成为"Shazeer 作为独立创业者"时代的句点：此后他的公开发言几乎全部以 Google 身份进行。</li>
+</ul>
+
+<h2 id="iv-dwarkesh">2.2.7 访谈录 · Dwarkesh Podcast《25 Years at Google: From PageRank to AGI》（2025 年 2 月）</h2>
+
+<p>背景：Dwarkesh Patel 对 Jeff Dean 与 Noam Shazeer 的双人长谈（约 2 小时 10 分钟），2025 年 2 月 12 日上线。此时 Shazeer 回归 Google 半年，以 Gemini 联合负责人身份出镜。这是关于他技术判断密度最高的一次访谈，以下仅收录可归因于 Shazeer 的发言。</p>
+
+<h3>Google 早期与职业轨迹</h3>
+<ul>
+<li>2000 年底入职时每人配一名导师，他的导师是 Jeff Dean："原来并不是 Google 每个人都什么都懂——只是 Jeff 什么都懂，因为基本上所有东西都是他写的。"</li>
+<li>打动他加入的是墙上一张手绘的每日搜索量蜡笔图："看起来非常指数。我当时想，这些人会非常成功，而且有一堆好问题可以做。"</li>
+<li>早年动机：读研时朋友的新年愿望是"活到公元 3000 年"，实现方式是发明 AI——"我当时想，这主意不错。"</li>
+<li>2012 年回归纯属偶然：回 Google 和妻子吃午饭，恰好坐在 Jeff Dean 与早期 Google Brain 团队旁边，"哇，这是一群很聪明的人"，于是回归。他自嘲："我似乎每 12 年加入一次 Google：2000、2012、2024。"（注：2026 年 6 月他再度离开 Google 加入 OpenAI，这个段子就此失效。）</li>
+</ul>
+
+<h3>硬件、算法与语言建模</h3>
+<ul>
+<li>"算法在跟随硬件"：当下算术极其便宜、搬数据相对昂贵，深度学习正是因此起飞——矩阵乘法是 n³ 的计算、n² 的通信。由此推出 TPU 的设计哲学（引 Larry Page："我们第二大成本是税，最大成本是机会成本"）：芯片面积上算术单元太少？把它塞满算术单元。</li>
+<li>Transformer 的思想土壤：neural Turing machine、key-value store 等 attention 前驱"已经在空气中"（in the air），"某种意义上它呼之欲出，某种意义上你仍需要一群人真正去做出来"。</li>
+<li>参数与上下文的记忆经济学："模型参数的妙处在于记事实极省空间——大约每个参数能记住一条事实；而上下文里的每个 token 在每层都有 keys 和 values，可能占 1KB 到 1MB。"</li>
+<li>研究日常的理想状态："早上醒来想到个新点子，当天实现，跑实验，当天看到初步结果"；但前沿模型做不到——好想法集成进大模型的成功率"大概一半一半"。</li>
+<li>对 bug 的达观："代码里甚至可能有 bug，大部分时候没影响，有时让模型变差，有时甚至让模型变好。"</li>
+</ul>
+
+<h3>推理经济学与 scaling 判断</h3>
+<ul>
+<li>推理成本账（本场最精彩的段落）：按每次 token 约万亿次运算、每次运算约 10⁻¹⁸ 美元估算，"一美元能处理一百万个 token"——同样的钱买纸质书只能读约一万个 token，"跟 LLM 对话比看纸质书便宜一百倍；比客服便宜一万倍；比软件工程师、医生、律师便宜一百万倍以上"。</li>
+<li>"未来 AI 能力的爆发式增长，很大程度上会来自推理阶段"：过去重投预训练与后训练，下一步是让模型在推理时用更多算力"更努力地思考"。</li>
+<li>推理与训练的硬件需求不同：训练可把序列长度当 batch 维度并行，推理只能逐 token 串行吐出，因此需要不同的硬件与算法设计；谈投机解码（draft model）时形容其"本质是把大模型当质检员用"。</li>
+<li>多数据中心分布式训练的关键约束："关键是带宽。"</li>
+</ul>
+
+<h3>并行探索、智能爆炸与"咬下每一颗子弹"</h3>
+<ul>
+<li>并行探索论：单个聪明想法的成功率可能只有 2%，"但如果你试 100 个、1000 个甚至 100 万个想法，就可能撞上真正惊人的东西"——如今顶尖实验室的算力比当年训练 Transformer 时高一百万倍，足以支撑这种并行探索；真正的瓶颈"可能是人"。</li>
+<li>但超大规模实验加速不了："我们还是得做 N=1 的实验——把一帮聪明人聚在一个房间里，盯着训练结果，搞清楚哪部分起了作用。"</li>
+<li>被问 AI 能力接近人类水平时是否会爆发式加速，他明确回答："很有可能……我已经懒得打扫车库了，因为我在等机器人来干。"</li>
+<li>经济量级外推："'组织信息'显然是万亿美元的机会，但万亿美元已经不酷了，酷的是千万亿美元（quadrillion）。"以第一性原理推演 2030 年后的算力需求：世界 GDP 几乎确定会上升几个数量级，数百万乃至数十亿机器人参与建数据中心，"未来服务于每个人的 AI 算力将是天文数字"。</li>
+<li>安全观：分析文本比生成文本容易，因此"LLM 分析 LLM 输出"的能力会成为解决许多控制问题的关键；能部署什么受安全能力的严格限制；对技术被拿去造"一百万个邪恶软件工程师"的前景，他的态度是"坚决反对"。</li>
+<li>本场还讨论了如何让巨型 MoE 常驻内存、以及"把整个 Google 装进一个 MoE 模型"的设想（与 Jeff Dean 的 Pathways 愿景呼应），并以"一百万个自动化研究员在 Google 数据中心里做架构研究"的激进想象收尾——Dwarkesh 评价："Noam 咬下了每一颗子弹。"</li>
+</ul>
+
+<h2 id="talk-hotchips">2.2.8 演讲录 · Hot Chips 2025《Predictions for the Next Phase of AI》（2025 年 8 月）</h2>
+
+<p>背景：2025 年 8 月，Shazeer 以 Google DeepMind / Gemini 联合负责人身份在芯片顶会 Hot Chips 首日发表主题演讲。这是他罕见地面向硬件社区的系统性发言，主题是"LLM 到底想要什么（硬件）"。</p>
+
+<h3>LLM 的硬件愿望清单</h3>
+<ul>
+<li>开宗明义：语言建模是当前最重要的研究领域（他用一整页幻灯片专门论证）；"更多 FLOPs 意味着更好的性能"——参数、深度、非线性与信息流的增长都需要更多计算。</li>
+<li>算力尺度的十年对比：2015 年在 32 块 GPU 上训练就是大事，十年后需要数十万块；2018 年 Google 建成 AI 专用计算节点是分水岭——此前工程师在上千个 CPU 上跑负载，随时被爬虫等业务挤占。</li>
+<li>硬件四要素："更多算力、更大内存容量、更高内存带宽、更多网络带宽"，且是"所有层级"——片上 SRAM、HBM、DDR 无一例外。内存带宽不足会限制结构灵活性（比如不能随便加非线性）；更高带宽 = 更细粒度的控制。</li>
+<li>推理时代的网络瓶颈：长思维链意味着每步推理必须更快完成，而瓶颈往往是"能否迅速访问分布在整块计算网格上的全部模型参数"——"推理要快，核心问题是这一群芯片总共能提供多少内存带宽"。</li>
+<li>低精度换算力完全合理：模型本身有"模糊性"，FP8、INT4 甚至更低都可接受，只要保证训练收敛与推理误差可控；处理溢出靠高精度累加器或 clipping，最差的方案是数值回绕。</li>
+<li>对硬件设计者的核心诉求是确定性（determinism）：ML 实验失败率本来就高，若每次训练结果都不同则无从调试——他回忆 Google Brain 早期异步训练"这次跑通了下次又崩"的糟糕体验，放话："除非你能给我 10 倍性能，否则请不要牺牲可复现性。"</li>
+</ul>
+
+<h3>问答环节的标志性判断</h3>
+<ul>
+<li>被问"如果硬件从此停止进步，还能实现 AGI 吗"，他给出意外但坚定的回答：可以——AI 会加速自身的发展，推动软件与系统设计持续进化，即使硬件原地不动，软件层面的革新也能继续推动进步（"当然，你们能继续造出更好的硬件就更好"）。</li>
+<li>他对硬件的兴趣由来已久：做 Mesh-TensorFlow 时对 TPU 底层网络刨根问底——"你们的芯片居然是环形网络结构？数据包在里面怎么跑？怎么映射到张量计算里？"这种好奇心是 Google 软硬件协同设计传统的缩影。</li>
+</ul>
+
+<h2 id="quotes">2.2.9 金句</h2>
+
+<blockquote>
+"'组织信息'显然是个万亿美元的机会，但万亿美元已经不酷了。酷的是千万亿美元。"
+<br>"Organizing information is clearly a trillion-dollar opportunity, but a trillion dollars is not cool anymore. What's cool is a quadrillion dollars."
+<span class="src">—— Dwarkesh Podcast，2025 年 2 月</span>
+</blockquote>
+
+<blockquote>
+"语言建模一下击中了我，这是世界上最好的问题：定义极其简单——给我下一个词的概率分布；而且训练数据近乎无限。"
+<br>"It just struck me as the best problem in the world... it is very, very simple to state: give me a probability distribution over the next word. Also, there's roughly infinite training data out there."
+<span class="src">—— Dwarkesh Podcast，2025 年 2 月</span>
+</blockquote>
+
+<blockquote>
+"我似乎每 12 年加入一次 Google：2000 年、2012 年、2024 年。"
+<br>"I seem to join Google every 12 years: I rejoined Google in 2000, 2012, and 2024."
+<span class="src">—— Dwarkesh Podcast，2025 年 2 月（注：2026 年 6 月他离开 Google 加入 OpenAI，这个玩笑没能撑到下一个 12 年）</span>
+</blockquote>
+
+<blockquote>
+"我有点喜欢幻觉。它们挺好玩的。我们把它当作 feature。"
+<br>"I kinda like hallucinations... They're fun. We'll call it a feature."
+<span class="src">—— No Priors，2023 年 4 月</span>
+</blockquote>
+
+<blockquote>
+"（招人的标准是）介于'燃烧的欲望'和'童年梦想'之间的东西。"
+<br>"Something between burning desire and childhood dream."
+<span class="src">—— No Priors，2023 年 4 月（转述联创 Daniel De Freitas 的选人标尺）</span>
+</blockquote>
+
+<blockquote>
+"（为什么大语言模型有效？）我最好的猜测是神的仁慈。没人真正理解发生了什么……这更像炼金术，或者中世纪的化学。"
+<br>"My best guess is divine benevolence... Nobody really understands what's going on. It's more like alchemy or whatever chemistry was in the Middle Ages."
+<span class="src">—— Fortune 专访，2024 年 8 月</span>
+</blockquote>
+
+<blockquote>
+"最好的应用甚至还没有被发明出来。我们现在处在类似电的发明、或计算机发明的时刻——最酷的东西会是什么，我们还不知道。"
+<span class="src">—— 20VC，2023 年（据中文编译本转述）</span>
+</blockquote>
+
+<blockquote>
+"一只狗就很擅长情感支持，而它的语言能力相当糟糕。"
+<br>"A dog is great for emotional support and it's got pretty lousy linguistic capabilities."
+<span class="src">—— No Priors，2023 年 4 月</span>
+</blockquote>
+
+<blockquote>
+"我们就在每个用户身上亏钱，然后用规模补回来。"
+<br>"We're just going to lose money on every user and make it up in volume."
+<span class="src">—— No Priors，2023 年 4 月（谈商业化时的自嘲玩笑）</span>
+</blockquote>
+
+<blockquote>
+"我已经懒得打扫车库了，因为我在等机器人来干。"
+<span class="src">—— Dwarkesh Podcast，2025 年 2 月（论证 AI 发展将加速时的玩笑，据中文全译本）</span>
+</blockquote>
+
+<h2 id="view">2.2.10 技术观与行业判断</h2>
+
+<h3>语言建模是 AI-complete 问题</h3>
+<p>Shazeer 的技术信仰一以贯之：语言建模定义极简、数据无限、可无缝 scaling——"如果你能把它做得足够好，那你几乎可以做任何事情"。他是"文本密度论"者（文本的信息密度比图像高千倍），认为核心智能将从文本模型中长出。这条信仰从 2015 年的 RNN 时代贯穿到 Transformer、再到今天的 Gemini，三十年来没有变过。</p>
+
+<h3>算法跟随硬件，稀疏要用密集的方式实现</h3>
+<p>他所有重要工作的方法论底色是"对硬件的定量理解"：深度学习胜出是因为矩阵乘法契合现代芯片；Transformer 胜在并行；MoE 的正确姿势不是放弃密集计算，而是"用密集构建块搭出稀疏性"。在 Hot Chips 2025 他把这套逻辑完整地交给硬件社区：LLM 要的是全层级的算力、内存与带宽、用低精度换 FLOPs、以及——除非有 10 倍收益——不可牺牲的可复现性。</p>
+
+<h3>Scaling 没有撞墙，下一爆发点在推理</h3>
+<p>"我们还没看到天花板（we haven't seen the tap out yet）"：训练侧的 2 倍级改进（算法、架构、芯片、量化）与资金侧的 10–1000 倍扩张叠加，"没人见过那堵墙"。2025 年起他反复强调推理经济学：LLM 对话已比纸质书便宜一百倍、比人工客服便宜一万倍，而"让模型在推理时更努力思考"将带来下一次能力飞跃。</p>
+
+<h3>并行探索与自动化的架构研究</h3>
+<p>他对研究本身的判断极具工程师色彩：单个想法成功率约 2%，突破来自"试一百万个想法"的并行探索；瓶颈不是算力而是人。由此自然推出他的终极想象——在数据中心里跑一百万个自动化研究员，让 AI 生成人类想不到的新架构。这也解释了他 2026 年去 OpenAI 担任的职务：架构研究负责人，一个把"寻找 Transformer 之后是什么"制度化的岗位。</p>
+
+<h3>通用技术应该直接推向数十亿人</h3>
+<p>产品观上他是坚定的 Google 模式继承者：基础研究—产品—直达消费者的垂直整合；拒绝垂直化（"选个垂直领域收窄"的产品经理候选人会被直接拒掉）；让产品质量完全取决于模型智能，形成 AGI 与产品的正反馈。幻觉是 feature、孤独是 AGI 的第一个用例、十亿用户会发明十亿种用法——Character.AI 的全部战略都由此推导。</p>
+
+<h3>乐观加速论 + 部署层面的审慎</h3>
+<p>在宏大尺度上他是毫不掩饰的加速派：fast takeoff"很有可能"、世界 GDP 将上升几个数量级、活到 3000 年。但在部署层面他意外的审慎：强调"分析比生成容易"所以 LLM 可以参与自我审查；能上线什么取决于安全能力做到多极致；坚决反对技术被用来批量复制"邪恶工程师"；早在 2023 年就公开说过必要时可能需要"全球暂停"。</p>
+
+<h2 id="links">2.2.11 延伸阅读</h2>
+
+<ul>
+<li><a href="https://www.dwarkeshpatel.com/p/jeff-dean-and-noam-shazeer">Dwarkesh Podcast: Jeff Dean &amp; Noam Shazeer — 25 years at Google: from PageRank to AGI</a>（2025.02，含全文 transcript 与时间戳）</li>
+<li><a href="https://sarah-guo.herokuapp.com/noamshazeer">No Priors Ep.12: Your AI Friends Have Awoken, with Noam Shazeer</a>（2023.04，全文 transcript）</li>
+<li><a href="https://a16z.com/podcast/universally-accessible-intelligence-with-character-ais-noam-shazeer/">a16z: Universally Accessible Intelligence with Character.ai's Noam Shazeer</a>（2023.09，对谈 Sarah Wang）</li>
+<li><a href="https://fortune.com/2024/08/02/character-ais-noam-shazeer-what-we-know-about-ai/">Fortune: Character.AI's Noam Shazeer on what we know about AI—and what we don't</a>（2024.08）</li>
+<li><a href="https://www.youtube.com/watch?v=w149LommZ-U">20VC E1055: How We Spent $2M to Train a Single AI Model and Grew Character.ai to 20M Users</a>（2023，YouTube）</li>
+<li><a href="https://www.servethehome.com/thank-you-for-the-supercomputers-google-predictions-for-the-next-phase-of-ai-at-hot-chips-2025/">ServeTheHome: Predictions for the Next Phase of AI at Hot Chips 2025</a>（2025.08，演讲报道）</li>
+<li><a href="https://www.noamshazeer.com/">Noam Shazeer 个人主页</a>（自述各项发明的分工与贡献）</li>
+<li>论文：Vaswani, Shazeer et al., <i>Attention Is All You Need</i>（2017）；Shazeer et al., <i>Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</i>（2017）；Shazeer et al., <i>Mesh-TensorFlow: Deep Learning for Supercomputers</i>（2018）</li>
+<li>动态报道：Reuters / 财联社等关于 <a href="https://www.cnstock.com/commonDetail/731431">Shazeer 2026 年 6 月离开 Google、加入 OpenAI 任架构研究负责人</a> 的报道；36kr《Transformer 之父离开谷歌，奥特曼等了他十年》（2026.06）</li>
+</ul>
+
+</div>
+</body>
+</html>

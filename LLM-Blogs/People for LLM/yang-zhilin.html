@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杨植麟 · Moonshot AI · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.1.1</span>人物速览</a>
+<a href="#interviews"><span class="num">1.1.2</span>访谈索引</a>
+<a href="#int-2024"><span class="num">1.1.3</span>张小珺访谈 2024</a>
+<a href="#int-2025"><span class="num">1.1.4</span>张小珺访谈 2025</a>
+<a href="#int-letter"><span class="num">1.1.5</span>年终内部信 2025</a>
+<a href="#quotes"><span class="num">1.1.6</span>金句</a>
+<a href="#view"><span class="num">1.1.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">1.1.8</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>杨植麟（Yang Zhilin）</h1>
+<div class="subtitle">月之暗面（Moonshot AI）创始人、CEO —— 以长文本与无损压缩为登月第一步的大模型创业者</div>
+
+<h2 id="overview">1.1.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">现任职务</div>
+<div class="cd">月之暗面（Moonshot AI）创始人、首席执行官（2023 年创立至今）；Kimi 智能助手与 Kimi K 系列开源模型负责人</div>
+</div>
+<div class="card">
+<div class="ct">机构</div>
+<div class="cd">月之暗面（Moonshot AI），北京；2025 年底 C 轮融资 5 亿美元（IDG 领投，阿里、腾讯等老股东超额认购），投后估值约 43 亿美元，现金储备超 100 亿元人民币</div>
+</div>
+<div class="card">
+<div class="ct">代表工作</div>
+<div class="cd">Kimi 智能助手（20 万汉字长文本起步）；Kimi K2 / K2 Thinking（中国首个万亿参数开源基座、首个开源 Agentic 模型）；学术代表作 Transformer-XL、XLNet，论文引用超 2 万次</div>
+</div>
+<div class="card">
+<div class="ct">教育背景</div>
+<div class="cd">清华大学计算机系本科（11 级）；卡内基梅隆大学（CMU）计算机博士，师从 Ruslan Salakhutdinov 与 William W. Cohen；曾以作者身份与 Yann LeCun、Yoshua Bengio 合作发表论文</div>
+</div>
+</div>
+
+<p>杨植麟 1992 年出生，是中国大模型创业者中学术背景最耀眼的一位：博士期间提出的 Transformer-XL 与 XLNet 是长上下文与预训练领域的奠基性工作之一，曾在 Google 与 Meta AI 实习，早年还联合创办了 NLP 公司循环智能（Recurrent AI）。ChatGPT 发布前后，他在美国判断"一个为 AGI 搭建的组织从 0 到 1 存在可能性"，2023 年初回国创立月之暗面——公司名致敬 Pink Floyd 专辑《The Dark Side of the Moon》，办公室门口放着一架白色钢琴。公司以"长文本（long context）"为差异化切口，2023 年 10 月推出支持 20 万汉字输入的 Kimi 智能助手，2024 年 2 月完成阿里领投的超 10 亿美元 B 轮融资。经历 2024 年底至 2025 年中的投流退潮与舆论低谷后，公司收缩至约 200 人、全面聚焦模型能力，2025 年 7 月发布开源模型 Kimi K2，11 月发布 K2 Thinking，在 HLE 等核心 benchmark 上取得 SOTA，被《自然》杂志称为"又一个 DeepSeek 时刻"。</p>
+
+<h2 id="interviews">1.1.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>访谈 / 文本</th><th>媒体 / 平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr>
+<td>《月之暗面杨植麟复盘大模型创业这一年：向延绵而未知的雪山前进》</td>
+<td>张小珺（腾讯新闻首发，后上线播客「张小珺Jùn｜商业访谈录」）</td>
+<td>2024-03</td>
+<td>长文本战略、无损压缩、融资与竞争、AGI 观</td>
+<td><a href="https://36kr.com/p/2677672437708552">36氪转载全文</a></td>
+</tr>
+<tr>
+<td>《和杨植麟时隔一年的独家对话：站在无限的开端》（Kimi K2, Agentic LLMs, Brains in Vats, and the Beginning of Infinity）</td>
+<td>张小珺商业访谈录（小宇宙 / B站 / YouTube @xiaojunpodcast，时长约 1 小时 39 分）</td>
+<td>2025-07（视频 2025-08 上线）</td>
+<td>K2 与 Token Efficiency、Muon 优化器、Agent 泛化、开源转向、RL 式管理</td>
+<td><a href="https://www.vergex.cn/3083.html">访谈全文节选</a></td>
+</tr>
+<tr>
+<td>2025 年终内部信（全员信）</td>
+<td>公司内部信，经每日经济新闻、南方+、凤凰科技等报道</td>
+<td>2025-12-31</td>
+<td>C 轮 5 亿美元超募、暂不 IPO、K3 战略、激励翻倍</td>
+<td><a href="https://finance.sina.com.cn/roll/2025-12-31/doc-inhesxnh9058034.shtml">每日经济新闻</a></td>
+</tr>
+<tr>
+<td>《How We Scaled Kimi K2.5》演讲</td>
+<td>NVIDIA GTC 2026（唯一登台的中国大模型创始人，据虎嗅等报道）</td>
+<td>2026-07</td>
+<td>MuonClip、Kimi Linear、Attention Residuals 三大底层组件开源</td>
+<td><a href="https://beta.huxiu.com/ainews/13989.html">虎嗅报道</a></td>
+</tr>
+</table>
+
+<h2 id="int-2024">1.1.3 访谈录 · 张小珺《向延绵而未知的雪山前进》（2024-03）</h2>
+
+<p>背景：月之暗面成立一周年前后、B 轮融资（阿里领投超 10 亿美元）刚刚完成的窗口期，张小珺在腾讯新闻发表约 1.6 万字长访谈。当时 Kimi 正以"20 万汉字长文本"成为中国大模型 To C 赛道的现象级产品，而全公司只有约 80 人，是头部公司中人数最少的一家。</p>
+
+<h3>长文本：登月第一步</h3>
+<ul>
+<li>做 long context 是公司成立之初（2023 年二三月）就定下的战略，提前布局半年多，"相比今天看到一个 long context 风口赶紧召集两个团队开发，有很大区别"。</li>
+<li>长文本的本质判断："它是新的计算机内存"——老计算机内存在过去几十年涨了好几个数量级，"一样的事会发生在新的计算机上"。</li>
+<li>有了无损压缩的 long context 就不需要 tokenizer，"可以把原始的放进去"，它是"把新计算范式变成更通用的基础"；要成为通用的世界模型，就需要 long context。</li>
+<li>个性化不靠微调实现："你跟机器所有的历史都是 context，这个 context 定义了个性化过程，而且无法被复刻。"</li>
+<li>窗口提升"会有几个数量级"的空间，但不能只看数字，要看窗口下的推理能力、faithfulness（对原始信息的忠实度）与 instruction following。</li>
+<li>做长文本与追赶 GPT-4"不是可复用的关系，更多是升维，是一个 GPT-4 没有的新维度"。</li>
+</ul>
+
+<h3>压缩即智能：统一的世界模型</h3>
+<ul>
+<li>语言建模是根本问题："你在对这个世界概率建模……所有问题都可以被归结成怎么对概率估计。"</li>
+<li>视频生成本质是无损压缩，"跟语言模型 next token prediction 没有本质区别"；生成不是目的，"有可能生成非常好，是压缩非常好的一个必要条件"。</li>
+<li>两种压缩：压缩原始世界（视频模型在做）与压缩人类产生的行为（唯一经过人脑这一智能体的东西），最终会是两者的 mix。</li>
+<li>对 Sora 的判断：效果"在意料之内，意外的是时间"，反映"很多 scaling 的红利没有被完全吃下来"；关键突破是长时间窗口内保持生成一致性；DiT 仍不够通用，需要更 unified 的架构。</li>
+</ul>
+
+<h3>产品、场景与竞争</h3>
+<ul>
+<li>反对只卷搜索："比传统搜索引擎好 10%、20% 没什么太大价值——只有一个颠覆性的东西，才配得上 AGI 这三个字。"产品核心价值"只有 10%–20% 来自 AI 就不成立"。</li>
+<li>提出"场景摩尔定律"：能用的场景数量会随模型代际指数级上升；双 scaling 理论——"user scaling 和 model scaling 需要同时做"。</li>
+<li>反对刷榜："刷榜意义很小了。最好的榜就是用户，应该让用户投票。"用户共创发现了筛简历等设计时没想过的场景。</li>
+<li>融资数字：2023 年两轮融资近 20 亿人民币；2024 年 2 月超 10 亿美元 B 轮，阿里领投，投后估值约 25 亿美元，融资总额约 90 亿元人民币；融资窗口期"真正就是一个月"。</li>
+<li>金钱观："大模型公司的竞争，与其说是一场科学竞争，不如说首先是一场残酷的金钱角力"；现在的钱"更多是为了下一代甚至下下代模型做储备"。</li>
+<li>开源判断（当时）："开源落后于闭源是事实……闭源会有人才聚集和资本聚集，最后一定是闭源更好"；"如果我今天有一个领先的模型，开源出来大概率不合理，反而是落后者可能会这么做"（2025 年访谈中他主动回应并修正了这一判断）。</li>
+<li>入场券测算：2022 年底在美国一晚算出"几个月内至少要拿到 1 亿美元"，一年后这个数字翻了 13 倍。</li>
+</ul>
+
+<h3>第一性原理与 AGI 观</h3>
+<ul>
+<li>"如果你能用 scale 解决的问题，就不要用新的算法解决。新算法最大价值是让它怎么更好的 scale。"在 Google 的最大 learning 是"从无限雕花中把自己释放出来"。</li>
+<li>"AI 唯一 work 的就是 next token prediction + scaling law"；scaling law 根本走不通的概率"可能约等于 0"。</li>
+<li>登月第二步的两个 milestone：真正的统一世界模型；能在没有人类数据输入的情况下使 AI 持续进化。时间预估"两到三年，有可能更快"。</li>
+<li>组织观：AGI 是"科学、工程和商业的结合"，必须是公司而非研究院——"Lab 是历史了，（Google Brain）能产生 Transformer，但产生不了 ChatGPT"。</li>
+<li>心态："我接受有失败的概率。这个事情它已经完全改变了我的生命，我是充满感激的。"</li>
+</ul>
+
+<h2 id="int-2025">1.1.4 访谈录 · 张小珺《站在无限的开端》（2025-07）</h2>
+
+<p>背景：时隔约一年半、Kimi K2 发布后不久，杨植麟第二次做客张小珺商业访谈录，对话 1 小时 39 分钟。这一年他经历了月活下滑、股权纠纷舆论风暴与"独立基座模型没有未来"的行业质疑，公司收缩至约 200 人全面聚焦模型；访谈以"一座无限的山"为主线，系统阐述 K2 的技术路线与他从 David Deutsch《无穷的开始》（The Beginning of Infinity）中读出的世界观。</p>
+
+<h3>无限雪山与范式转变</h3>
+<ul>
+<li>读了好几遍《无穷的开始》，两句话"可以刻在石头上"："问题是不可避免的""问题是可以解决的"；启蒙运动后社会变成动态系统：新知识解决一个问题，同时产生新问题。</li>
+<li>"AI 一天，人间一年"；两年前模型连一篇文章都写不明白，现在能连续工作几小时完成复杂代码任务。</li>
+<li>AGI 不是台阶而是方向："今天的终点已经不是 AGI 了"；在数学、编程竞赛等领域，AI 已比 99% 的人类做得更好，且还在加速。</li>
+<li>AGI 分两层：技术迭代很快，社会影响很慢（类比蒸汽机需要几十上百年消化）；AGI 恰恰不像登月——没有可以宣告成功的那一刻。</li>
+<li>过去一年两大范式变化：长思考推理（把 Pass@k 变成 Pass@1）与多轮 Agent 强化学习（摆脱"缸中之脑"），共同指向 test-time scaling。</li>
+</ul>
+
+<h3>K2 的技术内核：Token Efficiency 与 Muon</h3>
+<ul>
+<li>核心判断："Scaling Law 遇到数据墙是客观事实"，高质量数据接近常数；突破数据墙要靠 Token Efficiency——"吃下一样多数据的情况下，脑子能长得更多"。</li>
+<li>Muon 优化器：不把每个元素独立考虑，而是整体考虑矩阵参数间的 dependency；compute optimal 情况下相对 Adam 约 2 倍提升——"30T 高质量 token 等价于 60T"。月之暗面是公开资料中第一个在大规模模型上用非 Adam、基于矩阵正交化方式训练的团队（前期工作 Moonlight 首次让 Muon 在一定规模上可用）。</li>
+<li>Muon 大规模训练会"炸"（max logit 涨到数百），小规模实验无法预测；解法是自研 clipping（截断）技术，即后来的 MuonClip。</li>
+<li>数据策略：对高质量数据做 Rephrase（改写），解决同一份数据多次学习的过拟合；通过更大稀疏度加更多参数提升 token efficiency。</li>
+<li>K1.5 的 RL 验证结论：不太需要 process reward 或 value function，甚至它们有副作用，"直接用端到端 reward 就能把训练做得非常好"。</li>
+<li>K2 能力未完全压榨："之前放的更接近是一个 Base Model，可以加更多 Post-Training 阶段的 FLOPs，上限应该比现在高很多"。</li>
+</ul>
+
+<h3>Agent：泛化是圣杯</h3>
+<ul>
+<li>Agent 定义："从缸中之脑变成可以跟世界交互的系统"，两个特征是多轮（test-time scaling）与工具（连接脑与外部世界）。</li>
+<li>"对一个 Agentic 模型来讲，现在最大挑战是泛化"——训 SWE-bench 同分布数据就提升 SWE-bench，但指标上去不意味着泛化变好；"种瓜得瓜，种豆得豆"。</li>
+<li>RL 泛化优于 SFT 的原因是 on-policy 采样与负梯度；任务难度要选中等——RL 搭配好的采样策略本质是隐式课程学习。</li>
+<li>解法方向："用更 AI native 的方式训练 AI""用 L4（Innovation）的技术去解决 L3（Agent）的问题"；希望"K2 能参与到 K3 的开发"。</li>
+<li>Coding Agent 是"数字世界的自动化"，是重要的任务子集，但目标是通用模型而非纯 Coding 模型。</li>
+<li>长上下文判断：128K/256K 完全不够，需要百万级甚至更多；难点是长上下文与"智商"存在天然冲突，"纯粹的 Linear Attention 可能就是会影响智商"。</li>
+</ul>
+
+<h3>开源转向与 RL 式管理</h3>
+<ul>
+<li>回应去年"领先者不会开源"的说法："因为我们现在在全球范围内还没有完全领先（笑）"；开源更多是赋能下游应用，让模型成为更广义的"超级节点"。</li>
+<li>行业格局预判：从几百个到几十个到几个，"几个或许是最终稳定数量"；市场观察是头部公司有几十亿甚至上百亿美元 ARR，每一两个季度两三倍增长。</li>
+<li>管理哲学来自联创 Tim（周昕宇）："要用 RL 的方式管理，而不是 SFT"——SFT 是告诉他怎么做，RL 是给奖励定目标；SFT 过多团队失去能动性，纯 RL 容易被 hack（reward hacking），要"以 RL 为主，用一部分 SFT 通过先验去控制"。</li>
+<li>统一视角：科研、模型训练、组织管理的底层逻辑相同——提出猜想、设计验证、根据反馈迭代。</li>
+<li>快问快答：影响 AI 进程的论文是 Backpropagation、Transformer、GPT-3；基础模块是 ResNet、Adam，"现在可能还有 Muon"；最关键的 bet 是"泛化的 Agent，用 L4 做 L3"；最喜欢的食物是拉面。</li>
+<li>结尾自嘲：被问"顿悟时刻"时说"脑子已经糊了"，现场调侃这是 Long Context 影响智商，他笑称"碳基生物的局限性"。</li>
+</ul>
+
+<h2 id="int-letter">1.1.5 发声 · 2025 年终内部信（2025-12-31）</h2>
+
+<p>背景：智谱与 MiniMax 相继通过港交所聆讯、启动招股之际，杨植麟在 2025 年最后一天发布全员信，首次系统披露公司商业进展与 2026 年战略。这不是访谈，但是理解他 2025 年底思考的一手文本。</p>
+
+<ul>
+<li>融资：完成 5 亿美元 C 轮且大幅超募（据晚点，IDG 领投 1.5 亿美元，阿里、腾讯、王慧文等老股东超额认购），投后估值 43 亿美元；现金持有量超过 100 亿元人民币。</li>
+<li>IPO 态度："B/C 轮融资金额就超过绝大部分 IPO 募资及上市公司的定向增发，所以我们短期不着急上市，也不以上市为目的"；未来"将上市作为手段来加速 AGI，择时而动"。</li>
+<li>2025 年成绩：K2 是中国首个万亿参数基座模型、第一个开源的 agentic model；在 HLE 等核心 benchmark 超越 OpenAI 取得 SOTA；第一次成功使用二阶优化器做大规模训练；K2 系列"登上 Twitter 全球热搜"。</li>
+<li>商业化：5 月起高频推出 Researcher、OK Computer、PPT、Kimi Code 等 agent 功能；9–11 月海内外付费用户数平均月环比增长超 170%；K2 Thinking 带动海外 API 收入增长 4 倍。</li>
+<li>2026 目标："超越 Anthropic 等前沿公司，成为世界领先的 AGI 公司"。</li>
+<li>K3 战略：通过技术改进和进一步 scaling 提升等效 FLOPs 至少一个数量级，在预训练水平上追平世界前沿；垂直整合模型训练和 agent 产品 taste，让 K3 更"与众不同"；产品和商业化聚焦 agent，"不以绝对用户数量为目标"。</li>
+<li>激励：2025 年调薪、期权、现金奖励累计 324 人次；2026 年公司平均激励预计是 2025 年的 200%，并大幅上调期权回购额度——在 AI 人才争夺战中稳住团队。</li>
+<li>自我叙述："Kimi 的起点很简单，就是单纯的好奇，好奇 AGI 的上限在哪"；2026 年 Kimi 会成为"与众不同"和"不被定义"的 LLM。</li>
+</ul>
+
+<p>另据 2026 年 7 月报道，杨植麟在 NVIDIA GTC 2026 以《How We Scaled Kimi K2.5》为题演讲，宣布用自研 MuonClip 优化器、Kimi Linear 混合线性注意力与 Attention Residuals 替换沿用近十年的 Adam、全注意力与残差连接三大"地基组件"，并全部开源——2025 年访谈中"Token Efficiency"与"长上下文不能牺牲智商"两条主线在此合流。</p>
+
+<h2 id="quotes">1.1.6 金句</h2>
+
+<blockquote>如果你能用 scale 解决的问题，就不要用新的算法解决。新算法最大价值是让它怎么更好的 scale。
+<span class="src">—— 张小珺访谈《向延绵而未知的雪山前进》，2024-03</span></blockquote>
+
+<blockquote>它很本质。它是新的计算机内存。（谈 long context）
+<span class="src">—— 张小珺访谈，2024-03</span></blockquote>
+
+<blockquote>比传统搜索引擎好个 10%、20%，没什么太大价值——只有一个颠覆性的东西，才配得上 AGI 这三个字。
+<span class="src">—— 张小珺访谈，2024-03</span></blockquote>
+
+<blockquote>如果所有人都觉得你正常，你的理想是大家都能想到的，它对人类的理想总量没有增量。
+<span class="src">—— 张小珺访谈，2024-03</span></blockquote>
+
+<blockquote>问题是不可避免的；问题是可以解决的。（引自 David Deutsch《无穷的开始》）
+<span class="src">—— 张小珺访谈《站在无限的开端》，2025-07</span></blockquote>
+
+<blockquote>AI 一天，人间一年。
+<span class="src">—— 张小珺访谈，2025-07</span></blockquote>
+
+<blockquote>也许有一天会发现这座雪山没有尽头——我不知道——我希望它一直没有尽头。
+<span class="src">—— 张小珺访谈，2025-07</span></blockquote>
+
+<blockquote>AI 是人类文明的放大器。（转述 Kimi 对"AI 是什么"的回答）
+<span class="src">—— 张小珺访谈，2025-07</span></blockquote>
+
+<blockquote>肯定有恐惧，更多要关注你当前这一步能做什么。
+<span class="src">—— 张小珺访谈，2025-07</span></blockquote>
+
+<h2 id="view">1.1.7 技术观与行业判断</h2>
+
+<p>综合 2024、2025 两场张小珺长访谈与内部信，杨植麟的技术路线有一条清晰演化线：从"长文本作为新内存"出发，到"数据墙下的 Token Efficiency"，再到"泛化的 Agent 与用 AI 训练 AI"。几个相互咬合的判断如下。</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">Long Context = 新计算机的内存</div>
+<div class="cl">长文本不是功能点而是范式：内存的革命会在新计算机上重演；无损压缩的长上下文可以替代 tokenizer、定义个性化、支撑通用世界模型。2025 年他进一步给出边界：需要百万级以上窗口，且不能以牺牲"智商"为代价。</div>
+</div>
+<div class="compare-col">
+<div class="ch">Token Efficiency 对抗数据墙</div>
+<div class="cl">高质量数据接近常数，预训练 scaling 撞墙后，胜负手是"同样数据长更多脑子"：Muon 优化器（约 2 倍效率）、数据 Rephrase、更大稀疏度。训练更快不等于更聪明——compute efficiency 与 token efficiency 是两回事。</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">Agent 的圣杯是泛化</div>
+<div class="cl">刷 SWE-bench 同分布数据不等于泛化；"种瓜得瓜"式的提升没有外推价值。解法是 on-policy 的 RL、隐式课程学习，以及"用 L4 的技术解决 L3 的问题"——让模型参与模型开发（K2 参与 K3）。</div>
+</div>
+<div class="compare-col">
+<div class="ch">从"闭源更好"到全面开源</div>
+<div class="cl">2024 年判断"闭源有人才与资本聚集，一定更好"；2025 年 K2 起全面转向开源，理由是模型训好产品就基本完成，开源能让模型成为超级节点、赋能下游——他也坦然承认这与"尚未全球领先"的市场博弈有关。</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">组织即 RL 系统</div>
+<div class="cl">科研、训练、管理共享同一套"猜想—验证—迭代"结构：以 RL（定目标给奖励）为主、SFT（先验与防遗忘）为辅；警惕 reward hacking——设单一指标，团队就会过拟合指标而不是做好模型。</div>
+</div>
+<div class="compare-col">
+<div class="ch">AGI 是方向，不是台阶</div>
+<div class="cl">反对"登月式"终点叙事：AGI 没有宣告成功的那一刻，它是持续推进的方向；技术层很快、社会消化层很慢。2026 年的落点是把这一哲学变成工程目标——K3 等效 FLOPs 提升一个数量级，对标 Anthropic。</div>
+</div>
+</div>
+
+<div class="highlight">贯穿始终的方法论："如果能被更底层的东西解释，就不应该在上层过度雕花。"从长文本、Muon 到 GTC 2026 开源三大地基组件，都是这条第一性原理的展开。</div>
+
+<h2 id="links">1.1.8 延伸阅读</h2>
+
+<ul>
+<li><a href="https://36kr.com/p/2677672437708552">张小珺：月之暗面杨植麟复盘大模型创业这一年——向延绵而未知的雪山前进（36氪转载，2024-03）</a></li>
+<li><a href="https://www.vergex.cn/3083.html">张小珺：和杨植麟时隔一年的独家对话——站在无限的开端（全文节选，2025-07）</a></li>
+<li><a href="https://t.cj.sina.cn/articles/view/7879848923/1d5acf3db01901fyki">杨植麟：K2 是乔戈里峰，AGI 是一座没有尽头的雪山（2025 访谈要点整理）</a></li>
+<li><a href="https://zengineer.blog/blog/podcast/yang-zhilin-moonshot-interview">杨植麟的"无限雪山"：Kimi 创办人谈 RL 转向、Agent 泛化与 AI 时代的组织哲学（访谈摘要）</a></li>
+<li><a href="https://cloud.tencent.com/developer/article/2713239">张小珺Jùn 对话 Kimi 杨植麟：爬一座没有尽头的山（访谈侧写）</a></li>
+<li><a href="https://finance.sina.com.cn/roll/2025-12-31/doc-inhesxnh9058034.shtml">每日经济新闻：月之暗面完成 C 轮 5 亿美元融资，吹响 K3"冲锋号"（2025-12-31）</a></li>
+<li><a href="https://beta.huxiu.com/ainews/13989.html">虎嗅：杨植麟在 GTC 2026 演示月之暗面新架构，弃用 Adam 等并开源（2026-07）</a></li>
+<li><a href="https://www.youtube.com/@xiaojunpodcast">张小珺商业访谈录 YouTube 频道（两场访谈完整视频）</a></li>
+</ul>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Training 零基础入门：定位·动机·通用配方</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+<div class="l3">
+<a href="#what"><span class="num">1.1.1</span>什么是 Mid-Training</a>
+<a href="#why"><span class="num">1.1.2</span>为什么不一次训完</a>
+<a href="#goals"><span class="num">1.1.3</span>四大目标</a>
+<a href="#boundary"><span class="num">1.1.4</span>与预训练/后训练的边界</a>
+<a href="#recipe"><span class="num">1.1.5</span>通用配方与最小实战</a>
+<a href="#eval"><span class="num">1.1.6</span>评估与避坑清单</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l2"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l2"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Mid-Training 零基础入门：定位·动机·通用配方</h1>
+<div class="subtitle">预训练与后训练之间的"中场战事" —— Mid-Training for LLM 系列第 1 篇 · 作者：陈伟</div>
+
+<h2 id="what">1.1.1   什么是 Mid-Training</h2>
+
+<p>2024 年以前，业界谈训练阶段只有两段：<strong>预训练</strong>（pre-training，海量通用语料，next-token 预测）和<strong>后训练</strong>（post-training，SFT/RLHF/RLVR）。但翻开 2025 年之后的旗舰模型技术报告，会发现两段之间出现了一个越来越清晰的中间层：GLM-4.5 直接把它命名为 <strong>mid-training</strong>，Qwen3 叫"预训练的阶段 2/阶段 3"，Kimi K2 叫"annealing / long-context activation"，DeepSeek 叫"long context extension"与"continued training"。名字不同，指向同一件事：</p>
+
+<div class="highlight">
+<strong>Mid-Training（中期训练）</strong>：在大规模通用预训练结束后、对齐类后训练开始前，用<strong>中小规模（通常为主预训练 token 量的 1%–10%）但精挑细选的数据</strong>继续以 next-token 损失为主进行训练，完成主预训练里"做不起"或"不该做"的四类工作：能力注入、长上下文扩展、数据退火、架构与精度迁移。
+</div>
+
+<p>一个典型的现代三段式流水线长这样（以 GLM-5 为标尺）：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">Pre-Training</div><div class="flow-path"><span>27T tokens</span><i>·</i><span>通用网页/代码/数学</span><i>·</i><span>4K 序列</span><i>·</i><span>随机截断可当数据增强</span></div></div>
+<div class="flow-row"><div class="flow-label">Mid-Training</div><div class="flow-path"><span>1.5T tokens（~5%）</span><i>·</i><span>仓库级代码 + 合成推理 + 长文档上采样</span><i>·</i><span>4K→200K 逐步扩展</span><i>·</i><span>best-fit packing</span></div></div>
+<div class="flow-row"><div class="flow-label">Post-Training</div><div class="flow-path"><span>SFT</span><i>→</i><span>推理 RL</span><i>→</i><span>Agentic RL</span><i>→</i><span>通用对齐 RL</span><i>→</i><span>跨阶段蒸馏</span></div></div>
+<div class="flow-note">Mid-training 的 token 预算只有主预训练的零头，但决定了模型"长什么本事"：上下文长度、领域深度、以及能不能换骨架（稀疏注意力/量化）。</div>
+</div>
+
+<p>别名对照（读报告时它们是同义词或近义词）：<strong>continued/continual pre-training（CPT）</strong>强调"继续训"；<strong>annealing / cooldown（退火/冷却）</strong>强调学习率末段 + 高质量数据收尾；<strong>long-context extension</strong> 强调序列长度；<strong>domain-adaptive pretraining</strong> 强调领域适配。本系列统一用 mid-training 指代这个中间层，第 2 章逐一拆开它的核心算法。</p>
+
+<h2 id="why">1.1.2   为什么不一次训完：三个"不得不"的理由</h2>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 算力账：长序列是奢侈品</div><div class="cd">注意力成本随序列长度平方增长。主预训练十几万亿 token 全用 128K 序列，算力直接爆炸。理性选择是主训练用 4K，把 32K/128K/1M 的长序列计算压缩到最后几百 B token 里完成——Kimi K3 把 256K→1M 的扩展放在 cooldown 阶段，正是"把最贵的计算集中在最小的预算里"。</div></div>
+  <div class="card"><div class="ct">② 数据账：好钢用在刀刃上</div><div class="cd">高质量数据（教科书、数学证明、仓库级代码）天然稀缺，混入十几 T 的大池子会被稀释。退火期数据量小、占比高，同样 100B 高质量 token 放在末期训练，收益远大于混在主预训练里——这就是 annealing 有效的经验基础。</div></div>
+  <div class="card"><div class="ct">③ 工程账：换骨架只能小预算做</div><div class="cd">把 dense 注意力换成稀疏注意力（DSA）、把 BF16 换成 FP4（QAT）、加 MTP 层——这些"手术"都有适应期损失，从零重训太贵，只能在中小预算的继续训练里完成，并用消融验证不掉点。DeepSeek V3.2 用约 946B token（主训练的 6%）完成了 dense→DSA 的迁移。</div></div>
+</div>
+
+<p>还有第四个隐性理由：<strong>迭代速度</strong>。主预训练一跑几个月，而 mid-training 以百亿到万亿 token 计，几天到几周就能做完一轮。想验证一种新数据配方、一个新架构组件，mid-training 是成本最低的试验场——GLM-5 报告里那场"GDN/SimpleGDN/SWA/DSA 谁替换全注意力"的对比实验，就是在 9B 基座的继续训练上完成的。</p>
+
+<h2 id="goals">1.1.3   四大目标：mid-training 到底在训什么</h2>
+
+<table class="simple">
+<tr><th>目标</th><th>做什么</th><th>代表案例</th><th>本系列对应章节</th></tr>
+<tr><td><strong>① 能力注入</strong></td><td>上采样数学/代码/科学等知识密集数据，注入仓库级代码、合成推理过程、agent 轨迹，给后续 RL 打底</td><td>Qwen3 推理阶段（5T 高质量 token）；GLM-4.5 三件套（repo 代码 / 合成推理 / agent 数据）</td><td>§2.2 数据课程</td></tr>
+<tr><td><strong>② 长上下文扩展</strong></td><td>RoPE 基频调整（ABF/YaRN）+ 序列长度课程（4K→32K→128K→1M）+ 长程依赖数据合成</td><td>DeepSeek-V3 YaRN 两阶段到 128K；Kimi K3 四阶段课程到 1M</td><td>§2.1 长上下文扩展</td></tr>
+<tr><td><strong>③ 数据退火</strong></td><td>学习率末段衰减 + 高质量数据收尾，锁定能力、平滑收敛</td><td>Kimi K2：400B@4K + 60B@32K 退火（LR 2e-5→7e-6）；cosine vs WSD 之争</td><td>§2.2 退火</td></tr>
+<tr><td><strong>④ 架构与精度迁移</strong></td><td>dense→稀疏注意力、全精度→低精度（QAT）、加 MTP 层、换优化器</td><td>DeepSeek V3.2 两阶段 DSA 改造；K2 Thinking 的 INT4 QAT；V4 的 FP4 QAT</td><td>§2.3 架构改造</td></tr>
+</table>
+
+<p>四个目标经常叠加在同一阶段里：GLM-4.5 的 mid-training 同时做能力注入（repo 代码、合成推理）和长上下文扩展（32K→128K）；Kimi K2 的退火和长上下文激活是连续完成的。可以把这个阶段理解为一个<strong>多目标收尾工序</strong>。</p>
+
+<h2 id="boundary">1.1.4   与预训练/后训练的边界</h2>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Mid-Training vs 主预训练</div>
+    <div class="cl">损失函数相同（next-token 为主），差别在<b>数据与配置</b>：mid-training 数据量小 1-2 个数量级、质量显著更高、序列更长、LR 处于衰减末段、packing 从随机截断换成 best-fit（GLM-4.5：预训练里随机截断是数据增强，mid-training 里绝不能截断推理链和仓库代码）。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Mid-Training vs 后训练</div>
+    <div class="cl">边界正在模糊：GLM-4.5 在 mid-training 里加入指令数据和合成 agent 轨迹，Kimi K3 从 SFT 起就做 QAT——传统上属于后训练的元素在前移。判别标准：<b>只要主体仍是文档级语料的 next-token 损失、不以奖励/偏好为信号，就还是 mid-training</b>；一旦以 RM/规则奖励驱动（RL）或以指令对齐为目标（SFT 为主），就进入后训练。</div>
+  </div>
+</div>
+
+<div class="highlight">
+<strong>一句话定位：</strong>预训练解决"广度"（世界知识全覆盖），mid-training 解决"深度与形态"（能力加强、上下文变长、骨架可调），后训练解决"行为"（对齐、推理、agent 能力）。三者的损失函数可以完全一样，差别全在<strong>数据、序列长度、学习率位置</strong>这三个旋钮上。
+</div>
+
+<h2 id="recipe">1.1.5   通用配方与最小实战</h2>
+
+<p>把各家报告里的共性抽出来，一次 mid-training 的通用检查单：</p>
+
+<ol>
+<li><strong>起点 checkpoint</strong>：主预训练末段（LR 已降到峰值的 10% 左右）的权重；若是架构改造，则需先冻结或部分冻结（如 DSA 只训 indexer）。</li>
+<li><strong>数据配比</strong>：高质量目标域数据上采样 + 通用数据 replay（防遗忘），长上下文场景保证长文档占比不被短序列淹没（Kimi K3 专门上采样长文档/长视频）。</li>
+<li><strong>序列长度课程</strong>：逐级翻倍（4K→32K→128K），每级数百 B token；RoPE 基频配合调整（ABF：10,000→1,000,000）。</li>
+<li><strong>学习率</strong>：接续主训练末段继续衰减，或开小峰值重新 warmup 后衰减（退火段典型量级 1e-5 ~ 1e-6）。</li>
+<li><strong>packing</strong>：best-fit packing，保证长文档/推理链完整。</li>
+<li><strong>评估门槛</strong>：目标域提升的同时，通用基准（MMLU 等）回退 &lt; 可接受阈值；长上下文场景跑 RULER/NIAH。</li>
+</ol>
+
+<p>一个最小可跑的长上下文 mid-training 实战（HF Transformers + 一个小模型，把 4K 扩到 32K）：</p>
+
+<pre><code># 目标：把 Qwen3-0.6B-Base 的上下文从 4K mid-train 到 32K
+# 数据：长文档语料（16K-32K 占 75%，4K-16K 占 25%）+ 20% 通用 replay
+from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments, Trainer
+
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B-Base")
+
+# 关键改动 1：ABF —— 调大 RoPE 基频（Qwen3 的做法：10_000 -> 1_000_000）
+model.config.rope_theta = 1_000_000
+
+# 关键改动 2：训练配置 —— 长序列 + 低 LR 退火 + 通用数据 replay
+args = TrainingArguments(
+    output_dir="./midtrain-32k",
+    per_device_train_batch_size=1,
+    gradient_accumulation_steps=16,      # 等效大 batch
+    learning_rate=1e-5,                  # 退火段 LR：主训练末段量级
+    lr_scheduler_type="cosine",          # 或 "warmup_stable_decay"
+    num_train_epochs=1,
+    max_steps=2000,                      # 几百 B token 量级（此处为演示缩小）
+    bf16=True,
+    group_by_length=True,                # 近似 length-grouped packing
+    logging_steps=10,
+)
+
+# 数据集需先做 best-fit packing 到 32768 的定长样本（脚本略）：
+# - 长文档保持完整，绝不截断推理链/代码仓库
+# - 混 20% 主预训练分布的通用文本做 replay
+trainer = Trainer(model=model, args=args, train_dataset=packed_long_dataset)
+trainer.train()
+
+# 推理时再挂 YaRN（可选，进一步外推 x4）：
+# model.config.rope_scaling = {"type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}</code></pre>
+
+<p>跑完后用长文档困惑度 + NIAH（大海捞针）验证扩展是否生效，用 MMLU/ARC 验证通用能力没有回退。这套"ABF + 长度课程 + replay + 退火 LR"就是 Qwen2.5/Qwen3 报告里长上下文阶段的最小复现。</p>
+
+<h2 id="eval">1.1.6   评估与避坑清单</h2>
+
+<table class="simple">
+<tr><th>验证什么</th><th>怎么验</th><th>典型坑</th></tr>
+<tr><td>长上下文能力</td><td>NIAH、RULER、长文档 PPL、KV 召回率（稀疏注意力）</td><td>只扩位置编码不训长程依赖 → "能读长文但只会看局部"（K3 为此合成跨 1M token 的拼接任务）</td></tr>
+<tr><td>通用能力不回退</td><td>MMLU / ARC / HellaSwag 前后对比</td><td>领域数据占比过高、replay 不足 → 灾难性遗忘</td></tr>
+<tr><td>架构改造无损</td><td>与 dense 基线逐基准对比（RULER、RepoQA）</td><td>线性注意力变体在细粒度检索上有固有差距（GLM-5 消融：最高掉 5.69 分）→ 该选无损稀疏化就别选有损压缩</td></tr>
+<tr><td>量化不掉点</td><td>QAT 后 benchmark 与全精度对比</td><td>训练用高精度、部署用低精度 → 训推不一致；QAT 从训练早期介入（K3 从 SFT 起）而非事后补救</td></tr>
+<tr><td>为后训练铺好路</td><td>base 基准只是门槛，最终看 SFT/RL 后的端到端表现</td><td>mid-training 过度拟合窄域数据，RL 阶段探索空间被压扁</td></tr>
+</table>
+
+<p>下一篇进入核心算法第一章：<a href="Mid-Training核心算法1-长上下文扩展.html">长上下文扩展</a>——RoPE 缩放家族的数学、长度课程设计，以及稀疏注意力时代的"改造式扩展"。</p>
+
+</div>
+</body>
+</html>

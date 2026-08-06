@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>John Schulman · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2 current"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.4.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.4.2</span>访谈索引</a>
+<a href="#talkrl"><span class="num">2.4.3</span>TalkRL 播客</a>
+<a href="#dwarkesh"><span class="num">2.4.4</span>Dwarkesh 长谈</a>
+<a href="#cursor"><span class="num">2.4.5</span>Cursor 播客</a>
+<a href="#tinker-thesis"><span class="num">2.4.6</span>Thinking Machines 宣言</a>
+<a href="#quotes"><span class="num">2.4.7</span>金句</a>
+<a href="#view"><span class="num">2.4.8</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.4.9</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>John Schulman（约翰·舒尔曼）</h1>
+<div class="subtitle">PPO 之父、OpenAI 联合创始人、ChatGPT 后训练（RLHF）负责人；现为 Thinking Machines Lab 联合创始人兼首席科学家</div>
+
+<h2 id="overview">2.4.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">Thinking Machines Lab 联合创始人兼首席科学家（2025 年 2 月至今，CEO 为 OpenAI 前 CTO Mira Murati）；此前 2024 年 8 月至 2025 年 2 月在 Anthropic 对齐科学团队</div></div>
+<div class="card"><div class="ct">机构</div><div class="cd">Thinking Machines Lab → Anthropic → OpenAI（2015 年联合创始，2022-2024 年共同领导后训练团队，2024 年 8 月离职）</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">PPO（Proximal Policy Optimization，谷歌学术个人最高引论文）、TRPO、GAE；领导 WebGPT、InstructGPT 与 ChatGPT 的创建；与 Ilya Sutskever 共同领导过超级对齐团队；Thinking Machines 推出微调 API 产品 Tinker</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">Caltech 物理学 → UC Berkeley 短暂神经科学经历 → UC Berkeley 计算机科学博士，导师为深度强化学习大牛 Pieter Abbeel，方向为机器人与强化学习</div></div>
+</div>
+
+<p>John Schulman 是深度强化学习领域最有影响力的研究者之一：博士期间发明的 TRPO、GAE、PPO 构成了现代 RL 的算法基石，其中 PPO 后来成为 ChatGPT 核心技术 RLHF 选用的强化学习算法。他 2015 年联合创立 OpenAI，早期领导强化学习团队（Dota 等项目），GPT-3 之后将整个团队转向语言模型方向，主导了 WebGPT、InstructGPT 直至 ChatGPT 的诞生，2022-2024 年共同领导 OpenAI 后训练团队。2024 年 8 月他离开 OpenAI 加入 Anthropic 做对齐研究，2025 年 2 月又闪电离职，加入 Mira Murati 创办的 Thinking Machines Lab 任首席科学家，2025 年 10 月该公司推出首款产品、细粒度微调 API Tinker。他三次重要的长篇访谈——TalkRL（ChatGPT 发布前夜）、Dwarkesh（GPT-4o 时代）、Cursor 播客（Thinking Machines 时代）——恰好标记了 RLHF 从秘密武器到行业范式的完整弧线。</p>
+
+<h2 id="interviews">2.4.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体/平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>《John Schulman》单集</td><td>TalkRL 播客（Robin Chauhan 主持）</td><td>2022 年末（ChatGPT 发布前约一个月）</td><td>RLHF 起源、InstructGPT、WebGPT、对齐三阶段、AGI 时间表</td><td><a href="https://www.talkrl.com/episodes/john-schulman">TalkRL 官网</a></td></tr>
+<tr><td>《Reasoning, RLHF, &amp; plan for 2027 AGI》</td><td>Dwarkesh Podcast（Dwarkesh Patel 主持）</td><td>2024 年 5 月（GPT-4o 发布前后）</td><td>pre-training vs post-training、教模型推理、ChatGPT 之路、AGI 计划、研究护城河</td><td><a href="https://www.dwarkeshpatel.com/p/john-schulman">Dwarkesh 官网（含全文 transcript）</a></td></tr>
+<tr><td>Cursor 播客对谈</td><td>Cursor Podcast（CEO Michael Truell 主持）</td><td>2025 年 12 月-2026 年 1 月发布</td><td>OpenAI 早期史、Universe 的教训、研究管理、value function、持续学习、Tinker</td><td><a href="https://news.qq.com/rain/a/20260121A036VU00">中文编译</a></td></tr>
+<tr><td>公司创立论文/宣言（"interaction models"）</td><td>Thinking Machines Lab 官方博客 + Schulman 本人 X 账号</td><td>2026-07-10</td><td>可被人塑造的 AI、"interaction models"、人机协作优先于全自主 agent</td><td><a href="https://theagenttimes.com/articles/thinking-machines-publishes-vision-for-ai-that-humans-can-sh-22fac32b">相关报道</a></td></tr>
+</table>
+
+<h2 id="talkrl">2.4.3 访谈录 · TalkRL 播客（2022 年末，ChatGPT 发布前一个月）</h2>
+
+<p>这是 ChatGPT 发布前夜的一次关键访谈，Schulman 首次在播客中系统讲述了 RLHF 的想法源头、InstructGPT 与 WebGPT 的论文未载细节，被广泛视为理解 ChatGPT 技术脉络的第一手材料。（要点据 OneFlow/智源中文编译整理。）</p>
+
+<h3>为什么转向 RLHF</h3>
+<ul>
+<li>直接动机："GPT-3 训练完成后，它的智能程度让我十分吃惊。我意识到 AI 领域的下一个前沿在于真正发挥语言模型的作用。"</li>
+<li>核心矛盾：语言模型很聪明，但难以用在有价值的事情上——它们不按我们的意愿工作，只是模仿训练语料；反过来，"只要给语言模型一个正确的目标，它们就很有可能改进"——这正是用 RL + 人类反馈定义奖励的切入点。</li>
+<li>RL 的老问题在新场景被放大：基准测试里奖励函数可以自己写，但现实用例中"如何定义奖励"极具挑战性，尤其在任务评估难度不断加深的情况下。</li>
+<li>人工反馈的新难题：需要动态收集数据集，"相比各种算法细节，数据集的质量更加重要"，还要设计任务如何分配给人工训练师。</li>
+<li>对评分噪音的独到判断：噪音不是他最担心的，偏见才是——评分员通常偏爱更长的答案，会导致模型输出日渐冗长，所以要有意识地指导评分员奖励简洁。</li>
+</ul>
+
+<h3>InstructGPT 与 RLHF 流水线</h3>
+<ul>
+<li>完整流水线：监督微调（SFT）→ 收集偏好数据 → 训练奖励模型 → 用 PPO 做强化学习；少量 RL 之后可以迭代后两步，因为新数据分布变化后需要重新收集样本、重新拟合偏好模型。</li>
+<li>他自谦"不是这项工作的核心贡献者，主要参与了 RL 基础设施和训练细节"——一作是 Long Ouyang 等。</li>
+<li>训练数据来源的演变：初期由外包商收集，后来改用 API 与 Playground 里真实用户的指令（用户会收到"指令可能用于训练"的提示）；为此设计了"相当复杂的流程"确保私人信息不泄露进模型。</li>
+<li>效果量级："如果仅从改进程度来看，（经 RLHF 的小模型）几乎能媲美比它大 100 倍的模型。"</li>
+<li>模型内部存在"真实性表示"：语言模型是互联网全体作者的"合奏团"，看到 prompt 时内部要先判断"这是谁写的、什么风格"再续写；RLHF 的意义是把风格范围收窄到"最好的人、最好的风格"。</li>
+<li>泛化能力惊人：即使训练数据里没有任何某种罕见语言的指令，模型也能遵循该语言的指令——"这是从预训练中延续下来的能力"。</li>
+<li>RLHF 的结构性风险：用奖励模型训练 policy 意味着 policy 会利用奖励模型的错误，"最终找到针对奖励模型的对抗示例"，这比一般的分布外行为更糟。</li>
+<li>校准问题：token 级别的校准是训练目标的自然结果，但多 token 语句层面的校准仍是实际难题。</li>
+</ul>
+
+<h3>WebGPT、对齐与 AGI</h3>
+<ul>
+<li>WebGPT 想验证两件事：语言模型能否执行多步骤迭代过程（网上几乎没有这类数据）；能否在引用帮助下如实回答艰深问题——结论是肯定的，评分员可点击引用链接核查，从而在非专业领域也能给出良好反馈。</li>
+<li>WebGPT 的思想源头可追溯到 World of Bits / Universe 项目（当年想以像素方式操作浏览器，"为时过早"）；GPT-3 的事实性问题重新点燃了"用网络辅助问答"的想法，从 TriviaQA 做起，顺利之后转向长篇问答。</li>
+<li>对齐三阶段：用人类反馈训练 AI → 训练 AI 协助人类反馈 → 训练 AI 做对齐研究；他当时已在做第二阶段（如用一个模型批评另一个模型的答案，帮助人类更准确评估），因为"当任务难到需要大量技术知识时，人类很难提供有效监督信号"。</li>
+<li>完全赞同 Stuart Russell 在《人类兼容性》中的问题定义：Agent 应对人类意图保持怀疑态度，而不是盲目优化固定奖励函数——"这与 RLHF 研究实际上非常相似"。</li>
+<li>一个"令人沮丧"的发现：评分员每次对比要经历很长的流程、产出多维反馈，但真正有用的只有最终评级；"这种看似有点愚蠢的方法其实很难超越"，如何提取更丰富的反馈仍是开放问题。</li>
+<li>RLHF 与经典 RL 的关系：RLHF 可视为一种离线 RL（预收集数据集 + 奖励模型）；又类似 model-based RL——奖励模型就是对系统中"人类偏好"这一未知部分的建模。</li>
+<li>对 RL 进展的点评：PPO 之后 TD3、SAC 可靠性很高；MuZero、EfficientZero 样本效率令人印象深刻；他预测多步骤过程（如对话结束才给奖励）和难模拟的真实系统会需要 Q 函数等不同方法，"未来会变得十分重要"。</li>
+<li>2022 年的 AGI 时间表：AGI 问世时人们会经历多次误判——"会有很多自称 AGI 的模型，但交互一段时间后发现它们达不到"；预计 5 年内 AI 在大多数人类工作上表现更好，10-15 年见证整个推进过程。</li>
+</ul>
+
+<h2 id="dwarkesh">2.4.4 访谈录 · Dwarkesh Podcast《Reasoning, RLHF, &amp; Plan for 2027 AGI》（2024 年 5 月）</h2>
+
+<p>时任 OpenAI 后训练负责人的 Schulman 与 Dwarkesh Patel 的 90 分钟长谈，是他离职 OpenAI 前最后一次系统性公开阐述：pre-training/post-training 的本质区分、教模型推理、ChatGPT 始末、AGI 应对计划。这也是他"五年后 AI 取代我的工作"名言的出处。</p>
+
+<h3>Pre-training 与 post-training 的本质</h3>
+<ul>
+<li>Pre-training 是模仿整个互联网："训练出的模型能生成像随机网页的内容"；因为要最大化一切内容的似然，模型必须给所有东西赋概率，因此变得非常校准（calibrated），可以扮演各种 persona。</li>
+<li>Post-training 是把行为收窄到一个"乐于助人的聊天助手"人设：不再模仿人，而是"优化一个不同的目标——产出人类喜欢且觉得有用的输出"。</li>
+<li>1-2 年内的具体预测：模型可端到端完成整个 coding 项目——接收高层指令、自己写多个文件、测试、看输出、迭代；"这个领域有大量 low-hanging fruit"。</li>
+<li>长程任务训练未必有干净的 scaling law，可能存在相变；但类比人类——规划 1 个月、1 年、100 年用的是同一套心智机制（借助语言描述时间尺度），模型也可能出现跨尺度通用的能力。</li>
+<li>泛化的具体证据：只用英文 fine-tune，模型在西班牙语上自动表现合理；只用文本 fine-tune，对图像输入也有合理行为；ChatGPT 早期修复"误以为自己能发邮件"的问题只用了约 30 个示例，且泛化到了未训练的能力上。</li>
+</ul>
+
+<h3>AGI 计划与安全应对</h3>
+<ul>
+<li>时间表原话："我不认为这（AGI）明年会发生……但可能是两三年"——播客标题"2027 AGI"由此而来；应为此提前规划。</li>
+<li>若 AGI 比预期早到：放慢训练和部署，"直到确信能安全应对"；谨慎的具体含义包括不训练更聪明的版本、充分沙箱化、控制或不扩大部署规模。</li>
+<li>博弈论难题：需要各大机构就部署/训练限制达成协调，否则"race dynamics 会迫使各方牺牲安全"；可协调的前提是训练大模型资本密集、玩家稀少，"不是人人都能在家复现"。</li>
+<li>他更偏好的路径：不是"全员锁定蓄势"（potential energy 积聚），而是持续渐进发布，每个版本的安全改进与能力改进同步，情况变可怕就减速。</li>
+<li>防御不连续跃迁的手段：大量测试与模拟部署、red teaming（测试条件要比真实部署更容易失败）、部署后强监控，"defense in depth"。</li>
+<li>为什么 RLHF 目前感觉安全："模型只想产出让人类满意的消息，对世界上的其他事情毫不关心"；对"工具性趋同"的质疑——很难想象写 Flask app 需要先统治世界，但"赚钱"这类开放目标确实可能诱发不良工具性行为。</li>
+</ul>
+
+<h3>教模型推理与缺失的能力</h3>
+<ul>
+<li>推理的两条路径应该结合：训练时从大量思维链中学习导向正确答案的那条；推理时花大量 test-time compute 让模型"自言自语"。</li>
+<li>关键判断——系统缺失的"中间地带"：pre-training（数万亿 token 低效灌输）与 in-context learning（样本高效但每个实例即焚）之间存在空白：中期记忆、针对任务的努力投入、基于自省的主动学习。"这确实是今天的系统缺失的东西。"</li>
+<li>未来方向：online learning + 认知技能——模型自省自己的知识缺口并主动寻找新知识；模型对自身知识本就有一定校准能力（这正是幻觉不算太糟的原因），同样的能力可用于主动学习。</li>
+</ul>
+
+<h3>ChatGPT 之路与后训练经济学</h3>
+<ul>
+<li>时间线：聊天助手构建于 GPT-3.5（2022 年初完成训练）之上，最初带 browsing 功能，后因模型内部知识太强而弱化；GPT-4 于 2022 年 8 月完成训练，其 instruct 版本令人惊叹但不可靠（幻觉、unhinged），"还没到黄金时间"；后来把 instruct 数据与 chat 数据混合，取两者之长。</li>
+<li>为什么 chat 形态更好："'续写这段文本，但要有帮助'是个定义很差的任务，模型和标注员都困惑；而人们对'helpful robot 该什么样'有直觉"——人格更连贯、行为更稳健、"知道自身局限"的表现自动变好。</li>
+<li>"我意识到很多被认为是语言模型固有缺陷的问题——比如明显的幻觉——其实可以用相当直接的方法取得很大进展。"</li>
+<li>个人转向：GPT-2 时他还"not completely sold"，"是 GPT-3 之后我才 pivot 了整个团队的方向"。</li>
+<li>后训练算力占比当时很悬殊，但第一性原理上应该增加："可以说模型生成的输出质量已经高于网上大部分内容，所以让模型自己思考比模仿网络更有意义。"</li>
+<li>当时 GPT-4 比初版 Elo 高约 100 分，"其中大部分来自后训练"（数据质量与数量、部署-收集迭代、标注方式变更等多轴叠加）。</li>
+<li>别人能否用公开 fine-tuning API 复刻 ChatGPT？"不完全行"：单次纯人工 SFT 不够，需要迭代式 SFT（人编辑模型输出，效果类似 RL）。</li>
+</ul>
+
+<h3>研究生态、护城河与个人时间线</h3>
+<ul>
+<li>优秀 RL 研究者画像：对整个 stack 有视野（算法、数据收集、标注流程、语言模型），既 empirical 又能从第一性原理思考——"假设学习有效，理想的数据该是什么样？"</li>
+<li>对"数据墙"的冷静：训练新一代模型本身耗时，不要从"GPT-4 后无显著更强模型"过度推论；该问题很难做科学——无法烧多个 GPT-4 级模型做 ablation，而小规模结论不能外推（大模型学到更好的共享表征）。</li>
+<li>坦承无知："我不认为任何人对参数量的 scaling law 有好的解释"；粗略心智模型是模型作为大量并行电路的组合，越大则某电路"幸运猜对并被上调权重"的机会越多。</li>
+<li>后训练是"半个护城河"：操作复杂、需要 tacit knowledge 与组织知识积累；但蒸馏/克隆他人模型输出/用别人模型当 judge 会削弱它——"大厂不这么做（违反 ToS），但小玩家会借此起步"。</li>
+<li>标注员画像：类似 Upwork 远程零工，国际化；STEM 标注更倾向印度及中低收入国家，英文写作标注更倾向美国；部分专家标注员"至少和我们研究者一样好，而且更细心"。</li>
+<li>Model Spec 的四方利益相关者：终端用户、开发者、平台（OpenAI）、全人类；"未来也许还有模型自身——我们还没到那一步。"</li>
+<li>趣闻：ChatGPT 的"delve"口癖来源不明——"我最近发现自己也开始用这个词，不知道是不是被模型传染了"；一个假说是标注员用别家 chatbot 辅助干活造成的"无意蒸馏"。</li>
+<li>收尾名言——被问 AI 何时取代他自己的工作："哦，取代我的工作？也许五年。"</li>
+</ul>
+
+<h2 id="cursor">2.4.5 访谈录 · Cursor 播客（2025 年 12 月-2026 年 1 月）</h2>
+
+<p>Cursor CEO Michael Truell 与 Schulman 的长谈，发布于 2026 年 1 月。此时他已是 Thinking Machines 首席科学家，访谈复盘了 OpenAI 早期史、研究管理哲学、RL 技术趋势，并首次详细阐述了 Tinker 的设计逻辑。（要点据中文编译整理。）</p>
+
+<h3>OpenAI 早期史与"和平时期"</h3>
+<ul>
+<li>反直觉论断："如果带着完全的后见之明回到 2018-2019 年，只要两三个人、几台 V100 显卡、专注工作一年左右，就能做出接近 GPT-3.5 水平的模型"——参考点是 Karpathy 一人用半年写出 nanochat；算力不是唯一瓶颈，预训练技术与微调数据构建技巧的"认知差"才是关键。</li>
+<li>2015-2016 年的 OpenAI 更像松散的学术研究小组：1-3 人小团队凭个人兴趣做项目，成果通常是一篇论文或博客；他用"和平时期（peacetime）"形容——当时有 DeepMind，但没有所有人都在冲刺的同一条竞争轴。</li>
+<li>与"和平时期"相对的是今天新公司的"追赶模式"：必须先复刻 SOTA 才能谈探索。他在 Thinking Machines 刻意避免纯追赶："如果一直处于追赶模式，之后再想培养探索性研究的能力就会变得困难，而文化这种东西，错过了就很难建立。"</li>
+<li>失败案例 Universe：创建海量 RL 环境训练通用 agent——"这是个 deeply correct idea，但太早了，可能早了十年"：系统笨重难用、从零训练的模型不泛化；团队收缩到模拟游戏才出成果。到 2026 年，大规模 RL 环境训练终于变得可行。</li>
+<li>机器人项目同样是"死胡同"，但培养了做大型工程研究项目的能力；Dota 是最早真正成功的大项目，训练系统与环境基建"理想上应分离，实际上往往分不开"。</li>
+<li>组织灵感来源：并没有刻意研究 Bell Labs 或 Xerox PARC——"几乎每个人都曾在谷歌任职"，更多继承了 Google Brain/DeepMind 的工作方式，内部也聊过曼哈顿计划这类案例。</li>
+</ul>
+
+<h3>研究管理与 RL 技术趋势</h3>
+<ul>
+<li>研究管理是"non-stationary problem"：七八年前有效的做法现在未必适用；他见过两种都成功的模式——hands-on（主管自己写代码、审阅所有报告）适合目标导向与资浅团队，hands-off（当 sounding board）适合探索性研究与资深 IC，关键是配对。</li>
+<li>为什么 value function 在当代 RL 里不流行了：在 RLHF 和可验证奖励任务中，value function 减少方差的效果"不知为何"不明显——"具体原因很难说，但我预计它们未来某个时候会重新流行起来。"</li>
+<li>持续学习的分层观点：类比心理学的情景记忆、程序性记忆；in-context learning 在短时间轴几乎无可替代，参数微调（LoRA 等）在长时间轴会胜出——两者会堆叠使用，而非非此即彼。</li>
+<li>模型的"脆弱泛化"：in-context 学习的样本效率可媲美甚至超越人类，但某些训练需要的数据量远超人类学习；关键差异在于人类被演化优化到 80 年时间轴、有大量自我修正机制，模型在长程任务上容易卡住——是暂时现象还是根本弱点，"需要数十年才能验证"。</li>
+<li>看好的方向：共同训练生成器与验证器，形成自我改进的良性循环；多智能体与博弈论方法（博弈提供自动课程——对手随你一起变强）；他特别提到对齐文献里的 debate game 概念"很有说服力但尚未被充分实现"。</li>
+<li>对 AGI 预测的"2-3 倍定律"：工程师天生乐观且有预测偏差，"就像自动驾驶跳票多年一样，现在的 AGI 预测也得乘上 2 到 3 倍才更接近现实"。</li>
+<li>行业品味之变：AI 准入门槛极高后，工程暴力逐渐取代研究品味——"以前的从业者更特立独行，现在充斥着追求传统职业路径的跟随者"；工程能力相对研究品味越来越重要，因为大家都在既有代码库上工作而非从头写 Jupyter notebook。</li>
+<li>研究写作文化：公司内部研究结论往往更准确（被真实后果驱动），但不如学术论文详尽；他希望 AI 公司能产出更深入的科学报告，而不是只找"最小可交付的配方改进"。</li>
+</ul>
+
+<h3>Tinker 与个人工作流</h3>
+<ul>
+<li>Tinker 的目标：把复杂的模型微调变成"底层原语（primitives）"——透明、可拆解、可操纵，让开发者像调用 API 一样搞定分布式训练，从"炼金术"（混杂数据、烧钱、祈祷）变成"精密仪器工程"。</li>
+<li>路线图：未来一年发布 Thinking Machines 自己的模型；Tinker 扩展多模态输入输出、支持更大规模训练任务；从服务资深 ML 从业者逐步走向更高层抽象、更广人群。</li>
+<li>他自己的 AI 用法：重度使用 Cursor 和 Claude Code 写代码，整天开着多个模型对话窗口；用模型做文献检索、把模糊想法写成初段再让模型扩写、获取写作反馈——但模型只是"第一轮反馈"，大部分思考仍自己做。</li>
+<li>对研究场景的忠告：让模型写大量没人读的代码对常规软工也许可行，但做研究必须理解每一行代码——"做出最好工作的研究者，对系统的理解一直深入到底层细节（nuts and bolts）。"</li>
+</ul>
+
+<h2 id="tinker-thesis">2.4.6 访谈录 · Thinking Machines 创立宣言与"interaction models"（2026 年 7 月）</h2>
+
+<p>2026 年 7 月 10 日，Schulman 在 X 上宣布 Thinking Machines 发布其立场论文（thesis）：经过约 18 个月的内部辩论，公司正式把"人可塑造的 AI"写进纲领，以"interaction models"对冲行业对全自主 agent 的追逐。</p>
+
+<ul>
+<li>创立时的两条直觉："人们应该有更多定制模型、在模型上做研究的能力；即使 AI 变得更自主，让人与 AI 良好协作还有很多东西要建。"</li>
+<li>重新审视的契机是 agent 能力的巨大进展："自那以后发生了很多事，尤其是 agents 的大规模进步，所以我们想根据学到的一切重新审视这些直觉，展开辩论，写下我们现在的真实信念。这是很多辩论后的落点。我很满意！"</li>
+<li>公司使命的官方表述："我们在构建人和组织可以塑造、可以据为己有的 AI。AI 应该延伸我们的意志与判断，而不是忽视它；实现这一点正是我们在攻克的技术挑战。"</li>
+<li>核心概念"interaction models"：一类被设计为可由用户塑造的系统，而非作为固定的自主 agent 部署——与前沿实验室"最大化 agent 自主性"的主流路线形成刻意的哲学分野。</li>
+<li>这一立场并非否定自主性：Schulman 明确承认 agent 的巨大进展，但认为更难也更有价值的工程问题在"人类意图与 AI 执行之间的接口"上。</li>
+<li>思想连续性：该立场与他在 Dwarkesh 访谈中的对齐观一脉相承——"我们主要希望模型成为人们意志的延伸（an extension of people's will），不要太家长主义（paternalistic）"；也与 Model Spec 中"全人类是第四方利益相关者"的框架呼应。</li>
+</ul>
+
+<h2 id="quotes">2.4.7 金句</h2>
+
+<blockquote>Pre-training 基本上是在训练模型模仿互联网上的所有内容——网页、代码等等。<br>“In pre-training you're basically training to imitate all of the content on the Internet or on the web, including websites and code and so forth.”<span class="src">—— Dwarkesh Podcast，2024-05</span></blockquote>
+
+<blockquote>可以说模型生成的输出质量已经高于网上大部分内容。所以让模型自己思考，比训练它模仿网络更有意义。<br>“You could argue that the output generated by the model is higher quality than most of what's on the web. So it makes more sense for the model to think by itself rather than just training to imitate what's on the web.”<span class="src">—— Dwarkesh Podcast，2024-05，谈为何要加大 post-training</span></blockquote>
+
+<blockquote>我不认为这明年会发生，但可能是两三年。<br>“First of all, I don't think this is going to happen next year but it's still useful to have the conversation. It could be two or three years instead.”<span class="src">—— Dwarkesh Podcast，2024-05，谈 AGI 时间表</span></blockquote>
+
+<blockquote>我们用 RLHF 训练它们的方式，即使模型非常聪明，也感觉相当安全——模型只是想产出一条让人类满意的消息。<br>“The way we train them with RLHF, that does feel very safe even though the models are very smart. The model is just trying to produce a message that is pleasing to a human.”<span class="src">—— Dwarkesh Podcast，2024-05</span></blockquote>
+
+<blockquote>我不认为任何人对参数量的 scaling law 有一个好的解释。<br>“I don't think anyone has a good explanation for the scaling law with parameter count.”<span class="src">—— Dwarkesh Podcast，2024-05</span></blockquote>
+
+<blockquote>是 GPT-3 之后，我才 pivot 了我和我团队的工作方向……GPT-2 之后我还不确定。<br>“It was really after GPT-3 that I pivoted what I was working on and what my team was working on… But after GPT-2, I wasn't quite sure yet.”<span class="src">—— Dwarkesh Podcast，2024-05</span></blockquote>
+
+<blockquote>主动性（Proactivity）是一直缺失的东西。<br>“Proactivity is one thing that's been missing.”<span class="src">—— Dwarkesh Podcast，2024-05，谈助手形态的未来</span></blockquote>
+
+<blockquote>哦，取代我的工作？也许五年。<br>“Oh, it replaces my job? Maybe five years.”<span class="src">—— Dwarkesh Podcast，2024-05，被问 AI 何时取代他自己的工作</span></blockquote>
+
+<blockquote>（Universe）是个 deeply correct idea，但太早了——可能早了十年。<span class="src">—— Cursor 播客，2026-01（据中文编译转述）</span></blockquote>
+
+<blockquote>我一直非常警惕一件事：如果一个组织长期只处在"追赶模式"，之后是很难建立起真正的探索性研究文化和能力的。<span class="src">—— Cursor 播客，2026-01（据中文编译转述）</span></blockquote>
+
+<blockquote>AI 应该延伸我们的意志与判断，而不是忽视它；实现这一点正是我们在攻克的技术挑战。<span class="src">—— Thinking Machines 官方使命表述，2026-07（转述）</span></blockquote>
+
+<h2 id="view">2.4.8 技术观与行业判断</h2>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">Post-training 的价值被系统性低估</div><div class="cl">他的第一性原理论证：模型输出质量已超过互联网平均水平，因此"让模型自己思考"比"模仿网络"更有意义——后训练算力占比理应大幅上升。GPT-4 的 Elo +100 分"大部分来自后训练"是他给出的实证锚点。</div></div>
+<div class="compare-col"><div class="ch">奖励定义是 RL 落地的真问题</div><div class="cl">从 TalkRL 到 Cursor 播客一以贯之：算法细节不如数据质量重要；评分员的系统性偏见（偏爱长答案）比噪音更危险；policy 总会找到奖励模型的对抗样本——RLHF 本质是用奖励模型对人类偏好这个"未知环境"做 model-based RL。</div></div>
+</div>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">系统的"缺失地带"：中期记忆与主动学习</div><div class="cl">他在 2024 年就指出 pre-training 与 in-context learning 之间存在空白：模型需要中期记忆、基于自省的主动学习、针对任务的努力投入。到 2026 年他进一步分层：in-context 赢短时间轴，参数微调赢长时间轴，两者堆叠——这直接塑造了 Tinker 的产品逻辑。</div></div>
+<div class="compare-col"><div class="ch">渐进部署优于"蓄势待发"</div><div class="cl">他的安全哲学：反对"全员锁定、potential energy 积聚"的场景，主张持续渐进发布、安全与能力同步改进、defense in depth；同时冷静指出 race dynamics 需要机构间协调——前提是训练大模型资本密集、玩家稀少。</div></div>
+</div>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">文化先于战略：警惕"追赶模式"</div><div class="cl">从早期 OpenAI 的"和平时期"到 Thinking Machines 的刻意选择，他最独特的组织判断是：探索性研究的能力是肌肉也是文化，一旦组织习惯了追赶 SOTA，之后就再也建不起来。Universe 的教训是"正确的想法可能早十年"——探索的价值在于认知和方向感。</div></div>
+<div class="compare-col"><div class="ch">AI 是人的意志的延伸，而非替代</div><div class="cl">从 Model Spec 的四方利益相关者框架，到"不要太家长主义"，再到 Thinking Machines 的"interaction models"：他始终站在"人机协作"一侧，认为人类意图与 AI 执行之间的接口是比全自主 agent 更难也更有价值的工程问题。</div></div>
+</div>
+
+<div class="highlight">贯穿三次访谈的一条暗线是他对"品味与时机"的敏感：GPT-3 才 pivot、chat 形态胜过 instruct、Universe 早十年、value function 会回归、AGI 预测要乘 2-3 倍——他的判断方式是把技术判断和组织判断都放在"时间轴"上检验，而非追逐当下热点。</div>
+
+<h2 id="links">2.4.9 延伸阅读</h2>
+
+<ul>
+<li><a href="https://www.talkrl.com/episodes/john-schulman">TalkRL 播客：John Schulman 单集（2022 年末）</a></li>
+<li><a href="https://hub.baai.ac.cn/view/24722">TalkRL 访谈中文编译（OneFlow/智源）：RLHF 才是 ChatGPT 的秘密武器</a></li>
+<li><a href="https://www.dwarkeshpatel.com/p/john-schulman">Dwarkesh Podcast：John Schulman — Reasoning, RLHF, &amp; plan for 2027 AGI（含全文 transcript，2024-05）</a></li>
+<li><a href="https://news.qq.com/rain/a/20260121A036VU00">Cursor 播客中文编译：算力不是唯一瓶颈，2018 年几个人就能做出 ChatGPT（2026-01）</a></li>
+<li><a href="https://ain3xt.com/posts/20260122-john-schulman-openai-rl-research">Cursor 播客另一篇纪要：从 ChatGPT 的早产可能，到 RL 研究的未来</a></li>
+<li><a href="https://zenml.io/llmops-database/thinking-machines-tinker-low-level-fine-tuning-api-for-production-llm-training">ZenML LLMOps 数据库：Tinker 与 Schulman 的技术观点整理</a></li>
+<li><a href="https://theagenttimes.com/articles/thinking-machines-publishes-vision-for-ai-that-humans-can-sh-22fac32b">The Agent Times：Thinking Machines 发布"人可塑造的 AI"纲领（2026-07）</a></li>
+<li><a href="http://joschu.net/">John Schulman 个人主页</a></li>
+</ul>
+
+</div>
+</body>
+</html>

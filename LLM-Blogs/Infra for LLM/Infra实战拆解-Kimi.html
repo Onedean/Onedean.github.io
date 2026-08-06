@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra实战拆解 · Kimi：从 Mooncake 到 K3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l3">
+<a href="#mooncake"><span class="num">3.1.1</span>Mooncake</a>
+<a href="#k15"><span class="num">3.1.2</span>k1.5</a>
+<a href="#k2"><span class="num">3.1.3</span>K2</a>
+<a href="#k25"><span class="num">3.1.4</span>K2.5</a>
+<a href="#k3"><span class="num">3.1.5</span>K3</a>
+<a href="#summary"><span class="num">3.1.6</span>小结</a>
+</div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>前沿模型实战拆解 · Kimi：从 Mooncake 到 K3 的 Infra 演进</h1>
+<div class="subtitle">从 Mooncake 到 K3——截至 2026-08 公开资料</div>
+
+<p>在本系列拆解的四家国产前沿模型厂中，Moonshot AI（Kimi）是 infra 驱动最纯粹的一家。判断依据很简单：从 k1.5（2025.01）到 K3（2026.07），其 RL 算法骨架——squared mirror-descent 变体、critic-free 的优势估计、基于二元比较的奖励信号——几乎没有发生本质变化；而每一代模型能力的跃升，都可以明确归因到某一块基础设施的换代：推理侧有 Mooncake 的 KVCache-centric 架构，训练侧有 MuonClip 优化器与 checkpoint-engine 权重热更新，环境侧有 AgentENV 沙箱与 Environment Scaling 造题体系。换句话说，Kimi 的技术报告读起来最像"系统论文连载"：算法是常量，infra 是变量。本篇按代际梳理这条演进线，重点关注每个组件解决了什么瓶颈、留下了什么给下一代。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Infra 整体流程</th><th>关键技术改进</th></tr>
+<tr>
+<td><b>Mooncake</b></td><td>2024–2025</td>
+<td>Kimi 智能助手生产 serving：请求经 cache-aware 调度器分发，prefill 与 decode 集群物理分离，KV cache 以分布式池形式跨 GPU 显存 / CPU 内存 / SSD 管理，经 RDMA 传输</td>
+<td>KVCache-centric PD 分离；分布式 KV cache 池；cache-aware 调度最大化 prefix 命中；过载场景下基于预测的早期拒绝。生产负载下承载请求量提升约 75%</td>
+</tr>
+<tr>
+<td><b>k1.5</b></td><td>2025.01</td>
+<td>多模态推理模型的 RL 训练：训练与推理 colocate 在同一批 GPU 上时分复用，rollout 产生轨迹 → 训练消费轨迹 → 权重回灌推理实例</td>
+<td>训推混合部署（colocate）；partial rollout 雏形（长轨迹截断续跑，削平长尾）；课程采样。确立沿用至 K3 的 RL 算法骨架</td>
+</tr>
+<tr>
+<td><b>K2</b></td><td>2025.07</td>
+<td>1T 总参 / 32B 激活 MoE，15.5T tokens 预训练（BF16 为主），随后大规模 agentic RL；RL 阶段训练集群与数千卡推理集群之间通过专用引擎热更新权重</td>
+<td>MuonClip 优化器（Muon + QK-clip，约一半开销达 AdamW 等效，15.5T tokens 无 loss spike）；checkpoint-engine（万亿参数权重约 20 秒全量广播）；放弃 FP8 全线训练保稳定</td>
+</tr>
+<tr>
+<td><b>K2.5</b></td><td>2025–2026</td>
+<td>在中间代上固化 RL 流水线的调度与奖励两件机制，为 K3 的多专家并行 RL 做准备</td>
+<td>partial rollout 按 prompt 整组 dispatch；锦标赛式二元比较 GRM（生成式奖励模型）</td>
+</tr>
+<tr>
+<td><b>K3</b></td><td>2026.07</td>
+<td>SFT 冷启动（XTML + QAT 训推精度对齐）→ 3 domain × 3 effort 共 9 个专家模型并行 RL → MOPD 蒸馏合并；rollout 在 AgentENV microVM 沙箱集群中并发执行，任务由 Environment Scaling 体系批量合成</td>
+<td>QAT 量化感知训练（训完即可低精度部署）；多专家并行 RL 流水线 + MOPD 合并；知识图谱 TaskSynth 造题 + 五类可验证环境 + white-box 动态换壳；AgentENV 沙箱（公开口径 5100 万实例）支撑百万 token 级 agentic rollout</td>
+</tr>
+</table>
+
+<h2 id="mooncake">3.1.1 Mooncake（2024–2025）：把 KV cache 做成一等公民</h2>
+
+<p>Mooncake 是 Kimi 智能助手的生产级 serving 平台，也是国产模型厂最早把"KV cache 是推理系统中最稀缺资源"这一判断贯彻到底的系统性工作（论文获 FAST 2025 最佳论文奖）。它的出发点是一个观察：在长上下文负载下，GPU 显存里躺着的 KV cache 既是最贵的状态，又是最有可复用性的状态——大量请求共享相同前缀（系统 prompt、few-shot 示例、长文档），如果每个实例各自为战，prefix cache 命中率会被实例边界切碎。Mooncake 的解法是把 KV cache 从单个推理实例中抽离出来，做成集群级的分布式池：利用 GPU 集群中闲置的 CPU 内存与 SSD 构建分层缓存，热块自动复制、冷块自动换出，传输层由自研 Transfer Engine 统一抽象 TCP / RDMA / NVMe-oF 等链路。</p>
+
+<p>架构上，Mooncake 是典型的 PD 分离：prefill 集群与 decode 集群物理解耦，各自按自己的优化目标调度——prefill 侧追求长上下文 TTFT（用 chunked pipeline parallelism 把超长 prompt 的 prefill 摊到多机，配合逐层流式传输 KV cache），decode 侧追求大 batch 下的 MFU 与 TBT SLO。居中的是一个 KVCache-centric 的全局调度器（Conductor）：它按 block hash 追踪全集群缓存分布，把请求路由到 prefix 命中收益最大的 prefill 节点，同时预测未来负载，在过载时对注定无法达成 SLO 的请求做早期拒绝，避免算力浪费。这条数据流可以概括为：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">请求处理</div>
+<div class="flow-path">
+<span>用户请求</span><i>→</i>
+<span>调度器（cache-aware，按 prefix 命中路由）</span><i>→</i>
+<span>prefill 集群（CPP 并行）</span><i>→</i>
+<span>分布式 KV cache 池（GPU 显存 / CPU 内存 / SSD，RDMA 传输）</span><i>→</i>
+<span>decode 集群（大 batch 聚合）</span><i>→</i>
+<span>流式返回</span>
+</div>
+</div>
+<div class="flow-note">公开报告口径：真实生产负载下，满足 TTFT/TBT 双重 SLO 的前提下，Kimi 可多承载约 75% 的请求；模拟长上下文场景吞吐提升最高约 525%。关于 PD 分离与 KV cache 管理的通用原理，见<a href="推理Infra核心算法.html">推理 Infra 核心算法</a>。</div>
+</div>
+
+<p>Mooncake 的后续影响超出了 Moonshot 自身：核心组件 Transfer Engine 与 Mooncake Store 先后开源，后者把分布式 KV cache 池做成独立的对象存储组件，被 vLLM、SGLang、LMCache 等主流推理生态广泛集成，并于 2026 年初进入 PyTorch 生态。"KV cache 作为独立基础设施层"这一范式，如今已成为 PD 分离部署的事实标准之一——这是 Mooncake 对行业最大的输出，也为 Kimi 后续 RL 时代"推理集群既是 serving 资产也是 rollout 资产"埋下了伏笔。</p>
+
+<h2 id="k15">3.1.2 k1.5（2025.01）：RL Infra 的起点</h2>
+
+<p>k1.5 是 Moonshot 对标 o1 的多模态推理模型，其技术报告的真正价值不在模型本身，而在确立了 Kimi 沿用至今的 RL 训练基建雏形。彼时业界的痛点已经清晰：推理模型的 RL 训练中，rollout（用当前策略采样长思维链）与 training（消费轨迹更新参数）对 GPU 的需求模式完全不同——rollout 是显存占用高、计算密度低的自回归生成，training 是计算密集的大 batch 反向传播；若两者各占一批专用 GPU，总有一侧在空转。</p>
+
+<p>k1.5 给出的答案是三件套的初版：</p>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">训推混合部署（colocate）</div>
+<div class="cd">rollout 与 training 部署在同一批 GPU 上时分复用：训练阶段推理实例休眠，rollout 阶段训练暂停。省掉专用推理集群的静态成本，代价是需要解决两类工作负载显存布局的切换问题。</div>
+</div>
+<div class="card">
+<div class="ct">partial rollout 雏形</div>
+<div class="cd">长思维链轨迹的长度分布有极重的长尾，若等整批轨迹全部跑完再训练，尾部长轨迹会拖垮整步耗时。partial rollout 允许长轨迹在步边界截断、下一步续跑，把长尾摊平到多个训练步。</div>
+</div>
+<div class="card">
+<div class="ct">课程采样（curriculum sampling）</div>
+<div class="cd">按难度对 prompt 排序、由易到难调度，让 rollout 的算力更多花在"当前策略恰好能学到东西"的样本区间，而非浪费在恒对或恒错的题目上。</div>
+</div>
+<div class="card">
+<div class="ct">算法骨架（此后四代不变）</div>
+<div class="cd">squared mirror-descent 形式的长度正则化策略优化，critic-free（不训练独立价值网络，用组内相对优势）。这套算法从 k1.5 一路用到 K3 几乎原封不动——Kimi 的代际差异不在算法，在 infra。</div>
+</div>
+</div>
+
+<p>需要指出，k1.5 时代的 colocate 仍是"时分复用"的粗粒度方案：rollout 用的推理引擎与训练框架之间靠 checkpoint 落盘再加载来同步权重，训推切换的停顿时间随模型规模线性增长。这个瓶颈当时尚不致命（k1.5 规模有限），但它直接定义了 K2 时代 checkpoint-engine 要解决的问题。</p>
+
+<h2 id="k2">3.1.3 K2（2025.07）：训练基建三件套</h2>
+
+<p>K2 是 1T 总参数、32B 激活的 MoE 模型，在 15.5T tokens 上完成预训练，随后进行大规模 agentic RL。这一代技术报告的信息量集中在 infra 上，可以归纳为三件套：优化器、权重同步引擎、数值精度策略。</p>
+
+<p><b>其一，MuonClip 优化器。</b>K2 用 Muon（基于 Newton-Schulz 迭代对动量矩阵做正交化的二阶近似优化器）替代 AdamW 处理二维权重矩阵，并针对 Muon 在大规模训练中出现的 attention logit 爆炸问题提出 QK-clip：在训练中对 QK 投影权重做带阈值的缩放，把 logit 幅度摁回安全区间。工程结论是双重的：Muon 以约一半的计算开销达到 AdamW 的等效收敛效果——这是发生在优化器层面、而非并行策略层面的算力节约；同时公开报告强调整个 15.5T tokens 预训练过程没有出现 loss spike，对万亿参数模型而言这意味着没有为回滚重启浪费过算力。值得注意的是，Muon 一类优化器随后被多家前沿实验室采用，K2 是将其推到万亿规模并给出完整稳定性配方的早期公开工作。</p>
+
+<p><b>其二，checkpoint-engine。</b>这是 Moonshot 开源的 RL 权重热更新引擎，解决的正是 k1.5 遗留的训推切换瓶颈。万亿参数的模型，权重从训练侧搬到数千 GPU 的推理集群，若走"落盘—读盘—逐实例加载"的老路，分钟级起步；checkpoint-engine 改用 NCCL 点对点加分层广播（先在节点内聚合、再跨节点扇出），把整个广播更新压到约 20 秒，且不中断推理集群上正在进行的 rollout。这一组件后来被 SGLang 等生态基于 Mooncake Transfer Engine 进一步优化（公开案例已把 1T 模型的权重更新压到个位数秒级），成为"大规模 RL 训推一体"的标准件。其机制细节见<a href="RL-Infra核心算法.html">RL Infra 核心算法</a>。</p>
+
+<p><b>其三，数值策略的保守选择。</b>与同期 DeepSeek V3 全线 FP8 训练的路线不同，K2 的预训练以 BF16 为主，公开报告口径是用数值稳定换工程确定性——在 15.5T tokens 的尺度上，一次不可恢复的数值发散造成的损失远超 FP8 省下的吞吐。这一选择也反过来说明：K2 的算力节约账，是靠 MuonClip 在优化器侧挣回来的，而不是靠压数值精度。</p>
+
+<h2 id="k25">3.1.4 K2.5（2025–2026）：机制固化的中间代</h2>
+
+<p>K2.5 在公开资料中着墨不多，但它确立了两件被 K3 直接沿用的机制，值得单独一节。</p>
+
+<p><b>第一件，partial rollout 按 prompt 整组 dispatch。</b>Kimi 的 RL 是 critic-free 的，优势估计依赖同一 prompt 下整组采样的相对比较——这意味着一条 prompt 的 K 条轨迹是统计上不可拆分的单元。K2.5 把 rollout 调度器改为以 prompt 组为粒度整组派发：整组轨迹要么一起被某个推理实例批次承接、要么一起等待，避免组内轨迹散落在不同进度的实例上导致优势估计偏差和截断续跑时的状态错乱。这看似是调度细节，实则是 partial rollout 从"能跑"到"在大规模集群上不引入系统性偏差"的关键一步。</p>
+
+<p><b>第二件，锦标赛式二元比较 GRM。</b>对于没有标准答案的开放式任务（写作、复杂指令遵循），K2.5 引入生成式奖励模型做两两比较：不直接打绝对分（校准困难、易被 hack），而是让 GRM 在组内做锦标赛式的二元判定，聚合出排序信号。二元比较把奖励模型的能力要求从"绝对校准"降为"相对一致"，与 critic-free 的组内相对优势天然契合。这套奖励基建在 K3 的多专家 RL 中被复用为跨 domain 统一的偏好信号源。</p>
+
+<h2 id="k3">3.1.5 K3（2026.07）：RL 环境基建的巅峰</h2>
+
+<p>K3 的技术报告标志着 Kimi 的 infra 重心从"训推效率"整体转向"RL 环境规模化"。这一代有四个值得拆解的组件。</p>
+
+<p><b>SFT 冷启动：XTML + QAT。</b>K3 在 SFT 阶段引入量化感知训练（QAT），让模型在低精度模拟下完成冷启动训练，训完即可直接以低精度部署，训练与推理的数值行为天然对齐——省掉了传统"高精度训练、低精度部署、再修补掉点"的整段工程回路。配合自研的 XTML 数据/训练框架，冷启动阶段的产物就是一个"部署就绪"的模型。这与 K2 时代 BF16 保稳的路线并不矛盾：QAT 是把低精度从"事后压缩"变成"训练目标的一部分"，稳定性问题在训练内被消化。</p>
+
+<p><b>多专家并行 RL 流水线：3 domain × 3 effort → MOPD。</b>K3 不再训练单一 RL 模型，而是按 3 个能力 domain × 3 档推理 effort 派生出 9 个专家模型，各自独立做 RL（复用 K2.5 的整组 dispatch 与 GRM 奖励基建），最后用 MOPD（多专家策略蒸馏）把 9 个专家合并回一个模型。从 infra 视角看，这是一起漂亮的调度设计：9 条 RL 流水线互相独立、可并行吞吐集群算力，单条流水线的失败或发散不影响其他线；合并步骤被压缩成一次蒸馏训练，代价远小于从头训一个全能模型。"分而 RL、合而蒸馏"把 RL 阶段的算力利用率和容错性同时拉高。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row agent">
+<div class="flow-label">K3 RL 流水线</div>
+<div class="flow-path">
+<span>SFT 冷启动（XTML + QAT）</span><i>→</i>
+<span>9 个专家模型（3 domain × 3 effort）各自并行 RL</span><i>→</i>
+<span>rollout 在 AgentENV 沙箱集群并发执行</span><i>→</i>
+<span>GRM / 可验证奖励回传</span><i>→</i>
+<span>MOPD 蒸馏合并为单一模型</span>
+</div>
+</div>
+<div class="flow-note">沙箱与异步 rollout 的通用设计见<a href="RL-Infra核心算法.html">RL Infra 核心算法</a>。</div>
+</div>
+
+<p><b>Environment Scaling。</b>agentic RL 的瓶颈很快从算力转移到环境：哪里来足够多、足够难、可验证的任务？K3 的方案是工业化的造题体系——以知识图谱为骨架的 TaskSynth 批量合成任务，覆盖五类可验证环境（答案可被程序化判定的任务类型，公开报告未逐一披露全部细节），并引入 white-box 动态换壳：在保持任务内核与验证器不变的前提下自动改写任务表层形态（界面、表述、路径），防止模型对固定题面过拟合。造题、换壳、验证三者闭环，使"环境"第一次成为可以像数据与算力一样被规模化的生产要素。</p>
+
+<p><b>AgentENV 沙箱系统。</b>百万 token 级的 agentic rollout——模型在真实工具环境中连续调用、执行、观察，单条轨迹动辄数十万到上百万 token、横跨数小时——要求执行环境与推理集群完全解耦。K3 的 AgentENV 是基于 microVM 的沙箱系统，公开口径累计支撑 5100 万实例：每个 rollout 的每一步工具调用都在隔离 microVM 中执行，启动轻量、可大规模并发、崩溃互不影响。沙箱集群与推理集群异步协作，rollout 的长尾被环境侧的弹性并发吸收，训练侧始终消费新鲜轨迹。至此，Kimi 的 RL 基建完成了从"训推一体"到"训—推—环境三体"的闭环。</p>
+
+<h2 id="summary">3.1.6 小结</h2>
+
+<div class="highlight">
+<p><b>Kimi 线主旋律：</b>推理侧先行——Mooncake 把 KV cache 从推理实例的内部状态提升为集群级一等公民，定义了 PD 分离 + 分布式缓存池的生产范式；训练侧降本——MuonClip 在优化器层面节约算力（15.5T tokens 无 loss spike），checkpoint-engine 把万亿参数 RL 的权重同步从分钟级压到约 20 秒级，打通训推一体；环境侧规模化——AgentENV 沙箱（5100 万实例）+ Environment Scaling 造题体系，把 agentic RL 的瓶颈从算力转移到可工业复制的环境供给。</p>
+<p>在本系列四家中，Kimi 是"infra 驱动"最纯粹的一家：RL 算法骨架（squared mirror-descent、critic-free、二元比较奖励）从 k1.5 到 K3 四代几乎不变，每一代能力跃升全部来自基础设施换代。读 Kimi 的技术报告，本质上是在读一份逐代升级的 RL 生产系统建设日志。</p>
+</div>
+
+</div>
+</body>
+</html>

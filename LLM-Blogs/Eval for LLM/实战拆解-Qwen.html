@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · Qwen：双模式评测与"阶段-能力"矩阵</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2 current"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l3">
+<a href="#q25"><span class="num">3.3.1</span>Qwen2.5：广覆盖 + 去污染</a>
+<a href="#qwq"><span class="num">3.3.2</span>QwQ-32B：推理评测探路</a>
+<a href="#q3"><span class="num">3.3.3</span>Qwen3：双模式与阶段矩阵</a>
+<a href="#q3inhouse"><span class="num">3.3.4</span>自建基准与 budget 曲线</a>
+<a href="#q2507"><span class="num">3.3.5</span>Thinking-2507 与 GSPO 时代</a>
+<a href="#lessons"><span class="num">3.3.6</span>Qwen 评测哲学总结</a>
+</div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">实战拆解 · Qwen：双模式评测与"阶段-能力"矩阵</h1>
+<div class="subtitle">从公开技术报告逐代梳理评测流程与技术改进 —— Qwen 篇（截至 2026-08 公开资料）</div>
+
+<p>Qwen 线的评测演进关键词是"矩阵化"：Qwen2.5 时代是"模型尺寸 × 基准"的二维表，Qwen3 时代升维成"训练阶段 × 基准组 × 思考模式"的三维矩阵——评测被用来给四阶段训练流水线的每一步单独记账。总览：</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>评测主线</th><th>评测侧关键技术改进</th></tr>
+<tr><td>Qwen2.5</td><td>2024.09</td><td>广覆盖公开基准（MMLU/GSM8K/HumanEval 全家桶）</td><td>n-gram 去污染流程披露；全尺寸谱系（0.5B–72B）同协议评测，尺寸-性能曲线成标准件</td></tr>
+<tr><td>QwQ-32B</td><td>2025.03</td><td>推理导向基准小矩阵（AIME/MATH/LiveCodeBench/GPQA）</td><td>RL 全程 eval 曲线公开——训练 dynamics 用评测叙事（AIME 随步数爬升图）</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td>thinking / non-thinking 双轨全基准</td><td>四阶段 × 基准组 × 双模式矩阵；自建 ThinkFollow/LengthCtrl/ToolUse/CounterFactQA；thinking budget 曲线；119 语言多语评测；LiveBench 抗污染锚点</td></tr>
+<tr><td>Thinking-2507 起</td><td>2025.07–2026</td><td>thinking 专线持续刷新</td><td>GSPO 稳定性的长程 eval 曲线验证；agentic 与长上下文评测比重持续上调</td></tr>
+</table>
+
+<h2 id="q25">3.3.1   Qwen2.5：广覆盖与去污染纪律（2024.09）</h2>
+
+<p>Qwen2.5 的评测章节是"传统广覆盖"的完成形态：知识（MMLU 系）、推理（GSM8K/MATH）、代码（HumanEval/MBPP）、指令遵循（IFEval）、对齐（Arena-Hard 前身们）全谱系铺开，0.5B 到 72B 七个尺寸同一张表。两个方法论要点：</p>
+
+<ol>
+  <li><strong>去污染流程写进报告</strong>：训练前用 n-gram 重叠把评测题目从语料里剔除并披露流程——在 2024 年这是少数把污染问题摆上台面的做法（2.5 章第①层）；</li>
+  <li><strong>尺寸谱系同协议</strong>：全部尺寸跑同一套协议，产出的"尺寸-性能" scaling 曲线成为社区复用最多的参照系。同协议是前提——混协议的尺寸对比毫无意义。</li>
+</ol>
+
+<h2 id="qwq">3.3.2   QwQ-32B：用评测曲线讲训练故事（2025.03）</h2>
+
+<p>QwQ-32B 是 Qwen 的推理 RL 探路石，报告体量小但开了一个先例：<strong>把 RL 训练过程中的 eval 曲线作为核心证据</strong>——AIME、LiveCodeBench 随训练步数的爬升图，让读者直接看到 GRPO 在数学/代码上的增益动力学。评测从"终点快照"变成"过程纪录片"，这个叙事方式随后被 Qwen3 完整继承（170 步 RL 里 AIME'24 70.1→85.1 的全程记录）。</p>
+
+<h2 id="q3">3.3.3   Qwen3：双模式评测与阶段矩阵（2025.04）</h2>
+
+<p>Qwen3 的模型是双模式的（/think 与 /no_think 合一），评测因此面临一个前所未有的口径问题：<strong>同一个模型，两种工作模式，分数要报几套？</strong>Qwen 的答案是全都要——所有核心基准都分别报 thinking 与 non-thinking 两列。旗舰 235B-A22B 的头部数字：thinking 模式 AIME'24 85.7、AIME'25 81.5、LiveCodeBench v5 70.7、CodeForces 2056、BFCL v3 70.8。双轨口径的意义：① non-thinking 列让"模式融合的代价"显形（与纯 instruct 模型公平对比）；② thinking 列与 R1 类模型对齐口径。</p>
+
+<p>更深层的方法论贡献是那张<strong>四阶段 × 基准组矩阵</strong>：对 S2（推理 RL）→ S3（模式融合）→ S4（通用 RL）的每个阶段，按基准组（General / Instr.&Format / Agent / Knowledge&STEM / Math&Coding）分别报 thinking 与 non-thinking 分数及增量。它把 GLM"分阶段验收"的内部实践<strong>公开化、表格化</strong>了：</p>
+
+<table class="simple">
+<tr><th>矩阵揭示的现象（235B 官方数据摘录）</th><th>解读</th></tr>
+<tr><td>S3 融合后 CounterFactQA +10.9、LengthCtrl +8.0、ThinkFollow 88.7</td><td>模式融合主要增益在通用/指令域，且模式切换本身可测</td></tr>
+<tr><td>S4 通用 RL 后 IFEval +6.6、Multi-IF +8.4、ToolUse +15.1、ThinkFollow 98.9</td><td>通用 RL 兑现"全任务对齐"，模式切换接近满分</td></tr>
+<tr><td>同一张表里 AIME'24 在 S3/S4 反而 -1.9 / -0.5，LiveCodeBench -1.2 / -1.5</td><td>报告<strong>坦诚披露权衡</strong>：泛化侵蚀了峰值推理，并明示"选择接受这个 trade-off"——阶段矩阵让代价与收益同样可见</td></tr>
+</table>
+
+<p>这种"把回退也印出来"的做法是评测成熟度的标志：矩阵的价值不在证明每步都涨，而在让每一步的损益可审计。对比大多数报告只放最终数字，Qwen3 的阶段矩阵是四家里对"评测即过程管理"最完整的公开示范。</p>
+
+<h2 id="q3inhouse">3.3.4   自建基准、119 语言与 budget 曲线</h2>
+
+<p>Qwen3 报告里带 * 号的自建基准，是 2.5 章"私有 holdout"层的对外一瞥，而且每个都瞄准一个公开基准测不到的行为：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">ThinkFollow</div><div class="cd">测"模式切换服从"：用户说 /no_think 时模型是否真的没有思考段。这是双模式架构独有的评测需求——公开基准里根本没有这项，只能自建。S3 时 88.7（"偶尔还会切错"），S4 后 98.9。</div></div>
+  <div class="card"><div class="ct">LengthCtrl / CounterFactQA / ToolUse</div><div class="cd">分别测长度指令服从、反事实知识（防止模型用训练先验覆盖用户给定事实）、内部工具调用——三者都是通用 RL 阶段的定向验收工具。</div></div>
+</div>
+
+<p>另外两个评测设计值得记录：</p>
+
+<ol>
+  <li><strong>Thinking budget 曲线</strong>：在四个数学/代码/STEM 基准上，报告"准确率随思考 token 预算平滑上升"的曲线——把 test-time compute 变成连续可控、可评测的旋钮（Kimi 的 Reasoning-Effort 曲线与之同思路，两家在 2025 年各自独立走到了"效率维评测"）；</li>
+  <li><strong>119 语言多语评测</strong>：多语能力从 29 语言扩到 119，评测组合同步扩到 INCLUDE、MMMLU（14 语言切片）、MT-AIME2024、PolyMath、MLogiQA——多语不是单一基准而是一组分任务族的多语矩阵，其中 MT-AIME 把当年竞赛题机器翻译成多语，兼顾难度与新鲜度；</li>
+  <li><strong>LiveBench 作锚点</strong>：选用按月更新的 LiveBench（2024-11-25 窗口）作为抗污染通用锚点，是 2.5 章"时间切片"原则的落地。</li>
+</ol>
+
+<h2 id="q2507">3.3.5   Thinking-2507 与 GSPO 时代（2025.07–2026）</h2>
+
+<p>Qwen3 后续迭代（Thinking-2507 系列起）转向"thinking 专线持续刷新"模式：以博客 + 模型卡为主要发布形式，评测粒度变粗但有两个稳定的坚持——GSPO 的稳定性用<strong>长程 eval 曲线</strong>验证（序列级重要性比率替代 token 级后，数百步 RL 里 AIME/LCB 曲线平滑无崩点，这在 GRPO+Routing Replay 时代是做不到的）；agentic 与长上下文基准（BFCL、LCB 新窗口、长文检索类）在主表中的比重持续上调，反映训练重心的迁移。到 2026 年，Qwen 系的发布节奏已是"评测门禁制"：内部全量矩阵过关才发模型卡，模型卡只摘头部数字——公开评测的简化与内部评测的加厚同步发生。</p>
+
+<h2 id="lessons">3.3.6   Qwen 评测哲学总结</h2>
+
+<div class="highlight">
+<strong>四条主线：</strong>① <strong>口径服务于架构</strong>——双模式模型就必须双轨评测，ThinkFollow 这类自建基准是"架构新行为 → 评测新指标"的直接映射；② <strong>阶段矩阵</strong>——四阶段训练配四维公开记账，增益与回退同表呈现，评测即过程管理；③ <strong>广覆盖的家底</strong>——尺寸谱系、119 语言、任务族矩阵，用覆盖面换"无死角的自我认知"；④ <strong>自建基准补盲</strong>——公开基准测不到的行为（模式切换、长度服从、反事实）一律自建，私有层与公开层分工明确。一句话：Qwen 把评测做成了<strong>训练流水线的会计系统</strong>——每个阶段的损益都有账可查。
+</div>
+
+<p>→ 对比阅读：<a href="实战拆解-GLM.html">GLM 篇</a>（分阶段验收的内部版）；<a href="实战拆解-DeepSeek.html">DeepSeek 篇</a>（R1 的阶段披露是另一个极端：只放关键数字但每个都钉死协议）。</p>
+
+</div>
+</body>
+</html>

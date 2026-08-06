@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>训练 Infra 核心算法：流水线调度·通信重叠·负载均衡·显存·数值</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l3">
+<a href="#pipe"><span class="num">2.1.1</span>流水线调度：到 DualPipe</a>
+<a href="#overlap"><span class="num">2.1.2</span>通信重叠</a>
+<a href="#moe"><span class="num">2.1.3</span>MoE 负载均衡</a>
+<a href="#memory"><span class="num">2.1.4</span>显存优化</a>
+<a href="#fp8"><span class="num">2.1.5</span>数值精度与 FP8</a>
+<a href="#opt"><span class="num">2.1.6</span>优化器与 checkpoint</a>
+</div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">训练 Infra 核心算法：流水线·通信·显存·数值</h1>
+<div class="subtitle">MFU 从 30% 到 50%+ 的差距，全部藏在这五组技术里 —— 调度、重叠、均衡、重计算、低精度</div>
+
+<p>基础篇解决了"模型怎么切"（并行维度），本篇解决"切完之后怎么跑得满"。训练效率的损失集中在五个地方：流水线气泡、通信暴露、MoE 负载不均、显存墙、数值精度浪费。每一组技术我们都给出"问题 → 核心想法 → 代表实现 → 代价"的完整链条。</p>
+
+<h2 id="pipe">2.1.1   流水线调度：从 GPipe 到 DualPipe</h2>
+
+<p>PP 的核心问题是气泡（基础篇 1.2.4：GPipe 气泡比例 $(p-1)/(m+p-1)$）。调度算法的演进就是在"气泡大小、显存占用、通信暴露"三个目标之间做不同的取舍：</p>
+
+<table class="simple">
+<tr><th>调度</th><th>核心想法</th><th>气泡</th><th>代价/特点</th></tr>
+<tr><td>GPipe</td><td>所有 micro-batch 前向做完再做反向</td><td>$(p-1)/(m+p-1)$</td><td>激活峰值 = m 个 micro-batch，显存最贵</td></tr>
+<tr><td>1F1B</td><td>稳定态每设备交替 1 前向 1 反向，尽早启动反向释放激活</td><td>同 GPipe</td><td>激活峰值降到约 p 个 micro-batch，现代默认</td></tr>
+<tr><td>Interleaved 1F1B</td><td>每设备负责多个非连续 chunk，流水线更细</td><td>再降（理论上约 1/2）</td><td>通信次数翻倍，调度复杂</td></tr>
+<tr><td>DualPipe（DeepSeek-V3）</td><td><strong>双向流水</strong>：从流水线两端同时喂 micro-batch，前向与反向成对调度，把 attention 计算与 EP 的 AllToAll 通信逐对重叠</td><td>显著小于 1F1B（双向填充互相填坑）</td><td>需要权重双向各存一份副本（显存换效率）；调度器需精确到 kernel 级</td></tr>
+</table>
+
+<div class="flow-row"><div class="flow-label">DualPipe 稳态</div><div class="flow-path"><span>F(前向) 与 B(反向) 成对</span><i>→</i><span>attention 计算时发起 AllToAll</span><i>→</i><span>通信在 SM 外并行进行</span><i>→</i><span>计算结束即取回结果</span><i>→</i><span>双向 micro-batch 在中点相遇</span></div></div>
+
+<p>DualPipe 的本质不是"新流水形状"，而是<strong>把通信重叠的粒度从"层"细化到"算子对"</strong>：它承认 EP 的 AllToAll 无法消除，就把它排进计算的空隙里。V3 报告同时开源了 DualPipe 实现——调度算法第一次成为模型技术报告的一等公民。</p>
+
+<h2 id="overlap">2.1.2   通信重叠：把带宽悬崖藏起来</h2>
+
+<p>通信本身不可怕，可怕的是通信时 GPU 在等。重叠的三个层次：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">梯度分桶（DP/ZeRO）</div><div class="cd">反向按层完成即发起该桶的 AllReduce/ReduceScatter，与后续层的反向计算并行。几乎所有框架默认开启；桶大小（如 25MB–数百MB）平衡启动开销与重叠深度。</div></div>
+<div class="card"><div class="ct">权重预取（ZeRO-3/FSDP）</div><div class="cd">算第 i 层前向时，提前 AllGather 第 i+1 层的权重分片；反向同理预取。把关键路径上的 AllGather 挪出关键路径。</div></div>
+<div class="card"><div class="ct">AllToAll × 计算（EP）</div><div class="cd">MoE 层内：dispatch 发出后先算 shared expert / dense 分支或 attention，再回来收专家结果。DualPipe 把它提升到调度器层面；DeepEP 提供带 SM 控制的低延迟 kernel。</div></div>
+<div class="card"><div class="ct">存储 × 计算（checkpoint）</div><div class="cd">checkpoint 异步落盘（先写内存再后台刷到 3FS/对象存储），训练不等 I/O；故障恢复同理就近拉取。</div></div>
+</div>
+
+<p>判断一个训练框架是否成熟，看它的 <strong>timeline</strong> 就够了：计算流和通信流是否始终都有事情在跑。MFU 30% 和 50% 的差距，绝大多数就是"等待"的差距。</p>
+
+<h2 id="moe">2.1.3   MoE 负载均衡：不均即浪费</h2>
+
+<p>EP 下每张卡的计算量正比于分到的 token 数，而路由是学出来的、天然倾斜：少数热门专家吃掉大部分 token。由于 AllToAll 和流水都是同步的，<strong>最慢的一张卡决定整个 step 的时间</strong>——不均 10%，集群就浪费 10%。</p>
+
+<table class="simple">
+<tr><th>方案</th><th>机制</th><th>优点</th><th>缺点</th></tr>
+<tr><td>辅助损失（Switch/GShard 传统）</td><td>损失里加一项"路由越均匀越好"的惩罚</td><td>简单直接</td><td>与主任务目标冲突，伤模型质量；权重难调</td></tr>
+<tr><td>容量因子 + drop（硬截断）</td><td>每专家设容量上限，溢出 token 丢弃/走残差</td><td>延迟可控</td><td>丢 token 伤效果，RL 场景不可接受</td></tr>
+<tr><td><strong>Auxiliary-loss-free（DeepSeek-V3）</strong></td><td>不给损失加项，而是给每个专家的路由 logit 加一个<strong>可学习外的偏置 b</strong>：过载就调小 b、欠载就调大 b，只影响选谁、不影响加权权重</td><td>不影响主损失，均衡效果好</td><td>需要配套每步/每段更新 b 的规则</td></tr>
+<tr><td><strong>EPLB（DeepSeek 开源）</strong></td><td>冗余专家 + 启发式打包：给热门专家多放几个副本，再按负载把专家（副本）装箱到各卡</td><td>推理/训练均可用，工程闭环</td><td>多副本占显存；装箱是组合优化问题</td></tr>
+</table>
+
+<p>负载均衡是 MoE 时代"算法-系统接口"最清晰的例子：均衡策略改变了路由分布（算法侧），目的却是让每张卡的 FLOPs 相等（系统侧）。GSPO 解决的"RL 更新引起路由漂移"问题（<a href="Infra实战拆解-Qwen.html">Qwen 拆解页</a>）是同一接口的另一面。</p>
+
+<h2 id="memory">2.1.4   显存优化：重计算、offload、碎片</h2>
+
+<p><strong>激活重计算（activation checkpointing）</strong>：前向只存每个 checkpoint 边界的激活，反向时从边界重新前向算一遍。全量重计算把激活显存从 $O(L)$ 降到 $O(1)$ 级（只留边界），代价是约一次额外前向（≈33% 计算开销）；选择性重计算（Megatron 的做法）只重算 attention 内部那几个又贵又大的中间张量（softmax 的 $s^2$ 矩阵），用约 2–3% 的开销换回大部分显存，是现代默认。</p>
+
+<div class="formula">
+选择性重计算：省下的显存 ≈ 每层 softmax 矩阵（b × h × s × s × 精度），<br>
+s=8K 时这一项单层就是 GB 级 —— 只重算它，性价比最高
+</div>
+
+<p><strong>CPU offload</strong>（ZeRO-Offload/Infinity）：把优化器状态甚至参数放 CPU 内存，更新在 CPU 上算。适合"卡少模型大"的穷举场景，但 PCIe 带宽（约 64GB/s）成为新瓶颈，前沿大模型预训练基本不用——它的主战场是后训练、小集群和 RL 场景里的参考模型/经验池。</p>
+
+<p><strong>显存碎片</strong>：长训练里反复分配/释放不同尺寸的激活，会导致"总量够但连续块不够"的 OOM。PyTorch 的 expandable_segments、预分配显存池（Megatron/vLLM 都这么做）是标准解法。实战建议：先把 <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> 打开再谈别的。</p>
+
+<h2 id="fp8">2.1.5   数值精度与 FP8 混合精度训练</h2>
+
+<p>BF16 混合精度（FP32 master 权重 + BF16 计算）是上一代默认；FP8 把 Tensor Core 吞吐再翻倍（H100：BF16 约 989 → FP8 约 1979 TFLOPS），代价是动态范围急剧缩小：E4M3 只有约 ±448 的表示范围、3 位尾数。直接用会训崩，工程上靠三件事把它救回来（DeepSeek-V3 方案为公开范本）：</p>
+
+<ul>
+<li><strong>细粒度缩放（fine-grained scaling）</strong>：不再全张量一个 scale，而是权重按 128×128 分块、激活按 1×128 tile 各自配 scale——离群值只污染自己所在的小块；</li>
+<li><strong>在线量化（online quantization）</strong>：scale 随数据统计实时更新，而不是校准一次用到底；</li>
+<li><strong>高精度累加</strong>：Tensor Core 的 FP8 累加精度有限，GEMM 每隔一段（如 128 元素）把部分和 promote 到 CUDA core 上做 FP32 累加；精度敏感组件（embedding、输出头、归一化、部分注意力算子）直接保留 BF16/FP32。</li>
+</ul>
+
+<p>收益是双份的：算力翻倍 + 显存/通信减半（权重、激活、AllToAll 传输量都变小）。V3 是首个公开验证的超大规模 FP8 训练；V3.1 又推进了 UE8M0 scale 格式与国产芯片协同（<a href="Infra实战拆解-DeepSeek.html">DeepSeek 拆解页</a>）。Kimi K3 的 QAT 冷启动则是同一思想在"训推对齐"方向上的延伸（<a href="Infra实战拆解-Kimi.html">Kimi 拆解页</a>）。</p>
+
+<h2 id="opt">2.1.6   优化器与分布式 checkpoint</h2>
+
+<p><strong>Muon 进主线</strong>：2024 年 Keller Jordan 提出的 Muon 用 Newton–Schulz 迭代把动量矩阵"正交化"再更新，隐式实现谱范数约束，样本效率显著优于 AdamW（公开实验约 2 倍计算效率量级）。Infra 视角的三个要点：① Newton–Schulz 只涉及矩阵乘，天然适合 GPU 且在分布式下可按层分片计算；② 它改变的是更新方向而非状态量，显存比 Adam 还省（只需一份动量）；③ 2025–2026 年 Kimi K2（MuonClip = Muon + QK-clip）与 DeepSeek V4 先后把它带进旗舰模型主线——优化器在沉寂十年后重新成为 infra 变量。</p>
+
+<p><strong>分布式 checkpoint</strong>：万亿参数模型的 checkpoint 是 TB 级，万卡集群的故障期望是"每天都有"。工程答案：① 异步分层写（先内存快照，后台刷到并行文件系统，DeepSeek 的 3FS、各家的对象存储）；② 分片格式（Safetensors / torch.distributed.checkpoint），保存与加载都按并行布局分片并行读写；③ 按需重分片（resharding）：训练用 EP64 存的 checkpoint，推理用 TP8 加载时能在线重排——这是训推一体（<a href="RL-Infra核心算法.html">RL Infra 篇</a>）的存储基础。</p>
+
+<div class="highlight">
+<strong>本篇要点：</strong>① 调度（1F1B→DualPipe）压气泡，重叠（分桶/预取/算子对）藏通信，两者合力决定 MFU 上限；② MoE 的负载均衡是算法-系统接口，auxiliary-loss-free 与 EPLB 是公开最佳实践；③ 显存三件套：选择性重计算最划算，offload 留给穷场景，碎片先开 expandable_segments；④ FP8 的可行性 = 细粒度 scale + 在线量化 + 高精度累加；⑤ Muon 让优化器重新成为 infra 变量，异步分布式 checkpoint 是万卡训练的生存底线。推理侧的另一套武器见 <a href="推理Infra核心算法.html">推理核心算法篇</a>。
+</div>
+
+</div>
+</body>
+</html>

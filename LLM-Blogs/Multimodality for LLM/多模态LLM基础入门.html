@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多模态 LLM 零基础入门：概念·架构·范式</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>多模态 LLM 零基础入门：概念·架构·范式</h1>
+<div class="subtitle">从一张图到一个 token，再到一个能看、能听、能说的模型 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>这一章是全系列的地基。我们只做三件事：把"多模态"这个词拆清楚；用一组具体的数字，亲眼看着一张图片如何被切成块、压成向量、拼进 LLM 的上下文；再站在高处看一眼当前主流架构的全貌。读完之后，你应该能回答一个问题：当别人说"这个模型能看图"时，模型内部到底发生了什么。</p>
+
+<h2>1. 什么是"模态"，为什么 LLM 需要多模态</h2>
+
+<p><b>模态（modality）</b>就是信息的载体形式。文字是一种模态，图像是一种模态，音频、视频、深度图、传感器时序、蛋白质结构，都可以各自算作一种模态。它们的物理形态天差地别：文本是离散的符号序列，图像是连续的像素张量，音频是波形。但人对世界的认知并不区分这些——你看到一只猫、听到一声"喵"、读到"猫"这个字，脑内激活的是同一个概念。<b>多模态模型的目标，就是让机器也拥有这种跨载体统一理解的能力。</b></p>
+
+<p>纯文本 LLM 的天花板在于：它能读到的只有人类写下来的东西，而世界上绝大多数信息从未被写成文字——一张照片里的表情、一段视频里的动作、一声警报的音色。给 LLM 装上"眼睛"和"耳朵"，等于把它从"读过全世界图书馆"升级为"看过、听过真实世界"。</p>
+
+<h3>三个层级的能力</h3>
+
+<p>"多模态模型"不是一个单一物种，按能力从低到高大致分三层：</p>
+
+<table class="simple">
+<tr><th>层级</th><th>能力定义</th><th>代表模型</th><th>典型任务</th></tr>
+<tr><td><b>理解型（VLM）</b></td><td>输入图像/视频/音频 + 文本，输出<b>文本</b>。能看能说，但只能用嘴说</td><td>LLaVA、Qwen-VL、GPT-4o（理解侧）、Kimi-VL</td><td>看图问答、OCR、图表理解、视觉定位</td></tr>
+<tr><td><b>生成型</b></td><td>输入文本（或图像），输出<b>图像/视频/音频</b></td><td>Stable Diffusion、DALL·E、Sora、GPT-4o 绘图</td><td>文生图、图生图、文生视频</td></tr>
+<tr><td><b>Omni（全模态）</b></td><td>同一模型内统一理解 <b>与</b> 生成，任意模态进、任意模态出</td><td>Qwen2.5-Omni、Gemini 2.x、GPT-4o（端到端语音）</td><td>语音对话实时看图回答、边看边画</td></tr>
+</table>
+
+<div class="highlight">
+<b>本章焦点：</b>三层中工程上最成熟、也最适合入门的是第一层——<b>视觉语言理解模型（VLM）</b>。它的形态最简单：一个已经很强的文本 LLM，想办法把图片"翻译"成它能读的 token。把这个过程彻底搞懂，后面理解生成与 Omni 都是顺藤摸瓜。
+</div>
+
+<h2>2. 一张图如何变成 token：完整数值走查</h2>
+
+<p>LLM 只认一种东西：<b>一串固定维度的向量序列</b>，即 token embedding。文本 token 来自词表查表，那图片呢？答案是：<b>把图片切成小块，每块也变成一个"长得像文本 token"的向量</b>。下面用 LLaVA 风格的经典配置做一次完整的数值走查。</p>
+
+<h3>Step 0：设定</h3>
+<ul>
+<li>输入图像：$224 \times 224$ 像素，RGB 三通道，即张量形状 $(3, 224, 224)$</li>
+<li>切分粒度（patch size）：$14 \times 14$ 像素</li>
+<li>视觉编码器：ViT-L/14（hidden size $d_v = 1024$）</li>
+<li>LLM 词嵌入维度：$d_{llm} = 4096$（对应 7B 级别模型）</li>
+</ul>
+
+<h3>Step 1：切块（Patchify）</h3>
+
+<p>把 $224 \times 224$ 的图按 $14 \times 14$ 的格子切开：</p>
+
+<div class="formula">
+每边 patch 数：$224 / 14 = 16$，所以总 patch 数 $= 16 \times 16 = 256$。<br>
+每个 patch 被展平成一个向量：$14 \times 14 \times 3 = 588$ 个像素值。
+</div>
+
+<p>现在，图片不再是"图"，而是一个 $256 \times 588$ 的矩阵——256 个小方块排成一队，很像 256 个"原始 token"。</p>
+
+<h3>Step 2：线性嵌入（Linear Embedding）</h3>
+
+<p>对每个 588 维的 patch 向量做一次线性投影，映射到 ViT 的工作维度 768（这里以 ViT-B 的 768 为例走查，ViT-L 则为 1024，原理相同）：</p>
+
+<div class="formula">
+$$\mathbf{x}_i = W_e \cdot \mathrm{flatten}(\mathrm{patch}_i) + \mathbf{b}, \quad W_e \in \mathbb{R}^{768 \times 588}$$
+再加上位置编码（告诉模型"这个 patch 在原图的第几行第几列"），得到 $256 \times 768$ 的 patch 序列。
+</div>
+
+<h3>Step 3：ViT 编码</h3>
+
+<p>256 个 768 维向量（通常前面再加 1 个 CLS token，共 257 个）送进 Transformer 编码器。经过若干层 self-attention，patch 之间充分交换信息——左上角的 patch 此刻"知道"右下角是什么。输出仍是 $256 \times d_v$，但每个向量已经是全局上下文感知的视觉特征。</p>
+
+<h3>Step 4：投影对齐（Projector）</h3>
+
+<p>ViT 的输出维度（如 1024）和 LLM 的嵌入维度（4096）对不上，且特征空间也不同。于是一个小型连接器（最简单的就是两层 MLP）把每个视觉向量映射到 LLM 的嵌入空间：</p>
+
+<div class="formula">
+$$\mathbf{v}_i = W_2 \cdot \mathrm{GELU}(W_1 \cdot \mathbf{h}_i), \quad \mathbf{h}_i \in \mathbb{R}^{1024} \rightarrow \mathbf{v}_i \in \mathbb{R}^{4096}$$
+输出：$256 \times 4096$——形状、"语义空间"都与文本 token embedding 完全一致。
+</div>
+
+<h3>Step 5：拼接进 LLM</h3>
+
+<p>最后一步出奇地朴素：把这 256 个视觉向量当作 256 个"外来 token"，和文本 token 的 embedding <b>直接按顺序拼接</b>，一起作为 LLM 的输入序列。LLM 照常做自回归生成，区别只是它的"上文"里混进了一段图片。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">完整流程</div>
+<div class="flow-path">
+<span>图像 224×224×3</span><i>→</i>
+<span>切块 14×14</span><i>→</i>
+<span>256 个 patch</span><i>→</i>
+<span>Linear → 768 维</span><i>→</i>
+<span>ViT 编码</span><i>→</i>
+<span>Projector → 4096 维</span><i>→</i>
+<span>[视觉 256 token] ⊕ [文本 N token]</span><i>→</i>
+<span>LLM 自回归输出</span>
+</div>
+</div>
+<div class="flow-row">
+<div class="flow-label">序列形状</div>
+<div class="flow-path">
+<span>(3,224,224)</span><i>→</i>
+<span>(256,588)</span><i>→</i>
+<span>(256,768)</span><i>→</i>
+<span>(256,1024)</span><i>→</i>
+<span>(256,4096)</span><i>→</i>
+<span>(256+N, 4096)</span>
+</div>
+</div>
+<div class="flow-note">关键点：视觉 token 与文本 token 在进入 LLM 之后<b>毫无区别</b>——同样的 attention、同样的 FFN。所谓"多模态"，在进入 LLM 的那一刻起就结束了，剩下的是标准语言模型推理。</div>
+</div>
+
+<div class="highlight">
+<b>练习（变分辨率算 token 数）：</b>模型支持原生分辨率输入，patch size 仍为 $14$，输入一张 $336 \times 672$ 的图片，会产生多少个视觉 token？<br>
+<b>解：</b>宽方向 $672/14 = 48$，高方向 $336/14 = 24$，token 数 $= 48 \times 24 = 1152$。对比 224×224 的 256 个，token 数翻了 $4.5$ 倍——这正是"看得更清"与"算得更贵"的直接换算。若再叠一层 $2\times2$ 空间池化（Qwen2-VL 风格），则压缩到 $1152/4 = 288$ 个。
+</div>
+
+<h2>3. 三件套架构：视觉编码器 / 连接器 / LLM</h2>
+
+<p>上面的数值走查可以抽象成一张通用图纸。当今 90% 以上的 VLM 都是同一个三段式结构，差别只在每一段的选型：</p>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">① 视觉编码器（Vision Encoder）</div>
+<div class="cd"><b>职责：</b>把像素变成语义向量序列，相当于"视网膜 + 视觉皮层"。<br><b>典型选型：</b>CLIP-ViT、SigLIP（Sigmoid 损失的 CLIP 改进版，当前开源主流）、Qwen 自研 ViT。<br><b>关键参数：</b>patch size（决定 token 数）、层数与宽度（决定特征质量）、原生分辨率支持（决定是否锁死 224/336）。</div>
+</div>
+<div class="card">
+<div class="ct">② 连接器（Connector / Projector）</div>
+<div class="cd"><b>职责：</b>把视觉特征翻译进 LLM 的嵌入空间，相当于"视神经"。<br><b>典型选型：</b>两层 MLP（LLaVA，简单有效）、Q-Former（BLIP-2，用少量 query 压缩 token 数）、C-Abstractor / 池化（空间下采样）。<br><b>关键参数：</b>输出 token 数（固定 256/576，还是动态）、压缩率。</div>
+</div>
+<div class="card">
+<div class="ct">③ 大语言模型（LLM backbone）</div>
+<div class="cd"><b>职责：</b>统一推理与生成答案，是整个系统的"大脑"，模型的语言能力、指令遵循、推理能力全部来自它。<br><b>典型选型：</b>理论上<b>任意</b> LLM 都可以——LLaVA 用 Vicuna，Qwen-VL 用 Qwen，InternVL 用 InternLM。换上更强的 LLM，VLM 能力水涨船高。</div>
+</div>
+<div class="card">
+<div class="ct">为什么是"拼接"而不是"改造"？</div>
+<div class="cd">三件套设计的精髓是<b>复用</b>：视觉编码器和 LLM 都已经是各自领域预训练好的强者，连接器只需要少量图文对数据就能学会"翻译"。这让造一个 VLM 的成本远低于从头训练——这也是 LLaVA 用几百万条数据就能成功的根本原因。</div>
+</div>
+</div>
+
+<h2>4. 两条融合路线：late-fusion 与 early-fusion</h2>
+
+<p>三件套架构里藏着一个根本性的设计分歧：<b>视觉信息在什么时刻、以什么深度进入语言模型？</b></p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch bad">Late-fusion（后接视觉，LLaVA 系）</div>
+<div class="cl">
+<span class="step"><b>做法：</b>纯文本 LLM 先训练到完全体，再外接视觉编码器 + 连接器，用图文数据做"对齐微调"。</span>
+<span class="step"><b>代表：</b>LLaVA、MiniGPT-4、早期的 Qwen-VL、InternVL。</span>
+<span class="step"><b>优点：</b>便宜、快、模块化，LLM 升级可以即插即用；纯文本能力几乎无损。</span>
+<span class="step"><b>代价：</b>视觉只是"外来输入"，LLM 内部的注意力与 FFN 从未在预训练中为视觉优化过；深度融合（如细粒度推理、跨模态生成）天花板较低。</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch good">Early-fusion（原生混训）</div>
+<div class="cl">
+<span class="step"><b>做法：</b>从预训练第一天起，图像 token（来自 VQ tokenizer）与文本 token 就混在同一个序列里，用同一个 next-token 目标联合训练。</span>
+<span class="step"><b>代表：</b>Chameleon（Meta）、Gemini 系列、Kimi K3。</span>
+<span class="step"><b>优点：</b>模态在模型"基因"里就是平等的，理解与生成的统一水到渠成，跨模态推理更深。</span>
+<span class="step"><b>代价：</b>训练成本与工程复杂度极高；图文数据配比、离散化损失都是难题；纯文本能力容易被拖累，需要精细调配。</span>
+</div>
+</div>
+</div>
+
+<p>还有一个值得知道的<b>极端案例：Fuyu-8B</b>（Adept，2023）。它干脆<b>砍掉视觉编码器</b>——把图像 patch 直接线性投影后喂给一个 decoder-only Transformer，等于"让 LLM 自己学会看"。架构极简、对任意分辨率天然友好，但由于没有视觉预训练的加持，同等规模下识别精度明显落后于带编码器的方案。Fuyu 证明了一件事：<b>视觉编码器不是必需品，而是性价比极高的先验</b>。</p>
+
+<div class="highlight">
+<b>行业趋势：</b>头部闭源模型（Gemini、GPT-4o、Kimi K3）已明确转向 early-fusion / 原生多模态；开源社区因成本考虑仍以 late-fusion 三件套为主流，但连接器与编码器正被逐步"内化"进主干。学习路径上，先精通三件套，再理解原生架构，是最省力的顺序。
+</div>
+
+<h2>5. 信息瓶颈：为什么 token 数是核心矛盾</h2>
+
+<p>把第 2 节的算术推到极致，就能看到多模态领域最硬的约束：<b>视觉信息远比文本"贵"</b>。</p>
+
+<p>一句"这张图里有什么？"只要 8 个文本 token，而回答它所需要的那张图，动辄几百上千个视觉 token。图像 token 数随分辨率<b>平方增长</b>；视频更夸张——每秒抽 2 帧、每帧 500 token，一分钟视频就是 $60 \times 2 \times 500 = 60000$ token，直接打爆多数模型的上下文。音频稍好，以 Qwen2.5-Omni 的约 25 token/s 计，一分钟也要约 1500 token。</p>
+
+<p>于是就出现了贯穿整个领域的核心矛盾：</p>
+
+<ul>
+<li><b>压缩侧：</b>token 越少，推理越快、上下文越省、视频越长——必须压。</li>
+<li><b>细节侧：</b>压得越狠，小字、小物体、精确位置就丢得越多。OCR（读字）和 grounding（定位）对分辨率极度敏感：一张满是文字的文档图压到 256 token，字就糊成一片，模型开始"编"。</li>
+</ul>
+
+<p>几乎所有新一代 VLM 的技术亮点，都可以读作"在这个矛盾上的取舍创新"：</p>
+
+<table class="simple">
+<tr><th>模型 / 方案</th><th>图像 token 策略</th><th>大约数值</th><th>取舍点评</th></tr>
+<tr><td>LLaVA-1.5</td><td>固定分辨率 336，全量保留</td><td>固定 576 token/图</td><td>最简单清晰，分辨率被锁死，大图细节丢失</td></tr>
+<tr><td>Qwen2-VL</td><td>原生动态分辨率 + 2×2 池化</td><td>约几十～数千 token，随图而变</td><td>小图省、大图清；token 数与图像内容复杂度自适应</td></tr>
+<tr><td>DeepSeek-VL2</td><td>动态 tiling（切瓦片）：缩略图 + 局部高清块</td><td>约几百～千余 token（上限受控）</td><td>用"全景 + 局部放大"逼近无限分辨率，工程复杂</td></tr>
+<tr><td>InternVL 系</td><td>动态切分 + pixel shuffle 压缩</td><td>每块约 256 token（压缩 4 倍）</td><td>压缩与保真的代表性折中</td></tr>
+<tr><td>Qwen2.5-Omni（音频）</td><td>音频流式 token 化</td><td>约 25 token/秒</td><td>流式场景的标杆压缩率，一分钟约 1500 token</td></tr>
+<tr><td>视频理解通用做法</td><td>抽帧 + 帧内压缩 + 帧间合并</td><td>约数千～数万 token/分钟</td><td>长视频仍是开放难题，记忆与检索机制正在引入</td></tr>
+</table>
+
+<p>记住这个视角：<b>评价一个多模态架构时，先问它"一张图花多少 token、换来了什么"</b>，很多论文的创新点就一目了然了。第 2.1、2.2 章会把这个话题展开成完整的两章。</p>
+
+<h2>6. 60 行最小 VLM 推理代码</h2>
+
+<p>理论走完，用不到 60 行代码把一个真实的三件套 VLM 跑起来。下面以 Qwen2-VL 为例（LLaVA 用法几乎相同，只换 <code>AutoModelForCausalLM</code> 与 prompt 模板）：</p>
+
+<pre>import torch
+from PIL import Image
+from transformers import (
+    AutoProcessor,                      # ① 预处理器：同时管图像和文本
+    Qwen2VLForConditionalGeneration,    # ② 三件套打包好的完整模型
+)
+
+# ---------- 加载：三件套一次到位 ----------
+model = Qwen2VLForConditionalGeneration.from_pretrained(
+    "Qwen/Qwen2-VL-7B-Instruct",
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
+processor = AutoProcessor.from_pretrained("Qwen/Qwen2-VL-7B-Instruct")
+
+# model 内部结构（可以直接 print(model) 验证）：
+#   model.visual        → 视觉编码器：ViT（动态分辨率 + 2x2 池化）
+#   model.visual.merger → 连接器：MLP，把 ViT 特征映射到 LLM 嵌入空间
+#   model.model         → LLM backbone：Qwen2 解码器
+
+# ---------- 构造多模态对话 ----------
+messages = [{
+    "role": "user",
+    "content": [
+        {"type": "image", "image": "cat.jpg"},   # 图像占位：告诉模板图插在哪
+        {"type": "text",  "text": "图里有几只猫？它们在做什么？"},
+    ],
+}]
+
+# chat template 会把上面的结构渲染成一段带特殊标记的文本：
+#   &lt;|vision_start|&gt;&lt;|image_pad|&gt;&lt;|vision_end|&gt;图里有几只猫？...
+# &lt;|image_pad|&gt; 就是视觉 token 的"插槽"，稍后被真实视觉向量替换
+text = processor.apply_chat_template(
+    messages, tokenize=False, add_generation_prompt=True
+)
+
+# ---------- 前处理：图 → patch 张量，文 → token id ----------
+image = Image.open("cat.jpg").convert("RGB")
+inputs = processor(
+    text=[text], images=[image],
+    return_tensors="pt", padding=True,
+).to(model.device)
+# inputs 里有三类关键张量：
+#   input_ids      : 文本 token id（含 &lt;|image_pad|&gt; 占位符）
+#   pixel_values   : 图像 patch 序列（数量 = 动态分辨率算出的 token 数）
+#   image_grid_thw : (t, h, w) 网格尺寸，告诉 ViT 图被切成了几行几列
+
+# ---------- 推理：三件套在 forward 里接力 ----------
+with torch.no_grad():
+    out = model.generate(
+        **inputs,
+        max_new_tokens=256,
+        do_sample=False,          # 贪心解码，问答任务更稳定
+    )
+# generate 内部依次发生：
+#   1. pixel_values → model.visual（ViT + merger）→ 视觉向量 (N_img, d_llm)
+#   2. 文本 embedding 中 &lt;|image_pad|&gt; 位置 ← 替换为视觉向量（第 2 节的"拼接"）
+#   3. 混合序列进入 LLM 自回归解码，逐 token 生成答案
+
+# ---------- 解码：去掉 prompt，只留新生成部分 ----------
+answer = processor.batch_decode(
+    out[:, inputs["input_ids"].shape[1]:],
+    skip_special_tokens=True,
+)[0]
+print(answer)   # "图中有两只猫，一只在睡觉，另一只在窗台上看外面……"
+</pre>
+
+<p>对照注释能看到：第 2 节的五步数值走查，在代码里被压缩成了 <code>processor()</code>（切块、归一化）与 <code>generate()</code> 内部的一次前向（ViT、projector、拼接、解码）。三件套不是抽象概念——<code>model.visual</code>、<code>model.visual.merger</code>、<code>model.model</code>，就是它们在权重文件里的真身。</p>
+
+<h2>7. 评测：常见 benchmark 一句话表</h2>
+
+<p>多模态评测五花八门，入门只需先认识这五张"名片"：</p>
+
+<table class="simple">
+<tr><th>Benchmark</th><th>一句话说明</th><th>考察重点</th></tr>
+<tr><td><b>MMBench</b></td><td>约 3000 道中文/英文单选题，覆盖感知与推理的基础综合体检</td><td>通用看图能力，入门模型的"及格线"</td></tr>
+<tr><td><b>MMMU</b></td><td>大学学科级多模态考题（数理化、医学、艺术等 30 个学科）</td><td>知识 + 推理的天花板，当前最难之一</td></tr>
+<tr><td><b>MathVista</b></td><td>视觉场景中的数学推理：几何图、函数图像、图表计算</td><td>"看图做数学"，视觉与推理的交叉区</td></tr>
+<tr><td><b>OCRBench</b></td><td>1000 道题专攻文字识别：文档、手写、街景、多语言</td><td>高分辨率与细节保留能力的试金石</td></tr>
+<tr><td><b>Video-MME</b></td><td>短视频到长视频（最长约 1 小时）的理解评测</td><td>视频 token 预算、时序建模、长上下文</td></tr>
+</table>
+
+<p>阅读榜单时保持警惕：刷榜与真实体验常常有落差（数据污染、评测格式投机），benchmark 分数应作为筛选工具而非结论。评测方法论会在第 2.4 章结合后训练进一步讨论。</p>
+
+<h2>8. 学习路线图</h2>
+
+<p>本章建立了全局地图，后续章节逐一深入每块领土：</p>
+
+<ul>
+<li><b><a href="核心算法-视觉编码器与图像Token化.html">2.1 视觉编码器与图像 Token 化</a></b>——本章第 2 节的彻底展开：ViT 内部、SigLIP 对比学习、动态分辨率与 tiling 的完整实现。</li>
+<li><b><a href="核心算法-模态对齐与连接器.html">2.2 模态对齐与连接器</a></b>——MLP / Q-Former / 池化各派连接器的数学与代码，以及"对齐"到底在对什么。</li>
+<li><b><a href="核心算法-多模态预训练.html">2.3 多模态预训练</a></b>——从 caption 对齐到原生混训，数据配方与训练阶段拆解。</li>
+<li><b><a href="核心算法-多模态后训练.html">2.4 多模态后训练与视觉推理</a></b>——SFT、RLHF/GRPO 如何让模型"边看边思考"（visual CoT）。</li>
+<li><b><a href="核心算法-音频与Omni.html">2.5 音频与 Omni</a></b>——音频 token 化、流式架构、全模态对话系统。</li>
+<li><b><a href="核心算法-统一理解与生成.html">2.6 统一理解与生成</a></b>——一个模型既能看图又能画图：离散化、扩散头与统一架构之争。</li>
+<li><b>第 3 篇 实战拆解</b>——<a href="实战拆解-Kimi.html">Kimi</a>、<a href="实战拆解-GLM.html">GLM</a>、<a href="实战拆解-Qwen.html">Qwen</a>、<a href="实战拆解-DeepSeek.html">DeepSeek</a> 四家的真实技术路线与<a href="实战拆解-横向对比.html">横向对比</a>。</li>
+</ul>
+
+<p>建议读法：第 2 篇按顺序读，每章配着开源代码（LLaVA / Qwen-VL 仓库）边看边跑；第 3 篇可当案例分析，与第 2 篇的概念互相印证。</p>
+
+<h2>9. 常见问题 FAQ</h2>
+
+<h3>Q1：为什么不能把像素直接喂给 LLM？</h3>
+<p>三个原因。其一，<b>量太大</b>：224×224×3 ≈ 15 万个像素值，按一个像素一个 token 算是 15 万 token，而 256 个 patch token 就能承载主要语义——patch 化是几百倍的压缩。其二，<b>没有先验</b>：像素级的局部相关性（相邻像素属于同一物体）是图像的天然结构，ViT 的 patch + attention 天生利用它；让 LLM 从原始像素学起，等于让它重新发明视觉，Fuyu 的精度落差就是实证。其三，<b>模态鸿沟</b>：像素是连续低层信号，LLM 的嵌入空间是离散高层语义，中间必须有一座桥（编码器 + 连接器）来完成"从感觉到知觉"的转化。</p>
+
+<h3>Q2：CLIP / SigLIP 特征够用吗？会不会丢信息？</h3>
+<p>够"对齐"用，不够"细节"用。CLIP 系特征是在"图文匹配"目标下训练的，天然擅长<b>图里有什么</b>（物体、场景、概念），但对<b>在哪、几个、写的什么字</b>（空间关系、计数、小字 OCR）保留不足——因为这些信息对图文对齐任务帮助不大，被训练目标"主动遗忘"了。这正是 Qwen-VL 系改用自研高分辨率 ViT、InternVL 引入 OCR 数据训练编码器的原因。经验法则：编码器决定模型能力的<b>上限</b>，LLM 决定这个上限能被兑现多少。</p>
+
+<h3>Q3：视觉 token 越多越好吗？</h3>
+<p>不是。超过信息饱和点后，多余的 token 只带来三部分坏处：attention 计算量平方增长、挤占上下文窗口、稀释关键信息（检索式任务上尤为明显）。优秀设计（动态分辨率、tiling、token merge）的共同思想是<b>按内容分配预算</b>：大片天空给 1 个 token 都嫌多，密集表格给几千个都嫌少。</p>
+
+<h3>Q4：训练一个 VLM，需要把 LLM 全部重新训练吗？</h3>
+<p>通常不需要。经典配方是三段式：先冻结 LLM 只训连接器（对齐特征空间）；再解冻部分模块做图文预训练；最后指令微调。LLM 权重要么全程冻结，要么只在后期以较小学习率微调。这是 late-fusion 路线成本低的根源——连接器只有几百万到几千万参数，几张卡就能完成第一阶段。代价与权衡见第 2.3 章。</p>
+
+<h3>Q5：视频理解就是把视频切成图一张张看吗？</h3>
+<p>基础版确实是：均匀抽帧 → 每帧走一遍图像管线 → 帧 token 拼接进上下文。但"抽帧"只是解决了"看"，没解决"记"和"算"：帧间冗余极高（相邻帧 95% 相似），直接拼接触发第 5 节的 token 爆炸。现代方案会加帧间 token 合并、时间维位置编码、记忆压缩等机制，这部分属于视频/Omni 专题，详见第 2.5 章。</p>
+
+</div>
+</body>
+</html>

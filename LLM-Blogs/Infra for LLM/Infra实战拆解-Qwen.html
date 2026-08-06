@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra实战拆解 · Qwen：从 2.5 到 Qwen3-Next</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2 current"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l3">
+<a href="#qwen25"><span class="num">3.3.1</span>Qwen2 / 2.5</a>
+<a href="#qwen3"><span class="num">3.3.2</span>Qwen3</a>
+<a href="#coder"><span class="num">3.3.3</span>Qwen3-Coder</a>
+<a href="#gspo"><span class="num">3.3.4</span>GSPO</a>
+<a href="#next"><span class="num">3.3.5</span>Qwen3-Next</a>
+<a href="#later"><span class="num">3.3.6</span>后续迭代</a>
+<a href="#summary"><span class="num">3.3.7</span>小结</a>
+</div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+<div class="main">
+
+<h1>前沿模型实战拆解 · Qwen：从 Qwen2.5 到 Qwen3-Next 的 Infra 演进</h1>
+<p class="subtitle">从 Qwen2.5 到 Qwen3-Next——截至 2026-08 公开资料</p>
+
+<p>在 Kimi、GLM、Qwen、DeepSeek 四家里，Qwen 是「效率工程」标签最强的一家。它的 infra 收益很少来自自研的底层系统栈——Qwen 没有像 DeepSeek 那样公开一整套通信库、显存管理库或存储系统，而是把杠杆押在三个更「上层的」方向：<strong>架构稀疏化</strong>（MoE → 超高稀疏 → 混合线性注意力）、<strong>蒸馏</strong>（把旗舰模型的算力转移到小模型）、<strong>环境规模化</strong>（把 RL 的瓶颈从 GPU 转移到可并行验证的环境数量）。与此同时，Qwen 以全尺寸开源 + 第一时间适配 vLLM/SGLang 的策略，成为开源社区事实上的标准底座——这本身也是一种 infra 策略：推理生态的打磨成本由社区共同分摊。本篇按时间线逐代梳理 Qwen 公开技术报告与博客中披露的 infra 相关信息。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Infra 整体流程</th><th>关键技术改进</th></tr>
+<tr><td>Qwen2 / 2.5</td><td>2024.06 / 2024.09</td><td>稠密 + 首个 MoE 探路；预训练 18T tokens；YARN + DCA 外推长上下文；vLLM 部署</td><td>全系 GQA（KV cache 减半以上）；YARN + Dual Chunk Attention → 128K；Qwen2-57B-A14B 稀疏探路</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td>36T tokens 三阶段课程（通用→推理→长上下文）；旗舰 MoE + 稠密全系；蒸馏 + RL 后训练</td><td>235B-A22B MoE；强到弱蒸馏（off-policy + on-policy），小模型约 1/10 GPU hours；ABF/YARN → 128K</td></tr>
+<tr><td>Qwen3-Coder</td><td>2025.07</td><td>代码 agent 模型；Agent RL 依托可验证编码环境横向扩展</td><td>约 20,000 个并行执行环境（单测/沙箱验证）；长程多轮 agent RL</td></tr>
+<tr><td>GSPO</td><td>2025.07</td><td>替代 GRPO 成为 Qwen RL 标配算法</td><td>序列级重要性比率（几何平均 + 长度归一）；消除 MoE 路由抖动，无需 Routing Replay</td></tr>
+<tr><td>Qwen3-Next</td><td>2025.09</td><td>80B-A3B 超高稀疏 MoE；混合线性注意力；MTP 原生投机解码</td><td>512 专家、激活 10 routed + 1 shared（约 3.7%）；Gated DeltaNet + Gated Attention 层混合；训练成本 &lt; Qwen3-32B 的 1/10，32K+ 吞吐约 10×</td></tr>
+<tr><td>后续迭代</td><td>2025–2026</td><td>Thinking-2507 等系列持续更新，GSPO 全面落地</td><td>agentic 与长上下文能力爬坡；公开粒度较粗，以博客/模型卡为主</td></tr>
+</table>
+
+<h2 id="qwen25">Qwen2 / Qwen2.5：效率架构起点（2024.06 / 2024.09）</h2>
+
+<p>Qwen2 是 Qwen 系列系统性考虑推理成本的第一代：全系（含稠密小模型）采用 <strong>GQA（Grouped-Query Attention）</strong>，把 KV cache 相比 MHA 压缩数倍——这是后续所有长上下文与高并发 serving 的架构起点（GQA/KV cache 原理见<a href="推理Infra核心算法.html">推理 Infra 篇</a>）。同时发布的 Qwen2-57B-A14B 是首个 MoE 探路型号，激活参数仅约 1/4，为后续超大稀疏模型验证了路由与训练稳定性。</p>
+
+<p>Qwen2.5（2024.09）把预训练数据扩到 <strong>18T tokens</strong>，并在长上下文上采用「架构不动、位置编码外推」的低成本路线：<strong>YARN</strong> 调整 RoPE 频率 + <strong>DCA（Dual Chunk Attention）</strong> 把注意力限制在块内/块间两个尺度，配合长上下文后训练把窗口外推到 128K。推理侧，Qwen 是最早系统拥抱开源 serving 生态的厂商之一——发布即提供 vLLM 部署路径，后续又同步适配 SGLang。这一选择的意义在于：Qwen 不自建推理引擎，而是让社区引擎围绕 Qwen 做优化，推理 infra 的边际成本被外部化。</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">GQA：KV cache 起点</div><div class="cd">全系共享 KV head，长上下文/高并发下显存压力成倍下降，是 Qwen 后续 128K 窗口与社区低成本部署的前提。</div></div>
+<div class="card"><div class="ct">YARN + DCA：低成本外推</div><div class="cd">不改注意力架构，用位置编码缩放 + 双块注意力把 32K 训出的模型外推到 128K，训练成本远低于从头长训。</div></div>
+</div>
+
+<h2 id="qwen3">Qwen3：数据规模 + 蒸馏基建（2025.04）</h2>
+
+<p>Qwen3 把预训练数据翻倍到 <strong>36T tokens</strong>，采用三阶段课程：通用能力 → 推理能力（数学/代码/STEM 占比提升）→ 长上下文。模型矩阵是「1 个旗舰 MoE + 6 个稠密」：旗舰 Qwen3-235B-A22B（235B 总参、22B 激活），外加 0.6B–32B 稠密全系，覆盖从端侧到服务器的全部部署档位。训练框架与并行策略（TP/PP/EP 组合、集群规模等）公开报告披露有限，本篇不做推测。</p>
+
+<p>Infra 上最值得拆解的是 <strong>Strong-to-Weak Distillation（强到弱蒸馏）</strong>：旗舰模型的推理能力不靠小模型自己做 RL，而是分两阶段从教师转移——</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">Off-policy</div><div class="flow-path"><span>教师（235B/32B）生成推理轨迹</span><i>→</i><span>logits/输出蒸馏到学生</span><i>→</i><span>学生获得教师分布先验</span></div></div>
+<div class="flow-row"><div class="flow-label">On-policy</div><div class="flow-path"><span>学生自己采样</span><i>→</i><span>与教师输出对齐（KL 约束）</span><i>→</i><span>修正学生自身分布偏差</span></div></div>
+<div class="flow-note">公开口径：小模型用约 1/10 的 GPU hours 即达到接近直接做 RL 的效果——蒸馏在这里本质是「算力转移手段」：昂贵的探索与验证在旗舰侧做一次，廉价地广播给全系小模型。</div></div>
+
+<p>这一设计的 infra 含义比算法含义更大：对全系 6 个小模型各跑一遍大规模 RL，成本远高于「旗舰 RL 一次 + 蒸馏 N 次」，且蒸馏 pipeline（教师推理集群 + 蒸馏训练）可以完全复用预训练的并行基建。长上下文侧，Qwen3 沿用 ABF（Adjusted Base Frequency）/YARN 外推到 128K，路线与 2.5 一致：不重训、只外推。</p>
+
+<h2 id="coder">Qwen3-Coder：Agent RL 环境基建（2025.07）</h2>
+
+<p>Qwen3-Coder 面向代码 agent 场景（SWE-bench 类长程任务），其 infra 亮点不在训练而在 <strong>RL 环境的横向扩展</strong>。Agent RL 的吞吐瓶颈往往不是 GPU，而是环境：每条轨迹要经历「规划 → 写码 → 执行单测/沙箱验证 → 拿奖励 → 再规划」的多轮循环，环境串行执行时 GPU 大量空转。Qwen 依托阿里云构建了可并行执行单元测试与沙箱验证的编码环境，公开口径扩展到<strong>约 20,000 个并行环境</strong>，支撑长程 agent RL 的多轮 rollout（环境扩展的工程细节见<a href="RL-Infra核心算法.html">RL Infra 篇</a>）。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row agent"><div class="flow-label">单条轨迹</div><div class="flow-path"><span>规划</span><i>→</i><span>生成补丁</span><i>→</i><span>沙箱执行单测</span><i>→</i><span>可验证奖励</span><i>→</i><span>下一轮规划</span></div></div>
+<div class="flow-row agent"><div class="flow-label">横向扩展</div><div class="flow-path"><span>调度器</span><i>→</i><span>约 2 万并行沙箱</span><i>→</i><span>rollout 吞吐 ≈ 环境数 × 单环境速率</span></div></div>
+<div class="flow-note">这是「环境规模即 RL 规模」的早期大规模实践：代码任务奖励可验证、环境可容器化，是最适合堆并行度的 RL 场景。</div></div>
+
+<p>这一代给出的判断是：当奖励来自可执行验证（单测通过/编译成功）而非模型打分时，RL 的扩展定律从「堆 GPU」部分让位给「堆环境」。后续各家 code/agent 模型的环境基建（容器编排、结果缓存、环境镜像预热）都沿这个方向走。</p>
+
+<h2 id="gspo">GSPO：RL 算法 × Infra 交叉（2025.07）</h2>
+
+<p>GSPO（Group Sequence Policy Optimization）的出发点是 Qwen 团队在训 MoE 时观察到的一个系统级现象：GRPO 每次参数更新会引起<strong>约 10% 的专家路由变化</strong>——同一个 token 在新旧策略下被路由到不同专家，token 级重要性比率因此剧烈抖动，训练频繁发散。此前的解法 <strong>Routing Replay</strong> 是把 rollout 时的路由决策缓存下来、训练时强制重放，硬对齐新旧策略的路由——本质是 infra 层面的 workaround：用额外的显存与工程复杂度掩盖算法失稳。</p>
+
+<div class="formula">序列级重要性比率（几何平均 + 长度归一）：<br>
+$s_i(\theta) = \left( \prod_{t=1}^{|y_i|} \frac{\pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})}{\pi_{\theta_{old}}(y_{i,t}\mid x, y_{i,&lt;t})} \right)^{1/|y_i|}$<br>
+→ 按序列整体做裁剪与加权，替代 token 级比率</div>
+
+<p>GSPO 把重要性比率从 token 级换成<strong>序列级</strong>（几何平均 + 长度归一），方差不再随序列长度和路由抖动爆炸，无需 Routing Replay 即可在 MoE 上稳定收敛。这是「算法失稳根源在系统」的典型案例：问题表象是 RL 发散，根源是 MoE 路由的离散性放大了 token 级比率的方差；解法一旦落到正确的粒度上，infra 侧的补丁（Routing Replay）就可以整体退役。GSPO 此后成为 Qwen 全系 RL 后训练的标配。</p>
+
+<h2 id="next">Qwen3-Next：架构即 infra（2025.09）</h2>
+
+<p>Qwen3-Next 是 Qwen「效率工程」路线的集大成者，三个架构决策每一个都直接兑换成训练/推理 infra 收益：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">超高稀疏 MoE</div><div class="cd">80B 总参、激活约 3B：512 个专家，每 token 激活 10 个 routed + 1 个 shared，激活率约 3.7%。相比 Qwen3-235B（约 9.4% 激活率）稀疏度再上一个台阶，训练 FLOPs 与推理显存带宽同步下降。</div></div>
+<div class="card"><div class="ct">混合注意力</div><div class="cd">Gated DeltaNet（线性注意力）与 Gated Attention（全注意力）按层混合——大部分层用线性注意力、少数层保留全注意力。长序列下计算与 KV cache 开销大降，全注意力层兜底精确检索能力。</div></div>
+<div class="card"><div class="ct">MTP 原生投机解码</div><div class="cd">多 token 预测头随主模型一同训练，推理时直接作为投机解码的草稿头（投机解码原理见推理 Infra 篇），无需外挂草稿模型。</div></div>
+<div class="card"><div class="ct">公开成本口径</div><div class="cd">训练成本不到 Qwen3-32B 的 1/10（GPU hours）；32K+ 长上下文推理吞吐约 10 倍提升。架构创新直接兑换成 infra 收益，而非依赖系统层优化。</div></div>
+</div>
+
+<p>值得注意的是这一代与 GSPO 的衔接：512 专家的超高稀疏度让路由离散性问题更尖锐，而 GSPO 的序列级比率恰好是为此准备的——算法先行一个月发布，架构随后落地，两条线在「MoE 可训性」上合流。可以说 Qwen3-Next 的超高稀疏度之所以敢做，部分是因为 RL 侧的路由抖动问题已经被 GSPO 解决。</p>
+
+<h2 id="later">Qwen3 后续迭代（2025–2026）</h2>
+
+<p>2025 下半年至 2026 年，Qwen3 系列以 Thinking-2507 等版本持续更新：GSPO 全面落地到各尺寸模型的 RL 后训练，agentic 能力与长上下文能力持续爬坡，Coder/Next 等子线也随主干节奏迭代。需要如实说明：这一阶段公开资料以博客与模型卡为主，粒度明显比 Qwen3/Qwen3-Next 的技术报告粗——训练集群规模、并行配置、环境扩展的进一步数字均未系统披露，公开报告未披露更多细节，本篇不做推测。</p>
+
+<h2 id="summary">横向小结</h2>
+
+<div class="highlight">
+<p><strong>Qwen 线的主旋律 = 开源生态 + 效率工程。</strong>与 DeepSeek 自研整套通信/存储/显存库的路线不同，Qwen 几乎不在公开材料中展示底层系统栈，它的 infra 杠杆押在三个方向：<strong>① 架构稀疏化</strong>——GQA → MoE → 512 专家超高稀疏 → 混合线性注意力，每一步都在压缩激活参数与 KV cache；<strong>② 蒸馏</strong>——把旗舰模型的 RL 成果以约 1/10 的 GPU hours 转移到小模型，蒸馏 pipeline 即算力转移管道；<strong>③ 环境规模化</strong>——Coder 的约 2 万并行验证环境，把 agent RL 的瓶颈从 GPU 转移到可容器化的环境吞吐。再叠加全尺寸开源 + 第一时间适配 vLLM/SGLang 的生态策略，Qwen 成为社区事实上的标准底座：它不写自己的推理引擎，但所有推理引擎都为它优化。对 infra 从业者的启示是：效率收益不一定来自更深的系统栈，架构选择、训练配方与生态位同样是 infra 决策。</p>
+</div>
+
+</div>
+</body>
+</html>

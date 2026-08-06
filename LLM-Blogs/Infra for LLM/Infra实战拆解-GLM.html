@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra实战拆解 · GLM：从 130B 到 5.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2 current"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l3">
+<a href="#glm130b"><span class="num">3.2.1</span>GLM-130B</a>
+<a href="#glm4"><span class="num">3.2.2</span>ChatGLM / GLM-4</a>
+<a href="#glm45"><span class="num">3.2.3</span>GLM-4.5</a>
+<a href="#glm5"><span class="num">3.2.4</span>GLM-5</a>
+<a href="#glm52"><span class="num">3.2.5</span>GLM-5.2</a>
+<a href="#summary"><span class="num">3.2.6</span>小结</a>
+</div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>前沿模型实战拆解 · GLM：从 GLM-130B 到 5.2 的 Infra 演进</h1>
+<div class="subtitle">从 GLM-130B 到 5.2——截至 2026-08 公开资料</div>
+
+<p>在 Kimi、GLM、Qwen、DeepSeek 四条公开技术主线里，GLM 是 RL 训练框架建设最系统的一家。它的 Infra 演进有一条清晰的主轴：GLM-130B 时代解决的是"千亿模型训得动、推得起"的经典问题——3D 并行训练与 INT4 量化部署；ChatGLM/GLM-4 时代开源生态起量但训练基建披露收缩；GLM-4.5 开始 agentic 转向，训推分离的 slime 框架出现雏形；到 GLM-5 与 GLM-5.2，slime 长成覆盖"训练—rollout—环境"全链路的异步 RL 基建并开源。infra 的重心，完成了从"训练"到"训练 + 推理 + 环境协同"的迁移。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Infra 整体流程</th><th>关键技术改进</th></tr>
+<tr><td>GLM-130B</td><td>2022.10</td><td>Megatron-DeepSpeed 3D 并行预训练（96 节点 × 8×A100 40G）→ INT4 量化部署</td><td>DP+TP+PP 与 ZeRO；训练稳定性工程（DeepNorm、embedding 梯度修复、损失缩放）；weight-only INT4 不降精度，4×RTX 3090 可推理</td></tr>
+<tr><td>ChatGLM / GLM-4</td><td>2023–2024</td><td>消费级可跑的开源小模型 → GLM-4 对齐 + All-Tools（训练 infra 公开披露有限）</td><td>ChatGLM-6B 单机消费卡部署；GLM-4 对齐流水线与工具调用能力，报告对训练基建着墨少</td></tr>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>MoE 预训练 → SFT → 推理 RL → agentic RL；slime 雏形（SGLang rollout + Megatron 训练，训推分离）</td><td>355B/32B 激活 MoE（Air 106B/12B）；infra 重心从"训练大模型"转向"训练 agentic 大模型"</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>异步 slime 多阶段 RL 流水线：推理 RL → 智能体 RL → 通用对齐 RL → 跨阶段蒸馏</td><td>GRPO + IcePop（双侧 IS 修训推失配、去 KL、clip-higher）；TITO token 直通；DSA 训练稳定性；HCM；RepoLaunch 万级 SWE 环境</td></tr>
+<tr><td>GLM-5.2</td><td>2026</td><td>slime 长程任务化：single-rollout 异步 PPO + 可训练压缩；OPD 蒸馏合并专家模型</td><td>SAO（DIS 双侧掩码、价值三件套、Skip-Obs GAE）；CompactionRL（token-level loss + cross-trajectory GAE）</td></tr>
+</table>
+
+<h2 id="glm130b">GLM-130B：训练基建的起点（2022.10）</h2>
+
+<p>GLM-130B 是智谱第一份完整披露训练基建的技术报告：千亿参数双语稠密模型，训练于 96 节点 × 8×A100(40GB) 的集群。框架基于 Megatron-DeepSpeed，采用典型的 3D 并行——数据并行（DP）叠加张量并行（TP）与流水线并行（PP），配合 ZeRO 做优化器状态分片。这套组合在 2022 年是千亿模型训练的事实标准，GLM-130B 的价值不在于发明新并行方式，而在于把这套工程在 40GB 显存的 A100 上跑稳，并把过程中踩的坑完整记录了下来。3D 并行与 ZeRO 的机制细节见<a href="训练Infra核心算法.html">训练 Infra 核心算法</a>。</p>
+
+<p>报告专门用一节记录了训练稳定性问题与修复：embedding 层梯度爆炸（用 DeepNorm 式后置归一化与梯度缩放修复）、混合精度下的损失缩放调整等。这类"训练事故档案"后来成为各家技术报告的标配，GLM-130B 是较早系统公开的一批。推理侧的标志性工作是 INT4 量化部署不降精度：weight-only INT4 量化后，单台 4×RTX 3090 即可完成 130B 模型推理。在 2022 年，"量化即部署"把千亿模型的推理门槛从 A100 集群拉到一台消费级工作站，是当时极具影响力的工程信号。</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">训练侧</div><div class="cd">Megatron-DeepSpeed，DP+TP+PP 3D 并行 + ZeRO；稳定性工程成文：DeepNorm、embedding 梯度爆炸修复、混合精度损失缩放。</div></div>
+<div class="card"><div class="ct">推理侧</div><div class="cd">weight-only INT4 量化，精度基本不降；4×RTX 3090 单机可推理 130B——早期"量化即部署"的标志性案例。</div></div>
+</div>
+
+<h2 id="glm4">ChatGLM / GLM-4：开源起量，基建收声（2023–2024）</h2>
+
+<p>ChatGLM-6B（2023.03）开启了国产开源热，其 infra 定位本身就值得记录：6B 规模 + 量化后单机消费级显卡可跑，让"人人可部署"成为现实，这是 GLM-130B"量化即部署"路线在小模型上的延续。之后的 ChatGLM2/3 延续这一开源策略，但公开材料以模型能力为主，训练基建细节很少。</p>
+
+<p>GLM-4（2024.06）对齐与 All-Tools 能力是这代的主线——统一的工具调用、代码执行、网页浏览能力接入对齐流水线。需要如实说明的是：GLM-4 的公开报告对训练 infra 披露有限，集群规模、并行配置、RL 系统细节均未展开。从 infra 视角看，2023–2024 是 GLM 线的"静默积累期"——下一代 GLM-4.5 突然拿出完整的 agentic RL 训推分离架构，说明这段时间的建设主要在水面之下。</p>
+
+<h2 id="glm45">GLM-4.5：agentic 转向与 slime 雏形（2025.07）</h2>
+
+<p>GLM-4.5 是 355B 总参 / 32B 激活的 MoE 模型（GLM-4.5-Air 为 106B/12B），但它在 infra 史上的意义不在规模，而在方向的切换：训练目标从"大模型"变成"agentic 大模型"，后训练流程正式确立为 SFT → 推理 RL → agentic RL 三段式。与之配套的，是 slime 异步 RL 框架的雏形：用 SGLang 承担 rollout 推理、Megatron 承担训练，两者分离部署、异步协作——推理引擎持续产轨迹，训练引擎持续消费数据更新权重。这套"训推分离"架构正是 GLM-5 异步 RL 基建的原型。异步 RL 的系统动机（长尾轨迹导致同步框架 GPU 空转）在<a href="RL-Infra核心算法.html">RL Infra 核心算法</a>中有展开。</p>
+
+<p>值得注意的是节奏：GLM-4.5 的 agentic RL 仍以迭代自蒸馏与结果监督为主，slime 的完整形态（异步流水 + TITO + 双侧重要性采样）要到 GLM-5 才补齐。4.5 的贡献是把"训推分离"这个架构决策做掉了，剩下的问题——异步带来的 off-policy、版本错配、长轨迹长尾——留给 5 去解决。</p>
+
+<h2 id="glm5">GLM-5：slime 成熟与多阶段 RL 基建（2026.02）</h2>
+
+<p>GLM-5（2026.02 技术报告）把 slime 从雏形推成核心基建。模型侧约 744B 参数、28.5T 训练 token、引入 DSA 稀疏注意力；但报告真正的主角是 RL 系统。同步 RL 的根本问题是 agentic 轨迹长度极不均匀——修一个简单 bug 可能几步，实现一个完整功能可能数百步——整批训练速度由最慢轨迹决定，GPU 大量空转。slime 的解法是彻底解耦：推理引擎与训练引擎部署在不同 GPU 集群上完全异步运行，rollout 集群持续生成轨迹，积累到阈值批量推给训练集群，训练集群每完成若干次梯度更新把新权重同步回推理集群，两条流水线互不阻塞。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row agent"><div class="flow-label">异步 slime</div><div class="flow-path"><span>Megatron 训练集群</span><i>→</i><span>权重同步</span><i>→</i><span>SGLang rollout 集群</span><i>→</i><span>TITO token 直通回传</span><i>→</i><span>经验池</span><i>→</i><span>训练消费</span></div></div>
+<div class="flow-note">训推分离部署，rollout 与训练互不阻塞；TITO（token-in-token-out）让 rollout 与训练之间直接传 token，不再反复 detokenize/tokenize，同时规避异步场景下分词器版本错配。slime 已开源（THUDM/slime）。</div>
+</div>
+
+<p>异步带来 off-policy：训练集群消费的数据来自若干历史版本的策略。GLM-5 的算法侧答案是 GRPO + IcePop——双侧 importance-sampling 掩码/截断修正训推分布失配（token 级与样本级各一个比率，既保数据利用率又防极端样本带偏训练），同时去 KL、clip-higher、fully on-policy。多阶段 RL 流水线确立为推理 RL → 智能体 RL → 通用对齐 RL，阶段间遗忘问题用跨阶段蒸馏解决：以各阶段最优 checkpoint 为 teacher 计算优势，把"状态接力"用蒸馏而非正则实现——这是一个明显的 infra 取向选择，正则约束会污染各阶段目标，蒸馏则把接力变成一条干净的额外训练阶段。</p>
+
+<p>训练稳定性与环境侧同样有成体系的建设：DSA 稀疏注意力进大规模训练的前提是确定性 top-k 实现与 indexer 冻结（报告建议 RL 中所有 top-k 操作必须确定性化）；HCM 分层上下文管理支撑长上下文训练；RepoLaunch 构建 1 万+ 可验证 SWE 环境，把"环境供给"做成基建；奖励侧还有三级审美 reward 环境。GLM-5 的 infra 图景因此是四层：异步训练框架（slime）+ 修正算法（IcePop）+ 稳定性机制（DSA/确定性 top-k）+ 环境基建（RepoLaunch）。</p>
+
+<table class="simple">
+<tr><th>层</th><th>组件</th><th>解决的问题</th></tr>
+<tr><td>框架</td><td>异步 slime + TITO</td><td>长尾轨迹下 GPU 空转；rollout/训练间 token 直通与版本错配</td></tr>
+<tr><td>算法</td><td>GRPO + IcePop</td><td>异步 off-policy 的训推分布失配；去 KL、clip-higher 稳训练</td></tr>
+<tr><td>流水线</td><td>多阶段 RL + 跨阶段蒸馏</td><td>阶段间能力遗忘，用蒸馏而非正则做状态接力</td></tr>
+<tr><td>环境</td><td>RepoLaunch 万级 SWE 环境、三级审美 reward</td><td>agentic RL 的可验证环境供给</td></tr>
+</table>
+
+<h2 id="glm52">GLM-5.2：长程任务的 RL 基建回摆（2026）</h2>
+
+<p>GLM-5.2 面向 1M 上下文与长程 agentic 任务，报告里最有信息量的不是新算法，而是一次公开的"回摆"：当超长轨迹通过压缩（compaction）拆成多条子轨迹后，同一 prompt 下不同 rollout 产生的可训练轨迹数量不同、长度差异巨大，GRPO 的组采样（组内相对优势）在"要压缩 + 要异步"的场景下出现结构性不匹配。GLM-5.2 因此从组级优化退回基于 critic 的 PPO，从单次 rollout 中学习，靠 critic 估计 token 级优势而非组内相对比较。</p>
+
+<p>这套方案叫 SAO（single-rollout 异步训练）：DIS 双侧掩码延续 IcePop 思路修训推失配；价值侧引入价值预训练、解耦 GAE 等"价值三件套"稳住 critic（长轨迹上价值函数的冷启动与方差是 PPO 的老问题）；Skip-Obs GAE 跳过环境观测段，让优势估计只作用于模型可学的动作 token。配套的 CompactionRL 处理压缩引入的新问题：上下文压缩本身可训练（token-level loss），压缩切段造成的信用分配断裂用 cross-trajectory GAE 跨段传递。工程现实主义在这里体现得很直白——百万级 token 轨迹的 RL 训练，从"组采样并行"退回"单轨迹异步流水"，不是因为 PPO 更优雅，而是因为它与压缩、异步两个硬约束兼容。</p>
+
+<p>slime 在 5.2 也继续长厚：支持白盒/黑盒 rollout、紧凑轨迹、子代理工作流、KV-cache FP8；后训练用 slime 做并行 OPD（On-Policy Distillation），把十余个专家模型合并进最终模型，整个过程约两天。推理侧另有 IndexShare（每四层稀疏注意力层复用同一 indexer，1M 上下文下单位 token FLOPs 降至约 2.9 倍）与 MTP 投机解码改进（接受长度最多提升约 20%）。训练、蒸馏合并、推理加速三件事在同一个 slime 体系内闭环，这是"框架公司"打法的成熟形态。</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">SAO：单轨迹异步 PPO</div><div class="cd">DIS 双侧掩码修训推失配；价值预训练 + 解耦 GAE 稳 critic；Skip-Obs GAE 跳过环境观测段，优势只落在动作 token。</div></div>
+<div class="card"><div class="ct">CompactionRL：可训练压缩</div><div class="cd">压缩器本身参与训练（token-level loss）；cross-trajectory GAE 修复压缩切段后的跨段信用分配。</div></div>
+</div>
+
+<h2 id="summary">横向小结：工程现实主义</h2>
+
+<p>把五代放在一起看，GLM 线的主旋律是工程现实主义——不迷信单一算法或单一框架，按场景选工具：</p>
+
+<ul>
+<li>通用推理 RL 用 GRPO + IcePop：组相对优势免 critic，配异步 slime 摊薄 rollout 成本；</li>
+<li>超长程任务退回 critic PPO（SAO）：压缩 + 异步场景下组采样结构性失配，单轨迹流水更稳；</li>
+<li>遗忘问题用跨阶段蒸馏而非正则：把多阶段接力气成一个干净的额外训练阶段；</li>
+<li>部署问题早在 130B 时代就用 INT4 量化回答，agentic 时代则用 slime 把训练与生产推理的配置经验双向复用。</li>
+</ul>
+
+<div class="highlight">
+<b>主旋律：</b>GLM 是四家中对 RL 训练框架贡献最直接的一家。slime 从 GLM-4.5 的"训推分离雏形"长成 GLM-5/5.2 覆盖训练、rollout、环境、蒸馏合并的核心基建并开源；GLM-130B 的 3D 并行与 INT4 部署解决"训得动、推得起"，GLM-5/5.2 的异步 RL 基建解决"agent 训得动、训得稳"。infra 重心的迁移路径——训练 → 训练+推理 → 训练+推理+环境协同——在 GLM 这条线上看得最完整。
+</div>
+
+</div>
+</body>
+</html>

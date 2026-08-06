@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 3：多模态预训练——阶段、数据与原生之争</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2 current"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>核心算法 3：多模态预训练——阶段、数据与原生之争</h1>
+<div class="subtitle">三段式行业模板、数据谱系，以及 early-fusion 与 late-fusion 的路线战争 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>前两章解决的是"零件"问题：第 2.1 章讲了视觉编码器如何把图像切成 token，第 2.2 章讲了连接器如何把视觉 token 翻译成 LLM 能消化的嵌入。这一章要回答的是把这些零件<strong>装在一起之后怎么训练</strong>——这看起来是个工程细节问题，实际上它是决定一个视觉语言模型（VLM）最终能力上限的核心算法问题。LLaVA 用一个周末、几张消费级显卡就能复现，而 Qwen2.5-VL 烧了 4.1T token，二者能力天差地别，差距主要不在架构，而在预训练的阶段设计与数据配方。</p>
+
+<p>本章沿三条线索展开：第一，为什么行业里没有任何一家敢"一把梭"端到端从头混训，而是收敛到了一个高度相似的阶段化模板；第二，这个模板里的每一段吃什么数据、冻哪些参数、解决什么问题；第三，2024–2026 年路线之争的演变——late-fusion 主导开源，early-fusion 由闭源大厂押注，以及 2026 年"原生多模态"为何突然从理想变成现实。</p>
+
+<h2>1. 为什么必须分阶段：直接端到端会发生什么</h2>
+
+<p>先做一个思想实验：你已经有了一个训练好的 LLM（比如 Qwen 或 DeepSeek 的文本 checkpoint）和一个训练好的 ViT，用连接器拼起来，然后直接把所有参数打开，扔进图文混排数据里全量训练。会发生什么？实践中大概率是三件事一起发生：</p>
+
+<ul>
+<li><strong>灾难性遗忘（catastrophic forgetting）。</strong>LLM 的参数是按纯文本分布优化出来的。大量视觉 token 涌入后，梯度会把语言表示往"迁就视觉"的方向拉扯。图文对数据（caption）的语言质量远低于原始文本语料——网页 caption 往往是碎片化的、模板化的（"一只狗在草地上跑"），用它更新 LLM 权重，语言能力会以肉眼可见的速度退化。DeepSeek-VL 团队在论文里专门为此设计了防御机制，GLM-4V-9B 则在技术报告里坦承混训带来了轻微的语言损失。这不是个别现象，而是全行业的共同痛点。</li>
+<li><strong>训练不稳定。</strong>视觉塔和 LLM 是两套独立预训练的权重，它们的激活分布、数值尺度完全不同。连接器（projector）如果是随机初始化的，它输出的视觉嵌入在一开始就是"噪声"，直接灌进 LLM 的中间层，loss 会剧烈震荡，学习率稍大就发散。先冻住 LLM、只训连接器，本质上是给这个噪声源一段"校准期"。</li>
+<li><strong>算力浪费。</strong>早期对齐阶段，绝大多数梯度信息只作用于连接器那几个点的参数（通常不到总参数的 1%），如果此时 LLM 和 ViT 也参与前反向传播，显存和计算开销是整个模型的，有效更新却只发生在投影仪上——等于开着整艘航母去拧一颗螺丝。冻结主干可以把这一阶段的成本降低一个数量级，从而把省下来的算力留给后面真正重要的联合预训练。</li>
+</ul>
+
+<p>于是行业形成了一个共识：<strong>预训练不是一次训练，而是一串训练。</strong>每一段有明确的冻结策略、数据配方、学习率和目标，段与段之间通过 checkpoint 接力。这正是下文要拆解的"三段式模板"。</p>
+
+<h2>2. 三段式行业模板逐段拆解</h2>
+
+<p>如果你把 LLaVA-OneVision、InternVL、Qwen-VL 系的技术报告并排摊开，会发现它们的训练流程惊人地一致，可以抽象成下面这条通用流水线：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">阶段 ①</div>
+<div class="flow-path"><span>连接器对齐</span><i>→</i><span>冻 LLM + 冻 ViT</span><i>→</i><span>只训 projector</span><i>→</i><span>粗粒度 caption 数据</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">阶段 ②</div>
+<div class="flow-path"><span>大规模多模态预训练</span><i>→</i><span>放开 ViT / 部分 LLM</span><i>→</i><span>全量或混合数据</span><i>→</i><span>百万~万亿 token</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">阶段 ③</div>
+<div class="flow-path"><span>高质量退火</span><i>→</i><span>高分辨率 + 精选数据</span><i>→</i><span>低学习率收尾</span><i>→</i><span>衔接 SFT</span></div>
+</div>
+<div class="flow-note">行业通用三段式。各家会在段内做细分（如 Qwen3-VL 拆成 S0–S3 四段、Kimi-VL 拆成四段），但"先对齐、再放量、后精炼"的骨架不变。</div>
+</div>
+
+<h3>2.1 阶段①：连接器对齐——只让投影仪"学说话"</h3>
+
+<p><strong>冻谁训谁：</strong>ViT 冻结，LLM 冻结，只训练连接器（MLP projector / Q-Former / C-Abstractor 等）。</p>
+
+<p><strong>用什么数据：</strong>粗粒度的图文对 caption 数据，量大而质粗。LLaVA 用 CC3M/LAION 过滤出的约 558K 对；Qwen-VL 在 224² 分辨率下用了更大规模的弱标注对。数据噪声无所谓——这一阶段的目标不是教模型知识，而是让随机初始化的 projector 输出落在 LLM 词嵌入空间的合理邻域内。</p>
+
+<p><strong>lr 策略：</strong>可以用相对大的学习率（常见 $10^{-3}$ 到 $10^{-4}$ 量级），因为被训练的参数量小、从零开始，没有遗忘风险。</p>
+
+<p><strong>目的：</strong>建立模态间的"初始通路"。做完这一阶段，模型应该能给出基本正确但粗糙的图像描述。它是后面一切训练的地基——地基没打好就放开主干，前面说的不稳定立刻找上门。</p>
+
+<h3>2.2 阶段②：大规模多模态预训练——真正的能力来源</h3>
+
+<p><strong>冻谁训谁：</strong>放开视觉塔，通常也放开部分或全部 LLM。这里出现了分化：Qwen-VL 放开 ViT 和 LLM 做多任务训练；Qwen2-VL 的第一阶段训 ViT 冻 LLM，第二阶段才全参数；Kimi-VL 走联合训练 1.4T token。共同点是：连接器和视觉塔必然参与更新。</p>
+
+<p><strong>用什么数据：</strong>全部家底——caption、interleaved 文档、OCR、grounding、视频，通常还混入相当比例的纯文本数据防止语言退化（详见第 5 节）。数据量级从百亿 token 到万亿 token：Qwen2-VL 全阶段约 1.2T，Qwen2.5-VL 达 4.1T。</p>
+
+<p><strong>lr 策略：</strong>回归到常规 LLM 预训练的学习率（$10^{-4}$ 到 $10^{-5}$），配 cosine 衰减。对已预训练的 ViT 和 LLM 常用比 connector 更低的学习率，或分组件设置 lr。</p>
+
+<p><strong>目的：</strong>让模型真正"学会看图"——理解细粒度物体、阅读文档文字、建立空间关系、追踪视频时序。这一阶段贡献了模型绝大多数的多模态能力，也是最烧钱的阶段。</p>
+
+<h3>2.3 阶段③：高质量退火——把毛坯打磨成成品</h3>
+
+<p><strong>冻谁训谁：</strong>通常全参数，但学习率压到很低（anneal）。</p>
+
+<p><strong>用什么数据：</strong>精选的高质量子集——人工精标的 caption、高分辨率图像（从 224²/448² 提到原生分辨率或动态分辨率）、复杂指令数据。Kimi-VL 称之为"联合冷却（cooldown）"，用了 0.6T 精选 token；Qwen 系在这一步引入高分辨率与精选数据的退火。</p>
+
+<p><strong>目的：</strong>预训练中段用的是海量噪声数据，模型学到的是"平均水准"。退火阶段相当于考前冲刺：用低学习率在高质量数据上收尾，把分布往"精品"方向拉，同时高分辨率输入让模型适应真实使用场景（手机拍照、文档扫描件都不是 224²）。经验上，跳过退火直接 SFT 的模型在细粒度 OCR、文档理解、grounding 上的分数会明显吃亏。</p>
+
+<p>一个数学上的直觉：把三阶段看成在参数空间里走一条折线。阶段①在投影矩阵 $W_p$ 的子空间里求解 $\min_{W_p} \mathcal{L}_{\text{caption}}$；阶段②在更大的流形上求解联合目标；阶段③则是在低步长下对经验风险做最后的局部精修：</p>
+
+<div class="formula">
+$$
+\theta^{*} = \underbrace{\mathrm{Anneal}}_{\text{阶段③, lr} \downarrow}\Big( \underbrace{\mathrm{Pretrain}}_{\text{阶段②}}\big( \underbrace{\mathrm{Align}}_{\text{阶段①: 仅 } W_p}(\theta_0) \big) \Big), \qquad \mathcal{L} = -\sum_t \log p(x_t \mid x_{&lt;t}, \mathcal{I})
+$$
+</div>
+
+<p>其中 $\mathcal{I}$ 是交错的视觉输入。整个模型自始至终优化的都是同一个 next-token prediction（NTP）目标——多模态预训练并没有发明新的损失函数，它发明的是<strong>喂数据的顺序</strong>。</p>
+
+<h2>3. 数据谱系：五类数据与"越往后越精"的配比哲学</h2>
+
+<p>多模态预训练的数据工程，复杂度不亚于文本预训练。行业里已经沉淀出五类标准数据，各自承担不同的能力分工：</p>
+
+<h3>3.1 Caption 图文对：对齐的口粮</h3>
+
+<p>来源是网页 alt-text、图床描述（LAION、CC 系）。格式最简单——一张图配一句话：</p>
+
+<pre>&lt;image&gt;
+A golden retriever puppy sitting in a wicker basket
+on a wooden porch, looking at the camera.</pre>
+
+<p>优点是量几乎无限；缺点是噪声大、文本质量低、缺乏细节。它主要供应阶段①和阶段②早期。近年趋势是用模型重写 caption（如 InternVL 的 recaption、各家自建的 detailed caption 管线），把一句话扩成包含物体、属性、空间关系的密集描述，显著提升单位数据的信息量。</p>
+
+<h3>3.2 Interleaved 图文交错文档：上下文的教科书</h3>
+
+<p>caption 教模型"这张图是什么"，交错文档教模型"图和文如何在长上下文中互相指代"——这是网页、教材、报告的真实形态。代表数据集是 MMC4 和 OBELICS（从 Common Crawl 抽取的图文混排文档）。格式示意：</p>
+
+<pre>The cathedral's construction began in 1163 under
+Bishop Maurice de Sully.
+&lt;image_1&gt;
+Figure 2 shows the flying buttresses that redistribute
+the lateral thrust of the vault...
+&lt;image_2&gt;
+Compared with the earlier Romanesque style, ...</pre>
+
+<p>交错数据的价值在于位置：模型被迫学习"什么时候该看图、看哪张图"。没有这类数据的模型在多图对话、图文混排理解上表现很差。MMC4 和 OBELICS 的出现（2023 年）直接催生了 OpenFlamingo、IDEFICS 一代模型，此后成为大模型标配。</p>
+
+<h3>3.3 OCR 与文档数据：读字的能力</h3>
+
+<p>扫描文档、PDF 渲染页、图表、表格、网页截图。这类数据决定了模型能否胜任办公场景——票据识别、表格抽取、图表问答。Qwen-VL 系从第一代起就重度投入 OCR 数据，这是它在文档理解 benchmark 上长期领先的原因之一。数据构造上常配合任务格式："请转录图中文字"、"这个表格第三列第二行是什么"。</p>
+
+<h3>3.4 Grounding 定位数据：把语言钉到像素上</h3>
+
+<p>引用表达定位（RefCOCO 系列）是代表：给定一句描述，输出目标的边界框。bbox 坐标通常归一化后以特殊 token 或直接以数字文本形式进入词表：</p>
+
+<pre>Q: 找到"穿红色球衣正在射门的球员"。
+A: &lt;ref&gt;穿红色球衣正在射门的球员&lt;/ref&gt;
+   &lt;box&gt;(412, 156), (598, 467)&lt;/box&gt;</pre>
+
+<p>这类数据教会模型语言与像素区域的对应关系，是 GUI 操作（点按钮）、机器人、视觉指代对话的根基。反向任务（给框让模型描述区域）也常一起训练，形成双向对齐。</p>
+
+<h3>3.5 视频数据：时间维度的入场券</h3>
+
+<p>视频本质是图像序列 + 时间戳。主流做法是把视频采样成帧（均匀采样或按内容变化采样），配上带时间信息的字幕或 ASR 文本，格式上就是"多张图 + 时序标注"。它对训练的影响远超"多了一种数据类型"——帧数乘以每帧 token 数让序列长度爆炸，直接推动长上下文成为预训练后期阶段的标配（详见第 7 节）。</p>
+
+<h3>3.6 配比哲学：金字塔式配方</h3>
+
+<p>五类数据不是均匀混合的，而是沿训练进程呈金字塔分布：</p>
+
+<ul>
+<li><strong>底部（阶段①②早期）：量大质粗。</strong>caption 占绝对主体，单位 token 便宜，用来铺对齐和粗粒度语义。</li>
+<li><strong>中部（阶段②中后期）：类型全配比。</strong>caption + interleaved + OCR + grounding + 视频 + 纯文本回放按比例混合，模型在此建立能力谱系。</li>
+<li><strong>顶部（阶段③退火）：量少质精。</strong>高分辨率、人工精标、模型合成的高质量子集，低学习率收尾。</li>
+</ul>
+
+<p>为什么退火如此重要？因为它解决的是预训练的"最后一公里"问题：海量噪声数据让模型学会"常见答案的分布"，而真实评测和用户使用要求的是精确、细致、遵循指令的答案。低学习率 + 高质量数据相当于在参数空间里做一次小幅但方向精准的移动——幅度小到不会破坏已有能力，方向准到能把细粒度能力的分数显著拉高。Kimi-VL 把这一步独立成"联合冷却"阶段（0.6T 精选 token），Qwen3-VL 更是把退火细化成 32K 长上下文和 262K 超长上下文两个子阶段。行业用真金白银的算力投票证明：退火不是可有可无的锦上添花，而是决定最终成绩的关键一步。</p>
+
+<h2>4. 四家阶段设计对照</h2>
+
+<p>同一个三段式骨架，各家的切分粒度、冻结顺序和 token 预算差异很大。下表汇总四家代表性模型的阶段设计（数字取自各家公开技术报告）：</p>
+
+<table class="simple">
+<tr><th>模型</th><th>阶段数</th><th>冻结策略（按阶段顺序）</th><th>预训练 token 量</th><th>设计特点</th></tr>
+<tr>
+<td>Qwen2.5-VL</td><td>3</td>
+<td>① 训 ViT 预训练 → ② 对齐 → ③ 端到端放开</td>
+<td>约 4.1T</td>
+<td>原生动态分辨率 ViT（NaViT 式），窗口注意力控制成本；token 预算在四家中最大</td>
+</tr>
+<tr>
+<td>Kimi-VL</td><td>4</td>
+<td>① ViT 单独 CoCa 式训练（2T+0.1T）→ ② 联合预训练 → ③ 联合冷却（0.6T）→ ④ 长上下文激活（8K→32K→128K）</td>
+<td>约 4.1T（视觉相关 2T+1.4T+0.6T）</td>
+<td>把"长上下文"独立成最后阶段；MoonViT 原生分辨率；与文本模型 MoE 架构兼容</td>
+</tr>
+<tr>
+<td>DeepSeek-VL</td><td>3</td>
+<td>① 只训 adaptor（冻 ViT + 冻 LLM）→ ② 联合预训练（70% 文本 + 30% 多模态，含 modality warm-up）→ ③ SFT</td>
+<td>约 400B+（联合阶段）</td>
+<td>用 modality warm-up 渐进引入视觉数据，显式防御语言退化；文本占比高达 70%</td>
+</tr>
+<tr>
+<td>GLM-4.1V</td><td>3+</td>
+<td>对齐 → 大规模多模态预训练 → 长上下文/退火（继承 GLM-4V-9B 的路线）</td>
+<td>未完全公开（百亿~万亿级）</td>
+<td>GLM 系强调中英双语均衡与长上下文；4V-9B 时代即承认混训带来轻微语言损失并靠回放缓解</td>
+</tr>
+</table>
+
+<p>几个值得注意的模式：第一，<strong>阶段数在膨胀</strong>——从 Qwen-VL 的经典三阶段，到 Qwen3-VL 的 S0–S3 四阶段（对齐 67B → 约 1T 预训练 → 32K 长上下文 → 262K 超长上下文），再到 Kimi K2.5 的"ViT 对齐 1T 纯 caption → projector 对齐 → 从 K2 文本 checkpoint 联合续训 15T → 长上下文 mid-training 256K"。切分越来越细，本质是每类能力（对齐、语义、长程）都被证明值得单独的优化时段。第二，<strong>ViT 的地位在上升</strong>——早期 ViT 是借来的冻结件，现在 Kimi-VL 先用 2.1T token 单独训练 MoonViT（CoCa 式，同时带对比损失和生成损失），Qwen2.5-VL 从头训练原生分辨率 ViT。第三，<strong>文本数据从未离场</strong>——DeepSeek-VL 的 70/30 配比是最直白的声明：多模态预训练首先是"不伤害语言"的艺术。</p>
+
+<h2>5. 语言能力保持：一场必须打赢的防御战</h2>
+
+<p>第 1 节说了灾难性遗忘的风险，这一节讲行业怎么防。武器库里主要有三件套：</p>
+
+<p><strong>① modality warm-up（模态热身）。</strong>DeepSeek-VL 的发明：联合预训练开始时，多模态数据占比不是一步到位提到 30%，而是从接近 0 开始随步数渐进爬升。LLM 参数因此经历平滑的分布迁移，而不是被视觉梯度突然冲击。可以把它看成学习率 warm-up 在"数据配比"维度上的对应物：</p>
+
+<div class="formula">
+$$
+r_{\text{mm}}(t) = r_{\max} \cdot \min\!\Big(1,\; \frac{t}{T_{\text{warm}}}\Big), \qquad r_{\text{text}}(t) = 1 - r_{\text{mm}}(t)
+$$
+</div>
+
+<p>其中 $r_{\text{mm}}(t)$ 是第 $t$ 步的多模态数据占比。简单，但实测对保持 MMLU 等文本指标非常有效。</p>
+
+<p><strong>② 文本数据回放（replay）。</strong>最直接的手段：多模态预训练全程混入原始文本语料（DeepSeek-VL 混 70%，Kimi K2.5 的 15T 联合续训本身就是视觉-文本混合）。回放不只是防御——文本推理链（数学、代码）对多模态推理有正迁移，"想明白再答"的能力是跨模态共享的。</p>
+
+<p><strong>③ 混训与坦诚的取舍。</strong>GLM-4V-9B 在技术报告里承认：即便做了回放，轻微的语言损失仍然存在，团队选择接受以换取视觉能力。这揭示了一个事实——防御三件套只能缓解不能根除遗忘，最终是能力预算的分配问题。9B 级小模型尤其紧张，千亿级模型参数冗余大，兼容两种模态明显更从容。</p>
+
+<p>另一个常被忽视但工程上极重要的决策是：<strong>长上下文激活为什么永远放最后？</strong>NaViT 式动态分辨率让每张图的 token 数可变，视频又让帧数乘上去，长上下文训练（32K、128K、262K）的注意力成本随长度平方（或优化后近线性但常数很大）增长。如果在预训练早期就用长序列，算力会立刻爆炸；而长上下文能力本质上是对已有表征的"外推适应"，不需要海量数据。所以 Kimi-VL 把它独立成第四阶段（8K→32K→128K 渐进拉长），Qwen3-VL 把 32K 和 262K 拆成 S2、S3 两个收尾阶段，K2.5 的 256K mid-training 同样位于最后。<strong>先短后长，是用最小代价换取最长上下文的最优顺序。</strong></p>
+
+<h2>6. 原生之争：early-fusion vs late-fusion</h2>
+
+<p>前面所有内容都默认了一个架构前提：ViT 和 LLM 是两个独立预训练的网络，靠连接器缝合——这就是 <strong>late-fusion</strong>（晚融合）。它的对立面 <strong>early-fusion</strong>（早融合/原生多模态）主张：图像 patch 和文本 token 从一开始就是同一个 Transformer 的平等输入，共享同一套权重、同一个 NTP 目标，不存在"翻译"环节。两条路线的正反对照：</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch good">late-fusion（LLaVA / Qwen-VL 系）</div>
+<div class="cl">
+<span class="step">复用现成强 LLM：文本能力开箱即用，省掉最贵的预训练</span>
+<span class="step">复用现成 ViT：CLIP/SigLIP 直接接入，视觉表征成熟</span>
+<span class="step">训练成本低、风险小：冻结主干 + 小 connector 即可起步</span>
+<span class="step">工程灵活：LLM 升级换代时 ViT 和数据管线可保留</span>
+<span class="step">代价：视觉信息经 projector 压缩有损，细粒度视觉能力有天花板；理解与生成分裂（生成需另接扩散模型）</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch bad">early-fusion（Chameleon / Gemini / K3）</div>
+<div class="cl">
+<span class="step">统一表示：视觉与文本在同一空间从头共训，理论上对齐更彻底</span>
+<span class="step">天然统一理解与生成：图像 token 化后可直接被 NTP 生成</span>
+<span class="step">代价一：训练极难——模态竞争、梯度失衡、需要特殊归一化</span>
+<span class="step">代价二：不能白嫖现成文本 LLM，一切从零烧钱</span>
+<span class="step">代价三：图像 tokenizer 本身成为瓶颈（离散 token 的信息损失）</span>
+</div>
+</div>
+</div>
+
+<h3>6.1 Chameleon 的教训：模态竞争是真实存在的</h3>
+
+<p>Meta 2024 年的 Chameleon 是早期 early-fusion 最重要的公开实验：文本 BPE token 与图像量化 token（来自独立训练的 image tokenizer）混合成单一序列，从头训练一个 Transformer。结果团队遇到了严重的不稳定——两种模态在共享参数上"抢资源"（模态竞争），loss 曲线中期会突然发散，最终不得不在中期训练里引入 QK-Norm、修改版层归一化放置等非常规手段才稳住训练。这个教训的行业影响深远：它证明了早融合的收益是真实的（Chameleon 的交错图文理解生成确实流畅），但<strong>训练工程门槛高到把大多数团队挡在门外</strong>。这也是 2023–2025 年开源社区几乎一边倒选择 late-fusion 的直接原因——LLaVA 路线用一个 projector 就能"白嫖"全世界最强的开源 LLM，性价比无可比拟。</p>
+
+<h3>6.2 Fuyu：一条被遗忘的极简支线</h3>
+
+<p>值得一提的还有 Adept 2023 年的 Fuyu-8B：它连 ViT 都不要——图像 patch 直接线性投影进 decoder 第一层。这在概念上介于两条路线之间（架构极简，但投影层仍是"翻译"）。Fuyu 证明了没有预训练视觉编码器也能工作（尤其擅长它面向的图表/UI 场景），但视觉能力不足使其未成主流。它的思想以另一种形式回归：Kimi K3 的"视觉 token 与文本 token 从头共享同一 NTP 目标"可以看作把 Fuyu 的极简主义和 Chameleon 的统一目标结合，配上 2026 年的算力和数据管线。</p>
+
+<h3>6.3 为什么 2026 年风向变了</h3>
+
+<p>2024 年谈"原生多模态"还是理想主义，2026 年 Kimi K3、Qwen3.5 相继公开转向"原生早融合"，背后是三个条件同时成熟：</p>
+
+<ul>
+<li><strong>文本模型够强且够便宜。</strong>早融合最大的机会成本是"放弃现成 LLM"。当头部团队自己就有顶级文本模型（K2、Qwen3）且续训成本可控时，从零或半从零混训不再是天文数字。</li>
+<li><strong>算力够多。</strong>统一混训要求视觉数据吃到和文本同量级的 FLOPs，这在 2024 年是奢侈，2026 年是头部团队的标配预算。</li>
+<li><strong>视觉数据管线成熟。</strong>recaption、合成 grounding、视频时序标注、OCR 渲染管线在 late-fusion 时代已被锤炼得极为完善——这些数据资产无缝迁移到早融合路线，抹平了最后的工程障碍。</li>
+</ul>
+
+<p>另外值得注意的是<strong>中间路线的胜利</strong>：Kimi K2.5 不是从零混训，而是从 K2 文本 checkpoint 出发，先做 1T 纯 caption 的 ViT 对齐，再用 15T 视觉-文本 token 联合续训，最后 256K 长上下文 mid-training。这条路"既不放弃文本 checkpoint 的投资，又让视觉在万亿 token 量级上深度参与参数更新"，在能力、成本、风险之间取得了当时最优的平衡。从 K2.5 的"联合续训"到 K3 的"从头共享 NTP"，只隔了一代——中间路线是原生路线的跳板。</p>
+
+<p>用一个简化的图景概括这场战争：late-fusion 解决的是"如何用最少的钱让 LLM 看见"，early-fusion 解决的是"如何让看见这件事不再有信息瓶颈"。2026 年的共识是：预算充足选后者，预算有限选前者——二者将在不同算力层级长期共存。</p>
+
+<h2>7. 视频与音频：新模态如何改写阶段设计</h2>
+
+<p>当输入从"一张图"变成"一段视频 + 一条音轨"，阶段化模板不会推翻重来，但每一段的内涵都在变化：</p>
+
+<p><strong>帧采样与 token 预算的矛盾。</strong>视频最朴素的处理是均匀抽帧当多图输入，但一段 10 分钟视频即使用 1 fps 采样也有 600 帧，按每帧数百 token 算轻松突破十万 token。工程上的应对是组合拳：训练前期低帧率 + 低分辨率铺语义，后期（对应长上下文阶段）逐步提帧率、加关键帧；配合时间戳 token（如 <code>&lt;t=12.5s&gt;</code>）让模型建立"第几帧对应第几秒"的时间编码。Qwen2-VL 起的动态 FPS 采样、各家 Omni 模型的时间对齐模块，本质都是在 token 预算约束下最大化时间信息密度。</p>
+
+<p><strong>音频的加入带来第二次"对齐"。</strong>音频有自己的编码器（Whisper 式）和 tokenizer，接入方式复用视觉的老路——先对齐、后混训——所以 Omni 模型的阶段数天然更多：图像对齐、音频对齐往往先后或并行各成一段，再合并进入联合预训练。第 2.5 章会专门展开。</p>
+
+<p><strong>长上下文压力前移。</strong>视频 + 音频 + 字幕三线并行，使长上下文从"锦上添花"变成"视频能力的生死线"。这就是为什么 Kimi-VL、Qwen3-VL 都把长上下文拆成独立阶段且越拉越长（128K、256K、262K）——一小时视频理解、长会议转写这些真实需求，逼着阶段设计的尾部不断加长。同时注意力机制（窗口注意力、稀疏注意力、MoBA 类方案）从"推理加速技巧"升级为"预训练架构组件"，因为不在预训练里就用的长上下文机制，推理时也无法指望模型外推。</p>
+
+<h2>8. 小结：从零做一个 VLM 的检查清单</h2>
+
+<p>本章的核心信息可以浓缩成一张工程检查清单。如果你要从零训练一个视觉语言模型，按顺序回答下面这些问题：</p>
+
+<div class="highlight">
+<strong>"从零做一个 VLM" 检查清单</strong>
+<ul>
+<li><strong>路线：</strong>late-fusion 还是 early-fusion？——预算有限、要复用强 LLM 选前者（LLaVA/Qwen 系）；算力充足、追求统一表示选后者（K3 路线）。中间方案：文本 checkpoint 上联合续训（K2.5 路线）。</li>
+<li><strong>ViT：</strong>借用（SigLIP）还是自训（MoonViT/Qwen 原生分辨率 ViT）？自训则先跑独立的 ViT 预训练阶段（CoCa 式或对比+生成）。</li>
+<li><strong>阶段①对齐：</strong>冻 ViT 冻 LLM，只训 projector，粗 caption 数据，大 lr，几百 B~1T token。</li>
+<li><strong>阶段②放量：</strong>放开视觉塔与（部分）LLM，混入五类数据（caption / interleaved / OCR / grounding / 视频），token 预算决定能力上限。</li>
+<li><strong>语言防御：</strong>modality warm-up 渐进引入多模态数据 + 全程文本回放（比例至少 30%，DeepSeek 用 70%）。</li>
+<li><strong>阶段③退火：</strong>高分辨率 + 精选数据 + 低 lr 收尾——跳过它，细粒度分数直接打折。</li>
+<li><strong>长上下文压轴：</strong>视频/长文档需求决定要不要独立的 32K→128K→256K 渐进激活阶段；务必放最后以控制算力。</li>
+<li><strong>验收标准：</strong>每阶段结束跑一次"多模态 benchmark + 纯文本 benchmark"双检，确认没有遗忘再进下一段。</li>
+</ul>
+</div>
+
+<p>回望本章的三条线索：阶段化不是保守，而是对遗忘、不稳定、算力三座大山的理性回应；数据谱系不是堆砌，而是"先粗后精、先短后长"的投喂顺序学；原生之争没有终局，late-fusion 与 early-fusion 的分野本质是预算与目标的分野。下一章进入后训练——预训练给了模型"看见"的能力，SFT、RLHF 与视觉推理链才教它"看懂之后怎么办"。</p>
+
+</div>
+</body>
+</html>

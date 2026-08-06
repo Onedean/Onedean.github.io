@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPD 入门 2：方法分类</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.method { background:#f7f7f7; border-left:3px solid #000; padding:14px 18px; margin:16px 0; }
+.method .mt { font-size:14px; font-weight:700; color:#000; margin-bottom:2px; }
+.method .mm { font-size:11.5px; color:#888; letter-spacing:.5px; margin-bottom:8px; text-transform:uppercase; }
+.method p { font-size:13.5px; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2 current"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l3">
+<a href="#taxonomy"><span class="num">3.2.1</span>三维分类法</a>
+<a href="#whitebox"><span class="num">3.2.2</span>白盒：token 级散度</a>
+<a href="#seqhybrid"><span class="num">3.2.3</span>序列级与混合方法</a>
+<a href="#blackbox"><span class="num">3.2.4</span>黑盒蒸馏</a>
+<a href="#selfdistill"><span class="num">3.2.5</span>自博弈与自蒸馏</a>
+<a href="#reasoning"><span class="num">3.2.6</span>推理蒸馏与 R1 特例</a>
+<a href="#summary"><span class="num">3.2.7</span>总结</a>
+</div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">OPD 入门 2：方法分类</h1>
+<div class="subtitle">反馈信号 × 教师访问 × 损失粒度 —— 一张地图装下整个 OPD 方法家族（参考 Song &amp; Zheng, arXiv:2604.00626 §3–6）</div>
+
+<h2 id="taxonomy">3.2.1   三维分类法</h2>
+
+<p>入门 1 的统一式 $\mathcal{L}_{\mathrm{OPD}}$ 给出了设计空间；综述的分类法（§3）换了一个更工程的角度：任何一个 OPD 方法都可以沿三个维度定位。三个维度独立取值，组合出的空白格就是还没被探索的研究空间。</p>
+
+<h3>维度一：Feedback Signal（反馈信号从哪来）</h3>
+
+<table class="simple">
+<tr><th>类别</th><th>特点</th><th>代表方法</th></tr>
+<tr><td>Logit-Based</td><td>逐 token 与 teacher 完整概率分布匹配，梯度信号最稠密</td><td>GKD、MiniLLM、ToDi</td></tr>
+<tr><td>Outcome-Based</td><td>用标量奖励评估整条轨迹，目标变成 $\max_\theta \mathbb{E}[R(x,y)] - \beta D_{\mathrm{KL}}(p_\theta \| p_{\mathrm{ref}})$</td><td>RLKD、DPO 类方法</td></tr>
+<tr><td>Self-Play</td><td>无需外部 teacher，从 student 自身演化策略构造对比信号</td><td>SPIN、OPSD</td></tr>
+</table>
+
+<h3>维度二：Teacher Access（能摸到 teacher 的多少）</h3>
+
+<table class="simple">
+<tr><th>类别</th><th>特点</th><th>代表方法</th></tr>
+<tr><td>White-Box</td><td>完整 logit 访问，可利用"暗知识"，但工程开销大（内存里同时装 teacher 和 student）</td><td>DistiLLM</td></tr>
+<tr><td>Black-Box</td><td>仅 API 级文本输出，需创造性逼近 teacher 分布</td><td>Lion、GAD</td></tr>
+<tr><td>Self-Distillation</td><td>无更强 teacher 时，用历史 checkpoint 或"带特权信息的自己"当 teacher</td><td>SPIN、OPSDC、GATES、SDPO</td></tr>
+</table>
+
+<h3>维度三：Granularity（损失给在哪个粒度）</h3>
+
+<table class="simple">
+<tr><th>类别</th><th>特点</th><th>代表方法</th></tr>
+<tr><td>Token-Level</td><td>每步即时反馈，梯度稳定收敛快，但有"短视"问题</td><td>—</td></tr>
+<tr><td>Sequence-Level</td><td>仅在生成终止时给信号，探索自由度大但梯度极稀疏（1000 token 的证明在第 999 步失败会收到均匀负奖励）</td><td>ORM</td></tr>
+<tr><td>Hybrid / Adaptive</td><td>结合稠密 token 监督与步级/轨迹级奖励</td><td>PRM、SuperCorrect、RLKD、X-KD</td></tr>
+</table>
+
+<h2 id="whitebox">3.2.2   白盒：token 级散度最小化的四条演进线</h2>
+
+<p>入门 1 留下的张力是"散度设计 vs 方差控制"，§4 的白盒方法沿四条线继续推进：</p>
+
+<div class="method">
+<div class="mt">① 从固定散度到自适应散度</div>
+<div class="mm">ToDi · Entropy-Aware OPD</div>
+<p><strong>ToDi</strong>：逐 token 用 sigmoid 加权在 F-KL 与 R-KL 之间切换——teacher 不确定的位置偏 F-KL（多学几种可能），teacher 确定的位置偏 R-KL（果断对齐主模式）。<strong>Entropy-Aware OPD</strong>：用 teacher 分布的熵做门控混合两种散度，在 Qwen3-4B-Base 上数学推理 Pass@8 比标准 R-KL 提升 <strong>+5.05</strong>。共同动机正是入门 1 的 caveat：不是所有状态都该用同一种方式听老师的。</p>
+</div>
+
+<div class="method">
+<div class="mt">② OPD 即 RL：G-OPD / ExOPD</div>
+<div class="mm">统一视角 · 超越教师</div>
+<p>G-OPD 把 OPD 证明为 <strong>KL 约束稠密奖励 RL 的特例</strong>——蒸馏和强化学习在数学上合流。由此推出的 ExOPD：当温度/混合系数 $\alpha &gt; 1$ 时，student 可以在 teacher 的模式内做得比 teacher 更尖锐，<strong>超越教师</strong>不再是禁忌而是可调目标。</p>
+</div>
+
+<div class="method">
+<div class="mt">③ 跨架构蒸馏：DSKD</div>
+<div class="mm">词表失配 · 双空间投影</div>
+<p>师生 tokenizer 不同、词表不同时，逐 token 分布对齐在数学上根本定义不出来。DSKD 把 logit 投影到共享的双空间再求 KL——词表失配从"做不了"变成"换个空间做"。这也对应开放问题之一：Latent Space Distillation。</p>
+</div>
+
+<div class="method">
+<div class="mt">④ 效率线：Fast OPD / AdaSwitch / DistiLLM-2</div>
+<div class="mm">工业落地</div>
+<p>白盒 OPD 贵在 student 采样 + teacher 逐 token 打分都要在线跑。Fast OPD 用推理前缀复用（prefix reuse）省 teacher forward；AdaSwitch 自适应地在 on/off-policy 之间切换；DistiLLM-2 用投机采样构建数据集。这条线直接通向入门 3 的工业系统。</p>
+</div>
+
+<h2 id="seqhybrid">3.2.3   序列级与混合方法</h2>
+
+<p>纯序列级蒸馏（背作业）梯度太稀疏，纯 token 级又短视——混合方法在中间找平衡：<strong>PRM</strong>（Lightman et al., 2024）逐步验证中间推理步，把过程监督引进蒸馏；<strong>SuperCorrect</strong> 用层次化思维模板 + 跨模型 DPO 自纠正；<strong>RLKD</strong> 把 outcome 奖励和蒸馏 KL 合在一个目标里；<strong>X-KD</strong> 用交叉采样让师生互为行为策略。这一族与 Agentic RL 入门 2 的 process reward 一脉相承——信号粒度之争在两个领域是同一场战争。</p>
+
+<h2 id="blackbox">3.2.4   黑盒蒸馏：只能看到文字输出时怎么办</h2>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Lion</div><div class="cd">不逼 student 模仿文本，而是让 teacher 转岗当"偏好标注员 + 课程设计师"：teacher 对 student 的多条候选做排序给出偏好信号，并按 student 当前水平动态调整任务难度——把 logit 不可得转成偏好可得。</div></div>
+  <div class="card"><div class="ct">GAD</div><div class="cd">生成对抗式蒸馏：训练一个判别器区分 student 输出和 API（teacher）输出，student 以骗过判别器为目标——用 GAN 框架逼近黑盒 teacher 的分布，不需要任何 logit。</div></div>
+</div>
+
+<h2 id="selfdistill">3.2.5   自博弈与自蒸馏：没有更强的老师时</h2>
+
+<p>当 student 已经是最强模型，teacher 只能从"自己"里找。这一族的关键洞察是<strong>特权信息（Privileged Information）</strong>：同一个模型，给不给它看答案、看参考书，表现天差地别——"带 hint 的自己"就是现成的更强 teacher。</p>
+
+<table class="simple">
+<tr><th>方法</th><th>teacher 从哪来</th><th>关键机制</th></tr>
+<tr><td>SPIN</td><td>上一代的自己</td><td>区分"自己生成的"和"人类参考的"——自博弈，但有饱和天花板</td></tr>
+<tr><td>OPSD</td><td>带真值答案的自己</td><td>同一模型以 ground truth 为特权信息充当 teacher，打破自博弈天花板</td></tr>
+<tr><td>OPSDC</td><td>带"简洁"指令的自己</td><td>推理压缩：teacher 条件于简洁指令生成短推理链，MATH-500 长度 −57~59%、AIME 2024 −41%，精度不降或提升</td></tr>
+<tr><td>GATES</td><td>多次采样的自己</td><td>无真值/验证器场景，用导师多次采样的共识做门控</td></tr>
+<tr><td>SDPO</td><td>带环境反馈的自己</td><td>用编译器错误、测试输出等丰富文本反馈替代标量奖励，解 RLVR 的信用分配瓶颈</td></tr>
+</table>
+
+<p>注意 SDAR（Agentic RL 入门 3/4 讲过）就是这个家族在 agentic 场景的投影："看了攻略的自己"当 teacher，双前向 + δ_t 门控——特权信息思想换了个战场。</p>
+
+<h2 id="reasoning">3.2.6   推理蒸馏与 R1 特例：为什么这里离策略反而对</h2>
+
+<p>§6 专门讨论推理能力的蒸馏，并处理了一个看似矛盾的现象：<strong>DeepSeek-R1 的蒸馏是离策略的（背 R1 生成的长 CoT），却极其有效</strong>——入门 1 不是说离线有暴露偏差吗？</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">为什么离策略在 R1 蒸馏里有效</div><div class="cd">小模型蒸馏 R1 时，目标是<strong>格式与推理范式的移植</strong>（先想后答、自我验证的话语结构），不是在自己分布上精修决策。长 CoT 模板是"稀缺教材"，先用它把 student 拉进正确的行为流形——这与 SRL（入门 3）"先 dense reward 拉进专家流形，再 RLVR 校准"的两阶段逻辑同构。</div></div>
+  <div class="card"><div class="ct">为什么之后还要 on-policy</div><div class="cd">蒸馏锁死上限（student 不超过 teacher），且 R1 风格的冗长思考对小模型未必最优。R1 之后的演进（Qwen3 及以后）都是"蒸馏/冷启动 → on-policy RL"接力：先离策略教格式，再在 student 自己的分布上突破。综述把这叫 <em>distillation-then-RL</em> 范式。</div></div>
+</div>
+
+<p>蒸馏 vs 直接 RL 的账本也很清楚：小模型直接 RL 性价比极低（rollout 成本相同、能学到的上限更低），蒸馏用 1/10 以下的算力拿到 teacher 八成能力；但旗舰模型突破能力边界只能靠 RL——这解释了工业界"旗舰 RL、小模型蒸馏"的分工，也为入门 3 的 MOPD（既要 RL 的专家又要低成本合并）埋下伏笔。</p>
+
+<h2 id="summary">3.2.7   总结</h2>
+
+<p>本篇把 OPD 方法家族装进三维地图：<strong>反馈信号</strong>（logit / outcome / self-play）、<strong>教师访问</strong>（白盒 / 黑盒 / 自蒸馏）、<strong>损失粒度</strong>（token / sequence / hybrid）。两条暗线贯穿：一是"散度设计 vs 方差控制"的张力演化出自适应散度（ToDi、Entropy-Aware）与 OPD-RL 合流（G-OPD）；二是"没有更强 teacher 时"，特权信息让模型自己当老师（OPSD/OPSDC/SDPO）。R1 特例则给出了工业界的基本配方：离策略蒸馏教格式，on-policy 突破上限。下一篇看 Kimi K3、MiMo、GLM 如何把这些思想做成生产级系统。</p>
+
+</div>
+</body>
+</html>

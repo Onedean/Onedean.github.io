@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深读 · Qwen 预训练：36T token 的数据工厂</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2 current"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l3">
+<a href="#qwen12"><span class="num">3.4.1</span>Qwen1 → 2：3T → 7T</a>
+<a href="#qwen25"><span class="num">3.4.2</span>Qwen2.5：18T 与专家血统</a>
+<a href="#qwen3"><span class="num">3.4.3</span>Qwen3：36T 三阶段</a>
+<a href="#qwen3next"><span class="num">3.4.4</span>Qwen3-Next：混合线性注意力</a>
+<a href="#takeaway"><span class="num">3.4.5</span>Qwen 路线的启示</a>
+</div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">深读 · Qwen 预训练：36T token 的数据工厂</h1>
+<div class="subtitle">从 Qwen1 的 3T 到 Qwen3 的 36T —— Qwen 是四家里最"数据驱动"的一家：词表、多语言、尺寸矩阵、三阶段课程，全部围绕数据流水线展开</div>
+
+<h2 id="qwen12">3.4.1   Qwen1（2023.09）→ Qwen1.5 → Qwen2（2024.06）：数据规模三级跳的前两级</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>token 量</th><th>关键决策</th></tr>
+<tr><td>Qwen1</td><td>3T</td><td><strong>151k BBPE 词表</strong>（tiktoken 风格）：中文单字成 token 率接近 100%，常见词成词，fertility 远优于 Llama 系 32k——这是 Qwen 中文能力的地基；embedding 与 lm_head 解耦（untied），小模型质量更稳；开源 7B/14B/72B 三档</td></tr>
+<tr><td>Qwen1.5</td><td>~3T+</td><td>补齐 0.5B–110B 全尺寸矩阵；"尺寸全家桶"生态战略确立（后续所有衍生微调生态都长在上面）</td></tr>
+<tr><td>Qwen2</td><td>7T</td><td>27+ 语言与代码数据大幅增强；架构定稿：<strong>SwiGLU + RoPE + QKV bias + GQA</strong>（QKV bias 是 Qwen 区别于 Llama 的小签名）；首发自家 MoE（57B-A14B）</td></tr>
+</table>
+
+<h2 id="qwen25">3.4.2   Qwen2.5（2024.09）：18T 与专家模型血统</h2>
+
+<p>Qwen2.5 把数据量再翻一倍多到 <strong>18T token</strong>，方法论上有两个值得记录的动作：</p>
+<ol>
+<li><strong>配比精调取代堆量</strong>：18T 不是"更多网页"，而是代码、数学、多语言占比的系统上调，配比在小代理模型上先行验证（DoReMi/RegMix 思想的工业版，见 2.5 章）；</li>
+<li><strong>专家模型反哺</strong>：Qwen2.5-Coder（5.5T 代码）与 Qwen2.5-Math 的独立训练建立了代码/数学数据管线，其清洗规则与合成数据随后回流通用线——"先垂直打深、再横向回流"是 Qwen 数据工厂的标准操作。</li>
+</ol>
+
+<h2 id="qwen3">3.4.3   Qwen3（2025.04）：36T token 与三阶段预训练</h2>
+
+<h3>规模</h3>
+<table class="simple">
+<tr><th>项</th><th>Qwen3 配置</th></tr>
+<tr><td>数据</td><td><strong>36T token（Qwen2.5 的 2 倍）、119 种语言与方言</strong>；含 Qwen2.5-VL 抽取的 PDF/文档文本与 Qwen2.5-Math/Coder 合成数据</td></tr>
+<tr><td>旗舰</td><td>235B-A22B MoE（128 experts、top-8、<strong>无共享专家</strong>、global-batch 负载均衡）</td></tr>
+<tr><td>架构</td><td>GQA + QK-Norm（Qwen 首次）、RoPE + ABF；dense 档 0.6B–32B 全家桶照旧</td></tr>
+</table>
+
+<h3>三阶段预训练课程</h3>
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">S1 通用</div><div class="flow-path"><span>30T+ token</span><i>→</i><span>4k 上下文</span><i>→</i><span>通用语言与世界知识</span></div></div>
+<div class="flow-row"><div class="flow-label">S2 推理增强</div><div class="flow-path"><span>~5T 更高质量 token</span><i>→</i><span>STEM / 代码 / 推理数据上采样</span><i>→</i><span>为 RLVR 打底的推理先验</span></div></div>
+<div class="flow-row"><div class="flow-label">S3 长上下文</div><div class="flow-path"><span>长文档上采样</span><i>→</i><span>原生扩到 32k（ABF 调频）</span><i>→</i><span>YaRN 外推 131k</span></div></div>
+<div class="flow-note">与 GLM-4.5 的"预训练+中训"异曲同工（S2 即中训），Qwen3 把它做成标准三件套并全部公开在报告里——此后"三阶段"成为开源社区复现预训练的事实模板。</div>
+</div>
+
+<h3>两个容易被忽略的工程细节</h3>
+<ul>
+<li><strong>global-batch 负载均衡</strong>：Qwen3 MoE 的均衡损失在"整个全局 batch"而非单 device 上计算——允许单卡不均衡、全局均衡即可，让专家可以按语义自然聚类（某些专家专精代码、某些专精中文），均衡约束与专业化兼得。</li>
+<li><strong>强到弱蒸馏</strong>：Qwen3 的小尺寸（0.6B–4B）不再完整预训练，而是从旗舰"off-policy + on-policy 蒸馏"产出——小模型的边际成本骤降，且能力反超同尺寸独立预训练。这是对"全家桶生态"的一次供应链重构。</li>
+</ul>
+
+<h2 id="qwen3next">3.4.4   Qwen3-Next（2025.09）：混合线性注意力探路</h2>
+
+<p>Qwen3-Next-80B-A3B 是 Qwen 对"后 Transformer"的第一次大规模押注：</p>
+<ul>
+<li><strong>混合架构</strong>：Gated DeltaNet（线性注意力/线性 RNN 类，$O(T)$）与 Gated Attention 按 3:1 层间混排——长序列吞吐数倍于 Qwen3 同档，原生 256k 上下文、可外推 1M；</li>
+<li><strong>高稀疏度 MoE</strong>：总参 80B 仅激活 3B（激活率 ~4%），把"参数仓库、计算精简"推到新极端；</li>
+<li><strong>稳定性组合</strong>：zero-centered RMSNorm、weight-decay 化的 norm 等细节，针对线性注意力层的激活发散专门设计；多 token 预测（MTP）提升监督密度。</li>
+</ul>
+<p>2025–2026 的 Qwen3 后续迭代（2507 系列等）以中训数据与后训练刷新为主，预训练底座保持稳定——公开粒度较粗，以模型卡与博客为主。</p>
+
+<h2 id="takeaway">3.4.5   Qwen 路线的启示</h2>
+
+<div class="highlight">
+① <strong>数据工厂是护城河</strong>：3T→7T→18T→36T 的背后是可持续扩产的数据流水线（含用自家 VL/Math/Coder 模型造数据）；② <strong>词表与分词是中文模型的第一性决策</strong>：151k BBPE 的选择影响了后续所有代际；③ <strong>三阶段课程已成模板</strong>：通用 → 推理增强 → 长上下文，配合 ABF/YaRN 做长度扩展；④ <strong>生态即战略</strong>：全尺寸矩阵 + 强到弱蒸馏，让小模型边际成本趋零——预训练的竞争不止在旗舰，也在供应链。
+</div>
+
+<p>→ Qwen3 的四阶段后训练（冷启动 → 推理 RL → 模式融合 → 通用 RL）与 GSPO 见姊妹系列 <a href="../2026-08-03-18-31-37/前沿模型实战拆解.html">RL for LLM · 4.1 四家演进史</a>。</p>
+
+</div>
+</body>
+</html>

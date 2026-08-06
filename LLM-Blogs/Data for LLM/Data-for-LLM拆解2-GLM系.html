@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前沿拆解 2：GLM 系（GLM-4 → 4.7）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --primary: #111;
+  --bg: #fff;
+  --card: #fff;
+  --text: #222;
+  --muted: #666;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'STIX Two Text', 'Noto Serif SC', 'CMU Serif', 'Times New Roman', serif;
+  background: var(--bg); color: var(--text); line-height:1.9; font-size:15px;
+}
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+.toc-inline { margin:28px 0 44px; padding:18px 0 8px; border-top:2px solid #000; }
+.toc-inline .toc-head { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#000; font-weight:700; margin-bottom:16px; }
+.toc-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 24px; }
+.toc-col .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#bbb; font-weight:700; margin-bottom:6px; }
+.toc-inline a { display:block; color:#333; text-decoration:none; font-size:13px; padding:3px 0; }
+.toc-inline a:hover { color:#000; text-decoration:underline; text-underline-offset:3px; }
+.toc-inline a .n { color:#bbb; font-size:11px; margin-right:7px; font-family:'SFMono-Regular','Consolas',monospace; }
+@media(max-width:900px){ .toc-cols { grid-template-columns:1fr; } }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+.backlink { margin-bottom:18px; }
+.backlink a { color:#666; font-size:12.5px; text-decoration:none; border:1px solid #ddd; padding:3px 10px; }
+.backlink a:hover { color:#000; border-color:#000; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+h4 { font-size:14px; color:#000; margin:20px 0 8px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre {
+  background:#f7f7f7; border-left:2px solid #000; padding:14px 18px;
+  margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7;
+}
+.formula, .formula-block {
+  background:#f7f7f7; padding:14px 18px;
+  margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px;
+  overflow-x:auto; border-left:2px solid #000;
+}
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual {
+  margin:18px 0 30px; padding:16px 18px;
+  background:#f7f7f7; border-left:3px solid #000;
+}
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.agent-trace { margin:18px 0 30px; padding:16px 18px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.agent-trace .trace-task { font-weight:700; color:#000; font-size:13.5px; margin-bottom:10px; line-height:1.55; }
+.trace-step { display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:baseline; margin:5px 0; }
+.trace-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#000; }
+.trace-tag.obs { color:#888; font-weight:400; }
+.trace-body span { display:inline-block; background:#fff; border:1px solid #ddd; padding:3px 8px; font-size:13px; }
+.trace-body.obs span { background:transparent; border:1px dashed #ccc; color:#666; font-style:italic; }
+.trace-body span.mutates { border:2px solid #000; font-weight:700; }
+.mut-tag { font-style:normal; font-size:10.5px; letter-spacing:.5px; background:#000; color:#fff; padding:2px 6px; margin-left:7px; vertical-align:middle; }
+.trace-reward { margin-top:12px; font-weight:700; color:#000; font-size:13px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.data { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:12.5px; }
+table.data th { text-align:left; border-bottom:2px solid #000; padding:6px 8px; font-size:12px; letter-spacing:.5px; }
+table.data td { border-bottom:1px solid #e5e5e5; padding:6px 8px; vertical-align:top; line-height:1.6; color:#333; }
+table.data tr td:first-child { font-weight:700; color:#000; white-space:nowrap; }
+.gen-block { background:#f7f7f7; border-left:3px solid #000; padding:14px 18px; margin:16px 0; }
+.gen-block .gt { font-size:13.5px; font-weight:700; color:#000; margin-bottom:8px; }
+.gen-block .gt .yr { font-weight:400; color:#888; font-size:11.5px; margin-left:8px; }
+.gen-block p { font-size:13px; margin-bottom:8px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){
+  .main { padding:24px 20px 80px; }
+  .flow-row { grid-template-columns:1fr; gap:4px; }
+}
+
+html { scroll-behavior:smooth; }
+ul, ol { margin: 0 0 12px 20px; }
+li { margin-bottom: 4px; }
+
+/* 系列侧边目录（仿 RL for LLM 系列） */
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 14px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; border:none; padding:0; margin-top:0; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .nav-home:hover { background:#e8e8e8; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+@media(max-width:1150px){ .toc-sidebar { display:none; } }
+h2.part { font-size:21px; margin:56px 0 22px; border-bottom:3px double #000; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Data for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门1-基础.html#why"><span class="num">1.1</span>为什么数据是第一瓶颈</a></div>
+<div class="l2"><a href="Data-for-LLM入门1-基础.html#lifecycle"><span class="num">1.2</span>数据在训练各阶段的形态</a></div>
+<div class="l2"><a href="Data-for-LLM入门1-基础.html#three-axes"><span class="num">1.3</span>质量 · 多样性 · 规模</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法：处理流水线</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#acq"><span class="num">2.1</span>数据采集</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#dedup"><span class="num">2.2</span>数据去重</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#filter"><span class="num">2.3</span>数据过滤</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#select"><span class="num">2.4</span>数据选择</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#mix"><span class="num">2.5</span>数据配比</a></div>
+<div class="l2"><a href="Data-for-LLM入门2-数据处理流水线.html#synth"><span class="num">2.6</span>合成与蒸馏</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 核心算法：后训练与工程</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门3-后训练数据与工程实战.html#post"><span class="num">3.1</span>后训练数据</a></div>
+<div class="l2"><a href="Data-for-LLM入门3-后训练数据与工程实战.html#eng"><span class="num">3.2</span>工程实战</a></div>
+</div></details>
+<details class="l1" open>
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM拆解1-Kimi系.html#kimi"><span class="num">4.1</span>Kimi 系</a></div>
+<div class="l2 current"><a href="#glm"><span class="num">4.2</span>GLM 系</a></div>
+<div class="l3"><a href="#s-4-2-1"><span class="num">4.2.1</span>GLM-4.5：预训练标准答案</a></div>
+<div class="l3"><a href="#s-4-2-2"><span class="num">4.2.2</span>中期训练</a></div>
+<div class="l3"><a href="#s-4-2-3"><span class="num">4.2.3</span>专家训练 + 自蒸馏</a></div>
+<div class="l2"><a href="Data-for-LLM拆解3-Qwen系.html#qwen"><span class="num">4.3</span>Qwen 系</a></div>
+<div class="l2"><a href="Data-for-LLM拆解4-DeepSeek系.html#deepseek"><span class="num">4.4</span>DeepSeek 系</a></div>
+</div></details>
+<details class="l1">
+<summary>5 · 收尾</summary>
+<div class="l1-body">
+<div class="l2"><a href="Data-for-LLM入门4-趋势与参考.html#trend"><span class="num">5.1</span>总结：五条趋势</a></div>
+<div class="l2"><a href="Data-for-LLM入门4-趋势与参考.html#ref"><span class="num">5.2</span>参考资料</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>前沿拆解 2：GLM 系（GLM-4 → 4.7）</h1>
+<p class="subtitle">Data for LLM 从入门到前沿基础模型 —— 作者：陈伟</p>
+
+<h2 class="part" id="part-4">4 · 前沿模型实战拆解</h2>
+<h2 id="glm">4.2 前沿拆解：GLM 系（智谱）</h2>
+
+<p>GLM 系是国内 data pipeline 披露最系统的一家。GLM-4.5 技术报告（arXiv:2508.06471）几乎可以当"现代预训练数据工程"的教科书读，第二部分核心算法章节的很多例子就出自它。</p>
+
+<table class="data">
+<tr><th>代际</th><th>时间</th><th>规模</th><th>data 关键词</th></tr>
+<tr><td>GLM-4 (0414)</td><td>2025-04</td><td>32B/9B 开源</td><td>开源试水，细节少</td></tr>
+<tr><td>GLM-4.5 / 4.5-Air</td><td>2025-07</td><td>355B-A32B / 106B-A12B；15T+7T tokens</td><td>质量分桶上采样、SemDedup、中期训练、专家训练+自蒸馏</td></tr>
+<tr><td>GLM-4.6</td><td>2025-09</td><td>同架构，200K ctx</td><td>沿用 4.5 配方，强化编码与 agent</td></tr>
+<tr><td>GLM-4.7</td><td>2026</td><td>最新旗舰</td><td>公开细节有限，路线延续 ARC</td></tr>
+</table>
+
+<h3 id="s-4-2-1">4.2.1 GLM-4.5：预训练数据的标准答案</h3>
+
+<p>GLM-4.5 预训练分两阶段：15T 通用语料 + 7T 代码/推理语料，合计约 22–23T token。分来源的处理流程（这正是 2.1–2.5 节算法的工业级实例）：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">网页</div>
+    <div class="flow-path"><span>Nemotron-CC 式质量分桶</span><i>→</i><span>最高桶 &gt;3.2 epoch 上采样</span><i>→</i><span>MinHash + SemDedup 双去重</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">多语言</div>
+    <div class="flow-path"><span>自爬 + FineWeb-2</span><i>→</i><span>教育价值分类器</span><i>→</i><span>高质量上采样</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">代码</div>
+    <div class="flow-path"><span>规则初筛</span><i>→</i><span>分语言质量模型三档分级</span><i>→</i><span>高档上采样 + FIM 目标</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">数学科学</div>
+    <div class="flow-path"><span>LLM 按教育价值打分</span><i>→</i><span>蒸馏小分类器跑全量</span><i>→</i><span>阈值上采样</span></div>
+  </div>
+  <div class="flow-note">第二阶段整体上调代码/数学/科学占比——静态配比升级为时间维度上的动态课程。</div>
+</div>
+
+<p>报告里两个细节值得单独记。其一，他们发现大量模板生成的网页质量分虚高且 MinHash 抓不到，专门叠加 SemDedup 语义去重——2.2 节讲的 MinHash 盲区就是这里来的。其二，数学科学数据是「LLM 打分 → 蒸馏小模型」的完整链路，即 2.3 节第三代过滤的标准做法。</p>
+
+<h3 id="s-4-2-2">4.2.2 中期训练（mid-training）：GLM 系的关键发明</h3>
+
+<p>GLM-4.5 把"预训练之后、后训练之前"明确立成一个独立阶段，序列长度 4K→32K→128K 逐级扩展，数据分三类：</p>
+
+<ul>
+<li><b>仓库级代码</b>：同一 GitHub 仓库的多文件拼接，学习跨文件依赖；引入 issues/PR/commit，以 diff 格式训练——直接把软件工程工作流变成语料；</li>
+<li><b>合成推理语料</b>：收集数学/科学/竞赛题，用已有推理模型生成 CoT，构成大规模合成推理数据；</li>
+<li><b>长上下文与 agentic 数据</b>：128K 长文档上采样 + 大规模合成 agent 轨迹。</li>
+</ul>
+
+<h3 id="s-4-2-3">4.2.3 后训练：专家训练 + 自蒸馏统一</h3>
+
+<p>GLM-4.5 后训练分两阶段。阶段一「专家训练」：推理专家、agent 专家、通用聊天专家各自冷启动 SFT + 领域化 RL，广泛用拒绝采样和多级过滤；阶段二「统一训练」：用 RL 强化后的专家生成数据，迭代自蒸馏回主模型，SFT 混合池同时保留完整 CoT 样本和短答样本，让模型学会 thinking / non-thinking 双模式切换。这里 data 侧的核心发现值得抄下来：<b>推理任务上小而精的验证数据集优于大而杂的数据集；难度要两段式课程（先中等难度保持 reward 方差，再上极难）；RL 直接在目标最长输出长度上做，比逐步扩长度更能保住长上下文能力。</b></p>
+
+<p>GLM-4.6（2025-09）把上下文扩到 200K、强化编码与 agent，训练配方与 4.5 基本一致。GLM-4.7 是当前旗舰（2026 年发布），官方尚未披露同等级别的 data 细节，从路线看是 ARC（Agentic-Reasoning-Coding）配方的继续迭代。读 GLM 系的 takeaway：把中期训练立成一等公民、把专家能力用自蒸馏合并，这两件事都是先在数据侧定义清楚、再谈训练的。</p>
+
+
+</div>
+</body>
+</html>

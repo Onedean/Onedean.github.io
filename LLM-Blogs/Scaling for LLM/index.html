@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scaling for LLM 系列 · 总目录</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+h2 { font-size:17px; margin:36px 0 10px; }
+.item { display:block; text-decoration:none; border-left:3px solid #000; background:#f7f7f7; padding:12px 16px; margin:10px 0; }
+.item:hover { background:#f0f0f0; }
+.item .t { font-size:15px; font-weight:700; color:#000; }
+.item .d { font-size:12.5px; color:#555; margin-top:3px; line-height:1.6; }
+.item .n { font-family:'SFMono-Regular','Consolas',monospace; font-size:11px; color:#aaa; margin-right:8px; }
+</style>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>Scaling for LLM 系列 · 总目录</h1>
+<div class="subtitle">从幂律基础到 compute-optimal 实战，再到数据墙、推理时计算与 RL Scaling 前沿</div>
+
+<p>Scaling Law（缩放定律）是大模型时代少有的"准物理定律"：语言模型的 loss 随模型参数 N、训练数据 D、计算量 C 按幂律平滑下降，在 log-log 坐标下是一条直线。它让小规模实验可以外推到大规模训练，是 GPT-3 / GPT-4 / Chinchilla 训练决策的理论基础。</p>
+
+<div class="highlight">阅读路线：基础篇建立概念（30 分钟可读完 1.1–1.2）→ 1.3 动手复现 → 前沿篇按需选读。想做训练决策的读者重点看 1.2、1.3、2.4；关心 2024 年后范式的读者直接读 2.2–2.3。</div>
+
+<h2>1 · 基础篇</h2>
+<a class="item" href="ch1-basics.html"><span class="n">1.1</span><span class="t">什么是 Scaling Law：三要素与幂律</span><div class="d">幂律定义与 log-log 直线、N/D/C 三要素与 C≈6ND、历史脉络（Hestness→Kaplan→Chinchilla→GPT-4）、Scaling Law 能预测什么与不能预测什么。</div></a>
+<a class="item" href="ch2-classics.html"><span class="n">1.2</span><span class="t">两大经典：Kaplan 与 Chinchilla</span><div class="d">Kaplan 2020 的幂指数体系（α_N≈0.076）与"模型优先"结论、Chinchilla 2022 的 L=E+A/N^α+B/D^β 与三种拟合方法、N*∝C^0.46 与 20 tokens/param、Kaplan 为什么错、LLaMA 系列配方演变。</div></a>
+<a class="item" href="ch3-hands-on.html"><span class="n">1.3</span><span class="t">实战：亲手拟合一条 Scaling Law</span><div class="d">80 行 Python 复现 Chinchilla 方法 3：log 空间 + Huber + 多起点拟合；真实运行恢复 E=1.70、α=0.334、β=0.290，compute-optimal 指数 0.464/0.536；IsoFLOP 模拟与两张实验图；工程踩坑清单。</div></a>
+
+<h2>2 · 前沿篇</h2>
+<a class="item" href="ch4-frontier.html"><span class="n">2.1</span><span class="t">现在：数据墙、推理 Scaling 与 RL Scaling 总览</span><div class="d">2023 年后 Scaling 的三条新战线地图：数据受限、推理时计算、RL 后训练，外加 μP 超参迁移；一表总览经典问题与新进展。</div></a>
+<a class="item" href="ch6-data.html"><span class="n">2.2</span><span class="t">深读 · 数据专题：数据墙、重复数据与数据配比</span><div class="d">公开文本存量估计与数据墙时间表、Muennighoff 数据受限 Scaling（重复 ≤4 epoch 近似无损）、有效数据量公式、去重与质量过滤、DoReMi/DataComp 配比优化、合成数据与 model collapse。</div></a>
+<a class="item" href="ch7-inference.html"><span class="n">2.3</span><span class="t">深读 · 推理时计算：Test-Time Compute Scaling</span><div class="d">三类 test-time compute（采样/搜索/长思维链）、pass@k 对数线性、Snell 2024 按难度分配预算、verifier 依赖与 reward hacking、何时用 best-of-N 何时用长 CoT。</div></a>
+<a class="item" href="ch8-hyper.html"><span class="n">2.4</span><span class="t">深读 · 超参与架构专题：μP、Batch Size 与 MoE</span><div class="d">μP 的宽度缩放规则与学习率迁移、critical batch size 与梯度噪声尺度、LR schedule 的 scaling（cosine/WSD）、MoE 下 C≈6ND 失效后的激活算力口径、低精度训练与 vocab scaling。</div></a>
+
+<h2>3 · 展望篇</h2>
+<a class="item" href="ch5-future.html"><span class="n">3.1</span><span class="t">未来：争论、边界与总结</span><div class="d">"预训练撞墙"争论的双方证据、涌现能力是真是假（Schaeffer 的 mirage 论文）、loss 可预测 ≠ 能力可预测、Agentic Scaling 等开放方向、入门之后该带走的四件事。</div></a>
+
+</div>
+</body>
+</html>

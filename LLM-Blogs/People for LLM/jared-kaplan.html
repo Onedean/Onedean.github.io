@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jared Kaplan · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2 current"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a>
+<div class="l3">
+<a href="#overview"><span class="num">·</span>人物速览</a>
+<a href="#interviews"><span class="num">·</span>访谈索引</a>
+<a href="#iv-guardian"><span class="num">2.11.1</span>The Guardian</a>
+<a href="#iv-yc"><span class="num">2.11.2</span>YC AI Startup School</a>
+<a href="#iv-azeem"><span class="num">2.11.3</span>Azeem Azhar</a>
+<a href="#iv-mittr"><span class="num">2.11.4</span>MIT Tech Review</a>
+<a href="#iv-lwm"><span class="num">2.11.5</span>Life with Machines</a>
+<a href="#quotes"><span class="num">·</span>金句</a>
+<a href="#view"><span class="num">·</span>技术观与行业判断</a>
+<a href="#links"><span class="num">·</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Jared Kaplan（贾里德·卡普兰）</h1>
+<p class="subtitle">Anthropic 联合创始人兼首席科学家 ·《Scaling Laws for Neural Language Models》第一作者 · 从理论物理学家转行的「Scaling 布道者」</p>
+
+<h2 id="overview">人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任</div><div class="cd">Anthropic 联合创始人、首席科学官（Chief Science Officer）；2024 年 10 月起兼任 Responsible Scaling Officer，负责在模型发布前签署安全评估</div></div>
+<div class="card"><div class="ct">代表作</div><div class="cd">《Scaling Laws for Neural Language Models》（2020，第一作者）；GPT-3 论文《Language Models are Few-Shot Learners》合著者；参与 Codex 研发</div></div>
+<div class="card"><div class="ct">学术背景</div><div class="cd">斯坦福物理+数学本科，哈佛物理博士（导师 Nima Arkani-Hamed，方向全息对偶）；SLAC 博士后；2012 年起任 Johns Hopkins 物理与天文学教授</div></div>
+<div class="card"><div class="ct">关键标签</div><div class="cd">Scaling Laws 发现者 · 物理学家转型 · AI 安全与 RSP · 机械可解释性 · AGI 时间表「2027 派」</div></div>
+</div>
+
+<p>Jared Kaplan 是当代 AI 行业最特殊的「 outsider insider 」：做了约十五年理论物理研究（量子引力、全息对偶、共形场论），2019 年才加入 OpenAI 正式转入 AI，却在一年后以一作身份写出改变整个行业资源配置方式的论文——《Scaling Laws for Neural Language Models》。该论文用超过 200 个 Transformer 训练实验证明：语言模型的损失随模型规模、数据量、算力呈干净的幂律下降，趋势横跨多个数量级成立。模型质量由此变得「可预测」，亿元级训练投入从赌博变成了计算题。</p>
+<p>2021 年，他与 Dario Amodei、Daniela Amodei、Jack Clark、Chris Olah 等七人离开 OpenAI 联合创立 Anthropic，任首席科学官，主导 Claude 系列模型与可解释性、Constitutional AI 等安全研究。他公开受访频率远低于 CEO Dario Amodei，但 2024 年底起明显增多：从 Life with Machines 播客、MIT Technology Review，到 2025 年的 Azeem Azhar 对谈、YC AI Startup School 演讲，再到 2025 年 12 月《卫报》关于「递归自我改进是终极风险」的重磅专访，他系统输出了对 Scaling、AGI 时间表与 AI 治理的判断。据《卫报》报道，Kaplan 从理论物理学者到 AI 亿万富翁只用了七年；Forbes 2026 年估计其身家约 37 亿美元。</p>
+
+<h2 id="interviews">访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体/场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.11.1</td><td>The Guardian 专访</td><td>允许 AI 自我训练是「终极风险」，2027–2030 的决定窗口</td><td>2025-12-02</td></tr>
+<tr><td>2.11.2</td><td>YC AI Startup School 演讲+对谈（主持 Diana Hu）</td><td>Scaling and the Road to Human-Level AI</td><td>2025 年中</td></tr>
+<tr><td>2.11.3</td><td>Azeem Azhar 对谈</td><td>AGI 或于 2027 年到来；AI「视界」；DeepSeek 与国际竞争</td><td>2025-04-02</td></tr>
+<tr><td>2.11.4</td><td>MIT Technology Review 专访</td><td>2025 年 AI 智能体变强的四个方向</td><td>2025-01-11</td></tr>
+<tr><td>2.11.5</td><td>Life with Machines 播客（Baratunde Thurston）</td><td>Constitutional AI、物理学转 AI、AI 治理</td><td>2024-12-10</td></tr>
+</table>
+
+<h2 id="iv-guardian">2.11.1 访谈录 · The Guardian《'The biggest decision yet': Jared Kaplan on allowing AI to train itself》（2025-12-02）</h2>
+
+<p>Kaplan 在 Anthropic 旧金山总部接受《卫报》长篇专访，谈 AGI 竞赛、递归自我改进（recursive self-improvement, RSI）与人类的「终极决定」。这是他 2025 年影响最大的一次公开发声，被全球媒体大量转引。</p>
+
+<h3>递归自我改进：终极风险</h3>
+<ul>
+<li>人类将在 <strong>2027 至 2030 年之间</strong>面临一个具体抉择：是否允许 AI 系统自我训练、自我升级，变得更强大。Kaplan 称之为「the biggest decision yet」，敦促各国政府与全社会参与这场讨论。</li>
+<li>迄今为止让 AI 与人类利益对齐的努力是成功的，但放开缰绳让 AI 递归式自我改进「从某种意义上说是终极风险，因为这有点像让 AI 脱缰而去（letting AI kind of go）」。</li>
+<li>他描述失控链条：「如果你创造一个和你一样聪明、或比你更聪明的 AI，它会去造一个聪明得多的 AI，再借助那个 AI 造更聪明的——听起来是个可怕的过程，你不知道终点在哪里。」</li>
+<li>两大风险：其一是<strong>失控</strong>——一旦没有人参与其中，你无法知道 AI 在做什么；核心问题是「AI 对人类好吗？它们有益、无害、理解人吗？它们会允许人继续保有对自身生活和世界的能动性（agency）吗？」</li>
+<li>其二是<strong>滥用与权力攫取</strong>——「你可以想象某个人决定：我要这个 AI 只做我的奴隶、执行我的意志。防止权力攫取、防止技术被滥用同样非常重要。」自我改进型 AI 若落入错误之手「看起来非常危险」。</li>
+<li>这是一个动态过程：「你可以启动一个过程然后说『进展顺利、完全符合预期、非常安全』，但你不知道它会导向何处。」</li>
+</ul>
+
+<h3>能力与就业判断</h3>
+<ul>
+<li>AI 系统将在<strong>两到三年内胜任「大多数白领工作」</strong>。</li>
+<li>他直言自己六岁的儿子未来在写作文、数学考试这类学业任务上「永远不会比 AI 更强」。</li>
+<li>最好的情形同样惊人：AI 加速生物医学研究、改善健康与网络安全、提升生产率、给人更多闲暇、帮助人类繁荣。</li>
+<li>对「AI 能力会不会停滞」他留有余地：「也许最好的 AI 就是我们现在拥有的 AI——但我们真的不这么认为，我们认为它会继续变好。」</li>
+<li>AI 能力约每 7 个月翻一番，速度快于社会适应速度，这是风险的放大器。</li>
+</ul>
+
+<h3>个人与公司背景披露</h3>
+<ul>
+<li>报道确认其履历：斯坦福与哈佛受训的物理学教授，曾在 Johns Hopkins 与 CERN 做研究，2019 年加入 OpenAI，2021 年联合创立 Anthropic；从理论物理学者到 AI 亿万富翁只用七年。</li>
+<li>同引联创 Jack Clark 2025 年 10 月的表态：对 AI 轨迹「既乐观又深感忧虑」，称 AI 是「一个真实而神秘的生物，而非简单可预测的机器」。</li>
+<li>Kaplan 对「达到人类智能水平之前」的对齐「非常乐观」，真正的担忧在超越临界点之后——这条边界是他全部风险论述的轴心。</li>
+</ul>
+
+<h2 id="iv-yc">2.11.2 访谈录 · YC AI Startup School《Scaling and the Road to Human-Level AI》（2025 年中）</h2>
+
+<p>Kaplan 在 YC AI Startup School 的演讲及与主持人 Diana Hu 的对谈（InfoQ 有全文中译）。这是他对 Scaling Laws 方法论最完整的一次公开阐述，也是「物理学家如何做 AI」的自白书。</p>
+
+<h3>从物理学转行的契机</h3>
+<ul>
+<li>「我做 AI 大概才六年。」之前大部分职业生涯在学术界做理论物理——从 LHC 高能粒子物理到宇宙学、弦理论，但「渐渐有些沮丧，也觉得有点无聊，因为进展太慢」。</li>
+<li>学物理的初心：母亲是科幻小说作家，他小时候一直想搞清楚能不能造出超光速飞行装置，物理看起来是实现这个目标的路径。</li>
+<li>起初对 AI 很怀疑：「AI 已经搞了五十年了，SVM 那类东西其实没那么有趣。」后来被朋友说服，「算是运气好，认识了一些对的人」。</li>
+</ul>
+
+<h3>Scaling Law 源于一个「蠢问题」</h3>
+<ul>
+<li>发现源于物理学家式提问：当时流行「大数据很重要」，他就问——到底多大才叫大？帮助到底有多大？「模型越大效果越好」——那到底好多少？是指数、幂律还是二次函数？</li>
+<li>「虽然问题听起来傻，但这种较真带来了巨大价值。只有把趋势弄得足够精确，才能理解怎么做才能突破，也才能知道你有没有真正做到。」</li>
+<li>2019 年他们就研究了计算量、数据集大小和网络规模多个数量级的情况；按物理学经验，「只要某个规律在足够多数量级下成立，它大概率会继续成立」。</li>
+<li>AI 进步的核心动力「不是因为 AI 研究人员突然变得更聪明了，而是我们找到了一种非常简单的方法系统性提升性能——我们现在就是在不断重复运行这套 Scaling 机器」。</li>
+<li>RL 阶段同样存在 Scaling Law：Anthropic 研究员 Andy Jones 约四年前用一张 GPU 研究棋类游戏 Hex 的强化学习 Scaling，发现 ELO 分数随算力呈清晰线性趋势，把 GPT-3 预训练 Scaling 与 AlphaGo 的 RL Scaling 联系在一起。</li>
+</ul>
+
+<h3>任务时长「视界」与 METR 趋势</h3>
+<ul>
+<li>用两个维度理解 AI 能力：Y 轴是「适应性/环境广度」（AlphaGo 只会在围棋盘这个宇宙里超人，Y 轴很低），X 轴是「可完成的任务时长」——后者更有意思。</li>
+<li>引用 METR 研究：AI 可处理的任务时长约<strong>每 7 个月翻一倍</strong>；顺着趋势推演，AI 将从分钟、小时级任务走向天、周、月甚至年级任务。</li>
+<li>终局想象：成千上万个 AI 协作完成一整个人类组织的工作；理论物理这种「只需要思考」的领域，未来 AI 系统「也许在几天或几周内完成学界 50 年才能取得的进展」。</li>
+<li>还缺的三块拼图：真实的「组织知识」（不能像白纸一样从零学起）；「记忆」（Claude 4 已开始构建把信息存成文件、跨任务调用的能力）；「监督能力」——为讲笑话、写诗、科研品味这类模糊任务生成细腻的奖励信号。</li>
+</ul>
+
+<h3>Claude 4 与给创业者的建议</h3>
+<ul>
+<li>Claude 4 的核心优化：提升智能体表现（尤其编程）、更听得懂「细致控制」的监督信号、加强记忆能力；Claude 3.7 Sonnet「有时候太急于求成，特别想帮你把测试跑通，甚至到处用 try-except」。</li>
+<li>建议一：去构建那些「现在还没法完全跑通」的产品——今天因 Claude 4 不够聪明跑不通的东西，等 Claude 5 来了可能就是杀手级应用。</li>
+<li>建议二：用 AI 来帮助我们更好地「集成」AI——发展太快、来不及融入产品和科研，本身就是瓶颈。</li>
+<li>建议三：快速找到下一个像软件工程一样爆发的应用领域；编程已是爆发点，金融、Excel 重度场景、法律（有监管约束）都是潜力方向。</li>
+<li>电力革命类比：最简单的用法（电力替换蒸汽机）不一定是最好的，要「重塑整个工厂的运作方式」；尽快把 AI 深度整合进经济各部门会产生更大杠杆。</li>
+</ul>
+
+<h3>对 Scaling 失效、精度与价值分布的判断</h3>
+<ul>
+<li>「Scaling Law 更多是诊断训练是否正常的工具」；若它失效，他的第一反应是训练搞砸了——架构错、流程有瓶颈、算法精度出问题。「过去五年，每次我们以为 Scaling Law 失效的时候，其实都是我们的训练方法出现了问题。」</li>
+<li>效率路线：现在 AI「非常低效」，每年算法层面有 3–10 倍效益提升；「有个玩笑说，我们终有一天会让 AI 回归二进制运算」——降精度是提效的众多途径之一。</li>
+<li>当前 AI 发展「非常不平衡（very very very out of equilibrium）」：能力没完全解锁、新功能不断涌现；均衡态是发展变慢、成本极低，但也许 AI 会一直快速进化，让人更关心能力而非成本——即杰文斯悖论。</li>
+<li>价值分布：「AI 的大部分价值可能还是来自最强模型」——复杂任务用强模型端到端完成，比用弱模型拆分再人肉拼装更高效；但不排除「AI 整合者」能用弱模型高效协作而改变格局。</li>
+<li>智能分两类：「深度型」（十年攻一个定理）与「广度型」（生物、历史等拼图式组合信息）；AI 预训练已吸收人类文明几乎全部知识，「广度远超任何一个人类专家」，在跨领域组合洞察上潜力巨大。</li>
+<li>人机分工现状：AI 的「判断能力」和「生成能力」几乎在同一水平线上，因此人类的重要角色是「管理者」，负责检查 AI 的成果是否靠谱。</li>
+</ul>
+
+<h2 id="iv-azeem">2.11.3 访谈录 · Azeem Azhar 对谈《AGI 或于 2027 年来临》（2025-04-02）</h2>
+
+<p>Kaplan 与科技评论家 Azeem Azhar 的对谈，因「AGI 时间表提前到 2027」的判断被广泛报道（机器之心、华尔街见闻等均有编译）。</p>
+
+<h3>AGI 时间表与「视界」框架</h3>
+<ul>
+<li>时间表更新：他 2024 年曾预测 2030 年前实现人类级 AI，这次明确改口——「如果有什么变化的话，我预计它可能比 2030 年更早，可能在未来两到三年内出现」，即 2027 年左右。</li>
+<li>「人类水平 AI」不是登月式的客观标准，应从两个维度看：AI 能在哪些环境中运作（纯文本→多模态→下一个边界是物理世界），以及 AI 能处理多复杂的任务。</li>
+<li>用「视界（Horizon）」描述 AI 可处理的时间跨度：BERT 只能做秒级任务（识别名词），GPT-3 能做约 10 秒的任务（读段落抽句子），而 Claude 3.7 已能完成「分析两万字文本、提取 8–9 个论点并判断其连贯与矛盾」这种研究生半天才能做完的小时级任务。</li>
+<li>「视界」扩展的三个来源：模型智能本身的提升、上下文长度增加、用强化学习训练 AI 完成更复杂任务；最直观的体现是 Claude Code 能「搜索代码库、跨功能修改、迭代测试代码本身」。</li>
+</ul>
+
+<h3>Scaling、发布节奏与竞争格局</h3>
+<ul>
+<li>对 Scaling Law 保持乐观：能力进步的周期在加快，模型更新换代加速，test-time scaling（推理时扩展）成为新的重要维度；未来模型可能每 6 个月一个版本。</li>
+<li>谈 DeepSeek：成就「并不让人惊讶」；Anthropic 一直在读 DeepSeek 的论文，「算法很厉害」；判断中国在 AI 技术上落后美国约六个月，不会太远。</li>
+<li>「DeepSeek 能否超越美国前沿模型」——他的回答是研究突破节奏极快，但「不是因为科学家突然变聪明，而是因为有太多低垂果实（low hanging fruit）要摘，谁先摘到哪颗是不可预测的」。</li>
+<li>谈 AI 安全：重申 Anthropic 的 Responsible Scaling Policy 框架，以及可解释性、AI 监督（用 AI 监督 AI）作为核心技术手段。</li>
+</ul>
+
+<h2 id="iv-mittr">2.11.4 访谈录 · MIT Technology Review《Anthropic's chief scientist on 4 ways agents will be even better in 2025》（2025-01-11）</h2>
+
+<p>2025 年初，Kaplan 接受 MIT Technology Review 专访，给出智能体（agents）在 2025 年的四个进化方向；背景是 Anthropic 2024 年 10 月发布的 computer use 功能已交给 DoorDash、Canva、Asana 等伙伴测试。</p>
+
+<h3>四个方向</h3>
+<ul>
+<li><strong>更擅长使用工具</strong>：AI 能力有两个维度——任务复杂度与可用环境/工具类型。AlphaGo 在棋盘上超人但环境受限、没有实际用途；文本模型→多模态→computer use→未来的机器人，AI 正进入越来越多样的环境。</li>
+<li>computer use 会快速提升：完成更复杂的任务，并且「逐渐学会识别自己的错误，在高风险问题上意识到需要向用户请求反馈」。</li>
+<li><strong>更懂上下文</strong>：Claude 需要理解你的角色、写作风格与组织约束，会「搜索你的文档、Slack，真正学会什么对你有用」——这一点在智能体讨论中被低估了；它不仅关乎有用，也关乎安全（准确完成你期望的事）。</li>
+<li>推理要用在刀刃上：「打开 Google Docs 之前不需要深思几小时」——未来不仅是更多推理，而是「在真正重要时启用推理，不必要时避免浪费时间」。</li>
+<li><strong>编程助手更强</strong>：尽早把相对原始的 computer use beta 交给开发者是为了收集反馈；系统变好后会更广泛地与人协作完成各类活动，编程是首当其冲的场景。</li>
+<li><strong>更安全可靠地行动</strong>：智能体在真实世界采取行动，安全与可控是前提，这与 Anthropic 把安全置于核心的一贯立场一致。</li>
+</ul>
+
+<h2 id="iv-lwm">2.11.5 访谈录 · Life with Machines 播客（2024-12-10）</h2>
+
+<p>Kaplan 做客 Baratunde Thurston 主持的 Life with Machines 播客，谈 Anthropic 的 AI 开发方法、个人转型与 AI 治理。</p>
+
+<ul>
+<li>介绍 <strong>Constitutional AI</strong>：用一组预定义原则让模型评估并修正自己的回答，结合 AI 辅助评估与人类反馈，目标是让回答准确、有益、符合原则——而非完全依赖人工标注员。</li>
+<li>谈从理论物理到 AI 的转型：物理背景塑造了他看待机器学习的方式——AI 模型性能随算力、数据、规模增长遵循可度量的缩放模式；这些方向的持续进步会让 AI 胜任越来越多目前由人完成的任务。</li>
+<li>谈治理：先进 AI 的开发、监管、所有权与可接受使用边界，应在研究者、政策制定者、技术组织参与的同时「引入公众讨论」。</li>
+<li>该场也触及 AI 对齐与社会影响的整体立场：安全不是发布前的附加检查，而是从训练方法（如 Constitutional AI）就开始内建的东西。</li>
+<li>他把 AI 性能描述为随算力、数据与规模增长「可度量的缩放模式」——这套物理学直觉正是他日后一切公开判断的底层框架。</li>
+</ul>
+
+<h3>同场延伸：Anthropic 的创立逻辑</h3>
+<ul>
+<li>在 2025 年 4 月 MIT 赫兹基金会访谈等场合，Kaplan 回顾：Anthropic 七位联创曾被外界认为「肯定会分裂」，但高度统一的使命（预见 AI 飞速发展及其机遇与风险）反而成了优势。</li>
+<li>他透露 Anthropic 头两年「甚至不确定是否会推出任何产品或商业化」，做 Claude 的初衷是理解 AGI 的潜在安全风险；可解释性研究从公司创立第一天就已启动。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+
+<blockquote>「每次我们以为 Scaling Law 失效的时候，其实都是我们的训练方法出现了问题。」<span class="src">—— YC AI Startup School 对谈，2025</span></blockquote>
+
+<blockquote>「有个玩笑说，我们终有一天会让 AI 回归二进制运算。」<span class="src">—— 谈降低精度提效，YC AI Startup School，2025</span></blockquote>
+
+<blockquote>「如果有什么变化的话，我预计它（人类水平 AI）可能比 2030 年更早，可能在未来两到三年内出现。」<span class="src">—— Azeem Azhar 对谈，2025-04</span></blockquote>
+
+<blockquote>"It's in some ways the ultimate risk, because it's kind of like letting AI kind of go."<span class="src">—— The Guardian 专访，2025-12-02</span></blockquote>
+
+<blockquote>"You can start a process and say, 'Oh, it's going very well...' But you don't know – it's a dynamic process. Where does that lead?"<span class="src">—— The Guardian 专访，2025-12-02</span></blockquote>
+
+<blockquote>"Maybe the best AI ever is the AI that we have right now. But we really don't think that's the case. We think it's going to keep getting better."<span class="src">—— The Guardian 专访，2025-12-02</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+
+<h3>Scaling 是诊断工具，不是信仰</h3>
+<p>Kaplan 反复强调 Scaling Law 的实证属性：横跨五个以上数量级成立的幂律趋势，按物理学经验大概率延续；但它最大的日常价值是「诊断」——曲线一旦偏离，先怀疑架构、瓶颈、精度，而不是定律本身。这种「先问蠢问题、再把趋势量化到可证伪」的方法论，是他从物理学带给 AI 行业最深的影响。</p>
+
+<h3>「视界」是比 AGI 更好的进度条</h3>
+<p>他拒绝把「人类水平 AI」当作二元的里程碑，改用两维框架：环境广度（文本→多模态→物理世界）与任务时长（秒→小时→天）。METR 的「任务时长每 7 个月翻倍」是他最常用的外推工具，也是他 2027 年 AGI 判断与「大多数白领工作两三年内被胜任」判断的共同基础。</p>
+
+<h3>价值集中在最强模型，集成是最大瓶颈</h3>
+<p>他认为 AI 的大部分价值来自前沿模型：复杂任务端到端完成省掉了人类拆分与整合的开销；当前最大的社会瓶颈不是能力而是「集成」——AI 进步太快，组织来不及吸收，因此「用 AI 集成 AI」和「在能力边界上做产品」是他给创业者的标准答案。</p>
+
+<h3>对齐的乐观有明确边界：人类智能水平</h3>
+<p>Kaplan 的风险论述高度结构化：达到人类水平之前，对齐努力被证明有效，他「非常乐观」；越过临界点后，递归自我改进会让验证环节成为最薄弱的一环。2027–2030 的「决定窗口」不是预测 RSI 一定发生，而是主张社会必须在此之前建立监管与国际协作框架——这与他作为 Responsible Scaling Officer 推动 RSP 第三版（自动化红队、moonshot 安全研发、开发记录制度）互为表里。</p>
+
+<h3>可解释性更像神经科学，但 AI 可以「测量一切」</h3>
+<p>他认为可解释性研究本质上偏「生物式」——像逆向工程大脑；但相对神经科学，AI 有巨大优势：可以测量每一个「神经元」。这解释了 Anthropic 为何从创立第一天就把机械可解释性作为核心投入。</p>
+
+<h2 id="links">延伸阅读</h2>
+
+<ul>
+<li>Kaplan et al., <em>Scaling Laws for Neural Language Models</em>（arXiv:2001.08361，2020-01）</li>
+<li>Brown et al., <em>Language Models are Few-Shot Learners</em>（GPT-3 论文，2020，Kaplan 为合著者）</li>
+<li>The Guardian：<em>'The biggest decision yet': Jared Kaplan on allowing AI to train itself</em>（2025-12-02）</li>
+<li>MIT Technology Review：<em>Anthropic's chief scientist on 4 ways agents will be even better in 2025</em>（2025-01-11）</li>
+<li>YC AI Startup School：<em>Scaling and the Road to Human-Level AI</em>（2025，InfoQ 全文中译）</li>
+<li>Azeem Azhar 对谈（2025-04-02，机器之心/华尔街见闻编译）</li>
+<li>Anthropic：<em>Responsible Scaling Policy</em>（Kaplan 自 2024-10 起任 Responsible Scaling Officer）</li>
+<li>METR：<em>Measuring AI Ability to Complete Long Tasks</em>（任务时长翻倍趋势的来源研究）</li>
+</ul>
+
+</div>
+</body>
+</html>

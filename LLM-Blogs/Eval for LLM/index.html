@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eval for LLM 系列教程 · 总目录</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:#fff; color:#222; line-height:1.9; font-size:15px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:17px; color:#000; margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+a { color:#111; }
+.item { display:block; text-decoration:none; border-left:3px solid #000; background:#f7f7f7; padding:12px 16px; margin:10px 0; }
+.item:hover { background:#f0f0f0; }
+.item .t { font-size:15px; font-weight:700; color:#000; }
+.item .d { font-size:12.5px; color:#555; margin-top:3px; line-height:1.6; }
+.item .n { font-family:'SFMono-Regular','Consolas',monospace; font-size:11px; color:#aaa; margin-right:8px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Eval for LLM 系列教程 · 总目录</h1>
+<div class="subtitle">从评测零基础到前沿基础模型的评测体系 —— 作者：陈伟</div>
+
+<p>训练决定模型能力的上限，评测决定你能不能看见它。RLVR 时代之后，reward 设计、benchmark 选择、judge 校准、统计显著性，成了和训练算法同等重要的一等公民。这个系列分三部分：先把评测当作一门独立的工程学科打基础；再逐个拆解评测背后的核心算法（答案抽取、LLM 裁判、竞技场排名、沙箱执行、统计检验）；最后从 Kimi / GLM / Qwen / DeepSeek 四家公开技术报告出发，逐代拆解它们的评测体系如何演进。</p>
+
+<h2>1 · 基础篇</h2>
+<a class="item" href="Eval基础入门.html"><span class="n">1.1</span><span class="t">Eval 零基础入门：概念·指标·代码</span><div class="d">什么是评测、评测与训练的共生关系、评测流水线五要素（数据→prompt→推理→打分→汇总）、基础指标族（Accuracy / EM / F1 / PPL / pass@k / win-rate）、60 行最小 eval harness 实战、通往前沿评测体系的路线图。</div></a>
+
+<h2>2 · 核心算法篇</h2>
+<a class="item" href="核心算法1-客观题评测.html"><span class="n">2.1</span><span class="t">核心算法 1：客观题评测——答案抽取、匹配与 pass@k</span><div class="d">生成式 vs loglikelihood 两种打分范式、MMLU 的三种口径、答案抽取（\boxed / 正则 / LLM 抽取）、EM 与 F1、pass@k 无偏估计推导、perplexity 与 bits-per-byte、可验证奖励与评测的同源性。</div></a>
+<a class="item" href="核心算法2-LLM-as-a-Judge.html"><span class="n">2.2</span><span class="t">核心算法 2：LLM-as-a-Judge——协议、偏差与元评估</span><div class="d">pointwise / pairwise / listwise 三种协议、四类系统性偏差（位置·冗长·自偏好·权威）及校正、rubric 设计、G-Eval / Prometheus / Self-Rewarding、judge 本身怎么评（与人类标注的一致性）。</div></a>
+<a class="item" href="核心算法3-偏好排名与竞技场.html"><span class="n">2.3</span><span class="t">核心算法 3：偏好排名与竞技场——Elo、Bradley-Terry 与 Arena</span><div class="d">win-rate 的统计本质、Elo 递推公式、Bradley-Terry 模型与 MLE 求解、Chatbot Arena 流水线、Arena-Hard 与 AlpacaEval LC-winrate、长度控制与风格剥离。</div></a>
+<a class="item" href="核心算法4-Agentic与长程评测.html"><span class="n">2.4</span><span class="t">核心算法 4：Agentic 与长程任务评测</span><div class="d">outcome vs process、BFCL 的 AST 匹配、SWE-bench 执行式评测（FAIL_TO_PASS / PASS_TO_PASS）、τ-bench 用户模拟与 pass^k、BrowseComp / HLE、sandbox 基础设施、成本与效率指标。</div></a>
+<a class="item" href="核心算法5-统计学与数据污染.html"><span class="n">2.5</span><span class="t">核心算法 5：评测的统计学、数据污染与评测基建</span><div class="d">置信区间与样本量、配对 bootstrap、AIME 30 题的方差灾难与 avg@k、数据污染检测（n-gram / 扰动 / 交换论证）、基准饱和与 Goodhart 定律、内部 holdout 与 eval 版本化。</div></a>
+<a class="item" href="核心算法6-Rubric.html"><span class="n">2.6</span><span class="t">核心算法 6：Rubric——结构化评分标准的完整体系</span><div class="d">基于 2026 综述（arXiv:2606.08625）：四大属性与三级粒度、双轴分类（层级×粒度 / 任务·行为·知识锚定）、构建五路径与演化优化、评估层三步（显式化→忠实化→test-time scaling）、Rubrics as Rewards（RaR / RLCF / Rubicon）、内生共演化与可靠性五问。</div></a>
+
+<h2>3 · 前沿模型实战拆解</h2>
+<a class="item" href="实战拆解-Kimi.html"><span class="n">3.1</span><span class="t">实战拆解 · Kimi：从 k1.5 的 RLVR 评测到 K3 的"环境即评测"</span><div class="d">k1.5（long-CoT 评测协议确立）→ K2（agentic 套件：SWE-bench Verified 65.8 / Tau2 66.1 / ACEBench 76.5，non-thinking 定位）→ K2 Thinking（HLE 带工具、BrowseComp）→ K3（9 专家的评测组织、Reasoning-Effort 曲线、AgentENV 可验证环境）。</div></a>
+<a class="item" href="实战拆解-GLM.html"><span class="n">3.2</span><span class="t">实战拆解 · GLM：从 4.5 的 12 项 ARC 基准到 5.2 的长程评测</span><div class="d">GLM-4.5（τ-bench / BFCL / BrowseComp / Avg@32 / OpenHands 协议全披露）→ GLM-5（多阶段 RL 的分阶段评测）→ GLM-5.2（CompactionRL 时代的长程任务评测：压缩保真度、跨段信用如何验收）。</div></a>
+<a class="item" href="实战拆解-Qwen.html"><span class="n">3.3</span><span class="t">实战拆解 · Qwen：双模式评测与"阶段-能力"矩阵</span><div class="d">Qwen2.5（广覆盖基准 + 去污染）→ QwQ-32B → Qwen3（thinking / non-thinking 双轨评测、四阶段 × 基准组矩阵、自建 ThinkFollow / LengthCtrl / ToolUse、thinking budget 曲线、119 语言）→ Thinking-2507 与 GSPO 时代。</div></a>
+<a class="item" href="实战拆解-DeepSeek.html"><span class="n">3.4</span><span class="t">实战拆解 · DeepSeek：R1 的评测协议教科书与"后训练即升级"的度量</span><div class="d">V3（base/chat 双轨）→ R1（temp 0.6 + 64 采样估 pass@1 + cons@64、zero-shot 纪律）→ V3.1/V3.2（hybrid thinking 评测）→ V4 与 V4-Flash-0731（架构不动只重训后训练，TerminalBench 61.8→82.7：评测如何成为"升级"的唯一证据）。</div></a>
+
+</div>
+</body>
+</html>

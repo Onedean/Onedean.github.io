@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 1：客观题评测——答案抽取、匹配与 pass@k</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l3">
+<a href="#paradigms"><span class="num">2.1.1</span>两种打分范式</a>
+<a href="#mmlu"><span class="num">2.1.2</span>MMLU 的三种口径</a>
+<a href="#extract"><span class="num">2.1.3</span>答案抽取</a>
+<a href="#match"><span class="num">2.1.4</span>EM、F1 与符号等价</a>
+<a href="#passk"><span class="num">2.1.5</span>pass@k 无偏估计</a>
+<a href="#cons"><span class="num">2.1.6</span>cons@k 与 avg@k</a>
+<a href="#ppl"><span class="num">2.1.7</span>Perplexity 类指标</a>
+<a href="#rlvr"><span class="num">2.1.8</span>与 RLVR 的同源性</a>
+</div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 1：客观题评测——答案抽取、匹配与 pass@k</h1>
+<div class="subtitle">数学、代码、选择题这一类"有标准答案"的任务，打分可以交给程序 —— 本章把这条流水线上的每个核心算法拆开讲透</div>
+
+<p>客观题评测是评测世界的"硬通货"：数学竞赛题答案是唯一整数，代码能通过单元测试就是能通过，选择题选对就是对。因为打分器是纯程序，它<strong>便宜、确定、可复现、不会累</strong>——也是 RLVR 时代 reward 的主要来源。本章回答四个问题：打分的两种范式差在哪？答案怎么从长文本里抽出来？"算对"到底怎么判？采样 $k$ 次的指标怎么算才无偏？</p>
+
+<h2 id="paradigms">2.1.1   两种打分范式：loglikelihood vs 生成式</h2>
+
+<p>对同一道选择题，有两种根本不同的问法：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Loglikelihood（似然式）</div>
+    <div class="cl">不给模型说话的机会。把 "A" "B" "C" "D" 分别拼在题目后面，算四个续写的 log 概率，取最大的那个当答案。base model 时代的标准做法（lm-eval-harness）。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Generative（生成式）</div>
+    <div class="cl">让模型正常生成，输出思考过程 + 答案，再从文本里抽出选项字母判分。instruct / reasoning 模型的标准做法。</div>
+  </div>
+</div>
+
+<p>两者的分歧不是细节，而是<strong>测的能力不同</strong>：loglikelihood 测的是"模型认为哪个选项更合理"（分布知识），生成式测的是"模型按指令解决问题的能力"（包含推理、格式遵循）。DeepSeek-V3 报告 base model 用前者、chat model 用后者，正是这个分工。一个已知的系统性现象：同一个模型，两种口径的分数可以差好几个百分点，且<strong>排序都可能不同</strong>——所以报告里必须注明口径，横向对比时绝不可混用。</p>
+
+<h2 id="mmlu">2.1.2   案例：MMLU 的三种口径</h2>
+
+<p>MMLU 是最能说明"协议即分数"的例子。同样叫 MMLU 分，至少有三种互不可比的算法：</p>
+
+<table class="simple">
+<tr><th>口径</th><th>做法</th><th>典型使用者</th><th>注意事项</th></tr>
+<tr><td>loglikelihood（选项字母）</td><td>比较 "A"/"B"/"C"/"D" 四个 token 的 logprob</td><td>lm-eval-harness 默认、base model 报告</td><td>单 token 归一化干净，但不测指令遵循</td></tr>
+<tr><td>loglikelihood（完整答案）</td><td>比较四个完整答案文本的累计 logprob，常按长度归一</td><td>部分学术复现</td><td>长度归一方式（除 token 数 / 除字节数）会改变排序</td></tr>
+<tr><td>生成式 + 抽取</td><td>CoT 生成后正则抽 "The answer is (X)"</td><td>R1 之后的 reasoning 模型报告</td><td>依赖抽取模板；模型不按格式输出会无差别判错</td></tr>
+</table>
+
+<div class="highlight">
+<strong>实践规则：</strong>引用任何论文的 MMLU（或任何基准）分数前，先确认五要素：① 数据版本（原版 / MMLU-Redux / MMLU-Pro）；② few-shot 数；③ 打分范式；④ 抽取规则；⑤ 是否官方脚本。缺一项，这个分数就只能当"约等于"用。
+</div>
+
+<h2 id="extract">2.1.3   答案抽取：评测的第一道算法题</h2>
+
+<p>reasoning 模型的输出是几千 token 的思考加一句结论。从这段文本里把"答案"抠出来，是整个客观题评测里最容易被低估、又最影响分数的环节。工业级抽取管线通常是三级降级：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">三级降级</div>
+    <div class="flow-path"><span>① 结构标记 \boxed{} / #### </span><i>→</i><span>② 模板正则 "答案是/the answer is"</span><i>→</i><span>③ LLM 抽取兜底</span></div>
+  </div>
+  <div class="flow-note">前两级是程序，便宜确定；第三级引入一个小模型当"抽取器"，处理不守格式的输出。Qwen 系和 Kimi 系的公开评测脚本都是这个结构。</div>
+</div>
+
+<p>第一级靠 prompt 协议约定：训练时就把"最终答案写在 \boxed{} 里"固化进模型行为（R1 的输出模板就是这个思路），评测时一个正则解决。第二级处理半守规矩的输出。第三级是必要的妥协——但要意识到，<strong>一旦引入 LLM 抽取，打分器就有了错误率</strong>，严肃的流程会抽样人工核对抽取器的准确率（通常要求 &gt; 99%，否则先修抽取器再跑评测）。</p>
+
+<pre><code>import re
+
+def extract_answer(text):
+    # 第一级：结构标记（训练时约定的协议）
+    m = re.findall(r"\\boxed\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}", text)
+    if m: return m[-1].strip()
+    # 第二级：自然语言模板
+    for pat in [r"(?:答案是|最终答案[是为：:]\s*)([^\n。；;]+)",
+                r"[Tt]he answer is[:\s]*([^\n.]+)",
+                r"####\s*([^\n]+)"]:
+        m = re.findall(pat, text)
+        if m: return m[-1].strip()
+    return None  # 交给第三级 LLM 抽取或判错</code></pre>
+
+<p>数学答案还要过一道<strong>归一化</strong>：去空格、去千分位逗号、<code>1/2</code> 与 <code>0.5</code> 与 <code>\frac{1}{2}</code> 的统一、LaTeX 与纯文本的统一。归一化规则的差异，足以让同一份输出在不同评测脚本下差 1–2 分。</p>
+
+<h2 id="match">2.1.4   EM、F1 与符号等价判断</h2>
+
+<p>抽出答案之后，"算不算对"本身也是算法问题，按严格程度分三档：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">字符串 EM</div><div class="cd">归一化后逐字相等。适合选择题、短答案 QA。对 "42" vs "42.0" 这种数值等价无能为力。</div></div>
+  <div class="card"><div class="ct">数值 / 符号等价</div><div class="cd">用 SymPy 解析后判数学等价：$\frac{1}{2} \equiv 0.5$，$x+1 \equiv 1+x$，$\sqrt{2} \approx 1.414$（容差内）。MATH / AIME 类评测的标配（minerva_math 等价器）。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">词袋 F1</div><div class="cd">答案与预测的词集合算 precision/recall/F1，取对多个参考答案的最大值。SQuAD / DROP 风格，容忍措辞差异。R1 报告里 DROP 用的就是 3-shot F1。</div></div>
+  <div class="card"><div class="ct">执行判分</div><div class="cd">代码任务：不看文本，直接跑单元测试。通过 = 对。这是最强判据——它测的是功能而非形式，也是 2.4 章执行式评测的入口。</div></div>
+</div>
+
+<p>符号等价的一个经典坑：等价器本身有 bug 面。<code>1+1=2</code> 写成 <code>\pm 2</code>、区间答案 <code>[0,1)</code>、多解方程的解集——这些边角案例处理不一致，就是各家评测脚本之间 1 分上下的隐形差异。Kimi k1.5 报告专门提到为数学评测自建了更鲁棒的等价检查器，原因正在于此。</p>
+
+<h2 id="passk">2.1.5   pass@k：无偏估计的推导</h2>
+
+<p>代码评测（HumanEval 以来）的标准指标是 pass@k：每道题采样 $n$ 次，问"随机取 $k$ 次，至少对一次"的概率。直观的估法是先算每题的通过率 $\hat{p} = c/n$ 再套 $1-(1-\hat{p})^k$，但这对有限 $n$ 是<strong>有偏的</strong>。Codex 论文给出的无偏估计是组合数形式：</p>
+
+<div class="formula">
+$$
+\text{pass@}k = \mathbb{E}_{x \sim \mathcal{D}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]
+$$
+</div>
+
+<p>推导只需要一步组合论证：从 $n$ 个样本里均匀取 $k$ 个，"全部失败"的取法有 $\binom{n-c}{k}$ 种（$c$ 是通过数），总取法 $\binom{n}{k}$ 种，所以"至少对一次"的概率就是 $1$ 减去两者的比值。它对每道题是精确的（给定 $c$），对有限 $n$ 无偏，这就是它成为标准的原因。</p>
+
+<pre><code>import numpy as np
+
+def pass_at_k(n, c, k):
+    """n: 总采样数  c: 通过数  k: 目标 k"""
+    if n - c < k: return 1.0
+    return 1.0 - np.prod(1.0 - k / np.arange(n - c + 1, n + 1))
+
+# 例：某题采 20 次对 5 次
+print(pass_at_k(20, 5, 1))   # ≈ 0.25  (= c/n)
+print(pass_at_k(20, 5, 5))   # ≈ 0.78  给 5 次机会的上限</code></pre>
+
+<p>读报告时注意 $k$ 的语义翻转：<strong>pass@1 是"期望水平"（越低越严格），pass@100 是"能力上限"</strong>。R1 系报告一律用 pass@1（保守、贴近真实使用），早期代码模型爱报 pass@10/100（好看）。两者回答的是不同问题，不可比。</p>
+
+<h2 id="cons">2.1.6   cons@k 与 avg@k：推理模型的双指标</h2>
+
+<p>reasoning 模型让"单题多次采样"成了标配，由此衍生出两个互补的汇总量：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">avg@k（= pass@1 的 $k$ 样本估计）</div>
+    <div class="cl">每题采样 $k$ 次，正确率取平均，再对题目平均。测的是<strong>单次出手水平</strong>。GLM-4.5 报 AIME 用 Avg@32、GPQA 用 Avg@8，R1 用 64 样本估 pass@1——k 越大方差越小。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">cons@k（majority voting）</div>
+    <div class="cl">每题采样 $k$ 次，对 $k$ 个答案做多数投票，投出的答案对就算对。测的是<strong>自一致性的上限</strong>。R1-Zero 的 AIME：pass@1 71.0 → cons@64 86.7，15 分的差距就是"模型会做但发挥不稳"的部分。</div>
+  </div>
+</div>
+
+<p>cons@k 的工程意义超出评测本身：它是"免费的能力放大器"——训练时 pass@1 决定 reward 期望，部署时 cons@k 提示你可以用投票换准确率。两指标的差距本身也是一个诊断量：<strong>gap 大 = 方差大 = 模型不稳定</strong>，往往是 RL 还没收敛好或温度过高的信号。</p>
+
+<h2 id="ppl">2.1.7   Perplexity 与 bits-per-byte</h2>
+
+<p>预训练阶段的主指标不生成任何东西，直接量"模型对参考文本的惊讶程度"：</p>
+
+<div class="formula">
+$$
+\text{PPL} = \exp\!\Big( -\tfrac{1}{T} \sum_{t} \log \pi_\theta(x_t \mid x_{<t}) \Big), \qquad
+\text{BPB} = -\frac{1}{\text{bytes}} \sum_{t} \log_2 \pi_\theta(x_t \mid x_{<t})
+$$
+</div>
+
+<p>BPB 把损失归一化到字节而非 token，消除 tokenizer 差异，适合跨模型族比较。PPL 类指标的优点是<strong>方差极小、无需抽取、不怕格式</strong>，所以至今仍是监控预训练、检测数据质量问题的第一信号。它的盲区同样明确：测不出任何"按指令行动"的能力。一个 PPL 漂亮的模型可能完全不听指令——这就是后训练时代必须转向生成式评测的原因。</p>
+
+<h2 id="rlvr">2.1.8   与 RLVR 的同源性：评测器即奖励</h2>
+
+<p>本章的所有算法，换一个名字就是 RLVR 的 reward 函数：</p>
+
+<table class="simple">
+<tr><th>评测语境</th><th>RLVR 语境</th><th>共享算法</th></tr>
+<tr><td>答案抽取管线</td><td>从 rollout 里抽答案算 reward</td><td>三级降级抽取</td></tr>
+<tr><td>符号等价判分</td><td>数学 reward 的对错判定</td><td>SymPy 等价器</td></tr>
+<tr><td>单元测试执行</td><td>代码 reward 的通过判定</td><td>沙箱 + 测试套件</td></tr>
+<tr><td>avg@k / pass@k</td><td>GRPO 组内 reward 均值、优势估计</td><td>同分布多次采样</td></tr>
+</table>
+
+<div class="highlight">
+<strong>同源性的推论（也是本章最重要的 takeaway）：</strong>评测器的漏洞就是 RL 的漏洞。抽取规则能被"格式作弊"绕过，RL 就会学会格式作弊；等价器把部分分判成对，RL 就会学会蹭部分分。DeepSeek-R1 刻意只用最严的规则奖励（答案对/格式对，不给过程分），正是因为奖励与评测同源——<strong>宁可让评测器"严到误杀"，不可"松到被钻"</strong>，误杀只是噪声，被钻就是定向优化出来的行为缺陷。
+</div>
+
+<p>下一章处理规则匹配够不到的地方：当答案没有"对错"只有"好坏"，打分器从程序换成模型——LLM-as-a-Judge 的协议、偏差与校准。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张祥雨 · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2 current"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a>
+<div class="l3">
+<a href="#overview"><span class="num">·</span>人物速览</a>
+<a href="#interviews"><span class="num">·</span>访谈索引</a>
+<a href="#s1"><span class="num">·</span>拾象 E8 专访（2025.06）</a>
+<a href="#s2"><span class="num">·</span>「Transformer 撑不起 Agent 时代」（2025.12）</a>
+<a href="#s3"><span class="num">·</span>WAIC 2026 首席科学家圆桌（2026.07）</a>
+<a href="#quotes"><span class="num">·</span>金句</a>
+<a href="#view"><span class="num">·</span>技术观与行业判断</a>
+<a href="#links"><span class="num">·</span>延伸阅读</a>
+</div>
+</div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>张祥雨（Xiangyu Zhang）</h1>
+<p class="subtitle">ResNet 与 ShuffleNet 作者，阶跃星辰首席科学家——从「把模型做大」的 CV 一代，走向原生多模态与自主学习的探路者。</p>
+
+<h2 id="overview">人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">现任</div><div class="cd">阶跃星辰（StepFun）首席科学家、核心管理团队成员（截至 2026 年）；西安交通大学人工智能学院兼职教授。阶跃 2026 年完成超 50 亿元 B+ 轮及近 25 亿美元 Pre-IPO 轮融资，推进港股 IPO。</div></div>
+<div class="card"><div class="ct">代表作</div><div class="cd">ResNet（深度残差学习，CVPR 2016 最佳论文，引用超 20 万次）、ShuffleNet 系列、SPOS（NAS）、RepVGG、DreamLLM（业内最早的图文生成理解一体化多模态架构之一）；主导 Step-1V、Step-2 等 Step 系列模型研发。</div></div>
+<div class="card"><div class="ct">荣誉</div><div class="cd">2023 年未来科学大奖「数学与计算机科学奖」（因深度残差学习）；2024 年度 MIT TR35 中国区入选者（2025 年颁出）；2019 年福布斯中国 30 岁以下精英；论文总引用量超 37 万次。</div></div>
+<div class="card"><div class="ct">研究主线</div><div class="cd">原生多模态大模型（理解+生成一体化）、多模态推理、自主学习 / 在线学习、后 Transformer 架构（非线性递归网络方向）。提出「多模态推理与自主学习是未来 2-3 年的两个 GPT-4 时刻」。</div></div>
+</div>
+<p>张祥雨 2012 年获西安交通大学软件工程学士学位，2017 年获西安交通大学与微软亚洲研究院（MSRA）联合培养博士学位。在 MSRA 期间，他与何恺明、孙剑、任少卿合作完成 ResNet，解决了深层网络的训练难题，成为整个深度学习时代的基础设施级工作。毕业后他加入旷视科技，任旷视研究院基础模型组负责人、主任研究员，主攻高效模型设计（ShuffleNet）、神经网络架构搜索（NAS，提出 SPOS）与结构重参数化（RepVGG）。</p>
+<p>2019 年底起他将研究重心转回大模型方向，2022 年构思视觉多模态大模型框架；2023 年阶跃星辰成立后，他出任首席科学家，主导「原生多模态」技术路线——从预训练一开始就将图文混排建模，而非外挂式拼接，先后发布中国首个千亿参数原生多模态大模型 Step-1V 与万亿参数模型 Step-2。2025 年以来，他连续公开提出两个有行业影响的判断：多模态领域的两个「GPT-4 时刻」（多模态推理与自主学习），以及「Transformer 撑不起 Agent 时代」。</p>
+
+<div class="highlight">
+<strong>职业时间线</strong>
+<ul>
+<li>2012：西安交通大学软件工程学士毕业。</li>
+<li>2012-2017：西安交通大学与微软亚洲研究院联合培养博士；2015 年与何恺明、孙剑、任少卿发表 ResNet。</li>
+<li>2016：ResNet 获 CVPR 最佳论文奖。</li>
+<li>2017-2023：旷视科技，历任研究院基础模型组负责人、主任研究员；产出 ShuffleNet 系列、SPOS、RepVGG 等。</li>
+<li>2019：入选福布斯中国 30 岁以下精英榜。</li>
+<li>2022：停止静态图像表征研究，构思视觉多模态大模型框架。</li>
+<li>2023：出任阶跃星辰首席科学家；获未来科学大奖「数学与计算机科学奖」；发布中国首个千亿参数原生多模态大模型 Step-1V。</li>
+<li>2024：万亿参数 Step-2 训练（激活 200 多 B，历时 9 个多月）。</li>
+<li>2025：入选 MIT TR35 中国区名单；6 月接受拾象长访，12 月公开提出「Transformer 撑不起 Agent 时代」。</li>
+<li>2026：阶跃星辰进入核心管理团队「1+3」决策层（董事长印奇、CEO 姜大昕、首席科学家张祥雨、CTO 朱亦博）；7 月参加 WAIC 首席科学家圆桌。</li>
+</ul>
+</div>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>场次</th><th>媒体 / 场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>1.10.1</td><td>拾象「海外独角兽」× 张小珺商业访谈录 E8，CEO 李广密对话</td><td>多模态推理和自主学习是未来的 2 个「GPT-4」时刻</td><td>2025.06</td></tr>
+<tr><td>1.10.2</td><td>公开演讲（第一财经等报道）</td><td>「Transformer 撑不起 Agent 时代」：架构瓶颈与非线性递归网络方向</td><td>2025.12</td></tr>
+<tr><td>1.10.3</td><td>WAIC 2026「基座大模型架构创新与生态合作论坛」首席科学家圆桌（商汤承办，智东西等报道）</td><td>多模态是「外挂」还是「灵魂」；学习范式与记忆机制</td><td>2026.07</td></tr>
+</table>
+<p>说明：张祥雨公开访谈数量不多，本页采取「少场次、做深」策略——三场均有完整报道可查，要点逐条对应原始来源，未作任何演绎扩写。</p>
+
+<h2 id="s1">1.10.1 访谈录 · 拾象 E8《多模态推理和自主学习是未来的 2 个「GPT-4」时刻》（2025.06）</h2>
+<p>背景：2025 年 6 月，拾象 CEO 李广密对张祥雨进行了一次长访谈（「海外独角兽」与「张小珺商业访谈录」联合制作）。这是他加入阶跃星辰后首次系统性地公开阐述技术路线图，覆盖个人研究史、多模态一体化之难、o1 范式、视觉智能批判与自主学习框架，信息密度极高，是理解其思想的核心文本。</p>
+
+<h3>个人研究主线：从 model scaling 到 data scaling</h3>
+<ul>
+<li>读博（2012-2016）恰逢 AlexNet 横空出世，「影响 AI、deep learning 最大的动力其实就是要做 scaling」——数据上 ImageNet 已解决，算力上 CUDA 已成熟，关键是「谁最先把模型 scale up 上去」。他的博士主线即宽度与深度 scaling：MSRA init 解决梯度爆炸，ResNet 把网络从十几层提升到上百层甚至上千层。</li>
+<li>毕业后去旷视做小模型（ShuffleNet），因为「这时候的瓶颈重新变成了 data」；端侧计算 quota 变小后，「模型架构的细节设计就会变得非常重要」。2017-2018 年领导 NAS 项目，2019 年提出 SPOS，用小代价在特定硬件上搜索最优模型。</li>
+<li>2019 年底回归大模型方向。2022 年构思类 VL 的视觉多模态大模型框架时，「聊了一些人，但大家都不相信」——2021 年国内复现 GPT-3 普遍失败，原因有二：数据质量差、没有 instruction tuning；以及「大家远远低估了 scaling law 中数据的重要性」，GPT-3 千亿参数只配几百 B 数据，「模型都是训练严重不足的状态」。</li>
+<li>2022 年底 ChatGPT 出现「打了很多人的脸」，智能时代仿佛一下子到来，这坚定了他做多模态大模型的判断，随后加入阶跃星辰任首席科学家。</li>
+</ul>
+
+<h3>核心判断：两个「GPT-4 时刻」</h3>
+<ul>
+<li>「接下来 2-3 年，多模态领域会有两个 GPT-4 时刻：多模态推理和自主学习。」</li>
+<li>多模态推理「最多还有一年」就会到来——「前置技术都是 ready 的，主要看执行，比如数据能洗得多干净、算法能否把多模态稳定地建立出来」。</li>
+<li>自主学习 / 在线学习的时间表「会推迟一些，但不会太久，可能在 2 年以内」。</li>
+</ul>
+
+<h3>理解、生成一体化之难：Step-1 与 2024 年的失败实验</h3>
+<ul>
+<li>Step-1（2023）从预训练一开始就将所有数据组织成图文混排形式，图像生成外挂预训练 diffusion 模块。结果：文字部分与纯文字模型相当，图像理解尤其好（图上写字提问与 OCR 提问效果几乎相同），「但唯独就是生成效果特别差」。</li>
+<li>关键发现：「在这个简单构建的多模态系统中，语言部分对视觉部分的控制能力非常差」；「把生成部分去掉，完全没有影响理解部分的性能，说明这个生成部分可能就是没有用的」。同期 Gemini 1.0、GPT-4V 同样是外挂方案，未实现真正一体化。</li>
+<li>2024 年大半年做「理解给生成打标、生成反传梯度指导理解」的循环优化：「得到了越来越强的理解模型和越来越强的生成模型，但放在一起后还是没有 1+1&gt;2 的效果」。</li>
+<li>最反直觉的现象：理解模型「自己都知道」生成内容违反物理常识和空间透视关系，「但是无法控制住自己生成出这些内容」——语言对视觉的控制能力弱是一体化的根本障碍。</li>
+<li>o1 出现后想明白根因：生成可控性差是复杂度问题。「不管 Autoregressive 还是 Diffusion，都处于语言模型最原始的形态：给定一个问题，要求一步之内直接生成图像」——「生成最大的问题还是缺少类似语言模型的 CoT，甚至没有 CoT，被语言模型甩了两代」。</li>
+<li>多模态数据是否伤害智商？会。生成图像的 gradient「噪声巨大、没有信息量」（diffusion 大部分去噪步无语义，loss 反传反而可能破坏语言部分）；类比语言模型灌入「只给答案不给过程」的数学题，强模型 overfit、弱模型学到「选项比较长就选 C」式的错误关联。「不解决 CoT 或 complexity 问题，图文混排训练同样有害」。</li>
+</ul>
+
+<h3>Scale 的反常：Step-2 的数学退化与 NTP 缺陷</h3>
+<ul>
+<li>2024 年初上马万亿参数 Step-2（激活 200 多 B），训练 9 个多月；「同时扩大模型参数和数据量，对算力需求是平方关系」。</li>
+<li>反常发现：Step-2「文科类（尤其写作）非常强，但理科类（尤其数学）还不如一个 7B 模型」。从 1B→7B→30B 严格测试：通用对话能力和知识量随规模增强，但「推理能力先上升再平稳，扩大到一定程度反而下降」。</li>
+<li>原因：大模型学习时倾向跳步——「十几个数字相加真的可以一口报出答案，且 90% 以上正确，但那错的 10% 就很要命」；小模型则「老老实实一步步计算推导」（经典的特征坍缩现象）。</li>
+<li>本质论断：「更大的压缩率未必对应更高的计算精度。」NTP 框架天然关注压缩率而非推理精度，任务目标与压缩率存在差异时就会出问题；NTP「本质是 behavior cloning，天生容易 OOD、在中间分叉，很多幻觉就是这样产生的」。</li>
+</ul>
+
+<h3>Rule-based RL 与 o1 范式：Meta CoT</h3>
+<ul>
+<li>解法：「引入 RL……跳出了拟合分布的范畴，直达最终目标，不管中间怎么做，只要把目标做对就行。这种情况下大模型和小模型一视同仁。」RL 能大幅缓解大模型跳步缺陷，且大模型收益更大（起点更低）。</li>
+<li>局限：单纯 rule-based RL「reward 涨到一定程度就涨不上去了」，因为 critical decision 处「没有充分依据在一个 token 内选择正确路径」；「大数乘法复杂度 O(n log n)，而 Transformer 单步处理上限是 O(n)，超过 O(n) 的操作大概率无法由单个 token 解决」。</li>
+<li>o1 范式「当成某种意义上的 GPT 时刻一点不为过」。其核心不是 RL 算法——「pattern is all you need」，PPO、GRPO 乃至最原始的 Policy Gradient 都可以，关键是找到最佳思维链组织方式再激发。</li>
+<li>为什么语言 RL 与传统 RL 世界观不同：语言有「很重的 pre-training」，不是游戏场景的冷启动；「一个 4000-5000 长度的输出序列，可能只有不超过 10 个关键 decision 影响最终结果」——RL 只需解决极少数 critical tokens，所以初始阶段「随机尝试一百次都有几次能做对」，这在传统 RL 里不可想象。</li>
+<li>o1 最了不起的是引入反思。预训练语料中反思类数据极少，「action space 被预训练过度压缩……模型就认为所有题目都应该顺畅到底」；o1 通过冷启动「将反思 pattern 重新注入扩展的 action space」。「o1 范式本质是一种 Meta CoT（CoT 的 CoT），能在多种 CoT pattern 之间自由切换、排列组合，解决网状问题」。</li>
+<li>泛化的边界：「RL 不能无中生有，所有知识和能力在预训练语料中都已有分布。」纯数学数据训的模型无法泛化到博弈（斗地主是 Min-Max 思路），加入合成博弈数据后才能激发。国内论坛高赞答主爱用「注意到」、把解题脚手架拆掉——「这种语料学多了简直是灾难」。</li>
+</ul>
+
+<h3>视觉智能路线批判：CV 没有自己的 GPT 时刻</h3>
+<ul>
+<li>2019 年 NLP 的飞跃「很多人说是因为 transformer，但其实并不是，架构不起主要作用，起主要作用的是优化方法」。</li>
+<li>对比学习（MoCo、SimCLR）与 MIM（MAE、BEiT）「只在小模型上有效，没有 scale up 特性」；它们学到的「不变性」不是 data-driven 的，而是 handcrafted 的——「NLP 为什么 work？因为它真正做到了 learn from data」。2022 年初他公开撰文称 MIM 没用，「当时受到圈内不少人批评，但现在看来这条路走的人已经很少了」。</li>
+<li>静态图像的「三割裂」：自然语言中生成、理解、人类对齐三位一体、自闭环；静态图像「建模的是每个 Pixel 之间的联合分布，没有任何限制要求它符合人类的理解方式」。「所以在静态图像上做再多东西，都很难形成人类意义上的质变」——他 2022 年基本停止了静态图像表征研究。</li>
+<li>两条路线：短期利用视觉-语言对齐（图文交错数据借文字的自闭环性质，但这类语料 bias 显著、缺少物理运动细节）；长期「还是要通过视频，甚至具身系统来挖掘视觉智能」。</li>
+<li>视觉空间 CoT 的教训（2024 年中项目）：模仿人类在图上圈点批注，用 rule-based RL 训练，效果「不是完全没有，但十分有限」——合成数据 pattern 太固定，「只能代表它自己」。反观 o3 对原图 re-size、crop 的做法「看起来很原始，但预训练语料里有，效果反而好」。</li>
+<li>多模态推理两条实现路线：①扩充预训练语料（加入教学视频等，但「大部分视频数据都是垃圾数据」，Google 在视频清洗上比较超前）；②扩展动作空间（自由高可控生成）。诀窍是「把 domain 限制在模型能一口报、数据清洗容易、难度可控的范畴」。终局：「中间思维链全部图文混排，最后输出文字就是理解、输出图像就是生成——这就是我想象中的多模态 GPT-4 时刻」。</li>
+</ul>
+
+<h3>Long Context、架构观与自主学习</h3>
+<ul>
+<li>Transformer 建模 long context「只解决了把信息装下的问题，大多是简单 retrieval，没有解决怎么把信息用好」；模型连续做题「到后面性能急剧下降，遇到注意力涣散问题」。「信息不加工压缩、无法提炼精炼表示，就无法产生智能——retrieval 导向的训练不是智能的表现，反而是智能倒退」。</li>
+<li>Multi-agent 解法：plan 模型 + 执行模型分工，「原来二叉树每条 path 全部拉直的 CoT 可能需要上千万 token，现在从顶层到底层只需 log 级别」，且可以端到端训练。未来「基础都是普通的 LLM/VLM，训练中逐渐产生功能分化」。</li>
+<li>架构观：「架构不重要，架构是服务算法和系统。」Linear attention 不本质，因为算法仍是 autoregressive NTP；「如果用 Hinton 的 Forward-forward 无反传算法，根本不需要 linear attention」。</li>
+<li>自主学习的瓶颈是 environment scaling：「不再是 model scaling 或 data scaling——解一个编程 project 就得搭一个环境，只产生一条数据，效率太低」；自然语言反馈（如老师对作文的多维评价）被加权成一个标量，「完全丢失了评价维度的丰富性」。</li>
+<li>「人有自我意识和自驱力在，评价不应该来自外界，但现在的 rule-based 都是外界的，缺少真正的内生动力。」自主学习的两个技术点：无限长上下文建模；从自然语言/非结构化反馈中学习的内生奖励模型。「自主学习和在线学习经常绑定，这两件事是我们下一步重点投入的」。</li>
+<li>Agent 的本质：「主导 Agent 的算法就是自主在线学习。」今天的 agent 应用「其实是让 function call 更智能、按需调用，还是 reasoning 时代的想法」；LangChain 式 agent「完全是 handcrafted pipeline，本质还是 chatbot」。</li>
+<li>机器人与自动驾驶「目前都是在抢跑」，但「终究会在某一时刻合并」到 AGI 主线；自动驾驶「都在走向彻底的端到端，并需要整合多模态推理，会发现与 AGI 的终局形态一样」。</li>
+</ul>
+
+<h2 id="s2">1.10.2 访谈录 · 公开演讲《Transformer 撑不起 Agent 时代》（2025.12）</h2>
+<p>背景：2025 年 12 月 18 日，张祥雨在公开演讲中公布最新研究结论，直指 Transformer 架构的根本瓶颈，第一财经等以「AI 大牛张祥雨：Transformer 撑不起 Agent 时代」为题报道。这是他继「两个 GPT-4 时刻」之后又一次旗帜鲜明的架构判断。</p>
+
+<h3>对 Transformer 的三点批评</h3>
+<ul>
+<li>「Transformer 完全不能支撑我们下一步，尤其是在 Agent 时代走向下一步。」</li>
+<li>行业看似进入「稳态」，创新架构最终都收敛到 Transformer 变体；针对长上下文的 Linear Attention、Sparse Attention 等手段只是「小修小补，并未改变 Transformer 的本质建模能力」。</li>
+<li>「但是很快我们发现了一个巨大的副作用」——模型智商随文本变长快速下降：「今天的 Transformer，不管号称支持到多少 token，基本上到 8 万个就不可用了。」</li>
+</ul>
+
+<h3>单向信息流 vs 人脑的「无限流」</h3>
+<ul>
+<li>根本缺陷是单向信息流设计：无论 context 多长，有效「思考深度」的信息只能从浅层向深层单向传递，缺乏深层向浅层的反馈与压缩机制，与人类大脑的「无限流」记忆机制存在本质差异。</li>
+<li>「我今天讲过的每一句话，都是历史上我见过的所有信息的函数。这个函数能用层数固定的网络来表示吗？肯定不可以。」</li>
+<li>人脑能对从小到大的海量经历动态压缩、选择性回溯，而 Transformer 无法实现这种「无限流」世界的智能处理需求，制约了 AI 向高度自主、能长期持续学习的通用 Agent 演进。</li>
+</ul>
+
+<h3>新架构方向与行业呼应</h3>
+<ul>
+<li>张祥雨透露，阶跃星辰团队已在探索新架构方向，「一些小规模实验已取得积极结论」；他认为未来的架构是「基于非线性递归网络（non-Linear RN）的全新架构」，但坦言架构革新将给系统效率和可并行度带来巨大挑战，需要协同设计才能落地。</li>
+<li>行业呼应：2025 年 10 月，Transformer 共同作者 Llion Jones 在 TED AI 大会称自己「已经受够了 Transformer」，直言研究者越来越窄化，「错失下一个重大突破的风险正在加剧」。</li>
+<li>替代探索正在升温：Mamba、TTT（Test-Time Training）吸引越来越多目光，英伟达、Meta、腾讯等已在探索 Mamba 与 Transformer 融合；中科院自动化所与沐曦合作的类脑脉冲大模型「瞬悉 1.0」展示了非 Transformer 生态的可行性。</li>
+</ul>
+
+<h2 id="s3">1.10.3 访谈录 · WAIC 2026 首席科学家圆桌（2026.07）</h2>
+<p>背景：2026 年 7 月 18 日，WAIC 2026 最受关注的论坛之一「基座大模型架构创新与生态合作论坛」（商汤承办）上，商汤首席科学家林达华主持，复旦大学邱锡鹏、达摩院首席科学家赵德丽、阶跃星辰首席科学家张祥雨、南洋理工大学刘子纬展开圆桌交锋，主题是「多模态是 LLM 的外挂，还是下一代智能的灵魂」。张祥雨把焦点从「模态之争」彻底转向「学习范式之争」。</p>
+
+<h3>核心立场：不是语言 vs 视觉，而是学习范式</h3>
+<ul>
+<li>面对「以语言为中心还是以世界为中心」的路线之争，张祥雨明确转换焦点：核心是「怎么让智能体学会自主学习，或者叫后天学习、在线学习。这个不解决，你不管是走语言还是视觉，其实都是一样的」。</li>
+<li>为什么语言模型今天更成功？「我们现在的训练数据是静态的，经过人类大量收集、清洗、整理。语言天生信息密度高，在模仿学习范式下自然占优；视觉信号稀疏、高维，在这套范式下工作得不好。」</li>
+<li>但智能体时代一切都在变化：「智能体跟环境交互，但并不能从反馈中高效、自动地学到东西，缺少自我进化能力。」</li>
+<li>生动对比：「Codex 订阅一个人顶十个人，但用了多久提升都有限；招来的实习生一开始不行，通过实际工作很快就进步了。这是自我提升的能力，而我们的模型没有。」</li>
+</ul>
+
+<h3>外部记忆之问：海马体比喻</h3>
+<ul>
+<li>今天的模型上下文「还远远不够长」，且有严重的上下文退化；靠上层 Harness 做上下文管理、做 Self Evolve 的工程路线「问题很明显」。</li>
+<li>多模态让问题更严重：「多模态的信息太长了，压缩多模态信号不像压缩文本那么自然。如果塞满了 100 万 token 的图呢？压缩率非常有限。」</li>
+<li>犀利一问：「仅通过外部记忆，真的能让智能体本身产生演化吗？就像一个学生很会记笔记，但假如他的海马体无法再记忆新的东西，仅靠外部记忆，他能取得长远进步吗？不可以的。」</li>
+</ul>
+
+<h3>在线学习三大问题与层次化记忆</h3>
+<ul>
+<li>下一代自主学习要解决三大问题：怎么学（在线学习问题）、学什么（探索与好奇心建模）、怎么学得高效（效率问题）。「当下最值得投入、最有可能短期出成果的，就是在线学习」。</li>
+<li>挑战一：层次化记忆建模。今天的 Transformer 建模短期记忆很优秀，「但瞬时记忆（感知记忆）完全没有，长程记忆又分情境记忆和语义记忆，对应不同机制」。「Transformer 的上下文从原理上更像一种工作记忆，它是无损的，但有效长度比较短。你在用一个试图把工作记忆变长的方式来建模原理上不同的记忆，这肯定有问题。」</li>
+<li>回应林达华关于 Memory 机制的追问时他进一步指出：人类记忆分层（瞬时感知记忆、持续 2-4 秒的短期工作记忆、长期情境/语义记忆），而视觉信号一旦进入 Context「就永远留在里面，机制上不允许压缩掉；人类会主动选择、压缩、清除。这是根本性的差异」。「如何建模 Memory 机制，是非常重要的前沿研究点」。</li>
+</ul>
+
+<h3>对 RL 的再判断：On Policy 才是效率来源</h3>
+<ul>
+<li>很多人把赌注押在强化学习上，但他提出不同观点：「RL 在过去推理时代很成功，数据效率很高，但这个效率很大程度来自 On Policy——自己生成数据再蒸馏回去。满足这个特性的不止 RL，蒸馏本身、Self Correction 都满足。」</li>
+<li>On Policy 可能是解决监督信号稀疏问题的出路；世界模型则是解决效率问题的另一个关键。</li>
+</ul>
+
+<h3>圆桌坐标中的位置</h3>
+<ul>
+<li>邱锡鹏持「语言中心论」：智能还是要依赖语言，多模态重点是与语言对齐，模型真正欠缺的是 Context（真实情境理解）；预言「AI for AI」或成新范式。</li>
+<li>赵德丽持「多模态范式论」：通向智能的四条路径全部是多模态的，物理世界需要四维因果建模而 LLM 只是一维；判断中国在具身数据场景上有天然优势，被低估的是 AI 对社会运作方式（如智能体支付）的改变。</li>
+<li>刘子纬以柏拉图洞穴比喻立论：语言是真实世界的低维投影、是「化石燃料」，终要走向多模态数据；数据、架构、范式三方面都不足以推到下一阶段。</li>
+<li>共识：多模态正从「辅助工具」走向「核心基础设施」，AI 向物理空间迁移不可逆；分歧在于跃迁的钥匙是数据、架构还是学习范式——张祥雨坚定押注后者。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>「接下来 2-3 年，多模态领域会有两个 GPT-4 时刻：多模态推理和自主学习。」<span class="src">——拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「更大的压缩率未必对应更高的计算精度。」<span class="src">——谈万亿参数模型数学能力退化，拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「很多人都说，做思考模型，本质就是 pattern is all you need，你要找到最佳的思维链组织方式，再由 RL 方法来激发。」<span class="src">——谈 o1 范式，拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「RL 不能无中生有，所有知识和能力在预训练语料中都已经有分布了。」<span class="src">——拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「生成的问题最大的还是缺少类似语言模型的 CoT，甚至于被语言模型已经甩了两代，不仅没有 Meta CoT，连 CoT 都还没有。」<span class="src">——谈理解生成一体化，拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「架构不重要，架构是服务算法和系统。」<span class="src">——拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「人有自我意识和自驱力在，评价不应该来自外界，但现在的 rule-based 都是外界的……缺少一个真正的内生动力。」<span class="src">——谈自主学习，拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「信息如果不加工压缩，无法提炼精炼表示，就无法产生智能……这种训练（retrieval 导向）不是一种智能的表现，反而是智能倒退。」<span class="src">——谈 long context，拾象 E8 专访，2025.06</span></blockquote>
+<blockquote>「Transformer 完全不能支撑我们下一步，尤其是在 Agent 时代走向下一步。」<span class="src">——公开演讲，2025.12（第一财经报道）</span></blockquote>
+<blockquote>「我今天讲过的每一句话，都是历史上我见过的所有信息的函数。这个函数能用层数固定的网络来表示吗？肯定不可以。」<span class="src">——公开演讲，2025.12（第一财经报道）</span></blockquote>
+<blockquote>「今天的 Transformer，不管号称发布出来说支持到多少 token，基本上到 8 万个就不可用了。」<span class="src">——公开演讲，2025.12（第一财经报道）</span></blockquote>
+<blockquote>「仅通过外部记忆，真的能让智能体本身产生演化吗？就像一个学生很会记笔记，但假如他的海马体无法再记忆新的东西，仅靠外部记忆，他能取得长远进步吗？不可以的。」<span class="src">——WAIC 2026 首席科学家圆桌，2026.07</span></blockquote>
+<blockquote>「Codex 订阅一个人顶十个人，但用了多久提升都有限；招来的实习生一开始不行，通过实际工作很快就进步了。这是自我提升的能力，而我们的模型没有。」<span class="src">——WAIC 2026 首席科学家圆桌，2026.07</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+
+<h3>Scaling 观的演进：model → data → environment</h3>
+<p>张祥雨的研究生涯本身就是一部 scaling 史：博士期间做 model scaling（ResNet），旷视时期认识到瓶颈重新变成 data，做大模型后亲历 Step-2 的「推理能力随规模下降」反常，最终提出新瓶颈是 environment scaling——智能体与环境的交互太昂贵，一个 project 只产生一条数据。这条线索解释了为什么他认为「自主学习」是继多模态推理之后的第二个 GPT-4 时刻。</p>
+
+<h3>架构观：架构是服务算法与系统的</h3>
+<p>「架构不重要」是他反复强调的反共识观点：2019 年 NLP 飞跃的主因不是 Transformer 而是优化方法；Linear Attention 不本质，因为算法仍是 autoregressive NTP。但 2025 年底他对 Transformer 的批评看似转向，实则一以贯之——他批评的不是「这个架构不够好」，而是「单向信息流 + 固定层数」无法表达「无限流」记忆与持续学习，这是算法层面的问题，需要非线性递归网络式的新架构来服务新算法。</p>
+
+<h3>推理观：o1 是 Meta CoT，RL 只能激发不能无中生有</h3>
+<p>他把 o1 定位为「某种意义上的 GPT 时刻」，但强调核心资产是思维链 pattern 而非 RL 算法；预训练决定了能力的分布上限，RL 只是在 expanded action space 中重新点亮被过度压缩的 pattern（如反思）。这解释了他的两个操作主张：数据上警惕「注意到」式的脚手架缺失语料，方法上警惕 rule-based RL 的天花板（O(n) 单步复杂度的硬约束）。</p>
+
+<h3>视觉智能观：静态图像没有自闭环，出路在视频与具身</h3>
+<p>「理解、生成、人类对齐」在语言中三位一体，在静态图像中彼此割裂——这是他 2022 年放弃静态图像表征研究、也是他对对比学习/MIM 判死刑的依据。短期靠视觉-语言对齐，长期靠视频乃至具身系统；多模态一体化的死锁（推理需要生成、生成需要 CoT）要靠「限定 domain 的高可控生成」先行解开。</p>
+
+<h3>自主学习观：内生动力 + 层次化记忆</h3>
+<p>rule-based 奖励是外界的、可被 hack 的，「人不是 KPI 驱动的」；自主学习 = 无限长上下文建模 + 从非结构化反馈中学习的内生奖励。记忆上，Transformer 的 context 是无损但短的工作记忆，无法承担瞬时记忆、情境记忆、语义记忆的分层职能——「用把工作记忆变长的方式建模原理上不同的记忆，肯定有问题」。这是他对 Agent 时代的核心技术判断。</p>
+
+<h3>行业判断：抢跑的会合并，AGI 终局统一</h3>
+<p>机器人、自动驾驶「目前都是在抢跑」，但终究会合并到 AGI 主线：自动驾驶走向彻底端到端并整合多模态推理后，「与 AGI 的终局形态是一样的」。今天的 agent 应用仍是「reasoning 时代的想法」（更智能的 function call），真正的 Agent 时代要等自主在线学习成熟——届时「这个 agent 就是你公司的员工」，而挑战会变成「怎么融合两个 agent」，因为「一个人的记忆没法很容易地给另一个人」。</p>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li><a href="https://new.qq.com/rain/a/20250609A04I8Q00">专访张祥雨：多模态推理和自主学习是未来的 2 个「GPT-4」时刻（全文，腾讯新闻转载）</a></li>
+<li><a href="https://earsonme.com/episodes/xECsgMqiBFft">拾象 E8 播客原片：专访张祥雨（earsonme）</a></li>
+<li><a href="https://new.qq.com/rain/a/20251218A06N9400">AI 大牛张祥雨：Transformer 撑不起 Agent 时代（第一财经，2025.12）</a></li>
+<li><a href="https://new.qq.com/rain/a/20260719A00LP700">WAIC 五位首席科学家交锋：多模态是 LLM 的「外挂」，还是下一代智能的「灵魂」？（智东西，2026.07）</a></li>
+<li><a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition（ResNet，arXiv:1512.03385）</a></li>
+<li><a href="https://arxiv.org/abs/1707.01083">ShuffleNet: An Extremely Efficient Convolutional Neural Network for Mobile Devices（arXiv:1707.01083）</a></li>
+<li><a href="https://arxiv.org/abs/1904.00420">Single Path One-Shot Neural Architecture Search with Uniform Sampling（SPOS，arXiv:1904.00420）</a></li>
+<li><a href="https://arxiv.org/abs/2101.03697">RepVGG: Making VGG-style ConvNets Great Again（arXiv:2101.03697）</a></li>
+<li><a href="https://arxiv.org/abs/2309.11499">DreamLLM: Synergistic Multimodal Comprehension and Creation（arXiv:2309.11499）</a></li>
+<li><a href="https://www.stepfun.com/">阶跃星辰官网</a></li>
+</ul>
+</div>
+</body>
+</html>

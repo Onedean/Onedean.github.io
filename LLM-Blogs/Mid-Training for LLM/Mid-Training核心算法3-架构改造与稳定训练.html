@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Training 核心算法 3：架构改造与稳定训练</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Mid-Training 系列</h2>
+<a class="nav-home" href="index.html">&#x2302; 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training基础入门.html"><span class="num">1.1</span>Mid-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="Mid-Training核心算法1-长上下文扩展.html"><span class="num">2.1</span>算法 1：长上下文扩展</a></div>
+<div class="l2"><a href="Mid-Training核心算法2-数据课程与退火.html"><span class="num">2.2</span>算法 2：数据课程与退火</a></div>
+<div class="l2 current"><a href="Mid-Training核心算法3-架构改造与稳定训练.html"><span class="num">2.3</span>算法 3：架构改造与稳定训练</a></div>
+<div class="l3">
+<a href="#window"><span class="num">2.3.1</span>为什么 mid-training 是换骨架的唯一窗口</a>
+<a href="#attention"><span class="num">2.3.2</span>注意力改造：稀疏化与线性化</a>
+<a href="#qat"><span class="num">2.3.3</span>精度迁移：QAT</a>
+<a href="#stability"><span class="num">2.3.4</span>训练稳定性工具箱</a>
+<a href="#optimizer"><span class="num">2.3.5</span>优化器迁移与 MTP 追加</a>
+<a href="#summary"><span class="num">2.3.6</span>总结：改造三问</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型Mid-Training拆解.html"><span class="num">3.1</span>四家 mid-training 演进史</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Mid-Training 核心算法 3：架构改造与稳定训练</h1>
+<div class="subtitle">稀疏注意力迁移 · QAT · 稳定性工具箱 · 优化器迁移 —— 在中小预算上给模型"做手术" · 作者：陈伟</div>
+
+<p>前两章的改造对象是"数据与序列"，本章的改造对象是模型本身：换注意力、换精度、换优化器、加预测头。这类手术从零重训做不起（十几 T token 重来一遍），只能在小预算的继续训练里完成——这正是 mid-training 最不可替代的价值。</p>
+
+<h2 id="window">2.3.1   为什么 mid-training 是换骨架的唯一窗口</h2>
+
+<p>架构改造的经济学：一个 671B 模型主预训练花 14.8T token，而 DeepSeek V3.2 把 dense 注意力换成 DSA 只用了约 946B token（6.4%），性能不降。任何架构改动都有"适应期损失"——新组件要学与旧权重的配合，旧能力要防止被扰动——这笔学费在主预训练里付不起（每次实验都是全量重跑），在 SFT/RL 里付太晚（能力格局已定）。mid-training 是唯一"预算够小、模型又还没定型"的窗口。</p>
+
+<h2 id="attention">2.3.2   注意力改造：稀疏化与线性化</h2>
+
+<h3>路线 A：无损稀疏化（DSA 式）</h3>
+
+<p>DeepSeek V3.2 的两阶段持续训练是改造范式的标杆（细节见 <a href="Mid-Training核心算法1-长上下文扩展.html">§2.1.5</a>）：先 dense warm-up 只训 indexer（KL 对齐主注意力分布，1000 步 / 2.1B tokens），再全模型联合稀疏训练（top-k=2048，15000 步 / 943.7B tokens）。要点是<strong>先让新组件学会模仿旧行为，再放开端到端训练</strong>——渐进过渡而非硬切换，性能不塌。</p>
+
+<h3>路线 B：有损压缩/线性化（蒸馏式转换）</h3>
+
+<p>GLM-5 报告给出了一组难得的公开消融：从 GLM-9B 全注意力基线出发继续训练，对比各高效注意力变体——</p>
+
+<table class="simple">
+<tr><th>变体</th><th>思路</th><th>结果（相对全注意力基线）</th></tr>
+<tr><td>线性注意力（GDN 等）</td><td>固定大小循环状态替代 KV cache</td><td>质量提升但有固有精度差距：即使一半层保留全注意力，RULER@128K 最高掉 5.69 分</td></tr>
+<tr><td>SimpleGDN</td><td>最大程度复用预训练权重的 GDN 变体</td><td>线性系里最佳平衡，但 RepoQA@128K 仍最高掉 7.33 分</td></tr>
+<tr><td>SWA（滑窗，搜索选层/固定交替）</td><td>部分层滑窗 + 部分层全注意力</td><td>细粒度检索上仍有差距</td></tr>
+<tr><td><strong>DSA</strong></td><td>轻量 indexer 做 token 级稀疏，不丢任何长程依赖，可用于所有层</td><td><strong>设计无损</strong>，成为最终选择（150B tokens 完成适配训练）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>选型教训：</strong>继续训练能弥合架构差距，但弥合不了"信息论层面的损失"——把全注意力压成固定大小状态或窗口，丢掉的长程依赖训练不回来。改造前先用小基座消融确认目标架构的<strong>无损性</strong>，比改造后补救便宜得多。另一条路是干脆架构原生（Qwen3-Next / Kimi K3 的混合主干从零预训练），把"改造"问题消灭在出生前。
+</div>
+
+<h2 id="qat">2.3.3   精度迁移：QAT 进入主流程</h2>
+
+<p>量化感知训练（QAT）让模型在训练时就以低精度计算，把量化损失从"事后补救"变成"从不发生"。三家的演进把 QAT 的介入点不断前移：</p>
+
+<table class="simple">
+<tr><th>模型</th><th>QAT 方案</th><th>介入点</th><th>效果</th></tr>
+<tr><td>Kimi K2 Thinking（2025.11）</td><td>MoE 部分 INT4 weight-only QAT</td><td>后训练阶段</td><td>~2× 生成加速，无精度损失，所有 benchmark 均在 INT4 下测量</td></tr>
+<tr><td>DeepSeek V4（2026.04）</td><td>FP4（E2M1）QAT：MoE 路由专家权重 + CSA indexer 的 QK 路径；FP4→FP8 无损转换复用 FP8 框架</td><td>训练期；RL rollout 直接用真实 FP4 权重</td><td>显存大降，训推行为完全一致（RL 无训推失配）</td></tr>
+<tr><td>Kimi K3（2026.07）</td><td>MXFP4 权重 + MXFP8 激活</td><td><strong>从 SFT 阶段起</strong></td><td>量化成为训练原生设定而非压缩步骤</td></tr>
+</table>
+
+<p>趋势清晰：QAT 从"部署前的压缩技术"变成"训练设定的一部分"，介入点越前移，训推一致性越彻底。对 mid-training 而言，这意味着精度迁移最好在 mid/post 训练交界完成，让后续所有 RL 都在部署精度上进行。</p>
+
+<h2 id="stability">2.3.4   训练稳定性工具箱</h2>
+
+<p>架构越激进（更稀疏的 MoE、更深的网络、更低精度），训练越容易炸。2025–2026 的旗舰报告沉淀出一套稳定性工具箱，大多在 mid-training 规模的实验里验证后进主训练：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">QK-Clip / MuonClip（Kimi K2）</div><div class="cd">Muon 下注意力 logits 易爆炸。每步更新后按本步最大 logit 重缩放 Q/K 投影矩阵：$\eta = \min\left(\frac{t}{\max_{i,j} q_i^\top k_j}, 1\right)$，再按 $\eta^{\alpha}$、$\eta^{1-\alpha}$ 分配到 $W_q$/$W_k$。结果：15.5T token 零 loss spike。</div></div>
+  <div class="card"><div class="ct">QK-Norm / Zero-centered RMSNorm（GLM-4.5 / Qwen3-Next）</div><div class="cd">对 Q/K 做归一化稳定注意力数值范围；Qwen3-Next 用 zero-centered + weight-decayed layernorm 稳住高稀疏 MoE + 混合注意力的训练与 RL。</div></div>
+  <div class="card"><div class="ct">Anticipatory Routing（DeepSeek V4）</div><div class="cd">用稍旧的参数计算路由索引，解耦主干与路由网络的同步更新；检测到 loss spike 自动触发短暂回滚 + 预期路由模式，之后恢复正常训练。</div></div>
+  <div class="card"><div class="ct">SwiGLU 钳位 / SiTU-GLU（V4 / K3）</div><div class="cd">V4：线性分量钳到 [-10,10]、门控分量上限 10，消异常值且不损性能。K3：新激活 SiTU-GLU 把数值幅度限制在安全范围，配 Quantile Balancing 做 896 专家的负载均衡。</div></div>
+  <div class="card"><div class="ct">mHC 流形约束超连接（DeepSeek V4）</div><div class="cd">把残差变换矩阵约束到双随机矩阵流形（Birkhoff 多面体），Sinkhorn-Knopp 投影 20 次迭代；谱范数 ≤ 1 保证信号不爆炸，乘法封闭保证深层堆叠稳定传递。</div></div>
+  <div class="card"><div class="ct">确定性内核（DeepSeek V4）</div><div class="cd">批次不变 + 确定性反向传播，让预训练、后训练、推理之间位级对齐——mid-training 消融结论可复现的前提。</div></div>
+</div>
+
+<h2 id="optimizer">2.3.5   优化器迁移与 MTP 追加</h2>
+
+<p><strong>AdamW → Muon 的迁移</strong>是 2025 年后的大趋势：K2 用 MuonClip 从零预训练，V4 主训练用 Muon（混合 Newton-Schulz 正交化：前 8 步 $(3.4445, -4.7750, 2.0315)$ 快速收敛、后 2 步 $(2, -1.5, 0.5)$ 精确归一）。Muon 对梯度做矩阵正交化，让不同参数方向的更新相互独立，token 效率更高——但 logit 爆炸风险也更高，必须配 QK-Clip 这类稳定器。</p>
+
+<p><strong>MTP（Multi-Token Prediction）层</strong>常在 mid-training 阶段追加或加强：GLM-4.5 配 MTP 层支持投机解码；Qwen3-Next 的 MTP 原生参与预训练并专门优化多步推理的接受率。MTP 追加成本小、收益直接（推理加速 + 轻微能力增益），是性价比最高的架构微调之一。</p>
+
+<h2 id="summary">2.3.6   总结：改造三问</h2>
+
+<p>给模型做手术前，用三个问题过一遍方案：<strong>① 对齐什么？</strong>新组件先模仿旧行为再放开——indexer 对齐注意力分布（DSA）、量化权重对齐全精度行为（QAT）、路由对齐旧参数（anticipatory routing）。<strong>② 冻结什么？</strong>分阶段放开：先只训新组件（dense warm-up / warmup-only），再联合训练。<strong>③ 验证什么？</strong>与未改造基线逐基准对比，特别关注细粒度检索（RULER/RepoQA）这类最容易暴露有损改造的指标——GLM-5 的消融证明，线性化改造的信息损失训练救不回来，选型阶段的 9B 消融比 744B 的事后补救便宜三个数量级。</p>
+
+<p>三章算法篇到此为止。接下来进入实战：<a href="前沿模型Mid-Training拆解.html">Kimi / GLM / Qwen / DeepSeek 四家 mid-training 演进史</a>。</p>
+
+</div>
+</body>
+</html>

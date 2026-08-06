@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · GLM：从 4.5 的 12 项 ARC 基准到 5.2 的长程评测</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2 current"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l3">
+<a href="#g45"><span class="num">3.2.1</span>GLM-4.5：12 项 ARC 基准</a>
+<a href="#g45detail"><span class="num">3.2.2</span>4.5 的协议披露细节</a>
+<a href="#g46"><span class="num">3.2.3</span>GLM-4.6/4.7：爬坡期</a>
+<a href="#g5"><span class="num">3.2.4</span>GLM-5：多阶段 RL 的分阶段评测</a>
+<a href="#g52"><span class="num">3.2.5</span>GLM-5.2：长程任务评测</a>
+<a href="#lessons"><span class="num">3.2.6</span>GLM 评测哲学总结</a>
+</div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">实战拆解 · GLM：从 4.5 的 12 项 ARC 基准到 5.2 的长程评测</h1>
+<div class="subtitle">从公开技术报告逐代梳理评测流程与技术改进 —— GLM 篇（截至 2026-08 公开资料）</div>
+
+<p>GLM 线的评测演进关键词是"分阶段"：训练分阶段（推理 RL → 智能体 RL → 通用对齐 RL），评测也分阶段验收；任务从单轮拉长到跨上下文的长程，评测也从 outcome 单点扩展为"压缩保真 + 长程 outcome"的组合。总览：</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>评测主线</th><th>评测侧关键技术改进</th></tr>
+<tr><td>GLM-4.5 / 4.5-Air</td><td>2025.07</td><td>12 项 ARC 基准（3 agentic + 7 reasoning + 2 coding）</td><td>Avg@32 / Avg@8 方差控制；SWE-bench 协议全披露；CC-Bench 自建实战评测 + 轨迹公开；开源 glm-simple-evals</td></tr>
+<tr><td>GLM-4.6 / 4.7</td><td>2025 下半年</td><td>编码与 agent 能力持续爬坡</td><td>评测集滚动刷新为 GLM-5 数据筛选服务：评测输出直接当训练数据筛子用</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>多阶段 RL 的分阶段验收</td><td>每个 RL 阶段后独立评测矩阵；跨阶段蒸馏的"遗忘审计"评测；1 万+ 可验证 SWE 环境（RepoLaunch）支撑训练与评测同源</td></tr>
+<tr><td>GLM-5.2</td><td>2026</td><td>长程 agentic 任务评测</td><td>CompactionRL 的压缩保真度指标；single-rollout 长轨迹的分段信用验收；长程任务的成本-成功率双轴报告</td></tr>
+</table>
+
+<h2 id="g45">3.2.1   GLM-4.5：12 项 ARC 基准的体系化（2025.07）</h2>
+
+<p>GLM-4.5 报告的评测章节是四家里"体系化"程度最高的之一：把评测明确组织为 <strong>Agentic（3 项）+ Reasoning（7 项）+ Coding（2 项）</strong> 三组共 12 个基准，并在开头给出"12 项平均第 3、agentic 第 2"的总排名——用组合均值代替单点炫耀，这个叙事选择本身就是评测方法论的体现（呼应 2.5 章的"三档搭配"）。</p>
+
+<table class="simple">
+<tr><th>组</th><th>基准与 GLM-4.5 得分</th><th>协议要点（报告披露）</th></tr>
+<tr><td>Agentic</td><td>τ-bench retail 79.7 / airline 60.4；BFCL v3 (Full) 77.8；BrowseComp 26.4</td><td>τ-bench 用<strong>优化的用户模拟器</strong>（提示词见附录）；BrowseComp 给出"准确率随交互轮数增长"的 test-time scaling 曲线</td></tr>
+<tr><td>Reasoning</td><td>AIME24 91.0；MATH-500 98.2；GPQA 79.1；MMLU-Pro 84.6；SciCode 41.7；HLE 14.4；LCB(2407-2501) 72.9</td><td>AIME 报 <strong>Avg@32</strong>、GPQA 报 <strong>Avg@8</strong>（明示为减方差）；HLE 仅文本子集、gpt-4o 判分；LCB 用时间窗防污染</td></tr>
+<tr><td>Coding</td><td>SWE-bench Verified 64.2；Terminal-Bench 37.5</td><td>OpenHands v0.34.0、100 轮迭代上限、128K 截断、temp=0.6/top_p=1.0；Terminal-Bench 用 Terminus 框架标准函数调用</td></tr>
+</table>
+
+<h2 id="g45detail">3.2.2   4.5 的协议披露细节：教科书级示范</h2>
+
+<p>GLM-4.5 在协议披露上做了三件值得全行业抄的事：</p>
+
+<ol>
+  <li><strong>方差控制写进主表</strong>：AIME 用 Avg@32、GPQA 用 Avg@8，并明说"减轻结果方差"——把小样本基准的统计问题摆在台面上处理，正是 2.5 章 avg@k 的规范用法；</li>
+  <li><strong>judge 口径写清</strong>：HLE 注明仅文本题、正确性由 gpt-4o 判定——judge 型号与数据子集这两个最容易被藏起来的变量都交了底；</li>
+  <li><strong>自建评测 + 全轨迹公开</strong>：CC-Bench（52 个真实编程任务，Claude Code 作 scaffold，Docker 隔离、标准化 rubric）报告对 K2 胜率 53.9%、对 Qwen3-Coder 80.8%，以及工具调用成功率 90.6%（最高）与 token 用量，<strong>并公开全部任务轨迹</strong>。轨迹公开把"可审计性"推到顶格——任何人都能复核它的胜率是怎么来的。</li>
+</ol>
+
+<p>同时 GLM 开源了评测工具包 glm-simple-evals。2.5 章说过：评测代码的开源程度是报告可信度的新维度，4.5 是这条标准的早期践行者。另外值得一提的是它的帕累托分析：报告用"分数 vs 参数量"散点证明 4.5 / 4.5-Air 位于参数效率前沿——把评测从"绝对分"引导向"效率分"，与 Kimi 的 Reasoning-Effort 异曲同工。</p>
+
+<h2 id="g46">3.2.3   GLM-4.6 / 4.7：评测输出反哺训练（2025 下半年）</h2>
+
+<p>中间两代公开细节有限，但一个模式很清楚：编码与 agent 评测集被<strong>滚动刷新</strong>，评测的产出（哪些任务失败、失败轨迹长什么样）直接用作 GLM-5 数据筛选与冷启动的输入。这是"评测-数据飞轮"：评测不再只是验收，而是训练数据的探矿机——失败样本是最有价值的 SFT/RL 素材。Kimi 的"环境即评测"是同一思路的另一形态：GLM 用评测发现数据，Kimi 用工厂生产数据，两者都靠可验证环境闭环。</p>
+
+<h2 id="g5">3.2.4   GLM-5：多阶段 RL 的分阶段评测（2026.02）</h2>
+
+<p>GLM-5 的训练是多阶段串联：推理 RL → 智能体 RL → 通用对齐 RL，阶段间用跨阶段蒸馏防遗忘。这带来一个独特的评测问题：<strong>每个阶段既可能增强目标能力，也可能悄悄损坏前一阶段的能力</strong>。GLM 的解法是分阶段验收矩阵：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">阶段验收</div>
+    <div class="flow-path"><span>阶段 k 训练完</span><i>→</i><span>跑全量评测矩阵（不只本阶段目标域）</span><i>→</i><span>对照阶段 k-1 的分数，标注增益与回退</span><i>→</i><span>回退超阈值 → 触发蒸馏修补</span></div>
+  </div>
+  <div class="flow-note">关键设计是"全量矩阵"而非"只评本阶段目标"——遗忘是跨域的，只评目标域永远发现不了遗忘。跨阶段蒸馏的效果同样靠这套矩阵验收：蒸馏后重跑，确认回退被补齐。</div>
+</div>
+
+<p>GLM-5 评测的另一个支柱是 <strong>RepoLaunch</strong>：1 万+ 可验证 SWE 环境（自动从开源仓库构建可执行、带测试的任务实例）。它同时服务训练（agentic RL 的环境池）与评测（新鲜、防污染的编码评测集）——又是"训练与评测同源于可验证环境"的范例，与 Kimi K3 的五类环境、DeepSeek 的 DeepSWE 评测形成三家呼应。</p>
+
+<h2 id="g52">3.2.5   GLM-5.2：长程任务评测（2026）</h2>
+
+<p>GLM-5.2 的技术核心是 CompactionRL（可训练压缩 + 跨段信用分配）与 SAO（single-rollout 异步训练）——模型要在百万 token 级任务里反复压缩自己的上下文继续工作。这给评测出了两道新题：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">压缩保真度评测</div><div class="cd">压缩不再是黑盒：评测要回答"压缩丢掉了什么"。做法是设计探针任务——在压缩点之前埋入后段必需的信息，检查压缩后模型还能不能用到它。保真度成为与任务成功率并列的一等指标。</div></div>
+  <div class="card"><div class="ct">长程 outcome + 分段信用验收</div><div class="cd">长程任务的最终成功率只是一头；另一头是"跨段信用分配是否真的修好了"——通过构造信用错分探针（早期关键决策、晚期才见结果的任务）来验收 CompactionRL 的核心 claim。训练机制的正确性本身成了被评测对象。</div></div>
+</div>
+
+<p>成本维度也被提到主表：长程任务单实例消耗可达数十万 token，5.2 的报告口径是<strong>成功率-成本双轴</strong>（呼应 2.4.7）——"做成了"和"花多少做成"必须同时出现，否则长程数字没有意义。这也是 single-rollout 路线的评测红利：单轨迹的 token 账目干净，成本归因比组采样方法清晰得多。</p>
+
+<h2 id="lessons">3.2.6   GLM 评测哲学总结</h2>
+
+<div class="highlight">
+<strong>四条主线：</strong>① <strong>体系化组合</strong>——12 项 ARC 三组分档，用组合均值叙事，拒绝单点炫耀；② <strong>协议交底</strong>——Avg@k、judge 型号、scaffold 版本、轨迹公开、开源评测包，可复现性做到当时各家最细；③ <strong>阶段验收</strong>——多阶段训练必须配全量矩阵的分阶段评测，遗忘靠制度发现而非运气；④ <strong>训练-评测同源</strong>——RepoLaunch / 可验证环境池同时供养训练与评测，评测输出（失败轨迹）反哺数据筛选。一句话：GLM 把评测当作<strong>贯穿训练全周期的质量系统</strong>，而非发布前的最后一道工序。
+</div>
+
+<p>→ 对比阅读：<a href="实战拆解-Qwen.html">Qwen 篇</a>（同样分阶段，但用"阶段 × 基准组"矩阵对外公开）；<a href="实战拆解-Kimi.html">Kimi 篇</a>（同样重环境，但走专家分工 + 合并路线）。</p>
+
+</div>
+</body>
+</html>

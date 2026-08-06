@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>唐杰 Jie Tang · 智谱/清华 · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2 current"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a>
+<div class="l3">
+<a href="#overview"><span class="num">§</span>人物速览</a>
+<a href="#interviews"><span class="num">§</span>访谈索引</a>
+<a href="#s1"><span class="num">1.9.1</span>机器之心专访（2021-06）</a>
+<a href="#s2"><span class="num">1.9.2</span>悟道/GLM 技术专访（2021）</a>
+<a href="#s3"><span class="num">1.9.3</span>CCCF 专访（2022）</a>
+<a href="#s4"><span class="num">1.9.4</span>WAIC 演讲（2023-07）</a>
+<a href="#s5"><span class="num">1.9.5</span>AGI-Next 峰会演讲（2026-01）</a>
+<a href="#s6"><span class="num">1.9.6</span>上市内部信与公开信（2026）</a>
+<a href="#quotes"><span class="num">§</span>金句</a>
+<a href="#view"><span class="num">§</span>技术观与行业判断</a>
+<a href="#links"><span class="num">§</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>唐杰（Jie Tang）</h1>
+<p class="subtitle">清华大学计算机系教授、智谱 AI 创立发起人兼首席科学家，GLM 系列大模型与"悟道"的学术源头，AMiner 系统创始人。</p>
+
+<h2 id="overview">人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">清华大学计算机系教授（曾任系副主任）；智谱 AI（02513.HK）创立发起人兼首席科学家；智源研究院学术副院长（曾任），"悟道"大模型项目负责人。</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">AMiner 科技情报挖掘系统（2006 至今）；悟道 1.0/2.0（2021）；GLM 预训练框架、GLM-130B、ChatGLM 系列；CogView；认知图谱（ACL 2019）。</div></div>
+<div class="card"><div class="ct">荣誉</div><div class="cd">ACM Fellow、IEEE Fellow、国家杰青；ACM SIGKDD 2020 Test-of-Time Award（ArnetMiner，KDD 2008 论文）；国家科技进步二等奖。</div></div>
+<div class="card"><div class="ct">风格标签</div><div class="cd">"像喝咖啡一样做研究"的长期主义；马拉松与铁人三项爱好者；2026 年 1 月 8 日智谱于港交所上市，成为"全球大模型第一股"。</div></div>
+</div>
+<p>唐杰 1977 年生于四川南充，1995 年考入燕山大学自动化专业，2002 年进入清华大学计算机系攻读博士，研究语义 Web 与数据挖掘，2006 年毕业留校。留校第一年他用 2 万元博士论文奖金作启动资金，带两三名学生写出 AMiner（ArnetMiner）系统，此后十年做到覆盖 220 个国家和地区、3000 多万用户。2019 年他在清华与智源支持下参与创立智谱 AI，并将实验室在图神经网络与知识图谱上的国际影响力"按下暂停键"，全员转向大模型。2021 年领衔发布悟道 1.0/2.0，2022 年开源 GLM-130B，2023 年 ChatGLM 系列成为全球最受欢迎的开源模型之一。2026 年 1 月 8 日智谱上市，他发布内部信坦承"百模大战"期间的战略失误，宣布全面回归基础模型研究。</p>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>编号</th><th>媒体/场合</th><th>时间</th><th>主题</th></tr>
+<tr><td>1.9.1</td><td>机器之心专访（智源大会期间）</td><td>2021-06</td><td>万亿参数大模型只是一个开始</td></tr>
+<tr><td>1.9.2</td><td>悟道文汇团队技术专访</td><td>2021</td><td>GLM 预训练范式与"理解"的三层次</td></tr>
+<tr><td>1.9.3</td><td>CCCF 200 期专访</td><td>2022</td><td>做有工匠精神的创新：从 AMiner 到 GLM-130B</td></tr>
+<tr><td>1.9.4</td><td>世界人工智能大会（WAIC）演讲</td><td>2023-07</td><td>大模型将从有认知走向有意识</td></tr>
+<tr><td>1.9.5</td><td>AGI-Next 前沿峰会演讲</td><td>2026-01</td><td>让机器像人一样思考</td></tr>
+<tr><td>1.9.6</td><td>上市内部信 + 公开信《巨浪已来》</td><td>2026-01 / 2026-07</td><td>战略复盘、回归基础研究与 GLM-5 系开源</td></tr>
+</table>
+
+<h2 id="s1">1.9.1 访谈录 · 机器之心《万亿参数大模型只是一个开始》（2021 年 6 月）</h2>
+<p>2021 年 6 月 1 日北京智源大会，唐杰作为智源研究院学术副院长发布悟道 2.0；会间接受机器之心专访，首次系统阐述"大"路线的科学依据与边界意识。</p>
+<h3>悟道 2.0 的关键事实</h3>
+<ul>
+<li>参数规模 1.75 万亿，为 GPT-3 的 10 倍，打破 Google Switch Transformer 1.6 万亿的纪录，是中国首个、当时全球最大的万亿级模型。</li>
+<li>首次在 100% 国产超算上训练万亿模型，打破"只能用 GPU 训大模型"的约束。</li>
+<li>训练数据 4.9T：1.2T 中文、1.2T 英文、2.5T 中文图文对，经过严格清洗。</li>
+<li>团队架构："文源、文澜、文溯、文汇"四个模型团队 + 知识图谱团队，100 多位来自清华、北大、人大、中科院的科研骨干参与，"兵团进剿"模式。</li>
+<li>目标表述："面向世界领先水平，让机器像人一样思考，在多项任务上逼近甚至超越图灵测试。"</li>
+</ul>
+<h3>专访核心观点</h3>
+<ul>
+<li>"万亿参数大模型只是一个开始"：团队在大模型上观察到以往小模型不曾有的现象，因此要沿着"大"的路探索边界——这是科学探索，不是作秀。</li>
+<li>他坦承自己早年"不愿意也不敢相信机器智能可以超越人"，大规模预训练模型改变了他的想法；如今他反问：为何机器智能不可以超越人？</li>
+<li>单靠增加数据量或参数规模不足以实现"智能"：悟道践行"知识+数据双轮驱动"，把符号知识与神经网络结合，构建神经-符号结合模型。</li>
+<li>远期规划：让模型拥有自学习能力，以及作为主体与现实世界交互的能力，"正如人类儿童在成长中经历的那样"。</li>
+<li>近期重点是平台与生态："大规模预训练模型不是用来作秀的"，要让企业、开发者、研究人员真正用起来，按反馈迭代。</li>
+<li>个人风格自述："专注、专注再专注，直到拿出严谨、可靠和有力的成果"；更在意任务精度、算法优化、运行效率与软硬件架构的再考察。</li>
+</ul>
+
+<h2 id="s2">1.9.2 访谈录 · 悟道文汇团队技术专访：GLM 与"理解"的三层次（2021 年）</h2>
+<p>悟道发布期间，唐杰率文汇团队接受专访，详解全新预训练范式 GLM 与 P-Tuning 的技术思想，以及团队对"机器是否理解"的哲学思考。</p>
+<h3>GLM：以生成为核心的统一框架</h3>
+<ul>
+<li>出发点：BERT 擅长理解、GPT 擅长生成，团队思考如何把两者优点融合；经优化目标函数的多轮尝试，发现 auto-encoder、seq2seq、填空等任务都可整合进生成模型——"所有 NLP 任务都可以被视为生成任务"。</li>
+<li>判别模型与生成模型两大派系在融合：数据少时判别模型更好；大数据、大模型、大算力为生成模型提供了基础，计算机可以实现基于大参数的"理解"——这是生成式方法成为大态势的原因。</li>
+<li>P-Tuning：基于连续向量的微调算法，首次实现自回归模型在理解任务上超越自编码模型，在知识抽取（LAMA）、少样本学习（SuperGLUE Fewshot）等 10 多个任务上取得世界第一，性能提升超 20%。</li>
+</ul>
+<h3>"理解"的哲学</h3>
+<ul>
+<li>被问"生成是否可看作理解"，唐杰答："其实这是一个哲学问题。"</li>
+<li>人类理解的三层次：人脑知识 query（查取已记住的知识）、case based（基于经验完成新任务）、随机推理（试错性推理）——三种方式计算机都可以实现。</li>
+<li>他的图灵测试观：当计算机在众多任务上通过图灵测试，"就可以把计算机'理解'问题的引号去掉了"。</li>
+<li>通用 AI 路径：数据与知识双轮驱动——模型给出候选结果、人类反馈调整、模型再自我学习的闭环。</li>
+</ul>
+
+<h2 id="s3">1.9.3 访谈录 · CCCF《做有工匠精神的创新》（2022 年）</h2>
+<p>《中国计算机学会通讯》出刊 200 期之际的长篇专访，是唐杰对科研历程最完整的一次自述，覆盖 AMiner 创业史、认知图谱转折与 GLM-130B 工程细节。</p>
+<h3>从语义网到 AMiner</h3>
+<ul>
+<li>博士阶段研究语义网；2006 年留校后确定数据挖掘与知识网络结合方向，"工作第一年全身心写系统代码"，即 ArnetMiner（今 AMiner），带一两个硕士本科生"没日没夜干了一年"。</li>
+<li>论文《ArnetMiner: Extraction and Mining of Academic Social Networks》几经大改被 KDD 2008 接收，2020 年获 ACM SIGKDD Test-of-Time Award（十年最佳论文）。</li>
+<li>曾访问 John Hopcroft、Jon Kleinberg 等学者探讨计算社会科学，从数据分析上升到网络科学。</li>
+</ul>
+<h3>认知图谱与转向大模型</h3>
+<ul>
+<li>张钹院士的关键提醒："应该结合数据和知识做双轮驱动的人工智能"；2019 年提出"认知图谱"（ACL 2019）——左脑做直觉识别（BERT 实现），右脑做推理（GNN 实现），并与 Yoshua Bengio 深度交流。</li>
+<li>很快发现认知图谱在数据表示、模型记忆、推理上的局限；同年投入预训练大模型，探索超大规模参数蕴含的记忆、推理与生成能力。</li>
+<li>时间线：长文本记忆 BERT（NeurIPS 2020）→ 悟道 2.0（2021）→ 全新算法 GLM 与开源双语千亿模型 GLM-130B（2022），多个英文基准超 GPT-3，中文基准当时最好。</li>
+<li>工程普惠：把代码从英伟达适配到华为昇腾、海光 DCU、神威超算；模型量化压缩后"一台 4 张 3090 的服务器即可运行千亿模型"，大幅降低研究门槛。</li>
+</ul>
+<h3>未来 20 年与寄语</h3>
+<ul>
+<li>最大挑战是"大融合时代"：横向融合（NLP、检索、数据挖掘、视觉的领域打通）与纵向融合（上层应用与操作系统、芯片级优化打通，GLM-130B 涉及大量并行、通信、算子优化）。</li>
+<li>认知能力三层面挑战：理解认知机理、算法路线选择（类脑、Conscious AI、全局工作空间理论 GWT 的计算实现）、应用落地的学科交叉。</li>
+<li>基础科学观："对照诺贝尔奖和图灵奖就会发现，计算机的长足进步很多得益于基础科学的进步。"</li>
+<li>精神坐标是王选：从 0 到 1 研发激光照排，首个版本问题重重仍坚持改进，"既有顶尖技术功底，又有坚持不懈、精益求精的工匠精神"。</li>
+</ul>
+
+<h2 id="s4">1.9.4 访谈录 · WAIC 演讲《大模型将从有认知走向有意识》（2023 年 7 月）</h2>
+<p>2023 世界人工智能大会主题演讲，ChatGLM 发布后不久，唐杰给出对 AI 代际与下一代方向的判断。</p>
+<ul>
+<li>AI 代际论：第一代让机器描述人类世界（难以智能化）；第二代感知智能（自动识别）；接下来应从认知走向"有意识"。</li>
+<li>下一代 AI 两件重要的事：知识图谱基础设施建设、超大数据的深度学习与深度理解——更重要的是如何把两者结合。</li>
+<li>2019 年即提出双系统理论：系统 1 负责直觉性思考，系统 2 负责推理性思考，用以应对当时 AI 模型的挑战。</li>
+<li>对大模型未来的三点思考：千亿模型能力已很强，关键是如何把智慧"提炼发挥出来"；大模型如何与外界交互；如何让大模型具有反思能力——自我反思、自我纠错，并具有一定价值观、"一定的意识"。</li>
+<li>透露正在研究"如何让计算机拥有意识"——这在 2023 年的国内公开演讲中属相当超前的表述。</li>
+</ul>
+
+<h2 id="s5">1.9.5 访谈录 · AGI-Next 前沿峰会《让机器像人一样思考》（2026 年 1 月 10 日）</h2>
+<p>智谱上市两天后，唐杰在清华大学基础模型北京市重点实验室与智谱联合发起的 AGI-Next 峰会上发表演讲，与杨植麟、林俊旸、姚顺雨同台。这是他对其 AGI 路径最系统的一次公开阐述。</p>
+<h3>二十年两件事</h3>
+<ul>
+<li>自述在清华近二十年"主要就两件事：早年做 AMiner，二是大模型"。</li>
+<li>方法论来自杨强 2008 年在港科大咖啡厅的一句话："如果我们做研究也能像喝咖啡一样上瘾，那研究大概就真的能做好了"——影响他从 2008 年至今。</li>
+<li>2019 年实验室在图神经网络与知识图谱方向已有国际影响力，仍决心"阶段性按下暂停键"，几乎全员转向大模型。</li>
+</ul>
+<h3>智能演进与 RLVR 拐点</h3>
+<ul>
+<li>能力轨迹：2020 年前后解决 MMU、QA 等简单问题；2021–2022 进入数学与基础推理；2023–2024 走向复杂推理并在 SWE-bench 等真实编程任务上可用；2025 年 HLE（"人类终极测试"）出现明显进展——"很像人的成长"。</li>
+<li>2025 年最重要变化是 RLVR（可验证奖励强化学习）：人类反馈噪音大、覆盖有限，引入可验证环境后模型可自主探索、自动获得反馈、闭环成长。</li>
+<li>核心挑战："可验证场景正在逐渐耗尽"——数学、编程容易定义可验证，网页美观、交互合理仍需人工判断；能否进入半自动乃至不可验证任务空间，是全球科研团队共同面对的课题。</li>
+</ul>
+<h3>DeepSeek 冲击与范式转换</h3>
+<ul>
+<li>"DeepSeek 横空出世，我们内部反复讨论：Chat 这一代问题基本被解决得差不多了，继续优化空间迅速收敛。"</li>
+<li>新范式判断："不再只是'对话'，而是让每个人真正用 AI 完成一件具体的事情"——从 Chat 走向做事。</li>
+<li>两条路线的取舍：Thinking+Coding+Agent，或与环境深度交互（DeepResearch 式）；智谱优先前者，7 月 28 日发布 GLM-4.5，将 Coding、Agentic、Reasoning 整合进同一模型，12 项基准当时领先。</li>
+<li>真实场景暴露问题：用户要求"一句话生成可玩的植物大战僵尸"，4.5 频繁出 Bug——由此构建大量真实编程环境作 RLVR 反馈源，结合 SFT 双向优化。</li>
+<li>方法论自省："Benchmark 成绩不等于主模型能力"，如何回灌主模型是巨大挑战；为此开发全异步强化学习训练框架（已开源），并组织工程师做人工体感评估——"真实用户不关心分数，关心程序能否跑通"。</li>
+<li>Agent 复杂形态：Claude computer use、豆包手机 Agent、Manus 异步超长链路任务；正解是 API+GUI 混合——对 AI 友好的场景走 API，对人友好的场景让 AI 模拟 GUI 操作。</li>
+<li>冷启动风险：数据不足时 RL 易陷局部最优、策略固化；解法是在强化学习中周期性插入 SFT 校正方向、恢复多样性。</li>
+<li>2025 年 12 月开源 AutoGLM（9B，人机交互动作快），但发现 Agent 数据增强后通用语言与推理能力下降——"如何在强化 Agent 能力时避免损害通用能力，是需要解决的问题"。</li>
+</ul>
+<h3>清醒的距离感与下一程</h3>
+<ul>
+<li>2025 年是 GLM 开源年，中国模型首次集体霸榜开源榜单前五；但他强调："我们是在开源上面玩了让自己感到高兴的，而差距并没有像我们想象得那样好像在缩小……还要承认自己面临的挑战和差距。"</li>
+<li>Scaling 仍有效，但"可能是人类最轻松的偷懒方式"；真正值得探索的是让模型具备自主 Scaling 能力，以及"更好的知识压缩方法，把知识压缩到更小的空间"。</li>
+<li>三个下一步方向：原生多模态（类比人类"感统"能力）；记忆与持续学习（从个人三级记忆到人类文明的"第四级记忆"）；反思与自我认知（学界分歧大，"我个人倾向于认为这是可能的，值得探索"）。</li>
+<li>认知框架：系统 1 完成 95% 任务、系统 2 处理 5% 复杂推理，再加自学习模块——对应人类睡眠时的无意识学习；2020 年即画过这张参照人类认知的 AI 系统结构图。</li>
+<li>2026 年规划：Scaling 已知边界与未知范式、模型架构创新（超长上下文与知识压缩）、多模态感统进入物理世界；坚信 AI for Science 即将迎来爆发期。</li>
+</ul>
+
+<h2 id="s6">1.9.6 访谈录 · 上市内部信（2026-01-08）与公开信《巨浪已来》（2026-07-11）</h2>
+<p>智谱上市当天唐杰发布全员内部信，罕见坦承战略失误并预告 GLM-5；半年后发布署名公开信《巨浪已来，智能的上界正在被改写》，宣布迄今最强的开源模型 GLM-5.2。两份文献合观，是理解智谱战略转向的关键材料。</p>
+<h3>内部信：复盘与回归</h3>
+<ul>
+<li>2020 年推出自研架构 GLM、训练 100 亿参数基座，获美团等企业试用；但距 AGI 遥不可及——知识量不够大，也不会像人一样推理。</li>
+<li>2021–2022 年"大多数人并不接受'让机器像人一样思考'这种登月式计划"，团队决定赌一把训 1300 亿模型；为此成立两个小型创新团队：一个负责模型训练（后来的"GLM 三剑客"），一个独立负责 MaaS 平台。</li>
+<li>2022 年中 GLM-130B 诞生、MaaS 上线，有了第一批真正的 API 用户。</li>
+<li>坦承 2023–2024"百模大战"期间的技术与商业失误："原因在于追逐 AGI 路上被眼前的短期收益与热闹所迷惑。"</li>
+<li>2025 年初"一切都那么难"：模型效果不达预期、全国价格战；突破口选定 Coding——4 月 GLM-4.1"稳住阵脚"、7 月底 GLM-4.5"上牌桌"决战、年底 GLM-4.7 国产第一、与 Claude 4.5 Sonnet 并列全球第六。</li>
+<li>商业结果：全球 184 个国家 15 万开发者使用 GLM Coding Plan；MaaS 平台 ARR 从 2000 万到超 5 亿（其中海外超 2 亿），10 个月 25 倍。</li>
+<li>2026 年战略：全面回归基础模型研究，设前沿创新部门 X-Lab，聚焦架构、学习范式与持续进化三大方向；愿景"让机器像人一样思考"，Z.ai 之"Z"代表字母表最后一个——"智慧的终极境地"。</li>
+</ul>
+<h3>公开信：智能上界与开放生态</h3>
+<ul>
+<li>AGI 定义："AGI 不是某一个天才的智慧，而是全人类智慧水平的总和"，应具备创造"相对论"级别原创知识的能力。</li>
+<li>两座必翻的山峰：长程任务能力（Long Horizon Task，跨越数周数月的规划执行）；完全自治的智能体系统——从"一人公司 OPC"走向"全自动化公司 NPC"。</li>
+<li>记忆、持续学习、自我评判三个曾被认为需范式变革的难题正在消解：长上下文与 RAG 逼近记忆雏形，模型迭代频次提升逼近持续学习。</li>
+<li>安全立场："超级智能的实现与超级对齐的研究必须同步推进"；安全不是附属品，"而是技术得以存续与被允许应用的根本前提"。</li>
+<li>开放逻辑："真正的安全并非建立在技术封闭与壁垒之上，而是源于阳光下广泛的共建、共享与监督。"</li>
+<li>战略答卷：发布 GLM-5.2——支持真正可用的百万（1M）上下文，以 MIT 协议开源，"任何人都可以下载、部署、商用，没有主体界别"。（此前 GLM-5 于 2 月以匿名模型"Pony Alpha"登顶 OpenRouter 热度榜首后官宣。）</li>
+<li>"一只手向上摸高，挑战智能的极限；另一只手向下铺路，让最前沿的能力尽可能开放与普惠。"</li>
+<li>结语："巨浪已来，趋势不可逆转。智谱要做那个迎着浪头、向上摸高的人。不登顶，就是失败。"</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>"大规模预训练模型不是用来作秀的。"
+<span class="src">—— 机器之心专访，2021 年 6 月</span></blockquote>
+<blockquote>"万亿参数大模型只是一个开始。"
+<span class="src">—— 机器之心专访，2021 年 6 月</span></blockquote>
+<blockquote>"AGI 不是某一个天才的智慧，而是全人类智慧水平的总和。"
+<span class="src">—— 公开信《巨浪已来，智能的上界正在被改写》，2026 年 7 月</span></blockquote>
+<blockquote>"DeepSeek 出来之后，Chat 范式的竞争就基本结束了……新的范式不再只是'对话'，而是让每个人真正用 AI 完成一件具体的事情。"
+<span class="src">—— AGI-Next 前沿峰会演讲，2026 年 1 月</span></blockquote>
+<blockquote>"我们是在开源上面玩了让自己感到高兴的，而差距并没有像我们想象得那样好像在缩小。"
+<span class="src">—— AGI-Next 前沿峰会演讲，2026 年 1 月</span></blockquote>
+<blockquote>"巨浪已来，趋势不可逆转……不登顶，就是失败。"
+<span class="src">—— 公开信《巨浪已来》，2026 年 7 月</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+<h3>数据+知识双轮驱动</h3>
+<p>这条主线贯穿唐杰二十年：从 AMiner 的知识网络，到 2019 年认知图谱（BERT 左脑+GNN 右脑），再到悟道与 GLM 时代"单靠参数规模不足以实现智能、必须把符号知识融入神经网络"的判断。张钹院士"双轮驱动"的提醒被他反复引用，也是 GLM 系区别于纯 scaling 路线的学术底色。</p>
+<h3>双系统+自学习的认知框架</h3>
+<p>唐杰用系统 1（直觉、覆盖 95% 任务）/系统 2（推理、5% 复杂任务）类比大模型架构，并坚持加入第三个模块——自学习，对应人类睡眠中的无意识学习。由此派生他眼中的三大前沿：原生多模态"感统"、个体到文明级的"第四级记忆"、以及有争议但值得探索的反思与自我认知（"意识"）。</p>
+<h3>Scaling 是"最轻松的偷懒方式"</h3>
+<p>他肯定 Scaling 仍然有效，但认为真正的突破在于让模型自主 Scaling、以及更好的知识压缩。对 RLVR 他同样保持边界感：可验证场景正在耗尽，能否进入半自动与不可验证空间才是胜负手。</p>
+<h3>对中美差距的"清醒派"立场</h3>
+<p>在国产模型集体霸榜开源榜单的 2025 年末，他是少数公开泼冷水的领军者："差距未必在缩小，甚至可能在扩大"，美国在闭源模型上的深耕值得警惕。这种态度与其"不登顶就是失败"的登顶叙事构成一体两面——摸高与铺路并行。</p>
+<h3>长期主义与工匠精神</h3>
+<p>"像喝咖啡一样做研究"（杨强语，他践行近二十年）、AMiner 十年磨一剑、为专注科研放弃公司管理职务只做首席科学家、以王选为精神坐标——唐杰的组织观是让"愿意追问本质、敢于反直觉、又能专注把事情做到底的人"聚在一起。对青年学者，他的寄语始终是王选式的：技术功底、工匠精神、站在巨人肩膀上的格局，以及坚定不移的执行。</p>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li>机器之心：《专访唐杰：万亿参数大模型只是一个开始》（2021-06）</li>
+<li>InfoQ/智源大会：《唐杰发布悟道 2.0 成果》（2021-06）</li>
+<li>CCCF 200 期专访：《做有工匠精神的创新》（2022）</li>
+<li>通信世界网：《清华大学唐杰：大模型将从有认知走向有意识》（WAIC 2023）</li>
+<li>量子位：《张钹、杨强与唐杰、杨植麟、林俊旸、姚顺雨（3 万字发言实录）》（2026-01）</li>
+<li>晚点 LatePost / 新浪财经：《"一切都那么难"——智谱上市当日唐杰内部信》（2026-01-08）</li>
+<li>唐杰署名公开信：《巨浪已来，智能的上界正在被改写》（2026-07-11，腾讯新闻等全文转载）</li>
+<li>嘉宾商学：《智谱唐杰的 AI 人生》（2026-05，生平侧写）</li>
+</ul>
+<p style="color:#888;font-size:12.5px;margin-top:32px;">本页内容基于公开报道、演讲实录与公开信整理，引语均来自可查来源；整理时间 2026 年 8 月。</p>
+</div>
+</body>
+</html>

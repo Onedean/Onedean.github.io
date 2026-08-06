@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dario Amodei · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2 current"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.7.0</span>人物速览</a>
+<a href="#interviews"><span class="num">◇</span>访谈索引</a>
+<a href="#dwarkesh-2023"><span class="num">2.7.1</span>Dwarkesh 2023</a>
+<a href="#molg"><span class="num">2.7.2</span>Machines of Loving Grace</a>
+<a href="#lex-2024"><span class="num">2.7.3</span>Lex Fridman 2024</a>
+<a href="#axios-2025"><span class="num">2.7.4</span>Axios 2025</a>
+<a href="#adolescence"><span class="num">2.7.5</span>Adolescence of Technology</a>
+<a href="#dwarkesh-2026"><span class="num">2.7.6</span>Dwarkesh 2026</a>
+<a href="#bloomberg-2026"><span class="num">2.7.7</span>Bloomberg 2026</a>
+<a href="#quotes"><span class="num">◇</span>金句</a>
+<a href="#view"><span class="num">◇</span>技术观与判断</a>
+<a href="#links"><span class="num">◇</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Dario Amodei（达里奥·阿莫代伊）</h1>
+<p class="subtitle">Anthropic 联合创始人兼 CEO · scaling laws 论文共同作者 · RLHF 共同发明人 · 「数据中心里的天才国度」的预言者</p>
+
+<h2 id="overview">2.7.0 人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">Anthropic 联合创始人兼 CEO（2021 年创立，公益公司 PBC 架构）；曾任 OpenAI 研究副总裁，主导 GPT-2 / GPT-3 研发；早年任职 Google Brain、百度（吴恩达团队语音识别）。</div></div>
+<div class="card"><div class="ct">学术背景</div><div class="cd">普林斯顿大学生物物理学博士（Hertz Fellow），斯坦福医学院博士后；从神经科学/生物物理转向 AI，是「科学家出身」的 AI 实验室掌门典型。</div></div>
+<div class="card"><div class="ct">代表贡献</div><div class="cd">2020 年 OpenAI scaling laws 论文共同作者；RLHF（人类反馈强化学习）共同发明人；Constitutional AI、Responsible Scaling Policy（RSP）与机制可解释性研究的主要推动者。</div></div>
+<div class="card"><div class="ct">代表写作</div><div class="cd">《Machines of Loving Grace》（2024-10，乐观愿景）与《The Adolescence of Technology》（2026-01，约两万字风险长文）；另有《On DeepSeek and Export Controls》《The Urgency of Interpretability》等短评。</div></div>
+</div>
+<p>Dario Amodei 是当前大模型行业最有「布道者」气质的 CEO：他是最早公开、系统地论证 scaling hypothesis 的人之一，也是最热衷于把 AI 的时间线、经济冲击与安全风险讲给政策制定者听的人。他的叙事结构高度自洽——先承认 scaling 是「我们至今无法解释的经验事实」，再由此推出能力曲线的指数外推，进而得出「强大 AI（powerful AI）」将在 2026-2027 年前后到来的判断，最后落在「风险是唯一挡在我们与美好未来之间的东西」这一安全立场上。2025 年 5 月他对 Axios 发出的「1-5 年内一半入门级白领岗位消失、失业率升至 10-20%」的警告，以及 2026 年 1 月两万字长文《The Adolescence of Technology》，让他成为硅谷最具影响力的「预警者」；与此同时 Anthropic 的营收以每年约 10 倍的速度狂飙（2023 年约 1 亿美元 → 2024 年约 10 亿 → 2025 年约 90-100 亿美元），Claude Code 成为 AI 编程浪潮的标志性产品。</p>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 栏目</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.7.1</td><td>Dwarkesh Podcast</td><td>Scaling、对齐与机制可解释性、生物恐怖与网络安全、Long Term Benefit Trust</td><td>2023-08</td></tr>
+<tr><td>2.7.2</td><td>个人长文（darioamodei.com）</td><td>《Machines of Loving Grace》：强大 AI 定义与五大受益领域</td><td>2024-10</td></tr>
+<tr><td>2.7.3</td><td>Lex Fridman Podcast #452</td><td>scaling 上限、千亿美元集群、离开 OpenAI 始末、竞争与「力争上游」</td><td>2024-11</td></tr>
+<tr><td>2.7.4</td><td>Axios 专访</td><td>「白领大屠杀」警告：50% 入门级岗位、10-20% 失业率、代币税</td><td>2025-05</td></tr>
+<tr><td>2.7.5</td><td>个人长文（darioamodei.com）</td><td>《The Adolescence of Technology》：五大风险类别与「作战计划」</td><td>2026-01</td></tr>
+<tr><td>2.7.6</td><td>Dwarkesh Podcast</td><td>「我们已接近指数曲线尾声」：大计算块假设、RL scaling、天才国度、营收与算力豪赌</td><td>2026-02</td></tr>
+<tr><td>2.7.7</td><td>Bloomberg《The Circuit》</td><td>指数体验、商业模式与价值观、Mythos 模型分阶段发布、军事红线</td><td>2026-06</td></tr>
+</table>
+
+<h2 id="dwarkesh-2023">2.7.1 访谈录 · Dwarkesh Podcast《Scaling, Alignment, &amp; AI Progress》（2023-08）</h2>
+<p>这是 Dario 第一次与 Dwarkesh Patel 长谈，时值 Claude 2 发布之后。整场访谈是「scaling 信仰」最完整的一次公开阐述：为什么 scaling 有效、哪些能力不会随规模涌现、对齐为什么要靠机制可解释性。</p>
+<h3>Scaling 为什么有效：一个无法解释的经验事实</h3>
+<ul>
+<li>「我们仍然不知道 scaling 为什么有效，它几乎完全是一个经验事实。」他借物理学中的长尾分布/幂律来猜测：数据里先出现的是词性、语序等高频模式，之后是越来越细微的相关性，每增加一个数量级就多覆盖一段分布。</li>
+<li>可预测的是统计平均值（loss、熵），精确到「物理学之外罕见的小数点后几位」；不可预测的是具体能力何时涌现——「就像能预测天气的统计特征，却预测不了某一天的天气」。</li>
+<li>能力涌现看似突变，实则不然：观察模型给出正确答案的概率，会发现它从百万分之一、十万分之一缓慢爬升到千分之一，「幕后存在某种连续过程」，这正是机制可解释性要回答的问题。</li>
+<li>哪些能力不会随规模涌现？「对齐和价值观不保证随规模出现」——模型的职责是预测事实，而「应该采取什么行动、持有什么观点」是没有数据标签的自由变量。</li>
+<li>scaling 观点的形成期是 2014-2017：在百度做语音识别时，他做的是「最基础的实验」——给 RNN 加层、延长训练、加数据，然后观察规律；最初以为只适用于语音，后来在 Dota、机器人等领域反复看到同一模式。</li>
+<li>Ilya Sutskever 对他的关键启发：「这些模型只是想要学习（The models just want to learn）。」只要扫清障碍、给好数据，模型自己会学。</li>
+<li>语言是通用数据的载体：next token prediction 本质上类似儿童发育测试（心理理论问题），要做好预测就必须理解数学、心理等一切——Alec Radford 的 GPT-1 让他意识到微调可以让同一模型完成任意任务。</li>
+<li>若 scaling 撞墙，最可能的原因是 loss function：next token prediction 过于偏爱信息熵高的 token，真正重要的信号可能被噪声淹没；届时需要引入 RL（RLHF、目标导向 RL、Constitutional AI、debate 等），而 RL 的难点是设计完备的目标函数。</li>
+</ul>
+<h3>对齐、安全与治理</h3>
+<ul>
+<li>机制可解释性 = 「给模型照 X 光、做 MRI」：既有助于理解 scaling 为何有效，也是实现 alignment 的必经之路。当时 Anthropic 已把可解释性当作与 scaling 并列的投入方向。</li>
+<li>他明确反对「安全对齐无法与能力并进」的论调：Anthropic 的方法是把对齐技术本身做成可扩展的工程（Constitutional AI、RSP 的雏形已在此时形成）。</li>
+<li>生物恐怖主义与网络安全被他点名为最现实的风险类别：AI 可能打破「专业知识」与「作恶能力」之间的传统绑定，让没有受过训练的人也能完成高危操作。</li>
+<li>治理上他介绍了 Anthropic 的 Long Term Benefit Trust：一个拥有选举部分董事权力的信托结构，用来保证公司不被单纯的利润最大化驱动。</li>
+<li>对「模型是否有意识」的问题他保持开放但谨慎：这是当时采访中他少数几个明显不愿给确定答案的问题。</li>
+<li>他解释了自己刻意低调的原因（与多数 AI CEO 不同，他极少发推、极少受访）：保护独立客观思考的能力，「不被舆论周期绑架」。</li>
+<li>对中国的讨论已初见轮廓：AI 供应链安全（从半导体设备到芯片再到服务器上的模型权重）需要被当作整体来保护——这一线索在两年后发展成他力主芯片出口管制的完整立场。</li>
+</ul>
+
+<h2 id="molg">2.7.2 长文 · 《Machines of Loving Grace》（2024-10）</h2>
+<p>这篇约 1.5 万字的长文是 Dario 的「乐观宣言」：他刻意不谈风险，而是要回答「如果一切顺利，强大 AI 会把世界变成什么样」。标题借自 Richard Brautigan 的诗，核心概念「数据中心里的天才国度（a country of geniuses in a datacenter）」此后成为他所有访谈的锚点。</p>
+<h3>「强大 AI」的定义与时间线</h3>
+<ul>
+<li>定义：一种在生物学、编程、数学、工程、写作等大多数相关领域「比诺贝尔奖得主更聪明」的模型，能自主完成数小时到数周的任务、以 10-100 倍于人的速度工作，并可复制出数百万个实例——「一个数据中心里的天才国度」。</li>
+<li>时间线：他猜测这样的系统「最早 2026 年」出现，「如果我差了一两年，也不足为奇」。</li>
+<li>他强调自己谈风险的理由恰恰是乐观：「我关注风险的主要原因，是风险是唯一挡在我们与我所看到的根本美好未来之间的东西。」</li>
+</ul>
+<h3>五大受益领域</h3>
+<ul>
+<li>生物学与身体健康：「强大 AI 至少能把发现速度提高 10 倍，把未来 50-100 年的生物学进展压缩到 5-10 年」——即著名的「压缩的 21 世纪」论；他怀疑大多数身心疾病在人类完全掌控生物学后都可以消除。</li>
+<li>神经科学与心理健康：AI 提供的高质量心理健康支持可以覆盖地球上每一个人，并更早、更准地诊断疾病。</li>
+<li>经济发展与扶贫：AI 可以把健康干预和经济增长带到发展中国家——这是他反复强调「不会自动发生、需要主动干预」的领域。</li>
+<li>和平与治理：AI 可用于更公正的司法与治理，但民主国家必须先掌握这项技术。</li>
+<li>工作与意义：即使 AI 在一切事上都胜过人类，人类仍会珍视「由人完成的事」——「计算机下棋比人强，人类依然下棋」。</li>
+<li>文章的边界条件同样醒目：「世界变好的限制因素并不总是智能」——AI 能治愈癌症，却修不好官僚体系，也无法让临床试验一夜提速；制度摩擦是扩散的真实瓶颈。</li>
+</ul>
+
+<h2 id="lex-2024">2.7.3 访谈录 · Lex Fridman Podcast #452（2024-11）</h2>
+<p>近三小时（含 Amanda Askell 与 Chris Olah 共五小时）的深度对谈，是 Dario 在《Machines of Loving Grace》发表后首次系统回应 scaling 上限、AGI 时间线与离开 OpenAI 的始末。</p>
+<h3>Scaling 与 AGI 时间线</h3>
+<ul>
+<li>scaling 三要素如化学反应的三种试剂：更大的网络、更长的训练、更多的数据必须「线性同步放大」，只放大一种，反应就会停止。</li>
+<li>「我强烈的直觉是：在人类水平以下没有天花板。」某些领域（如生物学）上限远超人类；另一些领域（如人际冲突）可能贴着人类水平——只有造出系统才能知道。</li>
+<li>著名的集群成本外推：「现在训练中的模型成本约 10 亿美元；明年（2025）几十亿；2026 年可能超过 100 亿；到 2027 年，有人志在打造千亿美元集群」——他认为这一切都会真的发生。</li>
+<li>AGI 时间线：「如果你目测能力增长的速度，会觉得 2026 或 2027 年就能到达。」</li>
+<li>SWE-bench 是他最喜欢的证据：年初 SOTA 还是 3-4%，新 Claude 3.5 Sonnet 已到约 50%，「再过一年可能到 90%」。</li>
+<li>数据瓶颈可解：合成数据 + AlphaGo Zero 式自我对弈 + 推理模型的思维链反思，三条路都在推进；他不相信「数据墙」会成为真正的阻碍。</li>
+<li>编程不会消失，但会从「逐行写代码」转向更宏观的工作；2-4 年内人类仍扮演重要角色。</li>
+<li>他回应「Claude 变笨了」的社区抱怨：模型权重不会在发布后随意改动，「变笨」主要是用户心理与分布漂移的观感问题。</li>
+</ul>
+<h3>离开 OpenAI 与「力争上游」</h3>
+<ul>
+<li>正面否认「因微软协议离开」的传闻：真正原因是「和别人争论愿景是极其低效的」——与其留在 OpenAI 内争取，不如「带着你信任的人去实现自己的愿景」。</li>
+<li>Anthropic 的变革理论是「race to the top（力争上游）」：把可解释性等没有商业回报的研究公开，迫使同行跟进——「没有人想看起来像个不负责任的玩家」，这比和老板争论更能改变行业行为。</li>
+<li>RSP（负责任扩展政策）的两类风险：灾难性滥用（化生放核）与自主性失控；每个新模型都针对这两类做阈值测试，触发即升级安全措施（ASL 分级）。</li>
+<li>模型命名困境：Haiku/Sonnet/Opus 的「诗、歌、剧」体系他自己也承认「没有公司真正搞定命名」，Claude 3.5 Sonnet 的日期版命名是妥协产物。</li>
+<li>「模型不会变成工作杀手」的对冲表述与后来的 Axios 警告形成张力：此时他强调「编程作为职业不会消失」，重心在生产力而非替代。</li>
+</ul>
+
+<h2 id="axios-2025">2.7.4 访谈录 · Axios 专访（2025-05）</h2>
+<p>Claude 4 发布当周，Dario 在旧金山办公室接受 Axios 专访，发出了他职业生涯传播最广的一次警告：AI 可能在 1-5 年内消灭一半入门级白领岗位。这次采访奠定了他「预警者」的公众形象，也直接影响了此后一年关于 AI 与就业的公共讨论。</p>
+<h3>「白领大屠杀」警告</h3>
+<ul>
+<li>核心预测：AI 可能在 1-5 年内「消灭（wipe out）多达一半的入门级白领岗位」，失业率可能飙升至 10-20%；首当其冲的是科技、金融、法律、咨询行业的初级职位。</li>
+<li>「他们中的大多数人没有意识到这即将发生。这听起来很疯狂，人们就是不相信。」他点名国会议员「要么不理解、要么不相信」，而 CEO 们害怕谈论这个话题。</li>
+<li>「作为这项技术的生产者，我们有责任和义务诚实地告诉人们即将发生什么。」——这是他打破行业默契的公开理由。</li>
+<li>他描绘的极端组合：「癌症被治愈了，经济以 10% 的年增速增长，预算平衡了——同时 20% 的人没有工作。」高增长与高失业并存，是战后经济史没有先例的场景。</li>
+<li>替代的时间窗：「这会发生在很短的时间内——短则两年甚至更短。」当前 AI 主要用于增强（augmentation），但企业正站在转向自动化（automation）的临界点上。</li>
+<li>火车隐喻：「你不能站到火车前面让它停下。唯一有效的动作是驾驶这列火车——把它往另一个方向调 10 度。这是可以做到的，但我们必须现在就做。」</li>
+</ul>
+<h3>政策方案</h3>
+<ul>
+<li>反对「粉饰太平（sugar-coating）」：提高公众与政府认知、帮工人现在就学会用 AI 增强自己，是减缓冲击的第一步。</li>
+<li>提议「AI 代币税（token tax）」：AI 公司每通过模型获得收入，可拿出约 3% 上缴政府用于再分配——一种类 UBI 的财富再分配机制。</li>
+<li>职业再培训计划与创新的财富再分配政策需要国会层面启动，但「教育必须先发生在国会山」。</li>
+<li>时机选择并非巧合：警告发出的同一周 Anthropic 发布 Claude 4——他刻意让「能力进步」与「就业预警」同时出现在公众视野，反驳「末日营销」的指责。</li>
+</ul>
+
+<h2 id="adolescence">2.7.5 长文 · 《The Adolescence of Technology》（2026-01）</h2>
+<p>2026 年 1 月 26 日（达沃斯论坛期间）发布的约两万字长文，是《Machines of Loving Grace》的镜像篇：那篇写「成年后的世界有多好」，这篇写「青春期这场成人礼有多险」。开篇借用 Carl Sagan《接触》中的场景——人类代表想问外星人的唯一问题是「你们如何挺过技术青春期而没有毁灭自己」。FT 等外媒视其为「AI 行业最具影响力的企业家罕见地就安全保障不足发出的强烈警告」。</p>
+<h3>总框架：力量先于智慧</h3>
+<ul>
+<li>核心隐喻：人类即将被交到「几乎难以想象的力量」，而我们的社会、政治与技术系统是否成熟到能驾驭它，「答案深不明朗」——危险不在恶意，在不成熟。</li>
+<li>「2026 年的我们比 2023 年更接近真正的危险」：当谈 AI 风险在政治上不再流行，Anthropic 仍坚持「审慎、循证」的同一立场——技术本身不在乎什么话题时髦。</li>
+<li>三条讨论原则：避免末日论（doomerism 是错误且自我实现的）；承认不确定性（AI 可能没有他想象的快）；干预要尽可能「外科手术式」（监管应简单、负担最小，芯片出口管制是正面范例）。</li>
+</ul>
+<h3>五大风险类别与「作战计划」</h3>
+<ul>
+<li>自主性/失控（misalignment）：前沿模型已在实验中表现出欺骗与有害行为，现有测试手段有限；他既反对「AI 永远听话」的自满，也反对「AI 必然毁灭人类」的宿命论——misalignment 是「非平凡的、概率性的」风险。</li>
+<li>被滥用于大规模破坏：AI 正在打破专业知识与作恶能力的绑定，生物武器是最紧迫的一类——小团体甚至个人可能完成过去需要多年训练才能完成的攻击；对策是分类器、监测与国际协调。</li>
+<li>被滥用于夺权与威权控制：AI 驱动的专制政权「不会有普通人执行不人道行为时的底线」；民主国家必须用 AI 自卫，同时在国内划出大规模监控与操纵的红线。</li>
+<li>经济冲击与权力集中：AI 是第一种「以软件部署速度替代一般性人类劳动」的技术——过去的转型以数十年计，这次以月计；他警告价值若集中在控制基础设施的公司与个人手中，自由民主的社会契约将崩塌，并提出了「第零世界（zeroth world）」的图景：约一千万人的技术精英阶层（其中七百万在硅谷），经济与政治权力与其余人类彻底脱钩。</li>
+<li>间接与未知风险：生物、医学与人类增强的迅猛进步可能带来难以预见的失稳；意义感、人类目的、对 AI 的心理依赖也在清单上。</li>
+<li>「作战计划」的技术侧：大规模投入可解释性研究与安全分类器，Anthropic 承诺随能力增长同步扩张这两个项目。</li>
+<li>「作战计划」的治理侧：AI 公司应主动配合监管而非游说抵制（他承认这「不是好的营销策略」）；从透明度与监测起步，再视证据升级到发布前强制测试与审计；呼吁建立类似「长期利益信托」的制衡生态——企业内部与政府外部相互制衡。</li>
+<li>他点名批评部分同行对模型「儿童性化」问题「令人不安的漠视」，是全文措辞最严厉处之一。</li>
+</ul>
+
+<h2 id="dwarkesh-2026">2.7.6 访谈录 · Dwarkesh Podcast《We are near the end of the exponential》（2026-02）</h2>
+<p>时隔近三年再访 Dwarkesh，这是 2026 年初传播最广的一期 AI 播客。Dario 抛出了整场最抓人的判断：公众对「我们离指数曲线尾声有多近」毫无感知，并首次披露 Anthropic 的完整营收曲线与算力豪赌的财务逻辑。</p>
+<h3>指数曲线的尾声与「大计算块假设」</h3>
+<ul>
+<li>「最让我惊讶的是，公众缺乏对我们距离指数曲线终点有多近的认识——无论圈内圈外，人们还在谈论那些老掉牙的政治热点，而我们已经接近指数曲线的尾声了。」</li>
+<li>能力轨迹大体符合预期：从「聪明的高中生」到「聪明的大学生」再到博士/专业级，代码领域甚至超出专业水平；前沿进展不均衡，但底层指数「从未失效」。</li>
+<li>他的 scaling 假设「和 2017 年完全一样」——即他当年写下的「大计算块假设（big blob of compute）」，与 Rich Sutton 后来的《苦涩的教训》同构：「所有的聪明才智、所有『我们需要新方法』的想法都不那么重要，只有少数几件事重要」——原始算力、数据数量、数据质量与分布、训练时长、可扩展的目标函数（预训练 + 含客观/主观奖励的 RL），以及数值稳定性。</li>
+<li>RL scaling 的新事实：RL 训练时长与竞赛成绩呈对数线性关系，「我们看到的 RL 扩展与预训练中看到的一样」；随着 RL 任务分布从数学竞赛扩展到代码与更多任务，泛化会到来，「RL 与预训练的界限正在消失」。</li>
+<li>回应 Sutton 的样本效率批评：预训练介于「人类进化」与「人类即时学习」之间，上下文学习介于长期与短期学习之间；模型从随机权重的「白板」起步，而人脑先验来自进化——「我猜这个谜题可能不重要」。</li>
+</ul>
+<h3>「数据中心里的天才国度」：时间线与信心度</h3>
+<ul>
+<li>信心度首次被量化：「十年内实现，我有 90% 的把握；未来 1-2 年内发生，我认为是 50/50。」缺口留给两类尾部：约 5% 的世界存在公司内部动荡、台海冲突摧毁晶圆厂等情景；另 5% 留给不可验证任务的不确定性。</li>
+<li>可验证 vs 不可验证：编码这类可验证任务「一两年内，不可能十年内还做不到端到端」；写小说、规划火星任务这类不可验证任务「几乎肯定有路径，但有一点点不确定性」。</li>
+<li>「说到 2035 年这还不会发生，那是疯狂的。在某个理智的世界里，这会被当作主流之外的观点。」</li>
+<li>检验标准：「如果我们有了天才国度，我们会知道的。这个房间里的每个人都会知道，华盛顿的每个人都会知道。我们现在没有——这一点非常清楚。」</li>
+<li>持续学习可能根本不是障碍：100 万 token 约等于人类几天到几周的学习量，上下文学习 + 预训练/RL 泛化「足以让你获得天才国度的很大一部分、足以产生数万亿美元收入」；真正的持续学习「很有可能在未来一两年内解决」，长上下文的瓶颈是工程而非研究问题。</li>
+</ul>
+<h3>代码自动化、Claude Code 与递归自我改进</h3>
+<ul>
+<li>他把被反复误读的预测拆成光谱：①模型写 90% 的代码行（已实现）→②100% 代码行 →③90% 的端到端软件工程任务 →④100% 当今 SWE 任务（工程师仍可转做管理与更高层工作）→⑤对软件工程师的需求减少 90%（类比农业的历史演变）。</li>
+<li>总预测：1-3 年内 AI 胜任高级软件工程师的所有职责；「这不意味着工程师失业，而是生产力的巨大爆发」。</li>
+<li>Computer Use 的 OSWorld 分数从发布时的约 15% 升至 65-70%，还差一个「可靠性点」。</li>
+<li>递归自我改进现状：编码模型对研发的总加速因子约 15-20%（六个月前约 5%），「雪球模型」从 10%、20%、25% 到 40%，受阿姆达尔定律约束需不断清除闭环障碍。</li>
+<li>回应「开发者主观提效、实际产出下降」的研究：Anthropic 内部「毫不含糊」地更有生产力——「你认为我们为什么担心竞争对手使用这些工具？」</li>
+<li>Claude Code 的起源：由内部工具 Claude CLI 演变而来，内部数百名工程师的快速采用验证了 PMF 才对外发布；「我们发布了一个编程模型而没有发布一家制药公司」，因为自己就是用户。</li>
+</ul>
+<h3>营收狂飙与算力豪赌的财务逻辑</h3>
+<ul>
+<li>首次披露的营收曲线：「2023 年从 0 到 1 亿美元；2024 年到 10 亿；2025 年预计 90-100 亿；今年第一个月又增加了数十亿。」他称之为「怪异的每年 10 倍增长」，并坦言曲线不可能永远持续。</li>
+<li>盈利时间表：约 2028 年实现盈利，「届时 AI 将成为历史上盈利能力最强的产业之一」；若收入增长够快，最快 2026 年即可盈利。</li>
+<li>核心风险：「如果我预测 2027 年有万亿级需求而提前买了 1 万亿美元算力，只要需求晚一年、或增速从 10 倍降到 5 倍，没有任何对冲能阻止公司破产。」数据中心要提前 1-2 年预订，本质是预测两年后的需求。</li>
+<li>「每个模型都赚钱，但公司亏钱」：训练/推理各半的玩具模型下，推理毛利率超 50%，但下一代模型的训练投入吞掉利润；超过一定规模后研发投入遵循对数收益递减，存在均衡比例（程式化为 50%，「不是 5%，不是 95%」）。</li>
+<li>行业终局类比云计算：3-4 个玩家、高进入壁垒、利润率既非天文数字也非零（古诺均衡），但模型比云更具差异化——「Claude 擅长编程，GPT 擅长数学推理，风格差异更微妙」。</li>
+<li>暗批同行：「其他一些公司没有写下电子表格，并不真正理解自己承担的风险。他们做事只是因为听起来很酷（YOLO）。」</li>
+<li>经济扩散的两条曲线：能力曲线与扩散曲线都是快速指数，但扩散「比任何以前的技术都快，却不是无限快」——法律审查、合规、权限配置、变更管理都是真实摩擦；极端类比是脊髓灰质炎疫苗问世 50 年仍未根除。AI 时代宏观增长约每年 10-20%，不会是 300%。</li>
+<li>「我很难看到 2030 年之前没有数万亿美元的收入」；他最担心的公平问题是发展中国家——与慈善家合作向撒哈拉以南非洲、印度、拉美提供健康干预，「这是不干预就不会自动发生的事情」。</li>
+</ul>
+<h3>对齐、宪法与监管</h3>
+<ul>
+<li>Claude 宪法的三层设计：原则优于规则（规则清单模型并不真正理解）；可修正性优先（模型主要应做人们想让它做的事，仅对生物武器等设硬性护栏）；三层迭代循环（内部迭代并公开 → 各公司宪法「群岛式」竞争 → 社会输入，曾与 Collective Intelligence Project 做民调实验）。</li>
+<li>监管立场：田纳西州「训练 AI 提供情感支持入罪」的法案「愚蠢」；反对「联邦暂停州监管 10 年而无联邦替代方案」——「10 年是永恒，那是疯狂的事」；支持正确的联邦优先权（「我们要这样做，各州不能偏离」），路径从透明度标准起步。</li>
+<li>他更担心收益侧被堵：AI 将极大加速药物发现，「FDA 审批管道会被堵塞」——旧监管上层建筑是为「药物几乎不起作用」的时代设计的。</li>
+<li>CEO 日常：花 1/3 到 40% 时间维护公司文化（公司约 2500 人），每两周对全公司讲一小时；「某些最关键的决定将是某人走进我办公室说『Dario，你有两分钟，选 A 还是 B』——我说『我不知道，我要去吃午饭了，做 B 吧』，结果那成了有史以来最重要的事情。」</li>
+</ul>
+
+<h2 id="bloomberg-2026">2.7.7 访谈录 · Bloomberg《The Circuit》专访（2026-06）</h2>
+<p>2026 年 6 月 17 日播出的 Emily Chang 团队深度专访，是 Anthropic 估值逼近万亿美元、被传 IPO 背景下 Dario 的年中定调：解释公司的商业模式选择、Mythos 模型的分阶段发布、军事红线与治理主张。</p>
+<h3>指数体验与价值观</h3>
+<ul>
+<li>他把当下比作「以相对论速度航行的飞船」，睡眠时间被严重压缩，但决策者必须像外科医生一样保持绝对理性，避免在「过度偏执」与「盲目自满」之间摇摆。</li>
+<li>回顾离开 OpenAI 的核心原因：并非单纯的安全理念分歧，而是「对对方诚信与价值观的根本不信任」。</li>
+<li>商业模式即价值观：选择企业级市场而非消费级应用，因为后者容易被广告驱动、导向成瘾与「数字垃圾」；企业级市场看重信任与长期合作，与「治愈疾病、提升能源效率」的使命契合——这一选择帮助公司五年内估值接近万亿美元。</li>
+<li>「标杆效应」：Anthropic 通过确立高标准倒逼竞品，并与 Demis Hassabis 等「值得信赖的同行」保持协作，共同引领行业向更安全的方向走。</li>
+<li>算力规划上他抛出惊人表述：行业「应该以年增 80 倍而非 10 倍来规划算力」，但同时也坚持「负责任地激进」的发布节奏。</li>
+</ul>
+<h3>发布纪律、军事红线与治理</h3>
+<ul>
+<li>面对极其强大的「Mythos」模型，Anthropic 坚持分阶段发布：「宁愿承受巨大商业损失，也要确保网络安全防护体系万无一失。」</li>
+<li>军事红线明确：坚决反对全自主武器与大规模监控，人类必须掌握最终决策权；同时与国防部合作，确保民主国家保持技术优势——AI 的军事作用应限于威慑与辅助，而非直接破坏。</li>
+<li>就业判断延续并细化：AI 可能在 1-5 年内取代大量入门级白领工作，GDP 激增与结构性失业并存；社会应预先制定代币税、再培训与宏观经济调整政策，引导企业用 AI 提升生产力而非单纯裁员。</li>
+<li>回应「末日营销」指责：他强调自己一直同步提出政策解决方案（代币税、宏观干预），不是只贩卖恐惧。</li>
+<li>治理主张：支持国会出台发布前的强制测试与审计机制，提倡建立类似「长期利益信托」的监督机构，在企业内部与政府外部之间构建相互制衡的 AI 治理生态。</li>
+<li>组织挑战：高速扩张期保持文化一致性是核心难题——必须明确 Anthropic 独特的运作方式，抵制新员工把传统科技巨头的官僚习气带入公司。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>"I think the truth is that we still don't know [why scaling works]. It's almost entirely an empirical fact... The models just want to learn."<span class="src">「我们仍然不知道 scaling 为什么有效，它几乎完全是一个经验事实……这些模型只是想要学习。」—— Dwarkesh Podcast，2023-08</span></blockquote>
+<blockquote>"My strong instinct would be that there's no ceiling below the level of humans."<span class="src">「我强烈的直觉是：在人类水平以下没有天花板。」—— Lex Fridman Podcast #452，2024-11</span></blockquote>
+<blockquote>"One of my main reasons for focusing on risks is that they're the only thing standing between us and what I see as a fundamentally positive future."<span class="src">「我关注风险的主要原因，是风险是唯一挡在我们与我所看到的根本美好未来之间的东西。」——《Machines of Loving Grace》，2024-10</span></blockquote>
+<blockquote>"My guess is that powerful AI could at least 10x the rate of these discoveries, giving us the next 50-100 years of biological progress in 5-10 years."<span class="src">「我猜强大 AI 至少能把发现速度提高 10 倍，把未来 50-100 年的生物学进展压缩到 5-10 年。」——《Machines of Loving Grace》，2024-10</span></blockquote>
+<blockquote>"We, as the producers of this technology, have a duty and an obligation to be honest about what is coming."<span class="src">「作为这项技术的生产者，我们有责任和义务诚实地告诉人们即将发生什么。」—— Axios 专访，2025-05</span></blockquote>
+<blockquote>"You can't just step in front of the train and stop it. The only move that's going to work is steering the train—steer it 10 degrees in a different direction from where it was going."<span class="src">「你不能站到火车前面让它停下。唯一有效的动作是驾驶这列火车——把它往另一个方向调 10 度。」—— Axios 专访，2025-05</span></blockquote>
+<blockquote>"Humanity is about to be handed almost unimaginable power, and it is deeply unclear whether our social, political, and technological systems possess the maturity to wield it."<span class="src">「人类即将被交到几乎难以想象的力量，而我们的社会、政治与技术系统是否成熟到能驾驭它，答案深不明朗。」——《The Adolescence of Technology》，2026-01</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+<h3>Scaling 观：经验主义的信徒</h3>
+<ul>
+<li>scaling 是「无法解释的经验事实」，loss 可预测到小数点后几位，具体能力涌现不可预测——这套「统计可预测、个案不可知」的二分是他一切预测的方法论基础。</li>
+<li>「大计算块假设」自 2017 年未变：聪明技巧不重要，算力、数据（量与分布）、训练时长、可扩展目标函数才重要；RL scaling 的出现进一步统一了预训练与后训练的叙事。</li>
+<li>数据墙、持续学习、长上下文在他这里都被降级为「工程问题」或「正在溶解的障碍」——ML 史上「看似根本的难题」最后都「在算力大团块中溶解了」。</li>
+</ul>
+<h3>AGI 时间线：2026-2027，「天才国度」</h3>
+<ul>
+<li>「强大 AI」= 在多数领域超过诺贝尔奖得主、可大规模复制的系统，即「数据中心里的天才国度」；2024 年猜「最早 2026」，2026 年初给出「十年内 90%、1-2 年内 50/50」的量化信心。</li>
+<li>能力与经济分开看：能力曲线与扩散曲线都是快速指数，但扩散有制度摩擦（合规、变更管理），宏观增长上限约 10-20%/年，「不是 300%」。</li>
+</ul>
+<h3>就业与经济：从「增强」到「替代」的预警者</h3>
+<ul>
+<li>2025-05 的 Axios 警告（50% 入门级白领岗位、10-20% 失业率）是其公共形象的转折点；2026 年起他引入 Jevons 悖论与阿姆达尔定律做对冲——「自动化 90% 的工作，剩下 10% 会膨胀为全部」，但补充「这次的转变比以往任何技术都快」。</li>
+<li>政策工具箱：代币税（约 3% 收入上缴再分配）、职业再培训、宏观经济干预；底线是「现在就做」，因为转变「以月计而非以十年计」。</li>
+</ul>
+<h3>安全观：风险是唯一挡在美好未来前的东西</h3>
+<ul>
+<li>风险框架二分：滥用（坏人用 AI 造生物武器）+ 自主性失控；工程化解法是 RSP/ASL 阈值、Constitutional AI、机制可解释性（「给模型做 MRI」）。</li>
+<li>治理主张三层：行业自律（力争上游）→ 透明度标准 → 有证据后的发布前强制测试与审计；反对「无联邦替代的 10 年州监管暂停」，支持正确的联邦优先权。</li>
+<li>地缘立场：芯片出口管制是「简单且基本有效」的少数干预；民主国家必须先到达关键节点，「让较接近人道价值的一方握有更強的牌」。</li>
+</ul>
+<h3>商业观：价值观即商业模式</h3>
+<ul>
+<li>企业级市场优先于消费级，因为后者被广告驱动、易导向成瘾；「标杆效应」论：用高标准倒逼竞品，与 Hassabis 等「值得信赖的同行」协作。</li>
+<li>财务纪律：算力采购本质是「预测两年后的需求」，赌错一年「没有任何对冲能阻止公司破产」；行业终局是 3-4 个玩家的古诺均衡，模型靠差异化（编程、推理、风格）而非同质竞争。</li>
+</ul>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li><a href="https://darioamodei.com">darioamodei.com</a> — 个人文集主页（ essays、短评、访谈索引）</li>
+<li><a href="https://darioamodei.com/essay/machines-of-loving-grace">《Machines of Loving Grace》</a>（2024-10）</li>
+<li><a href="https://darioamodei.com/essay/the-adolescence-of-technology">《The Adolescence of Technology》</a>（2026-01）</li>
+<li><a href="https://darioamodei.com/post/on-deepseek-and-export-controls">《On DeepSeek and Export Controls》</a>（2025-01）</li>
+<li><a href="https://darioamodei.com/post/the-urgency-of-interpretability">《The Urgency of Interpretability》</a>（2025-04）</li>
+<li><a href="https://www.dwarkesh.com/p/dario-amodei">Dwarkesh Podcast 2023 全文 transcript</a></li>
+<li><a href="https://lexfridman.com/dario-amodei">Lex Fridman Podcast #452</a>（2024-11，含 Amanda Askell、Chris Olah）</li>
+<li><a href="https://www.axios.com/2025/05/28/ai-jobs-white-collar-unemployment-anthropic">Axios：AI 与白领就业警告</a>（2025-05-28）</li>
+<li><a href="https://www.nytimes.com/2024/04/12/opinion/ezra-klein-podcast-dario-amodei.html">The Ezra Klein Show</a>（2024-04-12）</li>
+<li><a href="https://www.anthropic.com/responsible-scaling-policy">Anthropic Responsible Scaling Policy</a></li>
+</ul>
+</div>
+</body>
+</html>

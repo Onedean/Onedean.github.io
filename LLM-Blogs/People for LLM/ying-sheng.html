@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ying Sheng（盛颖） · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2 current"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.5.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.5.2</span>访谈索引</a>
+<a href="#sv101"><span class="num">2.5.3</span>硅谷101 长谈</a>
+<a href="#sglang-talk"><span class="num">2.5.4</span>SGLang 公开分享</a>
+<a href="#arena-radixark"><span class="num">2.5.5</span>Arena 与 RadixArk</a>
+<a href="#quotes"><span class="num">2.5.6</span>金句</a>
+<a href="#view"><span class="num">2.5.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.5.8</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Ying Sheng（盛颖）</h1>
+<div class="subtitle">SGLang 发起人、LMSYS Org 联合发起人、RadixArk 联合创始人兼 CEO —— 把开源推理引擎做成行业事实标准的人。</div>
+
+<h2 id="overview">2.5.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">现任职务</div>
+<div class="cd">RadixArk 联合创始人 / CEO（2026 年 5 月宣布创立，1 亿美元种子轮）；非营利组织 LMSYS Org 联合发起人；此前任 xAI 推理团队负责人（2024.10 – 2025 年中）。</div>
+</div>
+<div class="card">
+<div class="ct">代表工作</div>
+<div class="cd">SGLang 开源推理引擎与 RadixAttention 前缀缓存机制；Chatbot Arena（LMArena）早期创始成员；FlexGen（有限显存下的高吞吐推理）；S-LoRA；FastChat / Vicuna；早期为 SMT 求解器 cvc5 贡献者。</div>
+</div>
+<div class="card">
+<div class="ct">机构与社区</div>
+<div class="cd">LMSYS Org（与 Lianmin Zheng 共同发起）；SGLang 开源社区（GitHub 27K+ stars，部署于 400K+ GPU）；博士期间访问 UC Berkeley Sky Computing Lab。</div>
+</div>
+<div class="card">
+<div class="ct">教育背景</div>
+<div class="cd">上海交通大学 ACM 班本科（2016 届）；哥伦比亚大学计算机硕士（2017）；斯坦福大学计算机博士（导师 Clark Barrett，形式化验证方向，2020 年 IJCAR 最佳论文奖）。2011 年 NOI 银牌。</div>
+</div>
+</div>
+
+<p>盛颖出生于江西，少年时代在竞赛与公开的网络资源中自学成才——她后来多次说自己是"被互联网上素未谋面的人养大的"。从上交 ACM 班到哥大，她一度立志做数学家，痴迷理论计算机的纯粹；进入斯坦福后几经轮转，最终在 Clark Barrett 门下做形式化验证（SMT 求解器优化），期间经历过近一年零产出的低谷。转向大模型系统后，她与 Lianmin Zheng 等人共同发起 LMSYS Org，先后做出 Vicuna/FastChat、Chatbot Arena、FlexGen 与 SGLang——后者凭借 RadixAttention 等一系列系统工程创新，成为开源大模型推理的事实标准之一。2024 年 10 月她加入 xAI 联合领导 Grok 推理团队；2025 年离开 xAI，并于 2026 年 5 月宣布创立 RadixArk，种子轮 1 亿美元、投后估值 4 亿美元，由 Accel 领投、Spark Capital 联合领投，NVIDIA、AMD、联发科、Databricks 等悉数入局。</p>
+
+<h2 id="interviews">2.5.2 访谈索引</h2>
+
+<p>盛颖本人公开长访谈极少，目前信息密度最高的是 2026 年 8 月硅谷101 的 107 分钟视频播客；其余认知来自她的公开技术分享、以及围绕 SGLang / LMArena / RadixArk 的报道与相关访谈（朱邦华、尹良升等核心成员）。截至 2026 年 8 月，未检索到张小珺播客（《张小珺Jùn | 商业访谈录》）对她或 SGLang 团队的专访。</p>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体 / 平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr>
+<td>对话盛颖：xAI，Infra 的浪漫，SGLang，开源，平权与"甄嬛传"</td>
+<td>硅谷101 视频播客（主持：陈茜）</td>
+<td>2026-08-03</td>
+<td>从形式化验证到 AI Infra 的完整人生叙事；xAI 文化；RadixArk 创业与融资；开源与平权观</td>
+<td><a href="https://weibo.com/1801924214/5327893275351475">微博</a> / <a href="https://www.163.com/v/video/VV2GKM63O.html">网易视频</a></td>
+</tr>
+<tr>
+<td>SGLang v0.2：面向 LLM 和 VLM 的快速、高效通用服务引擎（青稞Talk 第 21 期）</td>
+<td>青稞·知识社区 直播 Talk</td>
+<td>2024-09-03</td>
+<td>SGLang 技术架构解析：RadixAttention、上层调度、部署实践（时任职 Databricks Mosaic Research）</td>
+<td><a href="http://www.chinadongda.com/j/?QingKeLab/article/details/141688674">预告与提纲</a></td>
+</tr>
+<tr>
+<td>拿下 1 亿美元种子轮！SGLang 团队创立 RadixArk</td>
+<td>机器之心</td>
+<td>2026-05-08</td>
+<td>RadixArk 融资细节、SGLang 采用数据、Miles RL 框架、DeepSeek-V4 Day-0 支持</td>
+<td><a href="https://new.qq.com/rain/a/20260508A06KZE00">腾讯新闻转载</a></td>
+</tr>
+<tr>
+<td>谁是 AI 之王？聊聊备受争议的 AI 评测与崛起的 LMArena（含朱邦华访谈）</td>
+<td>硅谷101 / 钛媒体</td>
+<td>2025-11-01</td>
+<td>Chatbot Arena 创立始末：Vicuna vs Alpaca、MT-Bench、Bradley-Terry 评分、公平性争议</td>
+<td><a href="https://new.qq.com/rain/a/20251101A04P6F00">腾讯新闻转载</a></td>
+</tr>
+<tr>
+<td>InfoQ 专访 SGLang 核心开发者尹良升（AICon 北京前瞻）</td>
+<td>InfoQ</td>
+<td>2025-06</td>
+<td>SGLang 技术优势：PD 分离、推测解码、KV 缓存落盘；被 xAI / Azure / 美团等生产采用</td>
+<td><a href="https://new.qq.com/rain/a/20250610A06PLX00">腾讯新闻转载</a></td>
+</tr>
+<tr>
+<td>Ying Sheng 人物特写（The Dispatch）</td>
+<td>yespress.io</td>
+<td>2026 春</td>
+<td>RadixArk 使命、生涯时间线（NOI → ACM 班 → 哥大 → Two Sigma → Stanford → RadixArk）</td>
+<td><a href="https://yespress.io/ying-sheng">yespress.io/ying-sheng</a></td>
+</tr>
+</table>
+
+<h2 id="sv101">2.5.3 访谈录 · 硅谷101《对话盛颖：xAI，Infra 的浪漫，SGLang，开源，平权与"甄嬛传"》（2026 年 8 月）</h2>
+
+<p>这是盛颖创立 RadixArk 后首次公开长谈，时长 107 分钟，主持人陈茜。她自述原本不喜欢受访、差点拒绝，因节目组准备的调研档案"比很多投了她的投资人都更认真"才决定认真对待。访谈覆盖学术路径、SGLang、xAI、创业融资与价值观，是目前关于她信息密度最高的第一手材料。</p>
+
+<h3>学术路径：非线性的、由兴趣驱动的人生</h3>
+<ul>
+<li>从江西考入上交 ACM 班是她第一次文化冲击：她第一次意识到同龄人对职业与人生规划比她早得多；童年学编程的资源极度稀缺，全部来自 CSDN、OJ 题库上陌生人留下的帖子——"我是被互联网上我不知道的某个角落的人养大的"。</li>
+<li>申请美国学校时只拿到哥大一个"很普通的硕士录取"，此前已接受香港中文大学 PhD offer 并签了 4 月 15 日协议；她父亲在一分钟内决定：付违约金，去。</li>
+<li>哥大第一学期的计算复杂性课程点燃了她对理论的兴趣；在普林斯顿的一次 workshop 上，她彻底爱上"与世无争"的纯粹——一度决心做数学家。后来她把放弃数学归因于东西海岸文化差异：西岸关于成败的"噪音"更大，让她重新感到"我与世界是相连的"。</li>
+<li>她把"心流"视为一切行动的燃料：一个卡了很久的问题，在看《甄嬛传》看到一半时突然有了解法，她暂停剧集写下证明。她坦言自己"只能做感兴趣的事"，并把 ADHD 当作"自己的使用说明书"。</li>
+<li>硕士毕业后曾在量化基金 Two Sigma 工作约半年，理由是"我就是喜欢和聪明人聊天"，但"每天和钱打交道没那么有意思"；至今她仍把 Two Sigma 排在她待过的公司第二位（仅次于 xAI），因为它"极有条理"、基础设施稳定。</li>
+<li>斯坦福 PhD 前三轮轮转都没找到匹配方向，第四轮才遇到 Clark Barrett，转做形式化验证——把代码映射到一阶逻辑等底层数学，再证明程序是否满足规约；她研究 SMT 求解器优化，成为 cvc5 贡献者。</li>
+<li>她的第一篇论文（关于"politeness"）意外拿下 2020 年 IJCAR 最佳论文奖，但随即疫情到来，她陷入近一年零产出的低谷；Clark 没有削减经费，只关心她的心理状态，允许她上课、当助教、回国半年——她把这位导师视为"教科书级别"的好导师真实存在的证据。</li>
+</ul>
+
+<h3>SGLang 与"infra 即产品"</h3>
+<ul>
+<li>她没有深度参与 vLLM 的开源阶段，而是选择另起炉灶做 SGLang：她的判断是，开源项目从论文走向开源之后，需要的是大量维护与社区工程，而不只是创新——后者才更接近她真正想做的事。</li>
+<li>SGLang 早期就重押大规模、生产级的 serving（数千到上万卡级别），vLLM 则更早侧重社区覆盖与长尾模型支持；如今两者互相学习、补齐短板——"如果你有好东西，你们一定会互相学习、最终收敛"。</li>
+<li>她最核心的产品观：infra 不是配角。"以模型为目标的公司，会在基础设施的美感上妥协"——infra 团队被迫不断打补丁去支撑其他团队；而 RadixArk 要做相反的事。她把 RadixArk 的文化概括为"专注、谦逊、追求卓越"。</li>
+<li>做 infra 与她的思维方式契合："它是确定性的，基于数学和代码，而这两者我都很熟悉。"她认为好的基础设施同样"直击人性"，只是离终端用户更远。</li>
+</ul>
+
+<h3>xAI：职业生涯最好的记忆，与"权责必须匹配"</h3>
+<ul>
+<li>加入 xAI 前她在 Databricks 待了约五个月，目标是推广 SGLang，但成熟公司里一个刚入职的研究者没有推动大项目的权力，她承认那次尝试"不算特别成功"。</li>
+<li>2024 年 10 月加入 xAI，当时全公司不到 100 人。xAI 给了她两样难得同时存在的东西：support 与 freedom。她的丈夫 Lianmin Zheng 已在 xAI 做训练，两人得以一起搭建整个推理技术栈与团队。</li>
+<li>她对 xAI 的评价几乎毫无保留："xAI 是我生命中非常重要的一部分……在 xAI 的时光是我职业生涯最好的记忆。"她形容早期 xAI"每个人都是顶级人才"，是她第一次身处"完全没有办公室政治"的环境。</li>
+<li>她把 xAI 分为 V0.0（加入前，"像一家人"）与 V1.0（公司扩张、Elon 回归中期的阵痛期）；她特别推崇 Elon 设立的"无边界文化"——团队之间没有墙，她可以触碰任何东西。代价是高强度："人是要被训练的，你必须累到、痛到，才开始长肌肉。"她认为在 xAI 一年的成长抵得上别处数年。</li>
+<li>xAI 后期，两位联合创始人 Tony Wu 与 Guodong Zhang 分别对她说了同一句话："你的权力和责任必须匹配。"当时她带小团队、有责任无权力；这句话后来成为她理解创始人角色转变的核心。</li>
+<li>她在入职第 10 个月离开——距离一年股权 cliff 只差两个月。原因是 SGLang 社区已被市场需求淹没：核心开发者全是志愿者，靠深夜和周末维持。她觉得"再不补上这个缺口，我们就要辜负外界了"，甚至觉得"不配再留在 xAI"。</li>
+<li>对离开后 xAI 的动荡（联合创始人离开或被裁），她以旁观者身份反思：问题不在人，而在"从创始人驱动的创业公司向系统驱动的大公司转型"的阵痛从未被抚平——"这个过程需要非常刻意的思考，不会自然发生。"被追问时她只认同一个判断："无论如何，Elon 还在，这才是最重要的。"</li>
+</ul>
+
+<h3>RadixArk 创业、推理市场与开源平权</h3>
+<ul>
+<li>2025 年是 SGLang 的转折点：市场需求洪水般涌入，但社区是"空心的"——核心开发者是网上认识的陌生人，有人合作两年彼此没见过面、开会从不开摄像头。"我只需要看你的代码，就知道你是谁。"</li>
+<li>融资从零学起：她起初连 term sheet、pitch deck、估值这些基本概念都不懂，靠入门书自学；最终引入的投资人"回到了教科书里描述的那种关系"。</li>
+<li>她对推理市场的核心判断："这个赛场没有输家"——Fireworks、Together 等玩家不断涌现，但没有一家因竞争而萎缩，全行业同频增长，说明推理需求处于爆发期、市场由增量驱动。同时两大趋势正在发生：新推理公司持续出现；老牌推理公司集体向 RL 扩展——底层拉力是 AI 开始变现（她以 Anthropic 的爆发为例），市场投入正从训练转向推理。</li>
+<li>RadixArk 聚焦推理与 RL，因为 post-training 正处于"扇出"状态（一个基座模型分支出多个适配模型），适合做服务多方的平台级基础设施，而非只服务单一模型。</li>
+<li>开源于她不是立场而是成长的必然：分享与开放"像空气一样存在"，不分享才是奇怪的。她观察到近年开源的"阴阳两面"：开源体量与资本认可度都在上升（阳），但功利主义者混入、污染了最初相信开源的人（阴）。</li>
+<li>她不完全认同"一切都该开源"——"一旦完全开放，人性中的恶也会被放大"；但也反对 AI 被少数人持有。RadixArk 的"平权"定义非常具体：给所有公司构建自己 AI 的工具链。"闭源可以存在，但不应该集中。"</li>
+<li>对 Anthropic 呼吁全行业暂停 AI 研发，她的态度精确而冷静：她不反对"世界暂停、Anthropic 领先"这个结局本身——"我不认为那是极坏的世界结局"——但暂停不可能实现，"这违背人性"。没有上帝来安排所有人的世界里，总有人会奋起。出路是所有人一起向前，找到与强力 AI 共存的方式。</li>
+<li>LMSYS 是她与 Lianmin Zheng 共同发起的非营利组织，她称之为"终身事业"——"如果有一天 RadixArk 不在了，LMSYS 还会在。"其使命是平权：托举缺少背景、靠山与品牌的优秀项目，把 credit 分给真正做事的人，保护尚未成名开发者的项目控制权。LM Arena 是其中最出名的项目，后来交给 Wei-Lin Chiang 团队做到商业规模。</li>
+<li>这种执念有两层来源：一是自己的起伏——同一份工作，状态高时容易被看见、被记住甚至被夸大，低谷时被无视，"这种差异没有理由存在"；二是她亲历过无数性别微不平等——"如果我是男的，人们会叫我天才；因为我是女的，他们说她努力、她听话、你勤勉。"单件都微不足道，"但乘以一亿次，就是它对一个人一生的真实影响。"</li>
+<li>她与 Ion Stoica 的价值观有精确分野：Ion 是"making impact"，影响力本身就是动机来源；她只在乎某些正确的事最终有没有发生，不在乎是否由自己推动。Ion 曾问她是否觉得自己能改变什么，她答："如果我能改变 1%，我愿意用一生去改变那 1%。"</li>
+<li>她把一生叙事压缩为一个结构：三次重大挫折都以"教科书级"结局收场——轮转失败却遇到 Clark；SGLang 屡遭重击却聚起"充满能量、热情与团结"的团队；融资从零开始却遇到教科书式的投资人。结论："那些好的东西是存在的……但你必须信得非常深，深到身边没人信的时候你还信。然后有一天，和你相信同一件事的人，你们会相遇。"支撑这种信念的是她的正反馈循环：第一次等了几个月被验证，后来等了几年、十年都被验证，所以她愿意等二十年、更久。</li>
+</ul>
+
+<h2 id="sglang-talk">2.5.4 演讲与社区 · SGLang 公开技术分享（2024–2025）</h2>
+
+<p>盛颖直接出镜的公开演讲很少留下完整文字记录，最具代表性的是 2024 年 9 月 3 日她在青稞 Talk 第 21 期的直播分享《SGLang v0.2：面向 LLM 和 VLM 的快速、高效通用服务引擎》（时任职 Databricks Mosaic Research）。结合 SGLang 官方文档与 InfoQ 对核心开发者尹良升的专访（2025 年 6 月），可以还原她与团队当时对外传递的技术主张。</p>
+
+<h3>青稞 Talk（2024-09）：从 Simple Chat 到 LLM Programs</h3>
+<ul>
+<li>演讲提纲的三段论：① 从 Simple Chat 到 LLM Programs——现有大模型推理系统的挑战；② SGLang 技术结构解析——RadixAttention 与上层调度；③ SGLang v0.2 的部署应用实践与未来开发。这条主线即 SGLang 论文的核心立场：推理系统的瓶颈不只在单条请求，而在复杂的、结构化的 LLM 程序（链式调用、控制流、并行、外部交互）。</li>
+<li>RadixAttention 是 SGLang 的成名机制：把共享前缀组织成 radix tree（基数树），相同前缀的 KV cache 只计算一次、全局复用——对多轮对话、few-shot、agent 类工作负载收益显著。这一机制后来也成为 RadixArk 公司名的来源。</li>
+<li>SGLang 采用"前端语言 + 后端 runtime"的分层设计：前端为 LLM 应用提供直观编程接口（链式生成、高级提示、控制流、多模态、并行与外部交互）；后端 runtime 负责 RadixAttention 前缀缓存、零开销 CPU 调度器、连续批处理、分页注意力等。</li>
+<li>当时 SGLang 已在产业侧得到验证：xAI 完全基于 SGLang 重写了 Grok-2 的推理代码栈，显著提升了响应速度——这也是她 2024 年 10 月加入 xAI 的背景之一。</li>
+</ul>
+
+<h3>InfoQ 专访所见的 SGLang 工程路线（2025-06）</h3>
+<ul>
+<li>截至 2025 年 6 月，SGLang 在 GitHub 近 15K stars、月均下载量超 10 万次；被 xAI（部署 Grok 3）、Microsoft Azure（运行 DeepSeek R1）、NVIDIA、AMD、LinkedIn、美团等在生产环境采用。</li>
+<li>DeepSeek R1 发布时，SGLang 即为其官方推荐推理引擎之一；2025 年 5 月，SGLang 提出第一个完全开源的 DeepSeek 大规模专家并行（EP）部署方案，是当时开源实现中唯一能复现官方博客所述推理性能与成本的方案。</li>
+<li>核心开发者尹良升将 SGLang 的最核心优势概括为两点：高性能的实现，以及易于二次开发的代码——这与盛颖"infra 要有美感""代码即身份"的理念互为印证。</li>
+<li>关键技术能力包括：PD（Prefill-Decode）分离架构带来的尾延迟控制、推测解码提升 token 生成速度、KV 缓存落盘在多轮对话中的显存优化——目标是在大规模部署中同时压低延迟与成本。</li>
+</ul>
+
+<h2 id="arena-radixark">2.5.5 从 Arena 创立与 RadixArk 公开报道看她的判断（2025–2026）</h2>
+
+<p>Chatbot Arena 的诞生故事与 RadixArk 的融资发布，是理解盛颖"评测观"与"infra 商业观"的两块拼图。前者主要来自硅谷101/钛媒体对 LMArena 早期搭建者朱邦华（现为 RadixArk CTO）的访谈及相关报道；后者来自机器之心 2026 年 5 月的发布稿。</p>
+
+<h3>Chatbot Arena：为了回答"Vicuna 和 Alpaca 谁更强"</h3>
+<ul>
+<li>2023 年 5 月，Arena 雏形诞生于 LMSYS——核心成员包括 Lianmin Zheng、Ying Sheng、Wei-Lin Chiang 等。直接动机非常朴素：团队刚发布 Vicuna，斯坦福此前发布了 Alpaca，两个都是基于 LLaMA 微调的开源聊天模型，团队想知道到底谁更好，而当时没有任何合适的评测方法能回答这个问题。</li>
+<li>团队试了两条路：一是让 GPT-3.5 当评委给答案打 0–10 分（后来演化为 MT-Bench）；二是人类成对比较（pairwise comparison）。第二种被证明更可靠，成为 Arena 的核心机制：匿名双模型对战、用户投票后才揭晓身份，再用 Bradley–Terry 模型实现 Elo 式动态评分。</li>
+<li>Arena 对传统静态 benchmark 的替代逻辑（朱邦华）：MMLU、MATH500、HumanEval 这类静态基准数量少、覆盖面窄、极易 overfit，且污染检测难以做到百分之百；Arena 的每个问题都是世界各地用户当时当地真实提出的，天然难以过拟合。</li>
+<li>Arena 的创新不在算法本身，而在系统与调度：如何在约 100 个模型中用类似主动学习的策略动态挑选"最不确定"的配对来对战，是团队当时探索最多的部分，也是 Arena 成功的因素之一。朱邦华也承认时机与运气的成分——当时行业急需好的评估基准，而人类偏好尚未饱和。</li>
+<li>2023 年 12 月底，Andrej Karpathy 发推称"只信任两个 LLM 评测：Chatbot Arena 和 r/LocalLlama"，为 Arena 带来第一波出圈流量；2025 年 1 月平台更名 LMArena，2025 年 4–5 月公司化（Arena Intelligence Inc.，1 亿美元种子轮，a16z、UC Investments、Lightspeed 等），2026 年 1 月完成 1.5 亿美元 A 轮（估值 17 亿美元）并再次更名为 Arena。商业产品上线四个月年化营收即达 3000 万美元。</li>
+<li>盛颖在硅谷101 访谈中明确：LMSYS 才是她的"终身事业"，LM Arena 作为其中最出名的项目，被交给 Wei-Lin Chiang 团队推向商业规模——这与她"只在乎正确的事是否发生、不在乎由谁推动"的价值观一致。Arena 后来的公平性争议（Llama 4 Maverick"专供版"刷榜事件、Cohere 论文指出 62.8% 的对战数据流向少数大厂）也印证了她对"闭源不应集中""credit 要分给真正做事的人"的长期警觉。</li>
+</ul>
+
+<h3>RadixArk：把开源推理事实标准公司化（2026-05）</h3>
+<ul>
+<li>2026 年 5 月 5 日，RadixArk 宣布完成 1 亿美元种子轮，投后估值 4 亿美元——2026 年 AI Infra 赛道最重的一笔早期下注。Accel 领投、Spark Capital 联合领投；机构方覆盖 NVentures（NVIDIA）、AMD、联发科、Databricks 等；天使阵容包括 Intel CEO 陈立武、OpenAI 前联合创始人 John Schulman、PyTorch 联合创始人 Soumith Chintala、xAI 前联合创始人 Igor Babuschkin、Thinking Machines 联合创始人 Lilian Weng 等。</li>
+<li>SGLang 的家底：GitHub 27K+ stars，部署在 40 万+ GPU，每天数万亿 token 的生产流量，用户包括 Google、Microsoft、NVIDIA、Oracle、AMD、LinkedIn、xAI、Thinking Machines Lab。过去两年模型架构历经 MoE、长上下文、Reasoning、多模态多轮剧变，SGLang 每次都做到 Day-0 兼容。</li>
+<li>创始团队：CEO 盛颖 + CTO 朱邦华（清华电子系本科、UC Berkeley 博士，师从 Michael I. Jordan 与 Jiantao Jiao；Nexusflow 联创，被 NVIDIA 收购后任 Principal Research Scientist）。有硬件厂商技术负责人评价这是"2026 年 AI Infra 创业中最有含金量的创始人组合"。</li>
+<li>训练端的第二张牌：2025 年 11 月开源 RL 框架 Miles，主攻大规模 RL 训练的稳定性与效率，已被超 20 支团队用于 MoE 模型的 RL 训练——目标是填平"训练–RL–推理"完整链路上的效率断层。</li>
+<li>工程实力的直观体现：2026 年 4 月 25 日 DeepSeek-V4 发布当天，SGLang 与 Miles 同时实现其推理与 RL 训练支持，底层优化包括 ShadowRadix 前缀缓存（为混合注意力设计）、单芯片内完成压缩的 Flash Compressor、把 Top-K 延迟压到 15 微秒的 Lightning TopK，并打通 FP8 推理到 BF16 训练的完整 RL 管线。</li>
+<li>五家核心硬件厂商（NVIDIA、AMD、联发科、Broadcom、Intel 系）同时出现在种子轮，逻辑是：一个硬件无关、不被任何竞争对手锁定的开源推理系统，是整个生态的最大公约数。</li>
+<li>官方愿景表述锋利而不煽情："下一代 AI 不应该被对私有基础设施的访问权所限制。更多团队应该能够拥有自己的模型、自己的系统、自己的未来。"——让学术实验室、三人工作室、种子轮初创与万亿市值巨头站在同一条基础设施起跑线上。</li>
+</ul>
+
+<h2 id="quotes">2.5.6 金句</h2>
+
+<p>以下均为硅谷101 访谈（2026-08）及其官方纪要中真实记录的表述，中文为忠实转译。</p>
+
+<blockquote>
+Infrastructure is not a supporting role. In my eyes, infrastructure itself is the product.（基础设施不是配角。在我眼里，基础设施本身就是产品。）
+<span class="src">—— 硅谷101《对话盛颖》，2026 年 8 月</span>
+</blockquote>
+
+<blockquote>
+看看推理领域的所有竞争者……你会发现这个赛场没有输家。推理玩家不断涌现，但没有一家因为竞争而萎缩——所有人都在同频增长。
+<span class="src">—— 硅谷101《对话盛颖》，2026 年 8 月</span>
+</blockquote>
+
+<blockquote>
+我是被互联网上的人养大的——在这个世界某个我不知道的角落。（I was raised by people on the internet, somewhere in the world, whom I've never met.）
+<span class="src">—— 硅谷101《对话盛颖》，谈开源为何"像空气一样存在"</span>
+</blockquote>
+
+<blockquote>
+闭源可以存在，但不应该集中。（Closed source can exist, but it shouldn't be centralized.）
+<span class="src">—— 硅谷101《对话盛颖》，谈 AI 平权</span>
+</blockquote>
+
+<blockquote>
+如果我能改变 1%，我愿意用一生去改变那 1%。
+<span class="src">—— 硅谷101《对话盛颖》，回答 Ion Stoica 之问</span>
+</blockquote>
+
+<blockquote>
+那些好的东西都是真实存在的——好的导师、好的投资人、好的采访者都不是编出来的。但你必须信得非常深，深到身边没有人信的时候，你还信。
+<span class="src">—— 硅谷101《对话盛颖》，访谈结尾</span>
+</blockquote>
+
+<blockquote>
+我只需要看你的代码，就知道你是谁。
+<span class="src">—— 硅谷101《对话盛颖》，谈 SGLang 社区里素未谋面的核心开发者</span>
+</blockquote>
+
+<h2 id="view">2.5.7 技术观与行业判断</h2>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">Infra 观：产品，而非配角</div>
+<div class="cl">以模型为目标的公司必然在 infra 的"美感"上妥协——infra 团队被迫打补丁支撑他人。RadixArk 的立身之本就是反其道而行：infra 本身就是产品，要有"taste"——不只关心目标是否达成，还关心它是以优雅的设计还是劣质的拼凑达成的。infra 的确定性（数学 + 代码）与她个人的思维方式同构。</div>
+</div>
+<div class="compare-col">
+<div class="ch">推理市场："没有输家"，但战场在移</div>
+<div class="cl">推理需求处于爆发期，Fireworks、Together 等没有任何一家因竞争萎缩——增量市场里先入场者都能增长。但两大趋势已现：新推理公司涌现；老牌推理公司集体进军 RL。资金正从训练转向推理，post-training 的"扇出"形态（一个基座扇出多个适配模型）正是平台级 infra 的最佳落点。</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">SGLang vs vLLM：分工后收敛</div>
+<div class="cl">vLLM 更早做社区覆盖与长尾模型支持；SGLang 更早重押大规模生产级 serving（数千至数万卡）。她不深度参与 vLLM 开源阶段而另创 SGLang，因为她判断论文之后的开源主要是维护与社区工程，而她想做的是创新本身。两者互相学习、终将收敛——"如果你有好东西，别人一定会学，你们会收敛。"</div>
+</div>
+<div class="compare-col">
+<div class="ch">评测观：Arena 是对静态基准的纠偏</div>
+<div class="cl">静态 benchmark 数量少、覆盖窄、必然被 overfit 与污染；Arena 用真实用户的实时问题 + 匿名成对比较 + Bradley–Terry 动态评分，把评测变成持续发生的真实世界实验。创新不在算法而在系统与调度（主动学习式选配对）。她早早把 Arena 交棒给专门团队，自己退回 LMSYS 的"平权"母命题。</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">开源观：像空气，但有阴阳两面</div>
+<div class="cl">开源于她是成长环境的必然，不是姿态。她不认同"一切开源"（完全开放会放大人性之恶），也反对 AI 被少数人集中持有。落点是"闭源可以存在，但不应集中"——给所有公司构建自己 AI 的工具链，让硬件无关的开源推理系统成为生态公共品。</div>
+</div>
+<div class="compare-col">
+<div class="ch">终局观：与强力 AI 共存，且人类不输</div>
+<div class="cl">她不认为全行业暂停可行（"违背人性"），也不认为现有 AI 已能控制人类；唯一出路是共同向前、找到共存之道，前提是人类内部先学会平等共处与团结。她的自我定位不是"making impact"，而是"我在乎的那些正确的事，最终有没有发生"——哪怕只改变 1%，也愿意用一生去换。</div>
+</div>
+</div>
+
+<h2 id="links">2.5.8 延伸阅读</h2>
+
+<ul>
+<li><a href="https://weibo.com/1801924214/5327893275351475">硅谷101《对话盛颖：xAI，Infra 的浪漫，SGLang，开源，平权与"甄嬛传"》</a>（2026-08，视频播客，107 分钟）／ <a href="https://finance.biggo.com/podcast/a1b4a2b35cfd8330">英文详细纪要</a></li>
+<li><a href="https://new.qq.com/rain/a/20260508A06KZE00">机器之心：拿下 1 亿美元种子轮！SGLang 团队创立 RadixArk，打造下一代开放 AI 基础设施</a>（2026-05-08）</li>
+<li><a href="https://new.qq.com/rain/a/20251101A04P6F00">硅谷101 / 钛媒体：谁是 AI 之王？聊聊备受争议的 AI 评测与崛起的 LMArena</a>（2025-11-01，含朱邦华访谈）</li>
+<li><a href="https://new.qq.com/rain/a/20250610A06PLX00">InfoQ：SGLang 推理引擎的技术要点与部署实践——专访核心开发者尹良升</a>（2025-06）</li>
+<li><a href="https://yespress.io/ying-sheng">yespress.io：Ying Sheng 人物特写</a>（2026 春，生涯时间线与 RadixArk 数据）</li>
+<li><a href="http://www.chinadongda.com/j/?QingKeLab/article/details/141688674">青稞 Talk 第 21 期：SGLang v0.2——面向 LLM 和 VLM 的快速、高效通用服务引擎</a>（2024-09-03，演讲预告与提纲）</li>
+<li><a href="https://arxiv.org/abs/2312.07104">论文：SGLang: Efficient Execution of Structured Language Model Programs</a>（2023-12）</li>
+<li><a href="https://sglang.org/">SGLang 官方文档</a> ／ <a href="https://github.com/sgl-project/sglang">GitHub: sgl-project/sglang</a></li>
+<li><a href="https://sites.google.com/view/yingsheng">Ying Sheng 个人主页</a></li>
+</ul>
+
+</div>
+</body>
+</html>

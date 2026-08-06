@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 5：音频与 Omni——从语音 Token 到全双工</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2 current"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>核心算法 5：音频与 Omni——从语音 Token 到全双工</h1>
+<div class="subtitle">neural codec、Thinker-Talker、流式工程：让 LLM 长出耳朵和嘴 —— 作者：陈伟</div>
+
+<p>前面四章讨论的都是图像：一张静态的、可以一次性塞给模型的二维信号。这一章轮到音频，问题的气质立刻变了。语音是一维的、有方向的、正在发生的时间流——你不能等用户说完一分钟再开始思考，也不能把整段回答憋到最后一口气放出来。音频线的全部技术难点，都可以归结为一句话：<strong>如何在"时间上连续、信息上冗余、交互上实时"的约束下，把语音变成 LLM 能吃能吐的 token</strong>。本章按"为什么离散化 → 怎么离散化 → 怎么进 LLM → 怎么出 LLM → 怎么对话 → 怎么对齐时间 → 数据从哪来"的顺序，把 2021 年 SoundStream 到 2025 年 Qwen3-Omni 这条线完整梳理一遍。</p>
+
+<h2>5.1 音频 vs 图像：一维时序的本质差异</h2>
+
+<p>把音频和图像并排放在一起，差异一目了然。图像的典型输入是 448×448 像素，切成 patch 后是几百到一千个 token，模型一次前向就处理完了。音频完全不同：CD 音质的采样率是 44.1kHz，即使语音识别常用的 16kHz，一秒钟也有 16000 个样本点。一段 30 秒的对话，原始波形就是 48 万个数值。如果像图像那样直接 embedding，上下文长度会瞬间爆炸——这不是工程优化问题，而是根本不可行。</p>
+
+<p>更要命的是三个结构性差异：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">一维时序，方向不可逆</div><div class="cd">图像的 patch 顺序打乱再还原（如 MAE 的 shuffling）对理解影响不大；语音的时间轴是因果的，语义、韵律、情感全部编码在时间结构里，不能随意重排，因果注意力几乎是必须的。</div></div>
+<div class="card"><div class="ct">高采样率，信息极稀疏</div><div class="cd">16kHz 波形里，真正承载语义的内容用每秒几十 bit 就能近似描述。原始采样率与信息密度之间差了 2～3 个数量级，这意味着巨大的压缩空间，也意味着必须先压缩再建模。</div></div>
+<div class="card"><div class="ct">流式是刚需，不是优化</div><div class="cd">图像可以"整图输入、整图输出"；对话场景的音频必须边听边想边说。人类对话的平均响应间隙约 200～300ms，超过一秒就明显迟钝。任何不能流式工作的语音架构，在交互场景直接出局。</div></div>
+<div class="card"><div class="ct">副语言信息不可丢</div><div class="cd">同一句"你真行"，重音不同可以是夸奖也可以是讽刺。情绪、语速、停顿、音色这些副语言（paralinguistic）信息，在经过 ASR 转文字时会全部丢失——这是级联方案的阿喀琉斯之踵。</div></div>
+</div>
+
+<p>结论很直接：语音要进 LLM，第一步必须是<strong>降帧率 + 离散化（或至少降维）</strong>。所谓降帧率，就是把 16000 样本/秒的波形压缩成 25～100 帧/秒的表示；所谓离散化，就是把每帧的连续向量量化成码本里的一个或几个整数 ID。这样，30 秒语音从 48 万维原始信号变成约 750～3000 个 token——恰好落在 LLM 舒适的上下文量级。下面看这个压缩器怎么造。</p>
+
+<h2>5.2 Neural Codec：把波形压成离散码</h2>
+
+<h3>5.2.1 RVQ：残差量化的分层逼近</h3>
+
+<p>神经音频编解码器（neural codec）的奠基之作是 Google 的 SoundStream（2021），随后 Meta 的 EnCodec（2022）把它做成了高质量开源实现。核心结构是一个标准的"编码器—量化器—解码器"三段式：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">编码路径</div><div class="flow-path">
+<span>waveform (16/24kHz)</span><i>→</i><span>卷积 encoder（逐级下采样）</span><i>→</i><span>连续潜帧（如 50/75Hz）</span><i>→</i><span>RVQ 多层 codebook</span><i>→</i><span>离散码（每层一个整数 ID）</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">解码路径</div><div class="flow-path">
+<span>离散码</span><i>→</i><span>各层码本向量求和</span><i>→</i><span>转置卷积 decoder（上采样）</span><i>→</i><span>重建 waveform</span><i>+</i><span>判别器（对抗损失保音质）</span>
+</div></div>
+<div class="flow-note">RVQ（Residual Vector Quantization，残差向量量化）的关键思想：第一层 codebook 量化潜向量 $z$，得到 $\hat z_1$；对残差 $z-\hat z_1$ 再用第二层 codebook 量化；逐层残差逼近，$N$ 层之和即为最终重建。第一层抓大致内容，后面各层补细节——这和图像的 coarse-to-fine 生成异曲同工。</div>
+</div>
+
+<p>RVQ 带来的直接好处是<strong>码率可分层调节</strong>：只保留前几层码就是低码率版本，全保留就是高保真版本，同一套模型服务不同带宽场景。码率公式非常朴素：</p>
+
+<div class="formula">
+$$\text{码率 (bps)} = \text{帧率 (frame/s)} \times \text{量化层数 } N_q \times \log_2(\text{码本大小 } K)$$
+</div>
+
+<p>用 GLM-4-Voice 的参数验算一下：帧率 12.5Hz、单码本（$N_q=1$）、码本大小 $K=16384=2^{14}$，则码率 $= 12.5 \times 1 \times 14 = 175$ bps。对比原始 16kHz×16bit 的 256kbps，压缩比接近 1500 倍。这个"12.5Hz 单码本"设计在 2024—2025 年几乎成了行业默认值：GLM-4-Voice、Kimi-Audio、Qwen3-Omni 的 AuT 都选择了 12.5Hz 帧率，因为它把每秒 token 数压到了文本 token 的同一量级（中文约每秒 3～5 个字），LLM 处理起来毫无违和感。</p>
+
+<h3>5.2.2 FSQ：扔掉码本的量化</h3>
+
+<p>VQ 系方法有个老毛病：码本利用率低、训练不稳定（码本坍塌）。FSQ（Finite Scalar Quantization，2023）给出了一个优雅得多的替代方案——根本没有码本。把潜向量压到很低的维度 $d$（比如 8 维），每维独立地量化到 $L$ 个等间隔级别，码字就是各维级别的组合：</p>
+
+<div class="formula">
+$$K = \prod_{i=1}^{d} L_i, \qquad \text{如 } L = [8,5,5,5] \Rightarrow K = 1000$$
+</div>
+
+<p>每个码字都被"按定义"均匀使用，不存在利用率问题，也不用 EMA 更新、commitment loss 这些补丁。代价是失去了"码本向量可学习"的灵活性，且码字间没有语义结构。实践中 RVQ 仍占主流（EnCodec、DAC、各语音 tokenizer），FSQ 在对量化稳定性敏感的场景逐渐增多。作为读者，只需记住：<strong>量化器的设计空间 = 码本有无 × 分层与否 × 帧率高低</strong>，各家模型是在这个空间里做权衡，没有本质的神秘。</p>
+
+<h3>5.2.3 语义 token vs 声学 token：双路解耦</h3>
+
+<p>codec 量化出的 token 保音质，但不直接对应"内容"；另一条路线用自监督模型（HuBERT、WavLM）提特征再 k-means 聚类，得到的语义 token 与文本内容高度相关，但丢掉音色和韵律，无法直接还原声音。于是出现了一个经典的双路设计：</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">只用声学 token（codec）</div><div class="cl">
+<span class="step">✓ 可以高保真重建声音</span>
+<span class="step">✓ 端到端统一，理解生成一套词表</span>
+<span class="step">✗ 声学码与语义对应弱，LLM 学起来费劲</span>
+<span class="step">✗ 建模负担重：同样的内容，不同音色/噪声下码字完全不同</span>
+</div></div>
+<div class="compare-col"><div class="ch good">语义 + 声学双路（SpeechTokenizer、GLM-4-Voice 思想）</div><div class="cl">
+<span class="step">✓ 语义 token（HuBERT + k-means）抓内容，做理解/对齐</span>
+<span class="step">✓ 声学 token（RVQ）保音质，做生成重建</span>
+<span class="step">✓ 职责解耦，各自码率可独立调节</span>
+<span class="step">✗ 两条 pipeline 工程复杂，训练目标要分别设计</span>
+</div></div>
+</div>
+
+<p>SpeechTokenizer（2023）的做法是在 RVQ 第一层用 HuBERT 特征做蒸馏监督，让第一层码承担语义角色、后续层补声学细节——"一个 codec，两种职能"。GLM-4-Voice 则走另一条路：直接用 ASR 监督逼单码本 token 对齐文本（见 5.3）。无论哪条路，目的相同：<strong>让离散 token 既"能听懂"（与语义对齐），又"能说出"（可解码回波形）</strong>。</p>
+
+<h2>5.3 语音进 LLM：连续特征 vs 离散 token</h2>
+
+<p>语音编码器造好之后，怎么接进 LLM 有两条路线，对应视觉线里"projector 接 ViT 特征"与"VQ 离散图像 token"的老争论（见 2.1、2.2 节），只是换成了音频版本。</p>
+
+<p><strong>路线 A：连续 encoder 特征 + projector。</strong>代表是 Qwen2-Audio（2024）：直接用 Whisper-large-v3 编码器输出连续特征，经一个 projector（几层 MLP 或注意力池化）下采样后拼进 Qwen-7B 的 embedding 序列。训练上用自然语言 prompt 替代传统语音模型的层级标签体系——不再用"情感：高兴 / 语种：中文"这样的结构化标签，而是直接让模型回答"这段音频里说话人的情绪如何"。这把音频理解彻底纳入了 instruction tuning 框架，一套 prompt 体系同时驱动 ASR、音频分类、声音事件理解、音频问答等所有任务。</p>
+
+<p><strong>路线 B：离散 token + 统一词表。</strong>代表是 GLM-4-Voice（2024）和 Kimi-Audio（2025）。GLM-4-Voice 的 speech tokenizer 在 Whisper encoder 之后插入一个 VQ 瓶颈，用 ASR 任务监督量化后的单码本 token，得到 12.5Hz、175bps 的离散语音 token——这个 token 序列与文本 token 地位完全平等，直接混入 GLM-4-9B 的词表做续训。Kimi-Audio 类似：12.5Hz audio tokenizer 的输出接入以 Qwen2.5-7B 初始化的 LLM，在共享 Transformer 层之上分出 text head 和 audio head，一个模型同时输出两种模态。</p>
+
+<table class="simple">
+<tr><th>维度</th><th>连续特征（Qwen2-Audio）</th><th>离散 token（GLM-4-Voice / Kimi-Audio）</th></tr>
+<tr><td>信息保真</td><td>无量化损失，理解上限高</td><td>量化必然丢信息，但 ASR/蒸馏监督可保语义</td></tr>
+<tr><td>与 LLM 的兼容性</td><td>需 projector 桥接，模态间存在"外来接口"</td><td>与文本同词表同 embedding，原生平等</td></tr>
+<tr><td>能否生成语音</td><td>不能（特征不可解码回波形），需外挂 TTS</td><td>可以，LLM 输出 audio token → detokenizer 还原声音</td></tr>
+<tr><td>交错训练</td><td>语音段只能是整段的连续块</td><td>文本/语音 token 可任意交错，支持"边说边想"</td></tr>
+<tr><td>训练成本</td><td>低，encoder 可冻结，只训 projector + LoRA</td><td>高，需大规模语音-文本交错续训（GLM-4-Voice 续训约 1 万亿 token）</td></tr>
+<tr><td>适用定位</td><td>音频理解（audio understanding）</td><td>端到端语音对话（speech-to-speech）</td></tr>
+</table>
+
+<div class="highlight"><strong>判断标准很简单：</strong>只要"听懂"，连续特征路线性价比最高；还要"说出"，就必须走离散 token——因为 LLM 只能输出离散的 next-token，生成的语音必须有可解码的离散表示。这也是 2024 年后所有 omni 模型不约而同选择离散化的根本原因。</div>
+
+<h2>5.4 语音出 LLM：TTS 头的三代演进</h2>
+
+<p>LLM 吐出 audio token 之后，还需要一个"声码器"角色把 token 还原成波形。这个环节的技术在三年内换了三代。</p>
+
+<p><strong>第一代：自回归 codec token + 传统声码器。</strong>早期方案让 LLM 逐帧自回归地生成 RVQ 各层码，再用 codec decoder 或 Griffin-Lim 类声码器还原波形。问题明显：多层码逐层生成，延迟随层数线性增长；声码器质量天花板低，机械感重。</p>
+
+<p><strong>第二代：flow matching（流匹配）。</strong>CosyVoice、GLM-4-Voice 的 decoder 采用了条件流匹配（Conditional Flow Matching）。思想是：不直接回归 mel 谱，而是学习一个把简单噪声分布 $p_0$ 连续传输到目标 mel 分布 $p_1$ 的向量场 $v_t(x)$，训练目标是让模型预测的向量场匹配条件最优传输路径：</p>
+
+<div class="formula">
+$$\mathcal{L}_{CFM} = \mathbb{E}_{t,\,x_0,\,x_1} \left\| v_\theta(t, x_t \mid c) - (x_1 - x_0) \right\|^2, \qquad x_t = (1-t)\,x_0 + t\,x_1$$
+</div>
+
+<p>其中 $c$ 是 LLM 给出的条件（speech token / 隐表征）。推理时从噪声出发，沿学到的向量场做几步 ODE 积分就得到高质量 mel 谱。相比自回归逐帧生成，flow matching 可以并行出整块谱，且天然支持 chunk 级流式；相比扩散模型，它的采样步数少、训练稳定。GLM-4-Voice 用 CosyVoice 式 Flow Matching 做 decoder，<strong>最少 10 个 token 即可起播</strong>，不必等整句生成完。</p>
+
+<p><strong>第三代：DiT 与滑动窗口 DiT。</strong>把 flow matching 的骨干从 U-Net/ConvNet 换成 Diffusion Transformer（DiT），长序列建模能力更强（CosyVoice 2、Seed-TTS 均属此类）。Qwen2.5-Omni 的 Code2Wav 用滑动窗口 DiT——注意力感受野限制在 4 个块内，刻意牺牲一点全局一致性换取严格的因果性和低首包延迟。到 Qwen3-Omni，干脆用<strong>轻量因果 ConvNet 取代 DiT</strong>做 Code2Wav，在质量损失可忽略的前提下把声码侧延迟压到最低。这个"Transformer → 小 ConvNet"的回头路很有代表性：<strong>当上游 token 已经足够强，末级声码器反而可以轻量化</strong>。</p>
+
+<h3>5.4.1 流式合成的工程：look-ahead 与 chunk</h3>
+
+<p>流式 TTS 的核心矛盾是：语音生成需要一定的未来上下文才能定韵律（比如句尾语调取决于整句结构），但交互要求立刻出声。工程上的解法是两个旋钮：</p>
+
+<ul>
+<li><strong>chunk-wise 生成</strong>：不按帧而按块生成 mel/波形。Kimi-Audio 的 flow-matching detokenizer 以 chunk 为单位把 12.5Hz 的 audio token 上采样到 50Hz mel，逐块交给 BigVGAN 声码器出声。</li>
+<li><strong>look-ahead（前瞻）</strong>：生成当前块时允许偷看未来几个 token。Kimi-Audio 用 4 token look-ahead——以 12.5Hz 计即 320ms 的前瞻缓冲，显著改善块边界的韵律连贯；GLM-4-Voice 的"最少 10 token 起播"本质也是同一种权衡，用约 800ms 的启动缓冲换首块质量。</li>
+</ul>
+
+<div class="highlight"><strong>规律：</strong>look-ahead 每多一个 token，首包延迟多 80ms（12.5Hz 下），韵律质量提升一点。各家报的数字（10 token 起播、4 token look-ahead、234ms 首包）都是在"延迟—自然度"这条权衡曲线上选的工作点，没有绝对优劣，只有场景匹配。</div>
+
+<h2>5.5 全双工对话：从级联到 Thinker-Talker</h2>
+
+<h3>5.5.1 级联方案的两大原罪</h3>
+
+<p>最朴素的语音对话是把三个现成系统串起来：ASR（语音转文字）→ LLM（文字思考）→ TTS（文字转语音）。这个方案在 2023 年前是事实标准，但有两个结构性缺陷：</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">级联 ASR→LLM→TTS</div><div class="cl">
+<span class="step">延迟叠加：三段各自有延迟，端到端常超 1～2 秒</span>
+<span class="step">副语言信息在 ASR 处被斩断：情绪、语气、犹豫、背景声全部丢失</span>
+<span class="step">错误级联传播：ASR 听错一个字，LLM 的理解就偏了</span>
+<span class="step">LLM 的回答风格与 TTS 的朗读风格脱节，"想到的"和"说出的"不是一回事</span>
+</div></div>
+<div class="compare-col"><div class="ch good">端到端 SpeechLM</div><div class="cl">
+<span class="step">语音 token 直接进 LLM，情绪语气全程保留</span>
+<span class="step">单一模型联合优化，理解与生成风格自洽</span>
+<span class="step">可以做"流式思考"：文本推理与语音输出交错进行</span>
+<span class="step">代价：需要海量语音-文本交错数据，训练成本高一个量级</span>
+</div></div>
+</div>
+
+<h3>5.5.2 SpeechLM 范式：AudioPaLM 与 Moshi</h3>
+
+<p>端到端路线的两个里程碑。AudioPaLM（2023）把语音 token 与文本 token 合并进统一词表，PaLM 2 在这个混合词表上做自回归预训练，实现了语音理解、语音生成、语音到语音翻译的统一——证明了"语音不过是一种新 token"这个论断可行。Moshi（Kyutai, 2024）则往前迈了一大步：<strong>多流并行 + inner monologue 的全双工</strong>。Moshi 同时建模多条并行音频流——用户的、自己的、以及一条文本形式的"内心独白"（inner monologue）流：模型在出声之前，先在内心独白流里生成文本式的思考和措辞，再据此生成语音。这相当于把 CoT 直接织进了语音生成过程，既提升了回答质量，又让"边说边想"有了架构级的落点。全双工——听和说同时进行、可被打断——也第一次成为模型的内生能力而非外部调度。</p>
+
+<h3>5.5.3 Thinker-Talker：解耦成为主流</h3>
+
+<p>Moshi 式的完全一体模型灵活，但训练和推理都重。2025 年的主流答案走向了另一种智慧：<strong>功能上端到端，架构上做分工</strong>。Qwen2.5-Omni（2025.03）的 Thinker-Talker 是范本：</p>
+
+<ul>
+<li><strong>Thinker</strong>：一个完整的多模态 LLM（音频编码器 + 视觉编码器 + LLM 主干），负责理解用户输入、思考并组织回答；</li>
+<li><strong>Talker</strong>：一个双轨自回归解码器，<strong>直接消费 Thinker 的隐层表征</strong>（而不只是文本），同步输出文本 token 与音频 codec token——文本轨保证语义准确，音频轨保证语音自然。</li>
+</ul>
+
+<p>关键设计是 Talker 吃的是 Thinker 的高层表征：Thinker 想到一半，Talker 就可以开始说——思考与发声流水线化，而不是串行等待。到 Qwen3-Omni（2025.09），解耦进一步加深：</p>
+
+<ul>
+<li>Thinker 和 Talker 均采用 MoE 架构，容量按需扩展；</li>
+<li><strong>Talker 不再消费文本表征</strong>，只看 Thinker 的隐层状态——文本与语音的解耦更彻底，避免了 Talker 被文本 token "锚定"而导致的发音僵硬；</li>
+<li>语音生成改为 <strong>multi-codebook</strong> 方案：Talker 每个时间步直接预测一帧 codec 的第一层码，再由一个轻量 MTP（multi-token prediction）模块补全残差码本——用并行小模块换串行层数，延迟大降。</li>
+</ul>
+
+<p>GLM-4-Voice 的"流式思考架构"是同一思路的中文版注脚：文本与语音 token 交替输出，文本先行充当语音的"剧本"与节奏骨架。可以说，2024—2025 年所有能打的语音对话模型，无论叫 inner monologue、流式思考还是 Thinker-Talker，本质都是同一件事：<strong>给"想"和"说"各配一条轨，再用共享表征把两条轨焊起来</strong>。</p>
+
+<h3>5.5.4 打断（barge-in）</h3>
+
+<p>全双工的最后一公里是打断处理：用户随时插话，系统必须在几十毫秒内停嘴、切回聆听、并把"被打断时已经说了一半"的上下文状态整理好交给下一轮。工程上有三个要点：一是客户端做低延迟 VAD（语音活动检测），一旦检出用户起声立即本地静音；二是服务端维护可回滚的生成状态，被打断时把已生成的 audio token 截断，已说出的部分作为历史保留，未说出的丢弃或改写；三是 Thinker 的上下文里要标记"此处被打断"，否则模型会在下一轮莫名续接半句话。打断看似是产品功能，实则是对架构因果性、状态管理、流式粒度的全面压力测试——只有 token 级流式的架构才接得住。</p>
+
+<h2>5.6 时间对齐工程：TMRoPE 与首包延迟</h2>
+
+<h3>5.6.1 TMRoPE：给每个 40ms 一个时间坐标</h3>
+
+<p>当音频和视频同时进模型，位置编码必须回答一个新问题："第几帧画面"和"第几毫秒声音"如何对齐到同一时间轴？Qwen2.5-Omni 的 TMRoPE（Time-aligned Multimodal RoPE）给出了一套干净的方案：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">分块交错</div><div class="flow-path">
+<span>音视频按 2 秒切块</span><i>→</i><span>块内：音频 token 序列 + 对应视频帧 token</span><i>→</i><span>块间按时间顺序交错排列</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">时间编码</div><div class="flow-path">
+<span>RoPE 位置拆为 (t, h, w) 三维</span><i>→</i><span>t-ID 每 40ms 递进一格</span><i>→</i><span>同一时刻的音视频 token 共享 t 坐标</span>
+</div></div>
+<div class="flow-row"><div class="flow-label">流式编码</div><div class="flow-path">
+<span>block-wise 流式 encoder</span><i>→</i><span>每 2 秒块到齐即编码送出</span><i>→</i><span>Thinker 边收边算，不等整段</span>
+</div></div>
+<div class="flow-note">40ms 的粒度不是随便选的：视频 25fps 恰为 40ms/帧，音频 12.5Hz token 为 80ms/帧，40ms 是二者的公约数。音视频 token 在同一个 t-ID 坐标系下天然对齐，注意力只需看 t 坐标就知道"这句话对应的画面是哪几帧"——无需任何额外的对齐模块。</div>
+</div>
+
+<p>这套机制的思想可以直接类比 2.2 节讲的模态对齐：与其学一个对齐器，不如设计一个坐标系让对齐"自动成立"。TMRoPE 把时间维从 RoPE 里显式拆出来，音频、视频、文本三种 token 在 (t, h, w) 坐标下各就其位——视频帧用满三维，音频只用 t，文本的 t 随对话推进递增。对齐问题被转化成了编号问题。</p>
+
+<h3>5.6.2 AuT：从零训练的音频编码器</h3>
+
+<p>Qwen3-Omni 不再沿用 Whisper 系编码器，而是自研 AuT（Audio Transformer）：0.6B 参数、从零训练、消耗约 2000 万小时音频、输出 12.5Hz 特征。从零训练的意义在于：Whisper 是为 ASR 设计的，其特征天然偏向"转写内容"而丢弃副语言信息；为 omni 定制的编码器则可以在训练目标里同时保留语义与声学细节，且帧率、延迟、因果性完全按流式对话的需求设计（block-wise 流式编码）。这标志着音频编码器从"借用 ASR 遗产"走向"为对话原生设计"，与视觉线从 CLIP 走向自研 ViT（2.1 节）是同一条历史路径。</p>
+
+<h3>5.6.3 首包延迟拆解</h3>
+
+<p>把 5.4—5.6 的所有零件装在一起，端到端首包延迟（用户说完到系统出声的第一毫秒）可以逐项拆解：</p>
+
+<table class="simple">
+<tr><th>环节</th><th>机制</th><th>量级</th></tr>
+<tr><td>音频编码</td><td>AuT block-wise 流式编码，块到齐即出特征</td><td>一个块长（数十 ms 级）</td></tr>
+<tr><td>Thinker 首 token</td><td>LLM 前向，输出首个决策（含路由到 Talker 的表征）</td><td>数十～一百 ms（视模型规模）</td></tr>
+<tr><td>Talker 起帧</td><td>每步出一帧 codec 首层码 + MTP 补残差码本，无需攒整句</td><td>数帧即够（12.5Hz 下约百 ms）</td></tr>
+<tr><td>TTS look-ahead / 起播缓冲</td><td>Kimi-Audio 4 token ≈ 320ms；Qwen3-Omni 用更激进的块设计压缩此项</td><td>0～300ms（可调工作点）</td></tr>
+<tr><td>声码器</td><td>Qwen3-Omni：轻量因果 ConvNet 取代 DiT，逐块出声无排队</td><td>数十 ms</td></tr>
+<tr><td><strong>合计</strong></td><td>Qwen3-Omni 官方首包延迟</td><td><strong>234ms</strong>——已落入人类对话的自然间隙区间</td></tr>
+</table>
+
+<p>这张表的价值不在具体数字，而在于它说明：<strong>首包延迟不是某一项技术决定的，而是整条流水线上每个"攒够才走"的缓冲之和</strong>。优化的方法论也因此清晰——把每个环节的缓冲显性化、参数化（块长、look-ahead、起播 token 数），然后按场景选工作点。</p>
+
+<h2>5.7 数据流水线：瓶颈在标注，不在量</h2>
+
+<p>Kimi-Audio 报告了一个令人印象深刻的数字：约 1300 万小时音频。但比数字更值得注意的是它的处理方式——<strong>全自动标注流水线</strong>：先做音频增强与清洗（降噪、去静音、响度归一），再做说话人分离与聚类（分出谁在说话、换了几个人），最后自动转写并对齐时间戳。人工只做抽检与规则迭代，不逐条标注。</p>
+
+<p>这个流水线说明了一个反直觉的事实：<strong>音频数据的瓶颈从来不是"量"，而是"可用的标注"</strong>。互联网上可抓取的音频是天文数字，但原始音频对训练几乎无用——一段两人对话如果不做说话人分离，模型会学出双人混叠的发音；没有可靠转写，语音-文本对齐无从谈起；没有时间戳，流式训练目标无法构造。每一道标注工序都是在给原始数据"解锁"新的训练用法。GLM-4-Voice 用约 1 万亿语音-文本交错 token 续训、Qwen3-Omni 的 AuT 用 2000 万小时从零训练，背后都依赖同等级别的自动化标注基础设施。</p>
+
+<div class="highlight"><strong>与视觉线对照：</strong>图像对（image-text pair）天然带着弱标注（alt-text、标题），所以视觉预训练可以"拿来就用"；音频几乎没有任何天然弱标注，每一小时的训练数据都要先过流水线。这就是为什么音频多模态比视觉晚成熟两年——不是模型不行，是数据工厂难建。</div>
+
+<h2>5.8 小结：Omni = 视觉线的所有问题 × 流式约束</h2>
+
+<p>回顾本章，音频线的每个议题都能在视觉线找到镜像：neural codec 之于语音，正如 VQ-VAE 之于图像（2.1）；TMRoPE 的时间坐标对齐，正如 projector/Q-Former 的空间特征对齐（2.2）；万亿 token 交错续训，正如图文交错预训练（2.3）；流式思考、inner monologue，正是后训练 CoT 在发声通道上的延伸（2.4）。音频线真正新增的约束只有一个，却改变了一切：<strong>流式</strong>。它迫使量化器压低帧率（12.5Hz 成为共识）、迫使生成器分块（chunk + look-ahead）、迫使架构分轨（Thinker-Talker）、迫使延迟被逐项预算（234ms 的拆解表）。</p>
+
+<p>所谓 Omni 模型，并没有发明什么视觉之外的新问题，而是把"tokenizer、对齐、压缩、延迟"这四道老题，放进"边听边想边说"的流式考场里重考一遍。下一章（2.6 统一理解与生成）我们会看到，当同一套思路推回视觉——让图像也能边生成边理解——两条线就正式合流了。</p>
+
+<table class="simple">
+<tr><th>模型 / 工作</th><th>年份</th><th>本章定位</th><th>关键参数</th></tr>
+<tr><td>SoundStream / EnCodec</td><td>2021 / 2022</td><td>RVQ neural codec 奠基</td><td>多层码本，码率可分层调节</td></tr>
+<tr><td>FSQ</td><td>2023</td><td>无码本量化</td><td>低维逐维标量量化，利用率 100%</td></tr>
+<tr><td>AudioPaLM</td><td>2023</td><td>SpeechLM 统一词表范式</td><td>语音-文本混合词表自回归</td></tr>
+<tr><td>Qwen2-Audio</td><td>2024</td><td>连续特征理解路线</td><td>Whisper-large-v3 + Qwen-7B</td></tr>
+<tr><td>GLM-4-Voice</td><td>2024</td><td>离散 token 端到端 + 流式思考</td><td>12.5Hz / 175bps；10 token 起播</td></tr>
+<tr><td>Moshi</td><td>2024</td><td>全双工 + inner monologue</td><td>多流并行建模</td></tr>
+<tr><td>Kimi-Audio</td><td>2025</td><td>通用音频基础模型</td><td>12.5Hz tokenizer + Qwen2.5-7B；4 token look-ahead；1300 万小时</td></tr>
+<tr><td>Qwen2.5-Omni</td><td>2025.03</td><td>Thinker-Talker 端到端</td><td>TMRoPE；滑动窗口 DiT</td></tr>
+<tr><td>Qwen3-Omni</td><td>2025.09</td><td>解耦加深 + 极致低延迟</td><td>AuT 0.6B；multi-codebook；ConvNet Code2Wav；首包 234ms</td></tr>
+</table>
+
+</div>
+</body>
+</html>

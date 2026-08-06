@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jim Fan 范麟熙 · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2 current"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a>
+<div class="l3">
+<a href="#overview"><span class="num">·</span>人物速览</a>
+<a href="#interviews"><span class="num">·</span>访谈索引</a>
+<a href="#iv-ascent26"><span class="num">2.12.1</span>AI Ascent 2026</a>
+<a href="#iv-ascent25"><span class="num">2.12.2</span>AI Ascent 2025</a>
+<a href="#iv-sequoia"><span class="num">2.12.3</span>红杉 Training Data</a>
+<a href="#iv-ted"><span class="num">2.12.4</span>TED 演讲</a>
+<a href="#iv-imbue"><span class="num">2.12.5</span>Imbue 播客</a>
+<a href="#quotes"><span class="num">·</span>金句</a>
+<a href="#view"><span class="num">·</span>技术观与行业判断</a>
+<a href="#links"><span class="num">·</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Jim Fan（范麟熙）</h1>
+<p class="subtitle">NVIDIA 杰出科学家、机器人研究主管 · GEAR 实验室与 Project GR00T 联合负责人 · 「物理图灵测试」的提出者</p>
+
+<h2 id="overview">人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任</div><div class="cd">NVIDIA Director & Distinguished Scientist、机器人部门主管；2024 年 2 月在黄仁勋支持下与朱玉可（Yuke Zhu）共同创立并领导 GEAR（Generalist Embodied Agent Research）实验室</div></div>
+<div class="card"><div class="ct">代表项目</div><div class="cd">VIMA（多模态提示机器人）、MineDojo（NeurIPS 2022 杰出论文）、Voyager（GPT-4 驱动的 Minecraft 智能体）、Eureka（LLM 自动设计奖励函数）、Project GR00T 人形机器人基础模型</div></div>
+<div class="card"><div class="ct">学术背景</div><div class="cd">哥伦比亚大学计算机本科（Illig Medal 优秀毕业生）；斯坦福计算机博士（2016–2021），导师李飞飞，论文《Training and Deploying Visual Agents at Scale》</div></div>
+<div class="card"><div class="ct">关键标签</div><div class="cd">OpenAI 首位实习生 · 具身智能 · Foundation Agent · 物理图灵测试 · 世界模型/模拟 2.0 · GR00T</div></div>
+</div>
+
+<p>Jim Fan 是具身智能（Embodied AI）浪潮中最具公众知名度的研究者之一。他出生于上海（毕业于上海市实验学校），本科就读于哥伦比亚大学计算机系，其间在 NLP 组（Michael Collins）与视觉实验室（Shree Nayar）做研究；2015 年在百度硅谷 AI 实验室参与 DeepSpeech 2（导师之一正是后来的 Anthropic CEO Dario Amodei），随后赴 Mila 在 Yoshua Bengio 指导下研究半监督学习。2016 年夏天，他成为 OpenAI 的第一位实习生，在 Ilya Sutskever 与 Andrej Karpathy 指导下做了 World of Bits——让 AI 读取屏幕像素并操作键盘鼠标的通用智能体雏形。</p>
+<p>2016–2021 年他在斯坦福视觉实验室随李飞飞攻读博士，亲历实验室从静态计算机视觉向具身视觉的转向；毕业后加入 NVIDIA，2024 年起领导 GEAR 实验室与「登月计划」Project GR00T，目标是为所有人形机器人造出通用 AI 大脑。GR00T N1 于 2025 年 3 月 GTC 大会开源，此后以 N1.5（2025-06）、N1.6（2025-12）、N1.7 与基于「世界行动模型」的 N2（2026 GTC 预览）的节奏高速迭代。他以善于用「伟大的类比」（机器人复制 LLM 成功路径）和「物理图灵测试」等清晰框架向公众解释具身智能而闻名，是 TED 演讲者与红杉 AI Ascent 的常驻嘉宾。</p>
+
+<h2 id="interviews">访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体/场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.12.1</td><td>红杉 AI Ascent 2026 主题演讲</td><td>机器人学：终局之战（Robotics: The Final Endgame）</td><td>2026 年春</td></tr>
+<tr><td>2.12.2</td><td>红杉 AI Ascent 2025 主题演讲</td><td>物理图灵测试与具身 Scaling Law（17 分钟）</td><td>2025 年春</td></tr>
+<tr><td>2.12.3</td><td>红杉 Training Data 播客</td><td>NVIDIA 具身 AI 实验室；机器人「快与慢」</td><td>2024-09</td></tr>
+<tr><td>2.12.4</td><td>TED 演讲</td><td>The Next Grand Challenge for AI（Foundation Agent）</td><td>2023-10 演讲 / 2024-01 上线</td></tr>
+<tr><td>2.12.5</td><td>Imbue（原 Generally Intelligent）播客</td><td>具身智能体的基础模型；prompt engineering 终将消失</td><td>2023-03</td></tr>
+</table>
+<p>其他可查公开发言：GTC 2024《在开放世界中的通用智能体》主题演讲（2024-03）、GTC 2025《An Introduction to Building Humanoid Robots》与人形机器人圆桌（2025-03）、Radical Ventures「Radical Talks」具身智能大师课（2025）。经检索，Jim Fan 迄今未上过 Lex Fridman Podcast 正式节目（他曾热评过 Lex 与扎克伯格的虚拟化身对谈一期），中文播客长谈亦未见可核实 transcript，本页不收录。</p>
+
+<h2 id="iv-ascent26">2.12.1 访谈录 · 红杉 AI Ascent 2026《机器人学：终局之战》（2026 年春）</h2>
+
+<p>Jim Fan 继 2025 年之后再次登上红杉 AI Ascent，提出「机器人正在完整复制 LLM 的成功路径」的路线图，并首次系统发布世界行动模型（World Action Model）Dream Zero、人类第一视角数据方案 EgoScale 与神经模拟器 Dream Dojo。华尔街见闻、腾讯新闻等有全文转写。</p>
+
+<h3>「伟大的类比」：机器人 = LLM 路径重走一遍</h3>
+<ul>
+<li>开场怀旧：2016 年夏天他作为 OpenAI 实习生，亲眼看到黄仁勋把世界第一台 DGX-1 送进办公室，「像任何一个优秀的实习生一样，我赶紧排队在上面签名」。</li>
+<li>他总结 LLM 六年三阶段：GPT-3 无监督预训练（学语法、结构、思想序列）→ 2022 年起 SFT/RLHF 与推理 RL → 自动化研究加速整个循环。「LLM 团队已进入游戏的最后阶段，说实话，我非常羡慕。」</li>
+<li>「伟大的类比」：与其预测 token 序列，能否预测下一个物理世界状态？再做动作微调，把机器人对齐到真实关键区域；最后用强化学习冲刺——「这是对大语言模型成功路径的全面复制」。</li>
+</ul>
+
+<h3>模型策略：从 VLA 到世界行动模型 Dream Zero</h3>
+<ul>
+<li>批评 VLA：过去三年主导的视觉-语言-动作模型其实应叫「语言-视觉-动作」——大部分参数给了语言模块，擅长名词与知识，「但在物理和动词方面略显不足」。他现场「为我们的老朋友 VLA 默哀片刻」。</li>
+<li>视频生成模型不是「AI 视频老虎机」：Veo 3 这类模型能自主捕捉重力、浮力、光照、反射、折射——物理特性是从大规模「预测下一个像素块」中涌现的，甚至能在像素空间里前向模拟做视觉规划。</li>
+<li>Dream Zero：联合解码下一个世界状态与下一个动作的策略模型——「运动动作是高维连续信号，看起来就像像素，因此可以在渲染视频的同时渲染动作」；可零样本执行从未见过的软体操作任务。</li>
+<li>可解释的相关性：「如果视频预测正确，动作就会执行；如果视频出错，动作就会失败」——视觉与动作重新成为一等公民。他将这类新模型命名为世界行动模型（World Action Model）。</li>
+</ul>
+
+<h3>数据策略：遥操作之死与人类视频主粮</h3>
+<ul>
+<li>遥操作走到终点：VR 头显、低延迟流媒体、「像中世纪酷刑装置的绑带系统」，本质受物理极限约束——「每台机器人每天有效工作时间更像 3 小时，还是在机器人状态良好、不闹脾气的情况下」。</li>
+<li>UMI（通用操作接口）被他称为「机器人数据领域最重要的论文之一」——把末端执行器戴在人手上直接采集，催生了两家独角兽（Physical Intelligence、Sunday）。</li>
+<li>MANUS 系统：与五指灵巧手 1:1 映射的轴骨架，穿戴即可采集高质量数据，训练出的策略「基于零机器人操作数据」，打破每机每天 24 小时上限。</li>
+<li>类 FSD 方案：数据采集要像特斯拉 FSD 上传驾驶数据一样「无感化、背景化」，才能捕捉人类在各行各业中的灵巧技能。</li>
+<li>EgoScale 关键数字：用 <strong>20,000 小时</strong>真实场景人类第一视角视频预训练（预测手部关节位置与腕部姿态），零机器人数据；动作微调仅需 <strong>50 小时模拟 + 4 小时真实数据</strong>（占总数据不足 0.1%），即可泛化到卡片分类、注射器操作、液体转移等高灵巧任务。</li>
+<li>重磅发现：「在语言模型神经缩放定律提出六年之后，我们发现了一个简洁的对数线性方程，同样适用于机器人灵巧操作」——预训练时长与最优验证损失呈清晰数学关系，即具身 Scaling Law。</li>
+<li>预测：未来一两年内遥操作数据需求将降到几乎可忽略，以自我中心视频为核心的数据范式将全面接管。</li>
+</ul>
+
+<h3>模拟与终局：2040 解锁机器人技术树</h3>
+<ul>
+<li>「计算量 = 环境，环境 = 数据」：Real2Sim2Real 让 iPhone 变成「口袋世界扫描仪」；Dream Dojo 是基于视频世界模型的神经模拟器，「不涉及任何物理方程，也不涉及任何图形引擎」。注脚仍是黄仁勋那句「买得越多，省得越多」。</li>
+<li>终局拆成三大成就：其一，物理图灵测试（无法分辨任务是人还是机器人完成的）——「大约还需要两到三年」；其二，物理 API（机器人像软件一样被 API 调度，支撑灯塔工厂、「原子打印机」、湿实验室自动化）；其三，机器人能设计、改进并构建下一代自身，「能力将远远超出人类的范畴」。</li>
+<li>时间线类比：从 2012 年 AlexNet 到逼真视频生成历时 14 年；「2026 年正好介于 2012 年和 2040 年之间，而技术发展不是线性的，是指数级的」——他以 95% 置信度押注 2040 年彻底解锁「机器人技术树」。</li>
+</ul>
+
+<h2 id="iv-ascent25">2.12.2 访谈录 · 红杉 AI Ascent 2025《物理图灵测试》（2025 年春）</h2>
+
+<p>17 分钟高密度演讲，首次公开「物理图灵测试」概念与「模拟 1.0→2.0」的技术路线，澎湃新闻等有全文转写。是理解 GR00T 数据战略的最佳入口。</p>
+
+<h3>物理图灵测试</h3>
+<ul>
+<li>由一篇博客《我们通过了图灵测试，却没人注意到》引出：文本图灵测试已在抱怨声中被悄悄通过——「我们把每一个 LLM 突破都当作只是又一个普通的星期二」。</li>
+<li>物理图灵测试的定义：周日派对后房子一片狼藉，你出门前交代一句「收拾好并准备烛光晚餐」，回家发现一切完成，而你无法分辨是人还是机器做的。</li>
+<li>现状诊断：机器人现状仍笨拙（被香蕉皮滑倒的机器狗、做燕麦早餐失败的机械臂）——「没有任何东西应阻挡人类实现指数级的物理生产力」，莫拉维克悖论是「必须被撕碎的高墙」。</li>
+</ul>
+
+<h3>数据困局与模拟 1.0</h3>
+<ul>
+<li>数据对比：Ilya 抱怨互联网是「AI 的化石燃料」、快烧完了，「但如果你了解机器人模型，就知道 LLM 研究者被宠坏了——我们连化石燃料都没有」。关节控制信号在维基、YouTube、Reddit 上都找不到，只能自己采。</li>
+<li>遥操作「根本不能 scale」：拿人力当燃料，比化石燃料还糟；机器人每天只有 24 小时，「而且机器人比人类更容易疲劳」。</li>
+<li>模拟原则一：以比实时快 10000 倍的速度模拟（单 GPU 并行 10000 个环境）；原则二：域随机化（改变重力、摩擦、重量等参数）——「如果神经网络能掌握一百万个不同世界，它很可能也能掌握第一百万零一个世界，即我们的物理现实」。</li>
+<li>成果举例：转笔的灵巧机械手、站在瑜伽球上行走的机器狗（零样本 sim2real）、两小时模拟=十年训练的人形行走；全身控制只需 <strong>150 万参数</strong>——「足以捕捉人体的潜意识处理」。</li>
+</ul>
+
+<h3>模拟 2.0、数字表亲与具身 Scaling Law</h3>
+<ul>
+<li>生成式模拟：3D 资产由生成模型产出、纹理来自扩散模型、布局程序化生成，组合成 RoboCasa 日常任务框架；一次人类演示 → 环境生成 N 个变体 → 动作生成再乘 M，实现数据倍增（GR00T Mimic 等技术）。</li>
+<li>「数字表亲（digital cousin）」：与数字孪生不同，不完全复制现实，但足够接近；可在一个真实演示基础上批量合成训练样本。</li>
+<li>模拟 2.0 = 视频世界模型（他称之为 Digital Nomad）：「将数亿个互联网视频压缩成多元宇宙模拟，像奇异博士一样在梦境空间中实例化机器人」；他当场「坦白」一段机器手弹尤克里里的视频「像素没一个是真的」。</li>
+<li>具身 Scaling Law 图示：模拟 1.x 的物理 IQ 随规模撞墙（人工构建多样性有限）；神经世界模型的物理 IQ 随算力指数增长，交点即「神经网络超越传统图形工程」之处——两者相加是「扩展下一代机器人系统的核能」。</li>
+<li>数据最终喂给视觉-语言-动作模型：像素+指令进、电机控制信号出，即 2025 年 3 月开源的 GR00T N1；他承诺「这个系列的后续模型都将继续开源」，并引用黄仁勋：「所有会动的东西都将自动化」。</li>
+<li>终局愿景「物理 API」：LLM API 移动比特，物理 API 移动原子；将催生物理提示技术、物理应用商店与技能经济——「米其林大厨不必每天亲自去厨房，把晚餐作为一项服务提供」。</li>
+</ul>
+
+<h2 id="iv-sequoia">2.12.3 访谈录 · 红杉 Training Data《Nvidia's Jim Fan on Robots Thinking Fast and Slow》（2024-09）</h2>
+
+<p>与红杉合伙人 Sonya Huang、Stephanie Zhan 的长谈，覆盖个人经历、GEAR 使命、三类数据策略、系统 1/系统 2 框架与「机器人的 GPT-3 时刻」。腾讯新闻等有全文中译。</p>
+
+<h3>个人经历与 GEAR</h3>
+<ul>
+<li>OpenAI 首位实习生：2016 年夏天「已被录取为博士生、比较闲」，经朋友介绍加入这家「新创业公司」；面试导师是 Andrej Karpathy 与 Ilya Sutskever，一起做 World of Bits——让 AI 读屏幕像素、控制键盘鼠标，「那是我第一次尝试 AGI」。</li>
+<li>当时的教训：纯强化学习「在特定任务上有效，但不能很好地泛化」——无法用语言指令让智能体做任意事，这促使他去斯坦福随李飞飞攻读博士，转向计算机视觉与具身 AI。</li>
+<li>GEAR 三词概括：「我们生成动作（we generate actions）」——动作发生在虚拟世界就是游戏 AI 与模拟，发生在物理世界就是机器人；Project GR00T 是「为人形机器人构建 AI 大脑，甚至超越人形」的登月计划。</li>
+<li>NVIDIA 的独特优势：算力（「具身 AI 的 Scaling Law 尚未被研究清楚，我们正在做」）与模拟技术（「NVIDIA 在成为 AI 公司之前是图形公司」）。</li>
+</ul>
+
+<h3>三类数据与机器人的「GPT-3 时刻」</h3>
+<ul>
+<li>数据三桶论：互联网数据（最多样、含常识先验，但没有动作控制信号）；模拟数据（可无限生成、快 10000 倍，但存在 sim2real 差距）；真实机器人数据（无差距但昂贵、受 24 小时/天限制）——成功策略在于三者混合。</li>
+<li>「GPT-3 时刻」会出现在系统 1（快速、无意识的低级运动控制）一侧：他最喜欢的测试词是「打开」——开门、开窗、开瓶子、开手机屏幕，人毫不费力，「但至今没有一个机器人模型能在低级控制上泛化这些动词」。</li>
+<li>系统 2（慢速推理规划）与系统 1 的整合是开放问题：他倾向分层——两者控制频率不同（约 1 Hz 决策 vs 上千 Hz 肌肉微调），硬塞进单一模型很困难；「它们通过文本还是潜在变量交流，目前尚不清楚」。</li>
+<li>为什么做人形：世界围绕人体工学设计（餐馆、工厂、医院都为人类而建）；且互联网视频几乎都以人为中心，人形形态最容易迁移——「之后还可以专门化到机械臂等其他形态」。</li>
+<li>时间表：希望两到三年内机器人基础模型迎来研究突破（「GPT-3 时刻」）；大规模进入日常生活还需解决成本、量产、硬件安全、隐私法规，「可能需要更长时间」。</li>
+<li>历史规律（引朱玉可 CoRL  keynote）：每个 AI 领域都走「专才 → 通才 → 专才化通才」路径，而专才化的通才「几乎总是比原始专才更强、维护更简单」——Project GR00T 赌的就是通才路线。</li>
+</ul>
+
+<h3>快问快答</h3>
+<ul>
+<li>视频生成即世界模拟器：「从数据中学会物理和渲染」，将为具身 AI 提供数据驱动的训练环境。</li>
+<li>十年展望：编程智能体达到人类软件工程师水平；人形机器人可靠性、敏捷性达到甚至超越人类——「我只希望机器人能帮我洗衣服，这是我的梦想」。</li>
+<li>最敬佩的人：导师李飞飞（「她教我研究品味——识别什么问题值得解决，比解决问题更难，what problem 比 how problem 难得多」）；Andrej Karpathy（「伟大的教育家，写代码像写诗」）；黄仁勋（「关心 AI 研究，连模型技术细节都懂」）。</li>
+<li>给创业者的建议：研究论文正变得越来越可读、越来越实用——跟进最新文献、把开源模拟工具下载下来亲手试，「get your hands dirty」。</li>
+</ul>
+
+<h2 id="iv-ted">2.12.4 访谈录 · TED《The Next Grand Challenge for AI》（2023-10 演讲，2024-01 上线）</h2>
+
+<p>TED AI 大会上的 10 分钟演讲，首次面向公众完整提出「Foundation Agent（基础智能体）」框架。TED 无提词器，他自称全程背稿——「这反而成了与观众连接的最好方式」。</p>
+
+<h3>三个轴与 Foundation Agent</h3>
+<ul>
+<li>通用智能体研究围绕三个轴展开：<strong>技能</strong>（能执行多少种任务）、<strong>具身</strong>（能控制多少种身体形态）、<strong>现实</strong>（能掌握多少个虚拟或物理世界）。AlphaGo 震撼过他，但「技能太少，只会下围棋」——目标是三轴同时推进到右上角。</li>
+<li>技能轴案例 Voyager：给 GPT-4 一个高层目标「尽可能多地获得独特物品」，它就在 Minecraft 里自主探索、挖矿、打怪、解锁不断扩大的技能树；核心是「把写代码作为行动」，配合自我反思（代码报错、自身状态、世界状态三类反馈）与技能库——「终身学习智能体的雏形」。</li>
+<li>具身轴案例 MetaMorph：为机器人身体部位造「词汇表」，把每种身体写成一句话喂给 Transformer，输出的不是文字而是电机指令——一个模型控制成千上万种不同构型的机器人爬楼梯、越障。</li>
+<li>现实轴案例 Isaac Sim：比实时快 1000 倍以上的物理加速，机器人三天模拟等于十年苦练，「很像《黑客帝国》里的虚拟陪练道场」。</li>
+<li>Foundation Agent 的定义：一个单一模型学会在不同世界里行动——「LLM 在海量文本上扩展，Foundation Agent 在海量现实上扩展。如果它能掌握 10,000 个多样的模拟现实，它很可能泛化到我们的物理世界——那不过是第 10,001 个现实」。</li>
+<li>训练范式与 ChatGPT 同构：「ChatGPT 是文本进、文本出；Foundation Agent 是具身提示与任务提示进、行动出」。结尾重申信念：「未来所有可以移动的东西都将实现自主控制。」</li>
+</ul>
+
+<h2 id="iv-imbue">2.12.5 访谈录 · Imbue 播客《On foundation models for embodied agents》（2023-03）</h2>
+
+<p>MineDojo 获 NeurIPS 2022 杰出论文后的深度对谈，谈具身智能体的基础模型、数据规模化与 RLHF 的推论。</p>
+
+<h3>要点</h3>
+<ul>
+<li>「Prompt engineering 终将消失」：它之所以存在，是因为模型与人类意图错位，人们不得不用不自然的句子「哄骗」模型；随着 RLHF 让模型对齐，「prompt 工程师不是一份真实的工作」。</li>
+<li>MineDojo 的灵感来自他自己玩 Minecraft：看 YouTube、查 Wiki、把 Reddit 当 Stack Overflow——「为什么我们的 AI 不能用上这些互联网技能知识？」从零随机探索「碰到钻石的概率几乎就是零」。</li>
+<li>对 World of Bits 的反思：人类做键盘鼠标控制其实是「最低层级的控制」——神经信号到手指力矩再到按键，「我们居然没什么计算效率问题，拖延才是人类独有的问题」。</li>
+<li>研究品味警告：目标是「发现具身智能的通用原理，而不是用最暴力的方式解掉那 1000 个任务」——「抵制过拟合的冲动，不要用无法迁移到别处的、Minecraft 特有的技巧」。</li>
+<li>愿景表述：虚拟世界与物理世界将融合为「同一维度上的不同现实」——掌握了一万个虚拟世界的智能体，物理世界只是下一个实例。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+
+<blockquote>"If it is able to master 10,000 diverse simulated realities, it may well generalize to our physical world, which is simply the 10,001st reality."<span class="src">—— TED 演讲，2023-10 / 2024-01</span></blockquote>
+
+<blockquote>"Prompt engineering will go away eventually... the prompt engineers — it's just not a real job. Let's face it."<span class="src">—— Imbue 播客，2023-03</span></blockquote>
+
+<blockquote>「有时候关键不在于如何解决问题，而在于识别哪些问题值得解决——what problem 比 how problem 难得多。」<span class="src">—— 谈导师李飞飞，红杉 Training Data，2024-09</span></blockquote>
+
+<blockquote>「我只是希望机器人能帮我洗衣服，这一直是我的梦想。」<span class="src">—— 红杉 Training Data，2024-09</span></blockquote>
+
+<blockquote>「如果神经网络能控制机器人掌握一百万个不同的世界，那它很可能也能掌握第一百万零一个世界——我们的物理现实。」<span class="src">—— AI Ascent，2025</span></blockquote>
+
+<blockquote>「LLM 团队正在享受他们人生中最辉煌的时刻……既然无法战胜他们，那就加入他们。」<span class="src">—— AI Ascent《机器人学：终局之战》，2026</span></blockquote>
+
+<blockquote>「在最初针对语言模型的神经缩放定律提出六年之后，我们发现了一个简洁的对数线性数学方程，同样适用于机器人灵巧操作。」<span class="src">—— AI Ascent，2026</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+
+<h3>「伟大的类比」：机器人重走 LLM 之路</h3>
+<p>Jim Fan 全部战略思考的骨架：LLM 已被验证的三段式（大规模预训练 → 监督微调/RL → 自动化研究）可以平移到物理世界——预测下一个世界状态代替预测下一个 token，动作微调代替指令微调，RL 收尾。这套「全面复制」既是研究纲领（Dream Zero、EgoScale），也是对行业的动员令：机器人领域不该另起炉灶发明新范式。</p>
+
+<h3>数据是唯一的护城河，遥操作没有未来</h3>
+<p>他对数据的态度一以贯之且不断加码：2024 年的「三桶论」（互联网+模拟+真实），2025 年的「模拟 2.0/数字表亲」，2026 年直接宣判「遥操作之死」——物理极限（每台机器人每天约 3 小时有效采集）决定了人肉采集无法 scale，终局方案是 FSD 式无感化采集与人类第一视角视频（EgoScale：20,000 小时人类视频 + 仅 4 小时真实机器人数据）。具身 Scaling Law 的发现则为「重押人类视频」提供了数学依据。</p>
+
+<h3>世界模型是新的物理引擎</h3>
+<p>从 TED 的 Isaac Sim（模拟 1.0）到 AI Ascent 的 Dream Dojo（无物理方程、无图形引擎的神经模拟器），他把视频生成模型重新定义为「可学习的世界模拟器」：物理 IQ 随算力指数增长，终将超越人工搭建的传统图形管线。「计算量 = 环境，环境 = 数据」——这条等式把机器人的数据问题转化为 NVIDIA 最擅长卖的算力问题。</p>
+
+<h3>物理图灵测试与 2040 终局</h3>
+<p>他用「物理图灵测试」（收拾房间+烛光晚餐，无法分辨人或机器所为）为具身智能设定了清晰的能力标尺，判断约两到三年内可达；其后是物理 API（原子世界的 API 经济、技能商店）与机器人自我构建的终极成就。时间锚点是 2040：以 AlexNet→视频生成的 14 年为尺子，「2026 正好在 2012 与 2040 的中点，而发展是指数的」。</p>
+
+<h3>通才优先，开源到底</h3>
+<p>在路线之争上他立场鲜明：赌通才基础模型而非任务专才（「专才化通才几乎总是更强」）；GR00T 系列坚持开源（N1 起「后续模型都将继续开源」），配合 Cosmos、Isaac、Jetson Thor 构成从模型到模拟到边缘芯片的全栈平台——这既是技术判断，也服务于 NVIDIA「物理 AI 平台商」的生态位。</p>
+
+<h2 id="links">延伸阅读</h2>
+
+<ul>
+<li>TED：<em>The Next Grand Challenge for AI</em>（ted.com，2024-01 上线）</li>
+<li>红杉 Training Data：<em>Nvidia's Jim Fan on Robots Thinking Fast and Slow</em>（2024-09，sequoiacap.com）</li>
+<li>红杉 AI Ascent 2025/2026 主题演讲（物理图灵测试；机器人学：终局之战）</li>
+<li>Imbue Podcast Ep.29：<em>Jim Fan on foundation models for embodied agents</em>（2023-03）</li>
+<li>论文与项目：VIMA（2022）、MineDojo（NeurIPS 2022 杰出论文）、Voyager（2023）、Eureka（2023）、MimicGen、MetaMorph、SECANT（ICML 2021）、SURREAL（CoRL 2018）</li>
+<li>NVIDIA：Project GR00T（N1/N1.5/N1.6/N1.7、N2 预览）、Isaac GR00T 平台、Cosmos 世界基础模型、Newton 物理引擎（GTC 2026）</li>
+<li>个人主页：jimfan.me（履历与项目一手信息）</li>
+</ul>
+
+</div>
+</body>
+</html>

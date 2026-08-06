@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张鹏 · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2 current"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.7.0</span>人物速览</a>
+<a href="#interviews"><span class="num">§</span>访谈索引</a>
+<a href="#itv-xiaojun"><span class="num">1.7.1</span>张小珺·敢问路在何方（2026-01）</a>
+<a href="#itv-gt"><span class="num">1.7.2</span>环球时报·GLM-4.5（2025-07）</a>
+<a href="#itv-tedge"><span class="num">1.7.3</span>演讲·L1–L5 与 Scaling Law（2024）</a>
+<a href="#itv-ipo"><span class="num">1.7.4</span>科创板日报·上市对话（2026-01）</a>
+<a href="#quotes"><span class="num">§</span>金句</a>
+<a href="#view"><span class="num">§</span>技术观与行业判断</a>
+<a href="#links"><span class="num">§</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>张鹏（Zhang Peng）</h1>
+<p class="subtitle">智谱（Z.ai）CEO —— 从清华知识工程实验室走出的"全球大模型第一股"掌舵人，AGI 长跑中的"开路的人"</p>
+
+<h2 id="overview">1.7.0 人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">北京智谱华章科技股份有限公司（智谱 / Z.ai，02513.HK）首席执行官（CEO）。2026 年 1 月 8 日带领智谱登陆港交所，成为"全球大模型第一股"。</div></div>
+<div class="card"><div class="ct">机构</div><div class="cd">智谱成立于 2019 年 6 月，脱胎于清华大学计算机系知识工程实验室（KEG），是该实验室首家完成科技成果转化并成立的公司；首席科学家为唐杰教授，张钹院士为学术奠基人。</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">GLM 预训练架构（自回归空白填充，2021 年发布中国首个专有预训练大模型框架）、GLM-130B（2022 年开源）、ChatGLM/智谱清言（2023）、AutoGLM 智能体（2024）、GLM-4.5/4.6/4.7（2025）、GLM-5 系列（2026）。</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">清华大学计算机系，硕士研究生毕业于清华知识工程实验室，毕业后留校负责实验室的工程转化（Paper to Project/Product）工作。</div></div>
+</div>
+<p>张鹏是典型的"清华理工男"——他自己也承认外界给智谱贴的这个标签："就像水泥一样，没那么有趣，但稳定性好。"在清华知识工程实验室，他负责的正是把教授和学生们的研究成果从 Paper 交付成企业客户可用的 System 和 Product。2018 年国家出台政策允许科研院所在职人员做科技成果转化，张鹏与团队成为"第一批吃螃蟹的人"：2018 年 1 月研究政策细节，2019 年 6 月公司注册，整整走了一年半流程。他坚持"走正规途径"，"这是我们这帮人的执念"。</p>
+<p>智谱的路径在中国大模型创业中独树一帜：优先 to B / MaaS 而非押注 to C，中国前十大互联网公司中九家是其客户；坚持开源（MIT 协议）与基座模型自研；以"让机器像人一样思考"为愿景，把 AGI 发展划分为 L1–L5 五个阶段。2026 年 1 月 8 日，智谱以发行价 116.2 港元登陆港交所（首日收涨 13.17%，市值约 579 亿港元），香港公开发售获 1159.46 倍认购，成为全球首家以 AGI 基座模型为核心业务的上市公司。上市后智谱保持约两个月一版的迭代节奏：2026 年 2 月发布 GLM-5（Artificial Analysis 开源第一），4 月 GLM-5.1（长程任务可独立工作超 8 小时），6 月 GLM-5.2（744B 总参、1M 上下文、MIT 开源）。</p>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>名称</th><th>媒体</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>《全球大模型第一股的上市访谈：敢问路在何方？》（第129期 /《未竟之约》EP02）</td><td>张小珺Jùn 商业访谈录（小宇宙 / 微博财经 / 新浪财经）</td><td>2026-01</td><td>3 小时长谈：IPO 逻辑、清华创业史、to B 路线、泡沫之辩、AGI 先行者定位</td><td><a href="https://www.xiaoyuzhoufm.com/episode/695f008dc1e012a7abf0be09">小宇宙</a> / <a href="https://www.vergex.cn/4791.html">文字实录节选</a></td></tr>
+<tr><td>环球时报专访：GLM-4.5 开源幕后</td><td>环球时报（英文版 Global Times 同步）</td><td>2025-07</td><td>GLM-4.5 技术突破、MIT 全面开源的理由、"中国版 OpenAI"之辩、中美 AI 竞争</td><td><a href="https://it.sohu.com/a/918932945_162522">报道</a></td></tr>
+<tr><td>《GLM 大模型与通用人工智能之路》演讲</td><td>钛媒体 2024 T-EDGE 创新大会</td><td>2024-12</td><td>L1–L5 能力分级、Scaling Law 放缓之辩、Agent 与 AI 操作系统</td><td><a href="https://www.tmtpost.com/7373224.html">演讲实录</a></td></tr>
+<tr><td>智谱 Agent OpenDay 发布与群访</td><td>新浪科技 / 中国经营报等</td><td>2024-11</td><td>AutoGLM 升级（54 步长操作、跨 App）、L1–L5 框架首发、AI 隐私回应</td><td><a href="https://finance.sina.com.cn/tech/shenji/2024-11-29/doc-incxsxxw8879548.shtml">报道</a></td></tr>
+<tr><td>上市仪式前对话</td><td>科创板日报（李明明）</td><td>2026-01</td><td>七年 AGI 长跑、本地化部署生存策略、营收结构转型、研发投入</td><td><a href="https://new.qq.com/rain/a/20260108A06IG700">报道</a></td></tr>
+</table>
+
+<h2 id="itv-xiaojun">1.7.1 访谈录 · 张小珺商业访谈录《全球大模型第一股的上市访谈：敢问路在何方？》（2026-01）</h2>
+<p>背景：上市前夕，张鹏在出差途中摔伤右腿，拄着拐杖到达访谈地点——他引用西方俚语 "Break a leg"（摔断一条腿，意为祝你好运）自嘲。当时智谱与 MiniMax 围绕"大模型第一股"的争夺尚未尘埃落定。几天后结果揭晓：智谱确认 2026 年 1 月 8 日登陆港交所。这是《张小珺商业访谈录》2026 年第一期，一场 3 小时长谈。张小珺问他：一百年后智谱出现在 AI 历史书中，你希望怎样被写下？张鹏想了想："AGI 的先行者，一个开路的人。"</p>
+
+<h3>谈上市：马拉松的补给站</h3>
+<ul>
+<li>AGI 是马拉松："实现 AGI 我从来不认为非常简单，也不是短期能实现的目标——是一个马拉松，一个长跑。你一定要坚持下去。"起步要加速跑进第一集团，中途要去补给站拿补给，"在不同阶段用不同方式去运转整个体系"。</li>
+<li>IPO 在公司第一天成立的规划里："大概也就是 6 年、7 年这个时间，就要去面临 IPO"；按倒推三年业绩期，2022、2023 年就开始准备商业化、收入、成本控制和团队发展。</li>
+<li>上市的里程碑意义："从资本市场角度，你在一级市场都算没有离开学校……到二级市场之后，是更接近市场的阶段。对行业也是里程碑，这就证明了这件事并不是镜中花、水中月，是真的能走到产业级的事情。"</li>
+<li>回应"投资人想落袋为安"："我不排除有人这么想。但我觉得我们很多投资人还是跟我们一样，保持着同样的信念和想法——想要大家一起走下去，取得更大的成功。"</li>
+<li>回应"上市会不会让智谱变平庸"："我觉得不会……很多事情起源于人和人之间的认知的差距和互相的不理解。"</li>
+<li>最想澄清的误解——"to G 公司"标签："可能有一些人认为：你看他们就是做项目外包的，是个 to G 的公司，围着政府转的——我觉得不是这样。"真实结构是：中国前十大互联网企业里九个是智谱客户；60% 是企业客户，政府只占 20%。"你要说我们是一个 to B 的公司，这个可能我认。"</li>
+<li>为什么服务企业："企业才是整个社会里边生产利益最集中的地方，转化效率最高的地方。一个生产力变革级别的技术，你当然是要找到这样的地方去落地。这是最 straight forward 的逻辑。"</li>
+<li>对 MiniMax 闫俊杰想说的话："我觉得祝大家好运吧。"对 OpenAI 上市传闻：美国是"高风险、高投入、高回报"的"三高"模式，"我们相对更符合中国的情况，在高风险或者叫高科技的领域里面，追求稳定性、可控性、可预期的模式"。</li>
+</ul>
+
+<h3>谈创业：清华工程转化传统与"第一个吃螃蟹"</h3>
+<ul>
+<li>"我觉得你还没有很好的准备就做了 CEO"——张鹏："你怎么知道我没有做好准备？……不过你说对了。"</li>
+<li>创业不是别人安排的："这个不是别人要我们怎么做，就是我们自己想做。"他在实验室负责工程转化：教授带学生做研究、发 Paper，他要 Deliver 给企业客户——"他需要是一个 System、一个 Product"。</li>
+<li>实验室传统 P2P："从我的导师建立这个实验室开始，就非常重视这个。他提了一个概念叫 P2P——Paper to Project，或者 Paper to Product。"</li>
+<li>关键窗口：2018 年 1 月国家多部委联合发文允许科研院所在职人员用已有成果做科技成果转化，"相当于开了一扇窗户"；团队拿文件跟学校谈，走通流程到 2019 年 6 月注册公司，用了一年半。"我们是首先吃螃蟹的人。"</li>
+<li>早期融资冷遇："投资人听不懂，他们完全听不懂……有个投资人线上聊，说：这个东西你们能变成钱吗？现在大环境这么差，要不你们把估值降一半怎么样？"</li>
+<li>ChatGPT 改变了一切："ChatGPT 火起来就帮了我们一个很大的忙。大家再也不用质疑你这个东西到底是啥。我们就对他说：ChatGPT 你懂吧？——我们做的这个事情就是往这去。"</li>
+</ul>
+
+<h3>谈同行：杨植麟、闫俊杰与"Boring 的清华理工男"</h3>
+<ul>
+<li>认领"水泥"评价："我觉得算中肯吧，就像大家评价清华理工男一样，就是 Boring。都很聪明，也很能干，正经用途你让他干什么事情，他能干得很漂亮。但是，就是没有太多的情绪价值。"</li>
+<li>评杨植麟（同实验室出去的师弟）："这是我佩服植麟的地方，他很会抓住普通人的眼球，知道怎么去推广，怎么去理解普通人的需求和想法。我们可能在这方面做得没有那么好，也跟我们的定位有关系。"</li>
+<li>师兄弟在商言商："清华的人有这个特质，大家都比较属于工科男，比较理性……聊师兄弟也都很说得开。但在商言商，碰到了，该怎么样就怎么样。"</li>
+<li>评闫俊杰："他也是个非常聪明的人——第一找对了方向，第二找对了市场——在这个基础之上，他非常明白自己想要什么……不管是 Talkie 还是语音、多模态，都是朝着消费、娱乐、大家的精神价值、情绪价值这个方向去的。他非常明确。"</li>
+<li>2023 年王慧文发英雄帖、王小川入局时的心态："我们做了那么长时间，对这件事认知还是比较深的。虽然 ChatGPT 火了，但它要走的路还挺长，没那么快、那么容易。"</li>
+</ul>
+
+<h3>谈泡沫：连环反问的逻辑链</h3>
+<ul>
+<li>面对"大模型公司上市本质是在逃生"的说法，他连环反问："假设它是一个 Bubble，我们上市能救我们吗？或者说，能救 AI 吗？"——"是不是 Bubble 跟上不上市没什么必然关系。"</li>
+<li>泡沫的定义之辩：互联网泡沫破了，"现在大家用的、享受的很多东西，都是那个泡沫时代留下的东西。你为什么要担心 Bubble？"担心的说白了是"自己兜里的钱"，而不是投进去没产生实际生产力。</li>
+<li>核心判断："你觉得美国（AI 投资）够吗？你觉得中国够吗？——如果投资都不够的话，那凭什么叫 Bubble 呢？"中国 AI 投资"少非常多，是美国的几十分之一，而且很多投入都撒胡椒面撒到了基础设施上，并不集中"。</li>
+<li>结论："我不敢说美国那边够不够，反正中国肯定是不够的……在中国这事（泡沫）不存在，它是远远不够的。"</li>
+<li>回应朱啸虎"六小龙不如上一代四小龙"："我无意反驳他这个观点，但我觉得他这个结论下得有点早……上一代的 AI 四小龙还健在。我们还很早期……这么早就盖棺定论吗？还太早。他说的是个预测，我们就等着时间来证明就完了。"</li>
+</ul>
+
+<h3>谈希冀：AGI 先行者</h3>
+<ul>
+<li>二选一："做一家实现了 AGI 的公司和做一家利润很高的公司，选哪个？"——"当然实现 AGI 的公司。这个不用想的。"</li>
+<li>五年后怎样算不满意："只赚钱，没有技术的产出或者说对行业的贡献，我就肯定不满意。"</li>
+<li>为什么是"先行者"而不是"创新者"："先行者一般就是创新者。就是，一个开路的人。"</li>
+<li>评唐杰："绝顶聪明，但是非常有执行力、很热情的一个人。一旦他想清楚一件事情，他会特别 push，特别有 passion 去干这件事，而且非常专注"——"现在最 push 的是拼命把模型能力持续往上拱"。</li>
+<li>公司本愿："智谱不是单纯想成立个公司去挣钱。本愿还是在于，我们要去探索 AGI 到底是什么。只不过我们觉得成立一家公司、在产业里面去做这件事情，更符合当下人工智能发展的需求。"</li>
+</ul>
+
+<h2 id="itv-gt">1.7.2 访谈录 · 环球时报专访：GLM-4.5 开源幕后（2025-07）</h2>
+<p>背景：2025 年 7 月 28 日晚，智谱发布新一代旗舰模型 GLM-4.5——专为智能体应用打造的基座模型，在 12 个代表性评测基准的综合平均分上取得"全球模型第三、国产模型第一、开源模型第一"，并以最宽松的 MIT 协议全面开源。这是智谱被美国 OpenAI 点名为竞争对手后的一次重要发布，《环球时报》当晚专访张鹏。</p>
+
+<h3>模型与工程</h3>
+<ul>
+<li>GLM-4.5 定位"agentic AI"：把任务拆解成更小单元以获得更高精度，不再是被动回答问题的聊天机器人，而是能理解复杂目标、自主规划并执行多步任务的"AI 员工"。</li>
+<li>演示能力：一句指令即可让 GLM-4.5 独立开发带搜索功能的"谷歌"、能发弹幕的"B站"，或直接上线一个完整的 Flappy Bird 小游戏。</li>
+<li>轻量化部署：GLM-4.5 仅需 8 张英伟达 H20 即可部署——约为 DeepSeek 同类模型硬件需求的一半；张鹏确认智谱算力储备充足，无需额外采购。</li>
+<li>架构与训练：MoE 架构，总参 3550 亿、激活 320 亿；15 万亿 token 通用数据预训练后，再用 8 万亿 token 在代码、推理、智能体领域针对性训练，最后强化学习对齐。</li>
+<li>价格策略：API 输入 0.8 元/百万 tokens、输出 2 元/百万 tokens，约为 Claude 的 1/10；参数量仅为 DeepSeek-R1 的 1/2、Kimi K2 的 1/3——"GLM 模型具有更高的参数效率"。</li>
+<li>木桶原理：AGI 需模型能力的全面性，"人类处理复杂任务时会面对多模态与复杂交互情况，如同木桶不能有短板"；张鹏同时坦言"当下 AGI 之路还刚刚开始，模型的能力还无法达到完全类比人的水平"。</li>
+</ul>
+
+<h3>为什么全面开源</h3>
+<ul>
+<li>开源对学术界和国家战略都有重要意义；此时开源能促使产业界和学术界重新思考 AI 发展、AGI 前景与新计算范式。</li>
+<li>选择 MIT 协议（最宽松开源协议）：模型权重登陆 Hugging Face 与 ModelScope，企业和个人可自由二次开发和商用。</li>
+<li>发布后，Rokid Glasses、智联招聘、脉脉、沉浸式翻译等多家企业宣布接入；智谱表示"2025 年将是智谱的开源年"。</li>
+</ul>
+
+<h3>"中国版 OpenAI"之辩与中美竞争</h3>
+<ul>
+<li>回应西方媒体贴的标签，张鹏回忆："2020 年，当我们训练自己的模型时，国内很多人不理解为什么要做几百亿、上千亿参数的通用模型——当时国内主流是为特定任务训练几亿参数的小模型。"</li>
+<li>与 OpenAI 的异同：全球领先 AI 公司正逐步形成"基座模型至关重要"的共识，"我们与 OpenAI 持有相同观点，但路径不同——OpenAI 是封闭体系，我们采取开放策略来推进科学技术，促进产学研协作，同时专注于持续增强我们最强基座模型的能力"。</li>
+<li>回应美国"AI 行动计划"（被称为"AI 版星球大战"）：中美 AI 竞争的关键变量之一是开源与闭源路线之争，中国公司正在把"造得更聪明的模型"与"用得更便宜"结合起来——这与 DeepSeek 震撼市场的突破一脉相承。</li>
+</ul>
+
+<h2 id="itv-tedge">1.7.3 演讲录 · 钛媒体 T-EDGE《GLM 大模型与通用人工智能之路》（2024-12）＋ Agent OpenDay（2024-11）</h2>
+<p>背景：2024 年底，"Scaling Law 放缓/撞墙"成为行业最大争论。张鹏在 12 月 7 日钛媒体 T-EDGE 全球 AI 论坛上系统回应，并在 11 月 29 日智谱 Agent OpenDay 上首次完整提出智谱的 L1–L5 大模型发展阶段框架。</p>
+
+<h3>L1–L5：智谱的 AGI 分级框架</h3>
+<ul>
+<li>L1 语言能力：AI 学会使用语言，在大多数自然语言任务上突破图灵测试——张鹏评估当时进程约 80%。</li>
+<li>L2 人类水准的问题求解能力：涌现世界知识和类人复杂逻辑推理（多模态能力），进程约 60%。</li>
+<li>L3 使用工具的能力：系统可以执行动作，在使用工具方面突破图灵测试，进程约 30%；Agent 将极大提升 L3 能力。</li>
+<li>L4 自我学习/发明创新能力：AI 通过自我学习实现"GPT 到 GPT-Zero"的升级，具备自我批判、自我改进、自我反思能力——"L4 的能力正在逐渐出现"。</li>
+<li>L5 全面超越人类：具备探究科学规律、世界起源等终极问题的能力。</li>
+<li>与 OpenAI 分级的差异：前三级与 OpenAI 大致相同，L4、L5 两级智谱有更多自己的想法——"比如如何实现类似 GPT-Zero、Alpha-Zero 这样的升级，以及如何利用 AI 的自学习能力拓展科学边界和未知世界"。</li>
+</ul>
+
+<h3>回应 Scaling Law 放缓："大可不必那么悲观"</h3>
+<ul>
+<li>"AI 大模型并没有进入平台期或萧条期，实际有很多问题要做"；发展空间不止语言生成——视觉、听觉、运动、基础模态能力、多模态、推理和 Agent 都在遵循 Scaling Law，"发展潜力非常大"。</li>
+<li>满血版 o1 的评价："再次将复杂问题求解的能力推上新台阶，复杂推理的发展非常值得期待。"</li>
+<li>金句："瞄向 AGI 的路程还很长，有大量的任务等待我们做，大可不必那么悲观说在语言层面上碰到的（Scaling Law）停滞现象，就觉得 AGI'完蛋'了。"</li>
+<li>唯一的参考系是人类自己："我们去做 AGI 也好、AI 也好，唯一的参考系就是我们自己……我们需要对照人类的智能能力去打造 AGI。"</li>
+<li>为什么上一代 AI 没改变生产力结构："它在限定范围内比人做得好，但只是作为工具嵌入应用系统……当你能力存在明显缺陷时，并不足以产生革命性的范式变化，顶多又是另外一个更强力的锤子。我们现在不再需要锤子。"</li>
+</ul>
+
+<h3>Agent 与 AI 操作系统</h3>
+<ul>
+<li>Agent OpenDay 现场演示：自然语言指令建群、发 2 万元红包（100 个），手机远程指挥电脑发文件；AutoGLM 升级支持超 54 步长步骤操作、跨 App 执行任务。</li>
+<li>预判："2025 年将是 AI 智能体爆发之年"（引用 Gartner：2028 年至少 15% 的日常工作决策将由 AI 智能体自主完成，2024 年为 0）。</li>
+<li>"AI 智能体是大模型通用操作系统的雏形"：不能让人迁就机器，"一定是让机器反过来理解我们的意图"；未来操作系统和大模型深度融合，形成基于 AI 的全新底层操作系统。</li>
+<li>AI 的演进路径："早期 AI 能力藏在后台功能模块里；后来出现 Copilot 伴随式模型和 AI Native 的 Agent；未来 AI 会下沉到中间层、底层，像操作系统一样接管所有硬件、软件、数据。"</li>
+<li>目标收束："对于智谱来讲，我们的目标永远是 AGI，永远是让机器像人一样思考，并且让机器服务人类。"</li>
+</ul>
+
+<h2 id="itv-ipo">1.7.4 访谈录 · 科创板日报上市前对话《从清华实验室到港交所，张鹏的七年 AGI 长跑》（2026-01）</h2>
+<p>背景：2026 年 1 月 8 日上市当天，科创板日报在敲钟仪式前对话张鹏，还原智谱从 A 股辅导转向港股、从本地化部署转向 MaaS 的战略抉择。</p>
+
+<h3>上市与经营数据</h3>
+<ul>
+<li>首日表现：发行价 116.2 港元，开盘 120 港元，收盘 131.5 港元、涨 13.17%，总市值 578.9 亿港元；香港公开发售 1159.46 倍认购，国际发售 15.28 倍；募资总额超 43 亿港元。</li>
+<li>募资投向：70% 用于通用 AI 大模型研发（预训练、深度推理、AI Agent 及 GLM 框架），10% 优化 MaaS 平台，10% 业务合作网络与战略投资，10% 营运资金。</li>
+<li>智谱以港交所 18C 章（特专科技公司）上市，成为首家以基座大模型研发为核心主业的上市公司；此前 2025 年 4 月曾做 A 股上市辅导备案，后转向港股，招股书解释为"吸引多元化海外投资者、扩大股东基础的国际平台"。</li>
+<li>研发投入：2022–2024 年分别为 0.844 亿、5.289 亿、21.954 亿元，2025 年上半年 15.947 亿元，累计约 44 亿元；研发人员占比 74%；GLM 系列每 2–3 个月完成一次基座迭代。</li>
+<li>客户与份额：截至 2025 年 6 月，GLM 系列累计服务全球超 1.2 万家企业客户及 4500 万开发者；2024 年以 6.6% 市场份额位列中国通用大模型开发商第二、独立开发商第一。</li>
+</ul>
+
+<h3>商业模式的生存逻辑</h3>
+<ul>
+<li>偏重本地化部署是"发展初期的生存策略"：深入满足政企客户定制化需求，"这也是大厂较难下沉覆盖的领域"。</li>
+<li>当前核心命题：在稳固"重业务"（本地化部署）收入基本盘的前提下，持续拉升 MaaS 平台等"轻业务"收入占比，"向资本市场充分证明商业模式的盈利能力与长期增长价值"。</li>
+<li>有意识地多元化营收结构："从政企客户转向拥抱中国及其他地区的开发者们。现在，智谱将模型应用及 API 放在优先位置。"</li>
+<li>2025 年底发布的 GLM-4.6、GLM-4.7 瞄准 AI Coding 高增长场景，对标顶尖编程模型 Claude Sonnet 4.5——为上市后"智能体工程"叙事铺路。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>AGI 的先行者……一个开路的人。
+<span class="src">——张鹏谈"一百年后智谱在 AI 历史书中应如何被写下"，张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>假设它是一个 Bubble，我们上市能救我们吗？或者说，能救 AI 吗？……如果投资都不够的话，那凭什么叫 Bubble 呢？
+<span class="src">——回应"大模型公司上市是逃生"，张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>我不敢说美国那边够不够，反正中国肯定是不够的——（AI 投资）少非常多，是美国的几十分之一。
+<span class="src">——张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>瞄向 AGI 的路程还很长，有大量的任务等待我们做，大可不必那么悲观说在语言层面上碰到的停滞现象，就觉得 AGI"完蛋"了。
+<span class="src">——钛媒体 T-EDGE 演讲，2024-12</span></blockquote>
+<blockquote>我们现在不再需要锤子（单一能力的工具），我们需要的是更强大的东西。
+<span class="src">——钛媒体 T-EDGE 演讲谈"木桶原理"与上一代 AI，2024-12</span></blockquote>
+<blockquote>我们做的这个事情就是往这去（ChatGPT）。—— ChatGPT 火起来帮了我们很大的忙，大家再也不用质疑你这个东西到底是啥。
+<span class="src">——回忆早期融资困境，张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>只赚钱，没有技术的产出或者说对行业的贡献，我就肯定不满意。
+<span class="src">——谈"五年后怎样算不满意"，张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>（做一家实现了 AGI 的公司，还是利润很高的公司？）当然实现 AGI 的公司。这个不用想的。
+<span class="src">——张小珺商业访谈录，2026-01</span></blockquote>
+<blockquote>对于智谱来讲，我们的目标永远是 AGI，永远是让机器像人一样思考，并且让机器服务人类。
+<span class="src">——钛媒体 T-EDGE 演讲结语，2024-12</span></blockquote>
+<blockquote>我们是首先吃螃蟹的人。
+<span class="src">——谈 2018–2019 年走通清华科技成果转化流程，张小珺商业访谈录，2026-01</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+<h3>1. AGI 是马拉松，分级推进</h3>
+<p>张鹏的 AGI 观高度结构化：L1 语言 → L2 问题求解 → L3 使用工具 → L4 自我学习 → L5 探究科学规律。他强调唯一参考系是人类自身——AI 必须像人一样拥有"各种类型、都在水平线以上"的综合能力（木桶原理），单一能力突破"顶多是更强力的锤子"。融资、IPO、商业化在他口中都是马拉松不同阶段的补给方式，"实现 AGI 从来不是简单、短期的目标"。</p>
+<h3>2. 对 Scaling Law 放缓"不悲观"</h3>
+<p>语言数据层面的放缓不等于 AGI 撞墙：多模态、推理、Agent、自我学习仍在 Scaling Law 的阶梯上，"上面还有大把的空白空间"。预训练增益递减之后，下一段发力点在强化学习与自我学习——这也是智谱 2025–2026 年押注"智能体工程（Agentic Engineering）"与长程任务（GLM-5.1 可独立工作超 8 小时）的理论依据。</p>
+<h3>3. 开源 + 基座自研的"中国路径"</h3>
+<p>与 OpenAI"共识基座模型重要性、但路径不同"：智谱以 MIT 协议全面开源（GLM-4.5 起旗舰模型一律开源），用开放推动产学研协同与生态扩散；同时坚持 GLM 自研架构（自回归空白填充，融合 BERT 双向理解与 GPT 生成能力）。上市后延续"约两个月一版"节奏：GLM-5（2026-02，AA 开源第一）→ GLM-5.1（2026-04，长程任务）→ GLM-5.2（2026-06，744B/1M 上下文/MIT 开源）。</p>
+<h3>4. to B 优先的商业化哲学</h3>
+<p>"企业是生产利益最集中、转化效率最高的地方"——生产力变革级技术应最先在企业落地。to C 也做（智谱清言、投过流、也挣了钱），但不押注唯一选项；对"to C 更受投资人青睐"的解释是"数字模型比较好算，一个用户值多少钱比较简单，to B 太复杂"。被贴"to G"标签时他用数据反驳：企业客户占 60%，政府仅 20%。</p>
+<h3>5. 中国 AI 不存在泡沫，投资远远不够</h3>
+<p>他的泡沫论是一套连环逻辑：泡沫破裂源于投资过热无回报；互联网泡沫留下的是今天人人享用的基础设施；中国 AI 投资只有美国的几十分之一且"撒胡椒面"在基础设施上——"你要说有 Bubble，在中国这事不存在，它是远远不够的。"</p>
+<h3>6. "三高"之外的第二种模式</h3>
+<p>对照 OpenAI 的"高风险、高投入、高回报"，张鹏给智谱的定位是"在高科技领域里追求稳定性、可控性、可预期"——2026 年收购国产 AI 异构算力软件公司中科加禾、推进"摸高计划"，把模型、算力、Infra 与生态打包成系统能力，是这一模式在上市后继续延伸的注脚。</p>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li><a href="https://www.xiaoyuzhoufm.com/episode/695f008dc1e012a7abf0be09">张小珺Jùn 商业访谈录 第129期《全球大模型第一股的上市访谈，和智谱CEO张鹏聊：敢问路在何方？》（小宇宙）</a></li>
+<li><a href="https://www.vergex.cn/4791.html">上述访谈的文字实录节选（VergeX 转载）</a></li>
+<li><a href="https://it.sohu.com/a/918932945_162522">环球时报《智谱GLM-4.5，这款国产旗舰大模型开源成全球焦点》（2025-07）</a></li>
+<li><a href="https://www.tmtpost.com/7373224.html">钛媒体《智谱CEO张鹏：不必对尺度定律放缓表达悲观，瞄向AGI的路程还很长》（2024-12，演讲实录）</a></li>
+<li><a href="https://finance.sina.com.cn/tech/shenji/2024-11-29/doc-incxsxxw8879548.shtml">新浪科技《智谱AI CEO张鹏谈大模型：有L1-L5五个阶段》（2024-11）</a></li>
+<li><a href="https://new.qq.com/rain/a/20260108A06IG700">科创板日报《从清华实验室到港交所，智谱CEO张鹏的七年AGI长跑》（2026-01）</a></li>
+<li><a href="https://www.stcn.com/article/detail/3578329.html">证券时报《"全球大模型第一股"登陆港股》（2026-01）</a></li>
+<li><a href="https://zhipuai.cn/zh/research/161">智谱官方《GLM-5.2上线并开源：专注Coding与长程任务》（2026-06）</a></li>
+</ul>
+
+</div>
+</body>
+</html>

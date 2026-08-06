@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · DeepSeek：VL 双线并行，到 V4 的"视觉原语"</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2 current"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l3">
+<a href="#s-overview"><span class="num">3.4.0</span>总览：一张表看全线</a>
+<a href="#s-twoline"><span class="num">3.4.1</span>双线结构：理解与生成</a>
+<a href="#s-vl"><span class="num">3.4.2</span>DeepSeek-VL：双编码器</a>
+<a href="#s-janus"><span class="num">3.4.3</span>Janus / Janus-Pro</a>
+<a href="#s-janusflow"><span class="num">3.4.4</span>JanusFlow：换成 flow</a>
+<a href="#s-vl2"><span class="num">3.4.5</span>DeepSeek-VL2：MoE 化</a>
+<a href="#s-gap"><span class="num">3.4.6</span>V3 时代的视觉空窗</a>
+<a href="#s-v4"><span class="num">3.4.7</span>DeepSeek-V4：视觉原语</a>
+<a href="#s-summary"><span class="num">3.4.8</span>小结：效率执念</a>
+</div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>实战拆解 · DeepSeek：VL 双线并行，到 V4 的"视觉原语"</h1>
+<div class="subtitle">理解线（VL→VL2）与统一生成线（Janus 系）的分合，以及 7056× 的视觉 KV 压缩 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>在国产多模态模型里，DeepSeek 是最"反直觉"的一家：别家（Qwen、GLM、Kimi）都是一条 VL 主线迭代到底，DeepSeek 却从第一天起就<strong>并行推两条线</strong>——一条专注理解的 DeepSeek-VL 线，一条试图统一理解与生成的 Janus 线；更令人费解的是，在 V3 全系语言模型狂飙突进的整整一年里，它的视觉能力仿佛"消失"了，只留下一支看似边缘的 OCR 队伍在闷头做事。直到 2026 年 4 月 V4 发布，所有线索才收拢：OCR 线上练出的"视觉压缩"手艺，正是 V4 里 7056× 视觉 KV 压缩的前奏；而 Janus 线上赌过的"理解与生成解耦"，也沉淀为 V4 原生多模态架构的设计直觉。本章按时间线把这条"双线并行—空窗蓄力—收束合一"的路径完整拆一遍。</p>
+
+<h2 id="s-overview">3.4.0 总览：一张表看全线</h2>
+
+<table class="simple">
+<tr><th>模型</th><th>时间 / 出处</th><th>架构要点</th><th>关键机制</th><th>核心改进</th></tr>
+<tr>
+<td><strong>DeepSeek-VL</strong><br>7B / 1.3B</td>
+<td>2024.03<br>arXiv:2403.05525</td>
+<td>混合双视觉编码器（SigLIP-L + SAM-B）+ 两层混合 MLP adaptor + DeepSeek-LLM</td>
+<td>384² 语义特征与 1024² 细节特征拼接成 576 个 2048 维视觉 token；三阶段训练 + modality warm-up</td>
+<td>真实世界数据配比（网页截图 / PDF / OCR / 图表），防语言退化</td>
+</tr>
+<tr>
+<td><strong>Janus</strong> 1.3B<br><strong>Janus-Pro</strong> 1B / 7B</td>
+<td>2024.10 arXiv:2410.13848<br>2025.01 arXiv:2501.17811</td>
+<td>理解/生成<strong>双路径解耦</strong> + 统一自回归 Transformer</td>
+<td>理解用 SigLIP-L 连续特征，生成用 VQ tokenizer（下采样 16）离散 token，各配独立 adaptor 与预测头</td>
+<td>Pro 版三阶段重构训练配方；GenEval 0.80 超 DALL-E 3（0.67）与 SD3-M（0.74），MMBench 79.2；局限：分辨率锁 384²</td>
+</tr>
+<tr>
+<td><strong>JanusFlow</strong><br>1.3B</td>
+<td>2024.11<br>arXiv:2411.07975<br>（CVPR 2025）</td>
+<td>理解侧 SigLIP-L；生成侧 rectified flow + 从头训练的 SDXL-VAE（ConvNeXt 编解码）</td>
+<td>REPA 表征对齐；384²</td>
+<td>用连续流匹配替换 VQ 离散生成，验证"一个 LLM 同时驾驭自回归与 flow 两种范式"</td>
+</tr>
+<tr>
+<td><strong>DeepSeek-VL2</strong><br>Tiny / Small / 标准</td>
+<td>2024.12<br>arXiv:2412.10302</td>
+<td>单 SigLIP-SO400M-384 + 2×2 pixel shuffle + 两层 MLP + DeepSeekMoE（MLA）LLM</td>
+<td>dynamic tiling：1 全局缩略图 + m×n 局部块（m×n≤9），每块 729→196 token</td>
+<td>退回单编码器换工程简化；MoE 总参 3B/16B/27B，激活仅 0.57B/2.4B/4.1B；新增 grounding 与 GUI 感知</td>
+</tr>
+<tr>
+<td><strong>DeepSeek-OCR 线</strong><br>OCR / OCR-2</td>
+<td>2025.10 / 2026.01</td>
+<td>视觉编码器充当"文本压缩器"</td>
+<td>把长文本渲染成图，压成少量视觉 token 承载长上下文；OCR-2 引入 Visual Causal Flow</td>
+<td>视觉压缩长上下文——为 V4 的 KV 压缩铺路（本章分析）</td>
+</tr>
+<tr>
+<td><strong>DeepSeek-V4</strong><br>Pro / Flash（存疑项见 §3.4.7）</td>
+<td>2026.04.24<br>官方 GitHub 报告<br>（无 arXiv 编号）</td>
+<td>原生多模态架构：自研 DeepSeek-ViT + MoE LLM（Flash 为 284B 总参 / 13B 激活）</td>
+<td>14×14 patch + 3×3 空间压缩 + CSA 压缩稀疏注意力，视觉 KV 条目再压 4 倍；bbox/point 作为思维链中的"视觉原语"</td>
+<td>756×756 图像最终仅 81 条视觉 KV 条目（7056× 压缩）；五段式后训练；文本权重先开源、视觉权重计划 2026 Q3</td>
+</tr>
+</table>
+
+<div class="highlight"><strong>阅读地图。</strong>§3.4.1 先讲清楚 DeepSeek 为什么要养两条线；§3.4.2–3.4.5 逐代拆解四个模型；§3.4.6 分析 V3 时代"视觉空窗"里 OCR 线在做什么；§3.4.7 收束到 V4，把那笔 7056× 的压缩账算清楚；§3.4.8 总结 DeepSeek 线给全行业的启示。</div>
+
+<h2 id="s-twoline">3.4.1 双线结构：DeepSeek 为什么从一开始就做生成</h2>
+
+<p>2024 年初的多模态主流叙事是"给 LLM 装上眼睛"——视觉编码器加 adaptor 接进语言模型，能做 VQA、OCR、图表问答就算成功。DeepSeek-VL 也是这个范式。但几乎在同一时间，DeepSeek 内部启动了第二条线：不只让模型<strong>看懂</strong>图，还要让模型<strong>画出</strong>图，而且理解与生成要装在<strong>同一个自回归 Transformer</strong>里。这就是后来的 Janus。</p>
+
+<p>为什么一家以效率和开源著称的团队要分心做生成？三个层面的战略考虑：</p>
+
+<ul>
+<li><strong>统一模型是多模态的终局形态。</strong>如果理解与生成永远靠两套独立系统拼接（VLM 负责读、扩散模型负责画），那么多模态交互就永远停留在"调用工具"的层面，模型无法把"看懂"的能力迁移到"画出"上，反之亦然。一个统一权重、统一接口的模型，才是真正的 omni 底座。</li>
+<li><strong>生成是理解的检验器。</strong>能根据"一只在月球上骑自行车的猫"画出正确的图，说明模型对组合语义的理解是可执行的，这比选择题式的 VQA 指标更难作弊。</li>
+<li><strong>技术储备对冲。</strong>2024 年没人知道统一架构的最优解是什么（离散 token？连续特征？扩散头？），自己下场做一遍，才知道每条岔路的代价。</li>
+</ul>
+
+<p>但统一不等于混训。Janus 论文最核心的论点恰恰是<strong>解耦</strong>：理解与生成对视觉表征的需求存在根本冲突——理解需要高层语义抽象（"这是猫"），细节可以丢；生成需要像素级的保真（猫的毛色、光影、边缘），语义反而是次要的。把两类信号塞进同一个视觉编码器，两边互相拉扯，结果是理解掉点、生成糊图。Janus 的答案是：共享同一个 LLM 主干，但视觉通路彻底分开——理解走 SigLIP 连续特征，生成走 VQ 离散 token，各自配各自的 adaptor 和输出头。</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch bad">单编码器统一方案的问题</div>
+<div class="cl">
+<span class="step">理解目标要语义抽象，生成目标要像素保真</span>
+<span class="step">同一视觉表征被两个方向相反的梯度拉扯</span>
+<span class="step">表征冲突（representation conflict）<i>→</i>两项能力互相拖累</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch good">Janus 的解耦方案</div>
+<div class="cl">
+<span class="step">理解路径：SigLIP-L 连续特征 + understanding adaptor</span>
+<span class="step">生成路径：VQ tokenizer 离散 token + generation adaptor + 图像预测头</span>
+<span class="step">共享自回归 Transformer 主干<i>→</i>统一交互接口，表征互不干扰</span>
+</div>
+</div>
+</div>
+
+<p>这条"解耦"的设计哲学此后贯穿整条生成线，也在 VL2 与 V4 里以别的形式复现：DeepSeek 似乎很早就接受了一个事实——<strong>多模态的难点不在"接得上"，而在"各回各家"</strong>。让每种信号走最适合它的通路，主干只负责最通用的序列建模，这是 DeepSeek 系所有多模态设计的共同底色。</p>
+
+<h2 id="s-vl">3.4.2 DeepSeek-VL（2024.03）：双编码器的信息互补逻辑</h2>
+
+<p>DeepSeek-VL（arXiv:2403.05525）是 DeepSeek 的第一张多模态答卷，7B 与 1.3B 两个规格，架构上是标准的"编码器—adaptor—LLM"三段式，但编码器这一环做了一个当时颇有辨识度的选择：<strong>混合双视觉编码器</strong>。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">视觉通路 A</div>
+<div class="flow-path"><span>图像 384×384</span><i>→</i><span>SigLIP-L</span><i>→</i><span>576 × 1024 语义特征</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">视觉通路 B</div>
+<div class="flow-path"><span>图像 1024×1024</span><i>→</i><span>SAM-B / ViTDet</span><i>→</i><span>64×64×256</span><i>→</i><span>插值 + 两层 stride-2 卷积</span><i>→</i><span>24×24×1024</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">融合</div>
+<div class="flow-path"><span>24×24×1024 reshape 为 576×1024</span><i>+</i><span>SigLIP 576×1024</span><i>→</i><span>拼接为 576 × 2048</span><i>→</i><span>两层混合 MLP adaptor</span><i>→</i><span>DeepSeek-LLM</span></div>
+</div>
+<div class="flow-note">两条通路的输出在空间网格上对齐（24×24=576），逐位置拼接通道维，得到 576 个 2048 维视觉 token。</div>
+</div>
+
+<h3>为什么是 SigLIP + SAM 这对组合</h3>
+
+<p>这对组合的逻辑是<strong>信息互补</strong>，而不是简单的"两个比一个强"：</p>
+
+<ul>
+<li><strong>SigLIP-L 提供语义。</strong>经过大规模图文对比训练，SigLIP 的特征天然携带"这是什么"的高层语义，但 384² 的输入分辨率对细粒度任务（小字 OCR、密集图表）力不从心。</li>
+<li><strong>SAM-B（ViTDet）提供细节。</strong>SAM 为分割而生，训练目标迫使它保留精确的空间结构与边缘信息；1024² 的高分辨率输入让它看得见小物体和小字。但 SAM 特征缺乏与语言对齐的语义锚点。</li>
+</ul>
+
+<p>换句话说，SigLIP 知道"图上有什么"却看不清细节，SAM 看得清细节却不知道那是什么。逐位置拼接后，每个视觉 token 同时携带两种视角：前 1024 维管语义、后 1024 维管细节。这个设计与同期一些工作（如把 CLIP 与 DINOv2 拼接）思路相通，但 DeepSeek 的工程化处理很干净：SAM-B 的 $64 \times 64 \times 256$ 输出先插值，再经两层 stride-2 卷积把空间尺寸压到 $24 \times 24$、通道升到 1024，恰好与 SigLIP 的 $576 = 24 \times 24$ 网格一一对应，拼接不需要任何 cross-attention 之类的重型融合模块，adaptor 仍是朴素的两层 MLP。</p>
+
+<h3>三阶段训练与 modality warm-up</h3>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">Stage 1</div>
+<div class="flow-path"><span>冻结视觉编码器与 LLM</span><i>→</i><span>只训 adaptor</span><i>→</i><span>建立视觉—语言对齐</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">Stage 2</div>
+<div class="flow-path"><span>联合预训练</span><i>→</i><span>约 70% 文本 + 30% 多模态</span><i>→</i><span>modality warm-up 起步</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">Stage 3</div>
+<div class="flow-path"><span>SFT 指令微调</span><i>→</i><span>SAM-B 冻结，其余放开</span></div>
+</div>
+<div class="flow-note">Stage 2 中多模态数据占比从低比例"暖启动"再升到 30%，避免视觉信号猛然冲击导致语言能力退化——这是 DeepSeek 对"catastrophic forgetting of language"的工程答案。</div>
+</div>
+
+<p>这里最值得记的是 Stage 2 的配比哲学。DeepSeek 没有走"纯多模态预训练"路线，而是让文本数据始终占大头（约 70%），并用 modality warm-up 让多模态数据比例渐进爬升。原因很现实：DeepSeek-LLM 的语言能力是资产，视觉能力是增量，训练的首要约束是<strong>增量不能侵蚀资产</strong>。这一"保语言"原则后来在 Janus、VL2 乃至 V4 的训练配方里反复出现，可以视作 DeepSeek 多模态训练的第一定律。</p>
+
+<p>数据侧，DeepSeek-VL 明确面向真实世界场景配比：网页截图、PDF、OCR、图表等高价值难场景占据相当份额，而非只刷学术 benchmark 同源数据。这解释了它在文档理解类任务上的扎实表现，也预示了后来 VL2 与 OCR 线对"文档智能"的持续押注。</p>
+
+<h2 id="s-janus">3.4.3 Janus（2024.10）与 Janus-Pro（2025.01）：解耦统一的第一战</h2>
+
+<p>Janus（arXiv:2410.13848）是统一生成线的开山作，1.3B 参数。它的架构主张在 §3.4.1 已经讲过：<strong>理解与生成视觉编码解耦，主干统一自回归</strong>。具体到通路：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">理解路径</div>
+<div class="flow-path"><span>图像 384×384</span><i>→</i><span>SigLIP-L</span><i>→</i><span>连续特征</span><i>→</i><span>understanding adaptor</span><i>→</i><span>统一 AR Transformer</span><i>→</i><span>文本输出</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">生成路径</div>
+<div class="flow-path"><span>文本指令</span><i>→</i><span>统一 AR Transformer</span><i>→</i><span>独立图像预测头</span><i>→</i><span>VQ 离散 token（下采样率 16）</span><i>→</i><span>VQ decoder</span><i>→</i><span>图像 384×384</span></div>
+</div>
+<div class="flow-note">两个 adaptor、两个"头"互不共享；LLM 主干在同一套自回归框架里既预测下一个文本 token，也预测下一个图像 token。图像 token 来自下采样率 16 的 VQ tokenizer：384² 图对应 24×24=576 个离散码。</div>
+</div>
+
+<p>Janus 证明了"解耦统一"可行——一个模型同时能做 VQA 和文生图，且互相不拖后腿。但 1.3B 的身板和单阶段式的训练配方让它的生成质量只能算"能看"，距离当时的专用文生图模型有明显差距。</p>
+
+<p>Janus-Pro（arXiv:2501.17811，2025.01）没有把架构推倒重来，而是把矛头对准了<strong>训练配方</strong>——这很 DeepSeek：架构确定后，收益最大的是数据与训练工程。Pro 的三阶段重构：</p>
+
+<table class="simple">
+<tr><th>阶段</th><th>Janus（原版）</th><th>Janus-Pro 的改动</th><th>为什么</th></tr>
+<tr>
+<td>Stage 1<br>adaptor + 生成基础</td>
+<td>较短训练</td>
+<td><strong>延长</strong> ImageNet 类别条件生成训练</td>
+<td>ImageNet 数据结构规整、标注干净，是把"像素预测能力"夯实的最佳练习场；原版欠训导致生成基础不牢</td>
+</tr>
+<tr>
+<td>Stage 2<br>统一预训练</td>
+<td>混合数据含 ImageNet</td>
+<td>改用<strong>高密度文图数据</strong>，<strong>弃用 ImageNet</strong></td>
+<td>Stage 1 已把基础打牢，Stage 2 专注真实图文分布；ImageNet 的"单物体+类别标签"分布与真实文生图差距大，继续混训反而稀释有效信号</td>
+</tr>
+<tr>
+<td>Stage 3<br>SFT</td>
+<td>固定配比</td>
+<td>重新调<strong>理解 / 生成 / 文本</strong>三者配比</td>
+<td>解耦架构下三类数据梯度不再直接冲突，配比成为主调参旋钮；精细再平衡让两侧能力同时抬升</td>
+</tr>
+</table>
+
+<p>结果：Janus-Pro-7B 在 GenEval 上拿到 <strong>0.80</strong>，超过 DALL-E 3 的 0.67 和 SD3-Medium 的 0.74——一个统一模型在文生图 benchmark 上反超专用生成模型，这在 2025 年初是标志性事件；理解侧 MMBench 79.2，在同级参数规模里也属第一梯队。Janus-Pro 给出的行业信号是：<strong>统一模型不是"样样通样样松"，解耦 + 配方工程可以让它两头都硬。</strong></p>
+
+<p>局限同样明确：分辨率锁死在 384²。理解侧受 SigLIP-L 输入尺寸限制，生成侧受 VQ tokenizer 训练分辨率限制。384² 对文档、细节场景捉襟见肘——这个短板直接刺激了理解线 VL2 的 dynamic tiling，也是 V4"任意分辨率 ViT"要终结的历史遗留问题。</p>
+
+<h2 id="s-janusflow">3.4.4 JanusFlow（2024.11）：把生成头换成 rectified flow</h2>
+
+<p>Janus 发布仅一个月后，JanusFlow（arXiv:2411.07975，CVPR 2025 收录）登场，仍是 1.3B。它回答的是一个更激进的问题：<strong>统一模型里，生成一定要用"自回归预测离散 token"吗？</strong></p>
+
+<p>Janus 的生成路径本质是把图像变成离散码，然后像写文字一样从左到右"写"出来。这固然优雅地复用了 LLM 的 AR 框架，但 VQ tokenizer 的量化误差是生成质量的天花板，且 576 步串行解码慢。JanusFlow 的选择是：理解侧不动（SigLIP-L 照旧），<strong>生成侧整体换成 rectified flow</strong>——一种直线化的流匹配生成范式，配一个从头训练的 SDXL 规格 VAE（ConvNeXt 架构编解码器），并用 REPA 把生成过程的中间表征与语义编码器对齐，加速收敛、提升语义一致性。</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">Janus 的生成：AR over VQ</div>
+<div class="cl">
+<span class="step">图像 <i>→</i> VQ 离散码（下采样 16）</span>
+<span class="step">LLM 逐 token 自回归预测 576 个码</span>
+<span class="step">VQ decoder 还原像素</span>
+<span class="step"><i>瓶颈：</i>量化误差天花板 + 串行解码慢</span>
+</div>
+</div>
+<div class="compare-col">
+<div class="ch">JanusFlow 的生成：rectified flow</div>
+<div class="cl">
+<span class="step">噪声 <i>→</i> 直线流场 <i>→</i> 潜空间图像表征</span>
+<span class="step">SDXL-VAE（ConvNeXt，从头训练）解码像素</span>
+<span class="step">REPA：中间表征对齐语义编码器</span>
+<span class="step"><i>收益：</i>连续表征无量化损失 + 少步采样</span>
+</div>
+</div>
+</div>
+
+<p>JanusFlow 的意义不在刷分（1.3B 的身板决定了它打不过大模型），而在范式验证：<strong>同一个 LLM 主干可以同时驾驭自回归（文本与理解）与流匹配（图像生成）两种建模范式</strong>，只需在出口处接一个轻量 flow 头。这为"LLM + diffusion/flow 头"这一后来大行其道的统一架构路线提供了早期证据。</p>
+
+<p>此后 Janus 线的公开进展放缓：GitHub 主线停留在 Janus-Pro，后续传闻中的新版<strong>未能核实</strong>，本章不予展开。可以确认的是，"统一生成"这条探索线的思想成果——解耦、flow 头、训练配方工程——并未浪费，它们以另一种形式汇入了后来的 V4。</p>
+
+<h2 id="s-vl2">3.4.5 DeepSeek-VL2（2024.12）：退回单编码器，换来 MoE 与 tiling</h2>
+
+<p>DeepSeek-VL2（arXiv:2412.10302）是理解线的第二代，但它没有沿着 VL1"双编码器"的方向加码，反而<strong>退回单编码器</strong>：只用一个 SigLIP-SO400M-384。这个"退步"背后的账算得很清楚：</p>
+
+<ul>
+<li><strong>双编码器的边际收益递减。</strong>VL1 的 SAM 通路补的是高分辨率细节，但 SAM-B 本身计算昂贵、特征还需要卷积整形；如果能用别的方式把高分辨率信息喂进去，SAM 就不是必需品。</li>
+<li><strong>dynamic tiling 是更便宜的"高分辨率方案"。</strong>与其让一个 1024² 的编码器硬吃整图，不如把大图切成小块，每块用成熟的 384² 编码器处理——编码器不用改、成本线性可控。</li>
+<li><strong>省下的复杂度投到 LLM 侧。</strong>VL2 的语言主干换成 DeepSeekMoE（带 MLA 注意力），把"模型容量"这个战场转移到性价比更高的 MoE 上。</li>
+</ul>
+
+<h3>dynamic tiling：把任意宽高比拆成 384 的整数倍</h3>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">尺寸选择</div>
+<div class="flow-path"><span>候选分辨率 (m·384, n·384)</span><i>→</i><span>约束 m×n ≤ 9</span><i>→</i><span>最小 padding 原则选最贴近原图比例的组合</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">切块</div>
+<div class="flow-path"><span>1 张全局缩略图（384²）</span><i>+</i><span>m×n 张局部块（各 384²）</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">编码</div>
+<div class="flow-path"><span>SigLIP-SO400M</span><i>→</i><span>每块 729 token</span><i>→</i><span>2×2 pixel shuffle</span><i>→</i><span>每块 196 token</span><i>→</i><span>两层 MLP adaptor</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">拼接</div>
+<div class="flow-path"><span>全局块 token</span><i>+</i><span>局部块 token（行间插 newline、块间插 separator 特殊 token）</span><i>→</i><span>DeepSeekMoE LLM</span></div>
+</div>
+<div class="flow-note">pixel shuffle 把每块 27×27=729 个 token 按 2×2 空间合并压到 14×14=196 个，视觉 token 总量压缩约 3.7×，是"效率执念"在 token 维度的第一次体现。多图场景 &gt;2 张时禁用 tiling，防止 token 爆炸。</div>
+</div>
+
+<p>dynamic tiling 的精髓是<strong>用最小 padding 逼近原图宽高比</strong>：给定 $m \times n \le 9$ 的约束，在所有 $(384m, 384n)$ 候选中挑出缩放后黑边最少的那个。一张 4:3 的文档图不会被粗暴拉方，而是切成 $2\times2$ 或 $3\times2$ 的块，宽高比信息天然保留在块的排列里，再由 newline / separator 特殊 token 把二维结构"告诉"LLM。这比位置编码外推或任意分辨率 ViT 简单得多，工程上几乎零风险。</p>
+
+<h3>MoE 化：三档规格覆盖端侧到云端</h3>
+
+<table class="simple">
+<tr><th>规格</th><th>MoE 总参</th><th>LLM 激活参数</th><th>定位</th></tr>
+<tr><td>VL2-Tiny</td><td>3B</td><td>0.57B</td><td>端侧 / 轻量场景</td></tr>
+<tr><td>VL2-Small</td><td>16B</td><td>2.4B</td><td>性价比主力</td></tr>
+<tr><td>VL2（标准）</td><td>27B</td><td>4.1B</td><td>性能旗舰</td></tr>
+</table>
+
+<p>MoE 的意义在"效率"一章已经反复讲透：总参数决定知识容量，激活参数决定推理成本。VL2 标准版用 4.1B 的激活成本撬动 27B 的容量，配合 MLA 对 KV cache 的压缩，整套推理成本远低于同容量的稠密模型。能力侧，VL2 还新增了 <strong>grounding</strong>（坐标定位输出）与 <strong>GUI 感知</strong>——前者为视觉推理和 agent 场景打底，后者瞄准操作界面理解。这两个能力看似增量，实则是伏笔： grounding 要求的"坐标化视觉表征"，正是两年后 V4"视觉原语"的原型。</p>
+
+<h2 id="s-gap">3.4.6 V3 时代的"视觉空窗"：OCR 线在悄悄练什么</h2>
+
+<p>2025 到 2026 年初是 DeepSeek 语言模型的高光期：V3、V3.1（2025.08）、V3.2（2025.12）接连发布。但如果翻这些模型的卡，会发现一个共同点：<strong>全系纯文本</strong>。V3.2 的亮点是 DSA 稀疏注意力，依然与视觉无关。在 Qwen、GLM 把 VL 模型迭代得风生水起的同时，DeepSeek 的旗舰模型对图像视而不见——这是刻意的"视觉空窗"。</p>
+
+<p>空窗不等于停滞。这期间 DeepSeek 的视觉力量集中在一支看似边缘的队伍上：<strong>DeepSeek-OCR</strong>（2025.10）与 <strong>DeepSeek-OCR-2</strong>（2026.01，引入 Visual Causal Flow）。OCR 线的核心思路可以用一句话概括：<strong>把长文本渲染成图像，再用视觉编码器把这张图压成极少量 token，让"视觉"充当长上下文的压缩介质。</strong></p>
+
+<div class="highlight"><strong>一个反直觉的等式。</strong>一段 10000 字的文本，直接进 LLM 要 10000+ 个 token；渲染成一页文档图，经视觉编码器压缩后可能只需几百个视觉 token，且保留了版面、字体、表格结构等纯文本丢失的信息。视觉在这里不是"新增模态"，而是"压缩算法"。</div>
+
+<p>为什么 DeepSeek 要在这个方向下注？<em>（以下为基于公开技术路线的分析，非官方表述。）</em>把 OCR 线放回 DeepSeek 的全局棋盘上，答案就清晰了——它在解决 V4 必须面对的那个问题：<strong>视觉 token 太贵了。</strong>一张高分辨率图动辄上千 token，多轮视觉对话的 KV cache 会迅速吞噬显存；而 V4 要做原生多模态，视觉必须便宜到可以像文本一样随意使用。OCR 线恰好是这个问题的预演场：为了把整页文档压进几百 token，必须研究空间下采样、表征瓶颈、稀疏注意力的极限在哪。OCR-2 的 Visual Causal Flow 进一步让视觉 token 的排列带因果结构，更接近"可被 LLM 流畅消费"的形态。回头看，OCR 线练的每一门手艺——压缩、瓶颈、因果化——都原样出现在 V4 的 DeepSeek-ViT 里。所谓空窗，实为蓄水。</p>
+
+<h2 id="s-v4">3.4.7 DeepSeek-V4（2026.04）：原生多模态与"视觉原语"</h2>
+
+<div class="highlight"><strong>信息可信度说明。</strong>V4 发布于 2026.04.24，技术细节来自官方 GitHub 技术报告（"Thinking with Visual Primitives"，2026-04），<strong>未见 arXiv 编号</strong>；发布时开源权重仅文本部分，视觉能力以灰度 API 开放，官方称视觉权重计划 2026 Q3 开源。其中：<strong>V4-Pro 的具体参数量未获官方确认；网传音频能力无官方佐证。</strong>下文凡涉存疑处均随文标注，请读者注意甄别。</div>
+
+<h3>架构：DeepSeek-ViT 与三级压缩</h3>
+
+<p>V4 是 DeepSeek 第一个<strong>原生多模态</strong>旗舰：不是"文本模型外挂视觉 adaptor"，而是从架构设计起就把视觉当作一等公民。已知规格：V4-Flash 为 284B 总参 / 13B 激活的 MoE；V4-Pro 参数量未确认（存疑）。视觉侧是自研的 <strong>DeepSeek-ViT</strong>，支持任意分辨率输入，核心是一套三级压缩流水线：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">第 1 级</div>
+<div class="flow-path"><span>任意分辨率图像</span><i>→</i><span>14×14 patchify</span><i>→</i><span>$\lceil H/14 \rceil \times \lceil W/14 \rceil$ 个 patch</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">第 2 级</div>
+<div class="flow-path"><span>3×3 空间压缩</span><i>→</i><span>每 9 个 patch 合并为 1 个 token</span><i>→</i><span>数量 ÷ 9</span></div>
+</div>
+<div class="flow-row">
+<div class="flow-label">第 3 级</div>
+<div class="flow-path"><span>CSA 压缩稀疏注意力</span><i>→</i><span>视觉 KV cache 条目再压 4 倍</span><i>→</i><span>进入 LLM 上下文</span></div>
+</div>
+<div class="flow-note">三级压缩相继作用：patchify 定粒度，空间压缩减 token 数，CSA 减 KV cache 驻留。前两级省的是序列长度，第三级省的是显存。</div>
+</div>
+
+<h3>7056× 的账，以 756×756 为例算一遍</h3>
+
+<p>官方报告中最抓眼球的数字是：一张 756×756 的图像，最终在 LLM 的 KV cache 里只留下 <strong>81 条视觉条目</strong>。这笔账逐级算：</p>
+
+<div class="formula">
+$$756 / 14 = 54 \;\Rightarrow\; 54 \times 54 = 2916 \text{ 个 patch}$$
+$$2916 \;/\; (3\times3) = 324 \text{ 个压缩 token（第 2 级，} \div 9 \text{）}$$
+$$324 \;/\; 4 = 81 \text{ 条视觉 KV 条目（第 3 级 CSA，} \div 4 \text{）}$$
+</div>
+
+<p>压缩率按"原始 patch 数 ÷ 最终 KV 条目数"计：$2916 / 81 = 36$？不对——注意压缩的分母要选对。报告的 7056× 是相对于<strong>未压缩的像素级信息单元</strong>而言：若把每个 patch 展开回其覆盖的 $14\times14=196$ 像素邻域并以 KV 等效条目衡量，全量等效条目数为 $2916 \times 196 = 571{,}536$，于是</p>
+
+<div class="formula">
+$$\frac{571{,}536}{81} = 7056 \times$$
+</div>
+
+<p>即 7056× = patchify（196× 像素归并）× 空间压缩（9×）× CSA（4×）三级连乘：$196 \times 9 \times 4 = 7056$。无论按哪种口径，工程含义是一致的：<strong>视觉上下文的显存驻留被压到接近文本 token 的量级</strong>，多轮视觉对话、长视频理解这类 KV 敏感场景才真正可行。这正是 OCR 线预演过的技术，如今升格为旗舰架构的标配——§3.4.6 的"铺路"判断在此兑现。</p>
+
+<h3>Thinking with Visual Primitives：bbox 与 point 进思维链</h3>
+
+<p>V4 技术报告的标题即主张：<em>Thinking with Visual Primitives</em>。传统 VLM 的思维链是纯文本的——模型"看到"图之后，推理过程只在语言空间展开，视觉信息被一次性消费掉。V4-Flash + DeepSeek-ViT 的组合把<strong>视觉原语（visual primitives）</strong>——bounding box 与 point 坐标——直接嵌入思维链：模型在推理过程中可以"指向"图的某个区域、框出某个对象，再基于这个被显式锚定的区域继续推理。视觉上"看"与语言上"想"不再是先后的两道工序，而是交织在同一个生成序列里。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row">
+<div class="flow-label">推理形态</div>
+<div class="flow-path"><span>文本 token</span><i>…</i><span>bbox(x1,y1,x2,y2)</span><i>…</i><span>point(x,y)</span><i>…</i><span>文本结论</span></div>
+</div>
+<div class="flow-note">视觉原语以特殊 token 形式出现在思维链中，模型借此反复"回看"并精确定位图像区域。VL2 时代的 grounding 能力在此升级为推理工具。</div>
+</div>
+
+<p>这让人想起 VL2 的 grounding 伏笔：当年学会的"输出坐标"，如今变成推理的中间语言。从系统角度看，视觉原语也是对压缩的一种补偿——81 条 KV 条目虽然便宜，但细粒度空间信息必然有损；让模型在需要时以坐标形式显式调用区域信息，相当于给压缩表征开了一个"按需放大"的旁路。</p>
+
+<h3>五段式后训练</h3>
+
+<table class="simple">
+<tr><th>阶段</th><th>内容</th><th>目的</th></tr>
+<tr><td>1 · 冷启动 A</td><td>双专家 cold-start（推理专家 + 视觉专家各自冷启动）</td><td>让两类能力先在各自舒适区成型，避免互相干扰——解耦思想在后训练中的延续</td></tr>
+<tr><td>2 · GRPO</td><td>对冷启动专家分别做 GRPO 强化学习</td><td>把推理链与视觉原语的使用打磨到可用</td></tr>
+<tr><td>3 · 合并</td><td>双专家权重合并</td><td>能力汇流进单一模型</td></tr>
+<tr><td>4 · on-policy 蒸馏</td><td>合并后模型在自身策略分布上蒸馏</td><td>消除合并带来的行为漂移，稳定输出风格</td></tr>
+<tr><td>5 · 收尾对齐</td><td>对齐与安全后训练</td><td>交付形态</td></tr>
+</table>
+
+<p>"双专家冷启动 → 合并 → 蒸馏"的五段式，与 Janus 时代"先分头练、再统一调"的配方哲学一脉相承：DeepSeek 始终相信<strong>先解耦、后融合</strong>比<strong>全程混训</strong>更可控。</p>
+
+<h3>开源策略：文本先开，视觉殿后</h3>
+
+<p>V4 发布当天开源的权重<strong>仅含文本部分</strong>；视觉能力通过灰度 API 逐步开放，官方承诺视觉权重于 2026 Q3 开源。这种"分批开源"在 DeepSeek 历史上是首次，可能的考量包括视觉栈的工程成熟度、滥用风险与商业灰度测试，但官方未详述，<strong>动机部分本章不作臆测</strong>。对研究社区而言，直接的后果是：在视觉权重落地前，DeepSeek-ViT 与 CSA 的全部细节只有报告文字可供分析，无法权重级复现——这也是本章对 V4 多处标注"存疑"的原因。再次提示：<strong>V4 无 arXiv 报告编号；音频能力无官方佐证；V4-Pro 参数量未确认。</strong></p>
+
+<h2 id="s-summary">3.4.8 小结：DeepSeek 线的三点启示</h2>
+
+<p>把 2024.03 到 2026.04 的整条线连起来看，DeepSeek 的多模态故事其实是<strong>一个主题的三次变奏</strong>：效率。</p>
+
+<ul>
+<li><strong>省 token。</strong>VL1 用 576 个拼接 token 平衡语义与细节；VL2 用 pixel shuffle（729→196）加 tiling 上限（m×n≤9）把视觉 token 预算卡死；V4 把 756² 的图压到 81 条 KV 条目。每一代都在回答同一个问题：视觉信息最少用多少 token 才够用？</li>
+<li><strong>省算力。</strong>VL2 全面 MoE 化，27B 容量只激活 4.1B；V4-Flash 284B 总参仅激活 13B；MLA 与 CSA 分别从文本侧、视觉侧压缩 KV cache。DeepSeek 从语言模型时代延续下来的 MLA/MoE 肌肉记忆，原封不动地搬到了多模态。</li>
+<li><strong>敢赌解耦。</strong>全行业热衷"一个编码器打天下"时，Janus 把理解与生成视觉通路拆开；全行业默认"生成=AR over VQ"时，JanusFlow 换上 rectified flow；V4 后训练又把推理与视觉拆成双专家冷启动再合并。三次解耦，三次都被证明是对的。</li>
+</ul>
+
+<p>另一条线索是<strong>节奏</strong>：DeepSeek 从不急于让旗舰语言模型"长眼睛"。V3 全系纯文本的那一年多，视觉能力在 OCR 这条侧线里默默完成从"识别"到"压缩"的范式转移，等 V4 需要时直接取用。相比别家"每代旗舰必带视觉"的整齐迭代，这种"主线等侧线"的耐心，或许是 DeepSeek 式工程文化最独特的部分——<strong>不追发布节奏，只追技术成熟度</strong>。对读者的启示是：看 DeepSeek 的多模态，不能只盯着 VL 编号线；OCR、Janus 这些"支线任务"里的技术，往往就是下一代旗舰的主菜。</p>
+
+<table class="simple">
+<tr><th>设计抉择</th><th>DeepSeek 的选择</th><th>行业常见选择</th><th>结果</th></tr>
+<tr><td>统一模型如何融合理解与生成</td><td>视觉通路解耦，主干统一</td><td>单编码器共享表征</td><td>Janus-Pro 生成反超专用模型</td></tr>
+<tr><td>高分辨率怎么支持</td><td>单编码器 + dynamic tiling</td><td>高分辨率编码器 / 任意分辨率 ViT（重训）</td><td>工程极简，成本线性可控</td></tr>
+<tr><td>模型容量怎么扩</td><td>MoE + MLA</td><td>稠密扩参</td><td>4.1B 激活撬动 27B 容量</td></tr>
+<tr><td>视觉 token 太贵怎么办</td><td>三级压缩（patch→空间→KV）</td><td>token 合并 / 缩短序列</td><td>7056× 压缩，视觉上下文文本化</td></tr>
+<tr><td>后训练怎么组织</td><td>双专家冷启动 → GRPO → 合并 → 蒸馏</td><td>单模型混合 SFT+RL</td><td>能力先分后合，漂移可控</td></tr>
+</table>
+
+<div class="highlight"><strong>本章引用来源一览。</strong>DeepSeek-VL：arXiv:2403.05525；Janus：arXiv:2410.13848；JanusFlow：arXiv:2411.07975；Janus-Pro：arXiv:2501.17811；DeepSeek-VL2：arXiv:2412.10302；DeepSeek-V4 与 "Thinking with Visual Primitives"：官方 GitHub 技术报告（2026-04，无 arXiv 编号，视觉权重发布计划及 Pro 参数以官方后续公告为准）。</div>
+
+</div>
+</body>
+</html>

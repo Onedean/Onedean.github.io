@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic RL 入门 5：多轮工具调用</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.method { background:#f7f7f7; border-left:3px solid #000; padding:14px 18px; margin:16px 0; }
+.method .mt { font-size:14px; font-weight:700; color:#000; margin-bottom:2px; }
+.method .mm { font-size:11.5px; color:#888; letter-spacing:.5px; margin-bottom:8px; text-transform:uppercase; }
+.method p { font-size:13.5px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2 current"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+<div class="l3">
+<a href="#taubench"><span class="num">2.5.1</span>τ-bench 是什么</a>
+<a href="#five"><span class="num">2.5.2</span>5 个坑，5 篇 paper</a>
+<a href="#tarl"><span class="num">2.5.3</span>TARL</a>
+<a href="#mtgrpo"><span class="num">2.5.4</span>MT-GRPO + IRC</a>
+<a href="#muarl"><span class="num">2.5.5</span>MUA-RL</a>
+<a href="#codegym"><span class="num">2.5.6</span>CodeGym</a>
+<a href="#fission"><span class="num">2.5.7</span>Fission-GRPO</a>
+<a href="#crosstable"><span class="num">2.5.8</span>横向对照与开放问题</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Agentic RL 入门 5：多轮工具调用</h1>
+<div class="subtitle">τ-bench · 多轮工具调用 RL —— 5 个坑，5 篇 paper（TARL / MT-GRPO / MUA-RL / CodeGym / Fission-GRPO）</div>
+
+<h2 id="taubench">2.5.1   τ-bench 是什么</h2>
+
+<p>τ-bench（Tool-Agent-User Interaction Benchmark，Yao et al. NeurIPS 2024）是一个三方交互基准——agent 一边和 <strong>LLM 模拟的真实用户</strong>多轮对话，一边按照<strong>领域政策（policy）</strong>调用 API 修改数据库：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">USER（LLM 模拟用户）</div><div class="cd">信息不全、会改主意、会问反问题。与 AGENT 通过对话双向交互。</div></div>
+  <div class="card"><div class="ct">AGENT（被评测对象）</div><div class="cd">读 policy + 调 API，每步要么发消息，要么发起 tool_call。</div></div>
+  <div class="card"><div class="ct">TOOLS + DB + POLICY</div><div class="cd">真实业务后端：readwrite API + Markdown 政策文件。</div></div>
+  <div class="card"><div class="ct">评分</div><div class="cd">$r = r_{\text{action}} \times r_{\text{output}} \in \{0,1\}$：DB 终态对齐 ∧ 回复包含 user 要求的信息，才得 1 分。</div></div>
+</div>
+
+<table class="simple">
+<tr><th>数据集</th><th>任务数</th><th>规模</th></tr>
+<tr><td>τ-RETAIL</td><td>115 tasks</td><td>15 个 API（8 read + 7 write）· 500 用户 · 50 商品 · 1000 订单</td></tr>
+<tr><td>τ-AIRLINE</td><td>50 tasks</td><td>13 个 API（7 read + 6 write）· 500 用户 · 300 航班 · 2000 预订</td></tr>
+</table>
+
+<h2 id="five">2.5.2   5 个坑，5 篇 paper</h2>
+
+<table class="simple">
+<tr><th>挑战</th><th>症状</th><th>药方</th></tr>
+<tr><td>A · 失败全丢</td><td>R=0 的轨迹 30 步全白跑，0 梯度</td><td><strong>Fission-GRPO</strong>：从断点 + 错误诊断重新采样，教"调错了要纠错"</td></tr>
+<tr><td>B · 谁背锅？</td><td>30 步只有终态 0/1，不知哪步该改</td><td><strong>TARL</strong>：强模型给每个 turn 打分，压成一个轨迹标量再喂 GRPO</td></tr>
+<tr><td>C · 奖励越加越偏</td><td>朴素 dense reward 反而比 sparse 还差</td><td><strong>MT-GRPO</strong>：先做相关性体检，跟最终成功同向才留</td></tr>
+<tr><td>D · 用户太假</td><td>固定 prompt 假用户，agent 只学死套路</td><td><strong>MUA-RL</strong>：训练时引入更强的 live user simulator</td></tr>
+<tr><td>E · 环境太少</td><td>τ-bench 只有几百 task，不够烧 RL</td><td><strong>CodeGym</strong>：代码题改造，函数=工具、unit_test=verifier，合成 13k 环境</td></tr>
+</table>
+
+<h2 id="tarl">2.5.3   TARL：judge 还是请，但塌成一个标量</h2>
+
+<div class="method">
+<div class="mt">TARL — Process-Supervised RL for Interactive Multimodal Tool-Use Agents</div>
+<div class="mm">ByteDance Seed &amp; JHU · 2025.09</div>
+<p><strong>反直觉痛点：</strong>τ-bench 30 轮任务终态只给 0/1，直觉解法是请 GPT-4.1 给每个 turn 打 PRM 分当 dense reward 注回 PPO。论文直接对比：sparse baseline（只给终态）8B 学生从 42.6 爬到 51.3；而 <strong>per-turn judge 注入 PPO 训练直接发散</strong>——judge 一次失败级联反复扣分，后面所有 turn 的 advantage 都被同一个错污染。</p>
+<p><strong>为什么翻车：</strong>问题不在"judge 不准"，而在每个 turn 各算 advantage 这套机制扛不住 judge 的局部偏差——per-turn advantage 是组内 z-score，一个异常值就把均值和标准差都拽歪，一两条带噪 rollout 就能让整 batch 梯度方向反转。</p>
+<p><strong>解药 A：</strong>跑完整条轨迹后离线请 GPT-4.1 一次，对每个 turn 输出 $r_i \in \{-1, 0, +1\}$（推进 / 中性 / 重大偏离），然后按"10 : 5 : cap-5"三路塌缩成一个 trajectory-level 标量：</p>
+<p>$$\tilde{R}(\tau) = 10 \cdot R(\tau) - 5 \cdot \mathbb{1}[\exists\, r_i = -1] + \mathrm{clip}\big(\tfrac{1}{T}{\textstyle\sum_{i: r_i \in \{0,1\}}} r_i,\ -5,\ 5\big)$$</p>
+<p>终态 ×10 压顶（真相权重最大）；major deviation 红叉整条最多扣一次；过程信号先 1/T 归一防长度偏置、再 clip ±5。所有 agent token 共享同一个 advantage——judge 噪声被压在一处，无法 per-turn 放大。</p>
+<p><strong>解药 B：</strong>纯 τ-bench 训练会让 agent 越训越"省话"（"wait" 这类 reflection token 频率快速下降），按批混入 DeepScaleR 中等难度数学题（只用终态 verifier）把"长思考肌肉"绑定住。TARL 单独贡献 51.3 → 53.9，混 MATH 才推到 57.4——各贡献约一半。</p>
+<p><strong>结果：</strong>τ-RETAIL pass^1（8B）51.3 → 57.4（与 GPT-4.1 teacher 的 60.9 仅差 3.5）；Qwen2.5-Omni 语音模态 14.8 → 37.4（+22.6pp，tool-use 寄存在语言层不在模态层）。</p>
+<p><strong>负向消融（最有教育意义的部分）：</strong>PPO + per-turn assignment 训练不稳；Top-20% 高熵 token 选择性 RL 无收益；real-time intervention（judge rollout 中实时打断）KL 爆炸崩盘。Takeaway：<strong>bitter lesson 在 agent RL 上的复读——信号越聚合，抗噪能力越强</strong>。</p>
+</div>
+
+<h2 id="mtgrpo">2.5.4   MT-GRPO + IRC：dense reward 先体检，再用</h2>
+
+<div class="method">
+<div class="mt">MT-GRPO + IRC</div>
+<div class="mm">Amity Research · 2026.04</div>
+<p><strong>反直觉痛点：</strong>给中间每个 turn 打分（dense）应该比只给最后 0/1（sparse）学得快，但实测：sparse 64.6 Airline pass；朴素 dense（读类 +0.3 / 写类 +0.1 / 多说话 +0）方向打架，11% 的 turn 成死信号 → 57.3（−6.5，比 sparse 还差）。</p>
+<p><strong>为什么翻车 —— Advantage Misalignment：</strong>同一条最终成功的轨迹里，某个中间 turn 的局部分如果比同组其他 rollout 低，GRPO 判它"不值得学"——但它明明在成功轨迹里，最终成败说"学它"。两个信号方向相反互相抵消，形成死信号。</p>
+<p><strong>解药 IRC —— 给每档 reward 做相关性体检：</strong>每档 reward 进 loss 前先问"出现这档奖励的轨迹，是不是更容易最终成功？"用 PointBiserial 相关：</p>
+<p>$$\rho_c = \mathrm{PointBiserial}\big(\mathbb{1}[c \in \tau_i],\ o_i\big), \qquad r_c \leftarrow \begin{cases} \alpha\,\rho_c &amp; |\rho_c| &gt; \delta \\ 0 &amp; \text{otherwise} \end{cases}$$</p>
+<p>7 档候选体检后：gold / soft / read(+0.3) / state(+0.1) / err(−0.1) / dup(−0.2) 留下，<strong>msg 直接被扔</strong>（跟成败无关）。通过的还要查"当前梯度方向跟 ρ 同号吗"，不同号降权。</p>
+<p><strong>GTPO —— 让两路信号不打架：</strong>局部分主导每个 turn 的更新方向，最终成败只在远处当弱指南针：</p>
+<p>$$A^{\text{hybrid}}_{i,k} = \mathrm{GN}\Big(\sum_{l=k}^{K-1}\gamma^{l-k} r_{i,l} + \gamma^{K-k} o_i\Big) + \lambda\, A^O_i$$</p>
+<p>γ=0.9 折现、λ=0.3（grid 调出）——λ=1 会让 outcome 跟 process 同等量级，又把音量调回打架状态。</p>
+<p><strong>结果：</strong>TAU-AIRLINE pass 58.0 → 69.5（+11.5pp，30B 模型逼近 Claude Sonnet 4.5 的 70.0）；dead-turn 比例 11% → 1.4%。核心教训：<strong>dense reward 不是免费午餐——校准，是 2026 年 tool-use RL 的新基本动作</strong>。</p>
+</div>
+
+<h2 id="muarl">2.5.5   MUA-RL：user 也得是 live LLM 进程</h2>
+
+<div class="method">
+<div class="mt">MUA-RL — Multi-turn User-interacting Agent RL</div>
+<div class="mm">Meituan + CAS + PKU · 2025.08</div>
+<p><strong>反直觉痛点：</strong>把任务意图一次性塞进 t=0 的 prompt——"用户想退订单 A123，金额 $300"——训练时 agent 拿到完整需求直接学调工具。但 τ-bench 评测时 user 是 GPT-4 演的活进程，只说半句话还会反问改主意，agent 必须先挖意图再用工具。SFT 录像 / 静态 prompt 训出来的 baseline 卡在 23.5。</p>
+<p><strong>为什么翻车 —— Train/Eval Gap：</strong>训练分布缺了一整个 axis（live user 的随机性）：agent 从没见过"user 在我策略更新后会改主意"的场景，学到的只是模仿录像里 teacher 反问的句式，换个真实 user 行为分布就崩。</p>
+<p><strong>解药 A —— 三角 rollout：</strong>把 env 拆成两个独立 LLM 角色——一个演 user（会说半句话、反问、改主意），一个演工具响应（或挂真实 MCP server）。Agent 居中，每回合面对不知道下一句会怎么追问的"活世界"。4 种 user 接入方式只有 live LLM 能复刻评测分布；静态 prompt / SFT 录像 / 固定脚本全扔。</p>
+<p><strong>解药 B —— 极简 reward：</strong>砍掉所有 shaping，只判 DB 终态：</p>
+<p>$$r_i = \mathbb{1}\big[\mathrm{hash}(\mathrm{DB}_i^{\text{final}}) = \mathrm{hash}(\mathrm{DB}^{\text{ref}})\big]$$</p>
+<p>τ-bench 原本还有第二道文字关（回复须包含标准串），同时奖励两件事会让 agent 学会先复读模板骗分、再随便调工具的捷径。砍掉文字关后，必须真把工具用对才有分。</p>
+<p><strong>结果：</strong>TAU2 RETAIL（Qwen3）32B 反超 235B（67.3 vs 64.9——7× 参数被 setup 翻盘）；τ-AIRLINE 23.5 → 45.4（+21.9pp）。GRPO 本体没改（KL β=0.001，G=8），只把 user 接成 live LLM + 砍掉文字 shaping。<strong>setup &gt; reward shaping &gt; 参数量——把环境改对，小模型能吃大模型</strong>。</p>
+</div>
+
+<h2 id="codegym">2.5.6   CodeGym：卡的不是算法，是可打分的环境</h2>
+
+<div class="method">
+<div class="mt">CodeGym — Generalizable End-to-End Tool-Use RL with Synthetic Environments</div>
+<div class="mm">ByteDance Seed × CMU · 2025.09</div>
+<p><strong>反直觉痛点：</strong>tool-use RL 训不好就调算法？实测：同样的合成数据下，SFT 抄答案把训练集刷到 65.6 但 OOD 一动不动（42.3 → 42.3）；RL 把训练集拉到 81 同时 OOD 真的 +7.3。差距不在算法，在<strong>训练 env 数量太少</strong>——τ-bench/ALFWorld 一共几百条，填不满"百万次轨迹 × 0/1 打分"的需求。</p>
+<p><strong>解药 A —— 代码题 → POMDP：</strong>代码题已经是被人类严格分解过的"原子动作合集"：每个 helper function 是一张工具卡，unit_test 天然是 0/1 verifier。强 LLM 做两步：语义抽取（函数变 tool 配 docstring、流程变 state transition、隐式数据结构当 agent 看不到的全局 state）；自解 10 次（pass@10 ≥ 1 才采纳，同时留 oracle trajectory）。一次合成 13k 环境，每个都是标准 POMDP：</p>
+<p>$$\mathcal{E} = \langle S, A, T, R, O\rangle, \qquad R(s_T) = \mathbb{1}[\mathrm{unit\_tests}(s_T) = \text{all pass}]$$</p>
+<p><strong>解药 B —— 4 个 magic number 卡甜区：</strong>T_min=10（低于 10 步学不到 long-horizon）；T_max=256（再长 reward 被稀释）；distinct tools ≥ 4（少于 4 个本质是 RAG）；难度过滤 ≤ 25%（32B 模型 4 次尝试解出率 ≤25%，是组内方差最大的甜区）。再叠 <strong>trial-then-overwrite</strong>：fork 一份状态试跑工具，成功才覆盖，跑挂把异常作为 observation 返回——既保 env 不污染，又给 agent"调错了要自己纠"的信号。还会主动隐藏部分输入，堵死长 CoT 模型"脑内推导绕过工具"的捷径。</p>
+<p><strong>结果：</strong>6 个 OOD benchmark 平均 42.3 → 49.6（+7.3pp；τ-retail +13.0、ALFWorld +14.0）；SFT 同数据对照 OOD 完全不动。论断：<strong>工具使用是一种可被 RL 训练 + 跨 domain 迁移的技能，不是格式问题——缺的从来不是新算法，是百万级可自动 verify 的训练 env</strong>。</p>
+</div>
+
+<h2 id="fission">2.5.7   Fission-GRPO：失败轨迹裂变成可比较的小样本</h2>
+
+<div class="method">
+<div class="mt">Fission-GRPO</div>
+<div class="mm">CUHK + 小红书 · 2026.01</div>
+<p><strong>反直觉痛点：</strong>1.7B 小模型撞到工具 schema 错就陷入幻觉重试死循环，一组 G=8 rollout 全 R=0，advantage 也全 0。直觉补丁都不彻底：调细 reward（8 条全错时"0.3 vs 0.3"方差仍是 0）；预收集错误数据集 SFT（策略一更新错误分布就漂走，马上 off-policy）。<strong>问题不在 reward 表达力，在样本本身没有信号差</strong>。</p>
+<p><strong>解药 A —— 失败裂变：</strong>(a) 把失败轨迹 τ_err 当"案发现场"留住；(b) 老师补一段诊断反馈 f，拼成新 prompt <code>x_corr = [原 prompt; τ_err; f]</code> 塞进 LIFO buffer（最新优先，接近当前策略分布）；(c) 在 x_corr 上重采 G'=8 条 recovery rollout，advantage <strong>只在 fission group 内部</strong>做 z-score，完全不和原始失败混算（混算又被一堆 0 拖死）：</p>
+<p>$$\hat{A}^{\text{fis}}_{i,t} = \frac{R(\tau_i) - \mathrm{mean}(\{R(\tau_j)\}_{j=1}^{G'})}{\mathrm{std}(\{R(\tau_j)\}_{j=1}^{G'})}$$</p>
+<p>哪怕这 8 条绝对分都不高，只要相互有差距，梯度就回来了。</p>
+<p><strong>解药 B —— Error Simulator：</strong>格式错走确定性模板（"JSON 缺字段 status"）；语义错走独立训练的诊断模型（Claude Sonnet 4 当老师，在 Qwen3-32B 上 SFT，输入 system+tools/历史/gt call/失败 call，输出贴近运行时报错的诊断串）。<strong>硬约束：不许复读 ground truth 的值，只给提示性信号</strong>——否则退化成抄答案（人评 96% 严格不泄露，κ=0.71）。</p>
+<p><strong>reward 形状：</strong>三项加权 + 退火（早期管格式、后期管语义）：</p>
+<p>$$R(\tau,t) = \tfrac{1}{3}\big[w_{\text{fmt}}(t) R_{\text{fmt}} + w_{\text{corr}}(t) R_{\text{corr}} + R_{\text{len}}\big]$$</p>
+<p><strong>结果：</strong>BFCL v4 多轮（Qwen3-8B）28.75 → 46.75（+18.0pp，比同算力 vanilla GRPO 再 +4.0）；Qwen3-1.7B 7.80 → 20.38。同尺寸 ToolACE-2-8B / BitAgent-8B 被各超 ~10 分。Takeaway：<strong>"无信号样本"通过追加 context 转成"有信号样本"——稀疏全错信号被裂变成密集的"如何挽救"梯度</strong>。</p>
+</div>
+
+<h2 id="crosstable">2.5.8   横向对照与开放问题</h2>
+
+<table class="simple">
+<tr><th>方法</th><th>信用粒度</th><th>user in rollout?</th><th>合成 env?</th><th>关键奖励工程</th><th>主结果</th></tr>
+<tr><td>TARL</td><td>turn-level → 轨迹标量</td><td>否（脚本）</td><td>否</td><td>judge ±1 → 10:5:cap5 聚合</td><td>τ-Retail 8B +6.1，语音 +22.6</td></tr>
+<tr><td>MT-GRPO + IRC</td><td>turn-level（经校准）</td><td>否</td><td>否</td><td>PointBiserial 校准 + GTPO 折现</td><td>Airline 30B +11.5pp 逼近 Claude</td></tr>
+<tr><td>MUA-RL</td><td>outcome（DB hash）</td><td><strong>是（GPT-4o）</strong></td><td>部分</td><td>极简 0/1，砍所有 shaping</td><td>32B 反超 235B；Airline +21.9</td></tr>
+<tr><td>CodeGym</td><td>outcome（unit-test）</td><td>否</td><td><strong>是（13k envs）</strong></td><td>pass@K 过滤 + trial-then-overwrite</td><td>6 OOD avg +7.3，ALFWorld +14.0</td></tr>
+<tr><td>Fission-GRPO</td><td>子轨迹（fission group）</td><td>否</td><td>否</td><td>Error Simulator 诊断回灌 + 退火</td><td>8B BFCL +18.0，1.7B +12.58</td></tr>
+</table>
+
+<div class="highlight">
+<strong>开放问题：</strong>(1) 「turn-level reward + user-in-loop + 合成环境」三件事的合体仍未出现；(2) 负样本利用还很初级，user-in-loop × fission 几乎无人做；(3) reward 校准还停在线性层（PointBiserial），条件相关性未刻画；(4) <strong>trajectory-level scalar 复辟</strong>——TARL 反证 per-turn 注入不稳、IRC 用 hybrid 留住 outcome anchor、Fission 组内独立归一化，三者隐含同一原则：outcome reward 永远是地基，dense signal 是装饰不是承重墙；(5) <strong>「Setup &gt; Algorithm」共识形成</strong>——五篇里的强 baseline 都不是新算法而是新 setup，GRPO 已经够好，差在喂给它的数据。
+</div>
+
+<p><strong>Limitations：</strong>5 篇全部在 τ-bench / BFCL 窄 benchmark 上验证；合成数据 / 模拟 user / Error Simulator 各自带"拟真度"债务但没系统衡量 sim-to-real gap；reward 设计的可组合性没有 head-to-head 对照。</p>
+
+</div>
+</body>
+</html>

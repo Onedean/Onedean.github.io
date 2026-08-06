@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · Qwen：VL 四代 + Omni 三代——最完整的多模态产品谱系</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2 current"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a>
+<div class="l3">
+<a href="#overview"><span class="num">0</span>总览：一张谱系表</a>
+<a href="#qwen-vl"><span class="num">1</span>Qwen-VL/Chat（2023）</a>
+<a href="#qwen2-vl"><span class="num">2</span>Qwen2-VL（2024）</a>
+<a href="#qwen25-vl"><span class="num">3</span>Qwen2.5-VL（2025.01）</a>
+<a href="#qwen3-vl"><span class="num">4</span>Qwen3-VL（2025.09）</a>
+<a href="#qwen35"><span class="num">5</span>Qwen3.5（2026.02）</a>
+<a href="#omni"><span class="num">6</span>Omni 线：Audio → 3.5-Omni</a>
+<a href="#mainline"><span class="num">7</span>主线分析：基础设施派</a>
+<a href="#takeaway"><span class="num">8</span>小结与启示</a>
+</div>
+</div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>实战拆解 · Qwen：VL 四代 + Omni 三代——最完整的多模态产品谱系</h1>
+<div class="subtitle">从 cross-attn adapter 到从零训练 ViT，从 M-RoPE 到 Thinker-Talker —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>如果要在四家中国大模型公司里选一个"多模态谱系最完整"的选手，答案几乎没有悬念：Qwen。视觉线从 2023 年 10 月的 Qwen-VL 一路迭代到 2025 年 11 月的 Qwen3-VL，四代模型每一代都有完整技术报告；音频/全模态线从 Qwen-Audio 出发，经 Qwen2.5-Omni、Qwen3-Omni 到 2026 年的 Qwen3.5-Omni，是四家中唯一把"音视频输入 + 语音输出"做成持续产品线的。更重要的是，Qwen 的每一代几乎都在动<strong>底层基础设施</strong>——位置编码、ViT 结构、时间对齐方式——而不是只在数据和训练配方上打转。本章按两条线逐代拆解，最后给出主线分析。</p>
+
+<h2 id="overview">0. 总览：一张谱系表</h2>
+
+<p>下表汇总 VL 线四代（外加 2026 年的 Qwen3.5）与 Omni 线三代的核心要素。"三件套"指视觉/音频编码器 + 连接器 + LLM 的组合。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间 / 报告</th><th>三件套</th><th>位置编码 / 时间对齐</th><th>预训练</th><th>后训练</th><th>关键改进</th></tr>
+<tr><td><b>Qwen-VL/Chat</b></td><td>2023.10<br>arXiv:2308.12966</td><td>OpenCLIP ViT-bigG（1.9B，固定 448²）＋位置感知 VL adapter（单层 cross-attn，256 query）＋Qwen-7B，总 9.6B</td><td>ViT 内部绝对位置编码；adapter query/key 加 2D 绝对位置编码</td><td>三阶段：冻 LLM 224² ~1.4B 图文对 → 多任务 448² 解冻 ViT（七类任务）→ SFT 冻 ViT</td><td>SFT</td><td>定长 256 token 压缩；bbox 归一化 [0,1000) + <code>&lt;box&gt;/&lt;ref&gt;</code> 做 grounding</td></tr>
+<tr><td><b>Qwen2-VL</b></td><td>2024.08<br>arXiv:2409.12191</td><td>统一 675M ViT ＋ MLP merger（2×2 压缩）＋Qwen2 LLM（2B/7B/72B）</td><td>ViT 去绝对位置编码改 2D-RoPE；LLM 侧 M-RoPE（t/h/w 三分量）</td><td>三阶段，约 1.2T token</td><td>SFT</td><td>Naive Dynamic Resolution（任意分辨率）；图像视频统一编码，支持 20min+ 视频</td></tr>
+<tr><td><b>Qwen2.5-VL</b></td><td>2025.01<br>arXiv:2502.13923</td><td>从零训练 ViT（window attention，仅 4 层全注意力）＋MLP merger＋Qwen2.5 LLM（3B/7B/32B/72B）</td><td>ViT 2D-RoPE；动态 FPS + MRoPE 时间 ID 对齐绝对时间；空间坐标用真实像素尺寸</td><td>4.1T token</td><td>SFT + DPO</td><td>原生动态分辨率 ViT；QwenVL HTML 文档解析；GUI agent 能力</td></tr>
+<tr><td><b>Qwen3-VL</b></td><td>2025.09–11<br>arXiv:2511.21631</td><td>SigLIP-2 初始化的 ViT ＋DeepStack 多层注入＋Qwen3 LLM（Dense 2/4/8/32B + MoE 30B-A3B/235B-A22B，均含 Instruct/Thinking）</td><td>Interleaved-MRoPE（t/h/w 频率交错）；文本时间戳对齐（时间戳-帧交错显式文本 token）</td><td>四阶段：S0 对齐 67B → S1 ~1T → S2 32K → S3 262K；原生 256K（YaRN 外推 1M）</td><td>SFT（thinking/non-thinking）→ strong-to-weak 蒸馏 → RL（推理+通用奖励）+ 工具集成 RL</td><td>DeepStack 多层特征注入；显式文本时间戳；Thinking 变体</td></tr>
+<tr><td><b>Qwen3.5</b></td><td>2026.02<br><i>官方博客，无报告</i></td><td>Qwen3.5-397B-A17B，基于 Qwen3-Next 架构（线性注意力 hybrid + 高稀疏 MoE + MTP）</td><td>—（未披露）</td><td>原生早融合多模态预训练</td><td>—（未披露）</td><td><b>取消独立 "-VL" 变体</b>；2 小时视频、201 种语言；03-09 补 0.8B–9B 小模型；后续 Qwen3.6（2026-04）、Qwen3.7（2026-05/06，1M 上下文）</td></tr>
+<tr><td><b>Qwen-Audio / Qwen2-Audio</b></td><td>2023.11 / 2024.07<br>arXiv:2311.07919 / 2407.10759</td><td>Whisper-large-v3 音频编码器＋Qwen-7B</td><td>—</td><td>多任务音频预训练</td><td>SFT + DPO（2-Audio）</td><td>自然语言 prompt 替代层级标签体系</td></tr>
+<tr><td><b>Qwen2.5-Omni</b></td><td>2025.03<br>arXiv:2503.20215</td><td>Thinker（Qwen2.5 初始化，7B）＋Talker（双轨自回归，吃 Thinker 隐层表征）＋qwen-tts-tokenizer＋滑动窗口 DiT</td><td>TMRoPE：音视频 2 秒块交错，t-ID 每 40ms 递进</td><td>Thinker 三阶段（冻 LLM 训双编码器 → 全解冻 8B 图视频+3B 音频 token → 32K 长序列）；Talker 三阶段</td><td>Talker：ICL 预训练 → DPO 降幻觉 → 说话人微调</td><td>端到端语音输出；block-wise 流式编码；DiT 感受野限 4 块保流式</td></tr>
+<tr><td><b>Qwen3-Omni</b></td><td>2025.09<br>arXiv:2509.17765</td><td>Thinker/Talker 均 MoE（30B-A3B）；AuT 音频编码器（0.6B 从零训练，2000 万小时，12.5Hz）；multi-codebook 语音＋Code2Wav 轻量因果 ConvNet</td><td>TMRoPE 延续；Talker 不再消费文本表征</td><td>—（沿用 Qwen3 体系）</td><td>—（含 Thinking 与 Captioner 变体）</td><td>首包延迟 234ms；119 种文本语言 / 19 种语音理解 / 10 种语音生成</td></tr>
+<tr><td><b>Qwen3.5-Omni</b></td><td>2026.03.30<br><i>官方博客，无报告</i></td><td>Thinker/Talker 均 Hybrid-Attention MoE；Plus/Flash/Light 三档</td><td>ARIA（文本-语音速率动态对齐）</td><td>&gt;1 亿小时音视频原生预训练</td><td>—（未披露）</td><td>113 种语言识别 / 36 种生成；语义打断、音色克隆；声称 215 项 SOTA</td></tr>
+</table>
+
+<p>另有一个值得记录的支线：QvQ-72B-Preview（2024.12）是 Qwen 在视觉推理方向的实验模型，无正式技术报告，可视为后来 Qwen3-VL Thinking 变体的先声。</p>
+
+<h2 id="qwen-vl">1. Qwen-VL / Qwen-VL-Chat（2023.10，arXiv:2308.12966）</h2>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">视觉输入</div><div class="flow-path"><span>图像 448×448</span><i>→</i><span>OpenCLIP ViT-bigG（1.9B）</span><i>→</i><span>patch 特征序列</span></div></div>
+<div class="flow-row"><div class="flow-label">连接压缩</div><div class="flow-path"><span>位置感知 VL adapter</span><i>＝</i><span>256 可学习 query</span><i>×</i><span>单层 cross-attention（Q/K 加 2D 绝对位置编码）</span><i>→</i><span>定长 256 视觉 token</span></div></div>
+<div class="flow-row"><div class="flow-label">语言侧</div><div class="flow-path"><span>视觉 token + 文本 token</span><i>→</i><span>Qwen-7B</span><i>→</i><span>回答 / &lt;box&gt; 坐标 / &lt;ref&gt; 引用</span></div></div>
+<div class="flow-note">总参数约 9.6B。三阶段训练：① 冻结 LLM，224² 分辨率下用约 1.4B 图文对对齐；② 多任务阶段升分辨率到 448²、解冻 ViT，联合七类任务；③ SFT 阶段冻结 ViT 做指令微调。</div>
+</div>
+
+<p>Qwen-VL 是 2023 年"冻结视觉编码器 + 轻量连接器"范式的典型代表，但它的连接器设计有两个当时少见的讲究。第一是<strong>位置感知</strong>：单层 cross-attention 的 query 和 key 都加上了 2D 绝对位置编码，避免压缩过程中丢失空间信息——这是为 grounding 能力服务的。第二是<strong>定长压缩</strong>：无论 ViT 输出多少 patch 特征，adapter 都用 256 个可学习 query 把它压成定长 256 个视觉 token，推理开销可预测。</p>
+
+<p>grounding 的做法也很"Qwen"：不引入额外的检测头，而是把边界框坐标归一化到 $[0, 1000)$ 区间，当作普通数字 token 让 LLM 直接生成，配 <code>&lt;box&gt;</code> 和 <code>&lt;ref&gt;</code> 特殊 token 标记框与引用区域。这个"一切皆文本 token"的思路后来被全系列继承。训练上用三阶段逐步解冻、逐步升分辨率（224²→448²），是当时算力约束下的标准稳妥策略。</p>
+
+<p>回头看，Qwen-VL 最大的意义不在于模型本身多强，而在于它确定了 Qwen 多模态的基本人格：<strong>三件套架构 + grounding 原生支持 + 大规模中文友好的训练数据</strong>。但它也暴露了这套范式的天花板——固定 448² 分辨率、定长 256 token 压缩，对文档、小字、细长图都不友好。下一代的改造正是从这里开刀。</p>
+
+<h2 id="qwen2-vl">2. Qwen2-VL（2024.08，arXiv:2409.12191）</h2>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">视觉输入</div><div class="flow-path"><span>任意分辨率图像 / 视频帧</span><i>→</i><span>675M ViT（2D-RoPE，无绝对位置编码）</span><i>→</i><span>变长 patch 特征</span></div></div>
+<div class="flow-row"><div class="flow-label">连接压缩</div><div class="flow-path"><span>MLP merger</span><i>：相邻 </i><span>2×2 patch 压缩为 1 token</span><i>（224² → 66 token）</i><span>M-RoPE 位置 ID</span></div></div>
+<div class="flow-row"><div class="flow-label">语言侧</div><div class="flow-path"><span>视觉 token（带 t/h/w 位置 ID）+ 文本</span><i>→</i><span>Qwen2（2B / 7B / 72B）</span><i>→</i><span>输出</span></div></div>
+<div class="flow-note">三阶段训练约 1.2T token。视频帧两两经 3D 卷积合并，图像与视频共用同一编码路径，支持 20 分钟以上视频。</div>
+</div>
+
+<h3>2.1 Naive Dynamic Resolution：把分辨率还给输入</h3>
+
+<p>Qwen2-VL 的第一刀砍在 ViT 的绝对位置编码上。传统 ViT 的位置 embedding 与固定的 patch 网格绑定，换分辨率就得插值，插值就掉点。Qwen2-VL 的做法"naive"得理直气壮：<strong>删掉绝对位置编码，改成 2D-RoPE</strong>——旋转位置编码天然支持任意序列长度，于是 ViT 可以直接吃任意分辨率的输入，图像多大就出多少 patch。这叫 Naive Dynamic Resolution。"Naive"是相对那些复杂的分窗/多 crop 方案而言：不需要切图，不需要多尺度融合，就是让 token 数量随分辨率自然伸缩，代价由 LLM 的长上下文能力承担。224² 的图经 2×2 merger 压缩后只剩 66 个 token，高分辨率图则线性增加，效率与保真度的权衡完全由输入决定。</p>
+
+<h3>2.2 M-RoPE：把时间、高度、宽度拆成三个位置分量</h3>
+
+<p>ViT 侧解决了空间外推，LLM 侧还要回答一个问题：一个 token 序列里混着文本、图像、视频，它们的位置该怎么编码？Qwen2-VL 的答案是 <strong>M-RoPE（Multimodal RoPE）</strong>：把 RoPE 的位置 ID 从一维标量 $m$ 拆成三元组 $(m_t, m_h, m_w)$，分别对应时间、高度、宽度，RoPE 的维度被切成三段，各负责一个分量：</p>
+
+<div class="formula">
+$$\text{RoPE}(\theta, m) \;\longrightarrow\; \big[\,\text{RoPE}(\theta_t, m_t),\ \text{RoPE}(\theta_h, m_h),\ \text{RoPE}(\theta_w, m_w)\,\big]$$
+</div>
+
+<p>三种模态的 ID 分配规则：</p>
+
+<ul>
+<li><strong>文本 token</strong>：三个分量取相同的值，$m_t = m_h = m_w = m$，退化为标准一维 RoPE，不损失语言能力；</li>
+<li><strong>图像 token</strong>：时间分量恒定（同一帧内所有 patch 的 $m_t$ 相同），$m_h, m_w$ 按 patch 的行列位置递增——相当于把 2D 网格嵌进 RoPE；</li>
+<li><strong>视频 token</strong>：$m_h, m_w$ 同上，$m_t$ 按帧序号递增——时间维获得独立的、单调的位置轴。</li>
+</ul>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">示意</div><div class="flow-path"><span>文本 "描述这段视频"</span><i>：(3,3,3) (4,4,4) …</i><span>帧0 的 patch</span><i>：(8,1,1) (8,1,2) (8,2,1)…</i><span>帧1 的 patch</span><i>：(9,1,1) (9,1,2)…</i><span>帧2 的 patch</span><i>：(10,1,1)…</i></div></div>
+<div class="flow-note">同一时刻、不同模态的位置 ID 在同一个数值轴上推进：文本占一段，随后每帧视频占一段，帧内空间位置用 h/w 展开。这样 LLM 做注意力时，"时间上隔两帧"与"空间上隔两个 patch"是不同的旋转角度，可被分别感知。</div>
+</div>
+
+<p>M-RoPE 是 Qwen 系多模态最重要的基础设施发明，后续所有 VL 与 Omni 模型都建立在它（或它的变体）之上。它把一个本质上"序列"的 LLM 改造成了能原生理解"时空网格"的模型，而且不需要任何结构改动——只改位置 ID 的分配规则。</p>
+
+<h3>2.3 图像视频统一</h3>
+
+<p>视频不再走独立的编码器：帧直接当图像过同一个 ViT，相邻两帧经 3D 卷积合并降采样后进入 merger。图像就是"单帧视频"，视频就是"多帧图像"，统一编码路径让图文与视频-文本数据可以无缝混合训练，配合 M-RoPE 的时间轴，模型首次具备处理 20 分钟以上长视频的能力。三阶段训练总量约 1.2T token，模型规模覆盖 2B/7B/72B。</p>
+
+<h2 id="qwen25-vl">3. Qwen2.5-VL（2025.01，arXiv:2502.13923）</h2>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">视觉输入</div><div class="flow-path"><span>任意分辨率（真实像素坐标）</span><i>→</i><span>从零训练 ViT</span><i>（window attention 112×112，仅 4 层全注意力，RMSNorm+SwiGLU，2D-RoPE）</i></div></div>
+<div class="flow-row"><div class="flow-label">时间对齐</div><div class="flow-path"><span>动态 FPS 采样</span><i>→</i><span>MRoPE 时间 ID 与绝对时间对齐</span><i>（时间戳 → t-ID 间隔映射）</i></div></div>
+<div class="flow-row"><div class="flow-label">语言侧</div><div class="flow-path"><span>视觉 token + 文本</span><i>→</i><span>Qwen2.5（3B / 7B / 32B / 72B）</span><i>→</i><span>输出 / QwenVL HTML / GUI 动作</span></div></div>
+<div class="flow-note">预训练 4.1T token；后训练 SFT + DPO。</div>
+</div>
+
+<h3>3.1 为什么要从零训练 ViT？</h3>
+
+<p>Qwen2-VL 证明了动态分辨率的威力，但它的 ViT 仍是在固定分辨率图文对上预训练的 CLIP 系模型——结构里的绝对位置编码基因、全局注意力的 $O(n^2)$ 开销，都与"任意分辨率长序列"的目标相冲突。Qwen2.5-VL 索性<strong>从零训练一个为动态分辨率而生的 ViT</strong>：先用 DataComp 加内部数据做 CLIP 式对比预训练，再进入多模态联合训练。架构上全面向 LLM 看齐：RMSNorm + SwiGLU（与 Qwen LLM 同构，训练更稳）、2D-RoPE、以及最关键的 <strong>window attention</strong>——大部分层在 112×112 像素的窗口内做局部注意力，只有 4 层做全注意力。这样 ViT 的计算量随分辨率近似线性增长而非平方增长，高分辨率输入的代价大幅下降。</p>
+
+<p>这一代还修正了 grounding 的坐标系：Qwen-VL 时代坐标归一化到 $[0,1000)$，2.5-VL 改为直接使用<strong>输入图像的真实像素尺寸</strong>。归一化坐标在不同宽高比下会失真，真实坐标让模型的空间输出与输入严格对应，为 agent 类任务（屏幕点击、元素定位）铺路。</p>
+
+<h3>3.2 时间对齐绝对时间</h3>
+
+<p>Qwen2-VL 的 M-RoPE 里，视频帧的 $m_t$ 按帧序号递增——第 0 帧是 0，第 1 帧是 1。但不同视频帧率不同：1fps 采样和 30fps 采样下，"帧号差 30"对应的真实时间差 30 倍。2.5-VL 引入<strong>动态 FPS</strong> 采样，并把 MRoPE 的时间 ID 与<strong>绝对时间</strong>对齐：真实时间戳被映射到 t-ID 的间隔上，t-ID 的差值直接反映真实的时间流逝。模型由此获得"这段视频里两件事隔了多少秒"的物理时间感，而不只是"隔了多少帧"的顺序感。</p>
+
+<h3>3.3 数据侧：文档解析与 GUI agent</h3>
+
+<p>这一代明确提出 <strong>QwenVL HTML</strong> 格式：用带版面结构的 HTML 表示文档解析结果（标题、段落、表格、图片的位置与层级），让模型以结构化文本输出整页文档理解。同时大规模引入 GUI agent 数据，使模型能定位界面元素并输出操作。加上 4.1T token 的预训练与 SFT+DPO 后训练，Qwen2.5-VL 把"VLM"的定位从"看图回答问题"推向"看懂文档、操作界面"的实用方向。</p>
+
+<h2 id="qwen3-vl">4. Qwen3-VL（2025.09–11，arXiv:2511.21631）</h2>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">视觉输入</div><div class="flow-path"><span>图像/视频</span><i>→</i><span>ViT（SigLIP-2 初始化）</span><i>→</i><span>多层特征</span><i>⇢</i><span>DeepStack：分别 tokenize 注入 LLM 前若干层</span></div></div>
+<div class="flow-row"><div class="flow-label">位置编码</div><div class="flow-path"><span>Interleaved-MRoPE</span><i>：t/h/w 频率交错分配</i><span>＋</span><span>文本时间戳对齐（时间戳-帧交错文本 token）</span></div></div>
+<div class="flow-row"><div class="flow-label">语言侧</div><div class="flow-path"><span>Qwen3 系</span><i>：Dense 2/4/8/32B ＋ MoE 30B-A3B、235B-A22B</i><span>Instruct / Thinking 双变体</span></div></div>
+<div class="flow-note">预训练四阶段：S0 对齐 67B token → S1 ~1T → S2 32K 上下文 → S3 262K；原生 256K，YaRN 外推至 1M。后训练：SFT（分 thinking/non-thinking）→ strong-to-weak 蒸馏 → RL（推理+通用奖励，对语言混杂/重复加罚）+ 工具集成 RL。</div>
+</div>
+
+<h3>4.1 Interleaved-MRoPE：原版 M-RoPE 的频率维隐患</h3>
+
+<p>M-RoPE 把 RoPE 维度按块切成三段，分别给 t/h/w。这个"按块切分"有一个隐蔽问题：RoPE 不同维度的旋转频率不同——低维（前段）频率高、波长短，擅长区分近距离位置；高维（后段）频率低、波长长，负责长程位置。按块切分意味着<strong>某一个分量（比如时间 t）独占了一段频率区间</strong>。若时间分量被分到高频段，它的长程区分能力就弱：长视频里相隔很远的两帧，其 t-ID 之差在高频维度上产生的相位差早已卷绕多圈，时序信息"挤"在高频维里随距离迅速退化——这正是长视频理解变差的结构性原因之一。</p>
+
+<p>Qwen3-VL 的 <strong>Interleaved-MRoPE</strong> 把分配方式从"按块"改为"交错"：t、h、w 三个分量在频率维上交错取值，每个分量都均匀覆盖从高频到低频的完整频谱。形式化地，原来第 $i$ 对维度固定属于某一分量，现在按 $i \bmod 3$ 轮流分给 t/h/w：</p>
+
+<div class="formula">
+$$\text{块切分：}\ \underbrace{[\theta_1,\dots,\theta_{d/3}]}_{t}\ \underbrace{[\theta_{d/3+1},\dots]}_{h}\ \underbrace{[\dots,\theta_d]}_{w}
+\qquad\Longrightarrow\qquad
+\text{交错：}\ \theta_i \mapsto
+\begin{cases} t, & i \equiv 0 \pmod 3 \\ h, & i \equiv 1 \pmod 3 \\ w, & i \equiv 2 \pmod 3 \end{cases}$$
+</div>
+
+<p>效果是三个分量各自都拥有长程（低频）和短程（高频）的位置分辨能力，长视频的时间建模显著改善。这是一次典型的"Qwen 式"升级：问题藏在位置编码的频率结构里，解法也落在位置编码上。</p>
+
+<h3>4.2 DeepStack：不只给 LLM 看最后一层</h3>
+
+<p>标准三件套里，ViT 只把最后一层特征交给 LLM——但深层特征偏语义、浅层特征偏细节（边缘、纹理、小物体），只喂最后一层等于主动丢掉了细粒度信息。<strong>DeepStack</strong> 的做法：取 ViT 多个层级的特征，分别 tokenize（各自过 merger），注入到 LLM 的<strong>前若干层</strong>——最浅的视觉特征进 LLM 第 0 层，中间特征进第 1 层，以此类推。这样 LLM 在早期处理阶段就能同时利用"细节级"和"语义级"的视觉信息，而非在单一入口做一次妥协。收益直接体现在 grounding、OCR、小物体等细粒度任务上。</p>
+
+<h3>4.3 文本时间戳对齐：让时间显式可读</h3>
+
+<p>2.5-VL 已经把 t-ID 对齐到绝对时间，但时间信息仍然只编码在位置 ID 里——模型"感觉"得到时间，却"说"不出时间。Qwen3-VL 弃用纯 T-RoPE 路线，改为<strong>时间戳-帧交错的显式文本 token</strong>：视频输入变成"时间戳文本、该时间段的帧、下一个时间戳文本、下一段帧……"的交错序列。时间从此是模型可以直接阅读、直接引用的文本内容（例如回答"事件发生在 00:01:23"），比隐式位置编码更精确、可解释，也更利于长视频中的时刻定位。</p>
+
+<h3>4.4 训练与产品形态</h3>
+
+<p>预训练分四阶段逐级放大：S0 用 67B token 做视觉-语言对齐，S1 放量到约 1T token，S2/S3 分别把上下文拉到 32K 与 262K，最终原生支持 256K 上下文并可经 YaRN 外推至 1M。后训练首次系统化：SFT 阶段就区分 thinking 与 non-thinking 两种模式；随后用<strong> strong-to-weak 蒸馏</strong>（大模型教小模型）摊薄小模型的训练成本；再接 RL——奖励分推理类与通用类，并对语言混杂、重复输出加罚——以及工具集成 RL。产品形态上，Dense 2/4/8/32B 与 MoE 30B-A3B、235B-A22B 全部提供 Instruct 和 Thinking 变体，尺寸与推理模式两个维度全覆盖。</p>
+
+<h2 id="qwen35">5. Qwen3.5（2026.02，官方博客、无技术报告、细节存疑）</h2>
+
+<div class="highlight">
+<strong>重要声明：</strong>Qwen3.5 及之后的 Qwen3.6/3.7、Qwen3.5-Omni 信息均来自官方博客，<strong>没有 arXiv 技术报告</strong>，以下细节（参数量、数据规模、能力数字）未经论文级披露，应视为存疑。
+</div>
+
+<p>2026 年 2 月，Qwen3.5 系列首款模型 Qwen3.5-397B-A17B 发布。这一代最重要的变化不是某个模块，而是<strong>产品形态</strong>：Qwen3.5 是原生早融合多模态模型，基于 Qwen3-Next 架构（线性注意力 hybrid + 高稀疏 MoE + MTP），官方不再发布独立的 "-VL" 变体——多模态从"后缀"变成了"默认"。支持 2 小时视频、201 种语言。3 月 9 日补充发布 0.8B–9B 小模型；后续又有 Qwen3.6（2026-04）、Qwen3.7（2026-05/06，1M 上下文）。由于无技术报告，其视觉编码器细节、位置编码方案、训练配方均未知，本文不作推测。</p>
+
+<h2 id="omni">6. Omni 线：从 Qwen-Audio 到 Qwen3.5-Omni</h2>
+
+<h3>6.1 Qwen-Audio（2023.11）→ Qwen2-Audio（2024.07，arXiv:2407.10759）</h3>
+
+<p>音频线的起点与视觉线同构：Whisper-large-v3 作音频编码器 + Qwen-7B。Qwen2-Audio 的关键改进在交互范式——用<strong>自然语言 prompt 替代层级标签体系</strong>：上一代靠预定义任务标签切换功能，这一代直接用自然语言描述需求（"听听这段录音里的情绪"），模型自行理解任务类型。后训练引入 DPO。这条线证明了"音频编码器 + LLM"可以复用视觉线的整套方法论。</p>
+
+<h3>6.2 Qwen2.5-Omni（2025.03，arXiv:2503.20215）</h3>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">输入侧</div><div class="flow-path"><span>图像/视频/音频</span><i>→</i><span>双编码器（视觉 + 音频）</span><i>→</i><span>Thinker（7B，Qwen2.5 初始化）</span><i>→</i><span>隐层表征 + 文本</span></div></div>
+<div class="flow-row"><div class="flow-label">输出侧</div><div class="flow-path"><span>Talker（双轨自回归）</span><i>吃 Thinker 隐层表征</i><span>→</span><span>qwen-tts-tokenizer codec</span><i>→</i><span>滑动窗口 DiT → 语音波形</span></div></div>
+<div class="flow-row"><div class="flow-label">流式</div><div class="flow-path"><span>block-wise 流式编码</span><i>＋</i><span>TMRoPE：音视频 2 秒块交错，t-ID 每 40ms 递进</span><i>＋</i><span>DiT 感受野限 4 块</span></div></div>
+<div class="flow-note">Thinker 三阶段：① 冻结 LLM 训双编码器；② 全解冻，8B 图视频 token + 3B 音频 token；③ 32K 长序列。Talker 三阶段：ICL 预训练 → DPO 降幻觉 → 说话人微调。</div>
+</div>
+
+<p>Qwen2.5-Omni 是端到端全模态的开端：一个模型吃进图、视频、音频、文本，同时吐出文本和<strong>流式语音</strong>。它的架构答案是把模型劈成两半：<strong>Thinker</strong> 负责理解与世界建模（本质上是个多模态 LLM），<strong>Talker</strong> 负责把 Thinker 想好的内容说成语音。Talker 采用双轨自回归——一条轨追踪 Thinker 的文本/语义，一条轨生成语音 codec——并且<strong>直接消费 Thinker 的隐层表征</strong>，而不是等 Thinker 把文本解码完再二次编码。这省掉了"文本中转"，降低延迟、减少信息损失。</p>
+
+<h3>6.3 TMRoPE：让音视频的时钟同步</h3>
+
+<p>omni 场景的新问题：音频和视频同时进来，它们各自的时间轴如何对齐？答案是 <strong>TMRoPE</strong>（Time-aligned M-RoPE）。具体做法：</p>
+
+<ul>
+<li>音视频按 <strong>2 秒</strong>为块交错排列：视频 2 秒的帧、音频 2 秒的波形特征，交替进入序列；</li>
+<li>音频侧 t-ID 每 <strong>40ms</strong> 递进一格（25Hz），视频帧按其实际时刻落到同一个 t-ID 轴上；</li>
+<li>于是"第 3 秒的画面"与"第 3 秒的声音"在位置编码上天然相邻，模型做跨模态注意力时不需要额外对齐模块。</li>
+</ul>
+
+<p>可以把 TMRoPE 理解为 M-RoPE 从"单一模态内的时间轴"升级为"跨模态共享的物理时钟"——这延续了 Qwen 的一贯思路：对齐问题尽量在位置编码层解决，而不是堆额外的对齐网络。</p>
+
+<h3>6.4 语音端：流式是硬约束</h3>
+
+<p>语音输出要流式，就不能用全局注意力的声码器。Qwen2.5-Omni 用 qwen-tts-tokenizer 把语音离散化为 codec token，Talker 自回归生成 codec 后，交给<strong>滑动窗口 DiT</strong> 重建波形，并把感受野限制在 4 个块——模型只需看到当前及前后少量上下文即可出声，延迟可控。配合 block-wise 流式编码，整条链路从"用户开口"到"机器出声"全程流水化。</p>
+
+<h3>6.5 Qwen3-Omni（2025.09，arXiv:2509.17765）</h3>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">输入侧</div><div class="flow-path"><span>AuT 音频编码器（0.6B 从零训练，2000 万小时，12.5Hz）</span><i>＋</i><span>视觉编码器</span><i>→</i><span>Thinker（MoE 30B-A3B）</span></div></div>
+<div class="flow-row"><div class="flow-label">输出侧</div><div class="flow-path"><span>Talker（MoE）</span><i>不吃文本表征，只吃多模态特征，可独立 system prompt</i><span>→</span><span>每步一帧 codec</span><i>＋</i><span>MTP 模块补残差码本</span><i>→</i><span>Code2Wav 因果 ConvNet</span></div></div>
+<div class="flow-note">119 种文本语言 / 19 种语音理解 / 10 种语音生成；首包延迟 234ms；另有 Thinking 与 Captioner 变体。</div>
+</div>
+
+<p>Qwen3-Omni 的三件大事：</p>
+
+<p><strong>① Thinker-Talker 解耦加深。</strong>2.5-Omni 的 Talker 吃 Thinker 的隐层表征（其中混着文本信息）；3-Omni 更进一步——Talker <strong>不再消费文本表征</strong>，只接收多模态特征，并可以有自己的独立 system prompt。这意味着"说什么"和"怎么说"彻底分家：Thinker 决定内容，Talker 决定演绎方式（语气、音色、风格），两者可用不同指令分别控制。这条"解耦加深"的线索值得单独看：</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">Qwen2.5-Omni：耦合期</div><div class="cl"><span class="step">Talker 输入 ＝ Thinker 隐层（含文本）</span><span class="step">单一 system prompt 控制两端</span><span class="step">语音风格与内容纠缠，改语气容易改错内容</span></div></div>
+<div class="compare-col"><div class="ch good">Qwen3-Omni：解耦期</div><div class="cl"><span class="step">Talker 输入 ＝ 多模态特征（无文本表征）</span><span class="step">Thinker / Talker 各有独立 system prompt</span><span class="step">内容与演绎分离，可控性与稳定性提升</span></div></div>
+</div>
+
+<p><strong>② 音频基础设施重做。</strong>AuT 编码器 0.6B 从零训练，吃掉 2000 万小时音频，输出 12.5Hz 的低帧率表征——更低的帧率意味着更短的序列、更低的 LLM 侧开销。语音生成从单码本升级为 <strong>multi-codebook</strong>：Talker 每步只预测一帧主 codec，残差码本交给一个 MTP（多 token 预测）模块并行补齐，音质提升而不拖慢自回归主链。声码器从 DiT 换成轻量<strong>因果 ConvNet（Code2Wav）</strong>——结构更简单、天然因果、可流式。</p>
+
+<p><strong>③ 延迟工程：234ms 首包。</strong>这个数字是逐段抠出来的，可以粗略拆解为：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">首包路径</div><div class="flow-path"><span>音频流式入</span><i>→</i><span>AuT 12.5Hz 低帧率编码</span><i>→</i><span>Thinker 首个 token</span><i>→</i><span>Talker 首帧 codec（MTP 并发出残差）</span><i>→</i><span>Code2Wav 因果 ConvNet 即出即播</span><i>＝</i><span>234ms</span></div></div>
+<div class="flow-note">每个环节都为流式让路：12.5Hz 降低编码与序列开销；Talker 不等整句文本、首帧 codec 先行；MTP 并行补码本不占用自回归步数；ConvNet 替代 DiT 消除扩散采样的多步迭代。234ms 是"架构选择"而非"工程调优"的产物。</div>
+</div>
+
+<h3>6.6 Qwen3.5-Omni（2026-03-30，官方博客、无技术报告、细节存疑）</h3>
+
+<p>据官方博客，Qwen3.5-Omni 的 Thinker/Talker 均升级为 Hybrid-Attention MoE，提供 Plus/Flash/Light 三档；支持 113 种语言识别、36 种生成；音视频原生预训练超过 1 亿小时；新增<strong>语义打断</strong>（用户可随时插话）、<strong>音色克隆</strong>、<strong>ARIA</strong>（文本-语音速率动态对齐，让说话节奏跟随内容语义）；官方声称 215 项 SOTA。同样地，以上无报告佐证，数字与机制描述均应存疑对待。</p>
+
+<h2 id="mainline">7. 主线分析：Qwen 是"基础设施派"</h2>
+
+<p>把四代 VL 和三代 Omni 摆在一起看，Qwen 的技术品味非常一致：<strong>每一代的标志性改进都落在底层基础设施上</strong>。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>被动刀的基础设施</th></tr>
+<tr><td>Qwen-VL</td><td>连接器的空间保真（位置感知 adapter）、grounding 的坐标 token 化</td></tr>
+<tr><td>Qwen2-VL</td><td>位置编码 ×2（ViT 2D-RoPE + LLM M-RoPE）、分辨率假设（动态分辨率）</td></tr>
+<tr><td>Qwen2.5-VL</td><td>ViT 本身（从零训练、window attention）、时间的物理意义（绝对时间对齐）、坐标系（真实像素）</td></tr>
+<tr><td>Qwen3-VL</td><td>RoPE 的频率结构（Interleaved-MRoPE）、特征注入深度（DeepStack）、时间的表示方式（文本时间戳）</td></tr>
+<tr><td>Omni 线</td><td>跨模态时钟（TMRoPE）、语音生成链（multi-codebook + 因果 ConvNet）、模块职责（Thinker/Talker 解耦）</td></tr>
+</table>
+
+<p>对比另外三家：Kimi 的主线是"先把 LLM 推理做深再外溢到多模态"，GLM 的主线是"对齐方法与国产化全栈自主"，DeepSeek 的主线是"统一理解-生成架构探索"。Qwen 的主线则是<strong>把多模态的地基一层层重修</strong>——位置编码、视觉编码器、时间对齐，这些大多数团队视为"已解决的问题"，Qwen 每代都重新翻出来改一遍。这是一种投入大、见效慢但护城河深的打法：M-RoPE、动态分辨率、Thinker-Talker 如今都成了社区事实标准。</p>
+
+<p>第二点是 <strong>omni 产品线的孤独坚持</strong>。四家里只有 Qwen 把"音视频输入 + 语音输出"做成了持续迭代的产品线（2.5-Omni → 3-Omni → 3.5-Omni），并且每代都有清晰的架构演进逻辑（解耦加深、延迟压缩、音频底座重做），而不是一次性的 demo。</p>
+
+<div class="highlight">
+<strong>2026 年的拐点：多模态不再是后缀。</strong>Qwen3.5（2026.02，官方博客、无技术报告、细节存疑）取消独立 "-VL" 变体，397B-A17B 直接以原生早融合多模态形态发布。这意味着 Qwen 内部已经完成了从"LLM + 视觉插件"到"多模态即默认"的范式切换——与 GLM-5V、Kimi K2.5 之后各家旗舰的走向一致：旗舰模型不再区分"语言版"和"视觉版"，多模态能力被收编进基座。VL 四代的技术遗产（M-RoPE 家族、动态分辨率、时间对齐）从此沉入不可见的底层，成为"早融合"内部的标配零件。
+</div>
+
+<h2 id="takeaway">8. 小结：Qwen 线的三条启示</h2>
+
+<ul>
+<li><strong>位置编码是多模态的隐形主战场。</strong>从 M-RoPE 的 t/h/w 拆解，到绝对时间对齐、Interleaved 频率交错、TMRoPE 跨模态时钟，Qwen 四代最重要的创新几乎全部围绕"怎么给多模态 token 编位置"展开。它不像 loss、数据那样显眼，却决定了模型时空理解的上限。读任何多模态模型，先看它的位置编码方案，往往就能猜到它的能力边界。</li>
+<li><strong>Thinker-Talker 已成 omni 的标准形态。</strong>"理解侧做大做深、发声侧做轻做快、两者解耦但共享表征"这套分工，从 Qwen2.5-Omni 确立、Qwen3-Omni 深化（不吃文本表征、独立 prompt），已被证明能同时满足智能与实时性，是全模态模型可参考的默认架构。</li>
+<li><strong>尺寸全覆盖 + 全开源是生态打法。</strong>从 2B 到 235B-A22B、从 Dense 到 MoE、从 Instruct 到 Thinking，Qwen 每一代都一次性铺满整个尺寸带并开放权重。技术报告详尽（arXiv:2308.12966 / 2409.12191 / 2502.13923 / 2511.21631 / 2503.20215 / 2509.17765），使 Qwen 系成为学术界和创业团队做多模态研究的事实基座——基础设施派的最后一环，是让基础设施被尽可能多的人使用。</li>
+</ul>
+
+<p>需要保留的存疑点：QvQ-72B-Preview（2024.12）无正式报告；2026 年的 Qwen3.5 / 3.6 / 3.7 与 Qwen3.5-Omni 仅有官方博客，无 arXiv 技术报告，参数量、数据规模、SOTA 数字与架构细节均未经验证。待官方报告发布后，本章相应小节应回头校订。</p>
+
+</div>
+</body>
+</html>

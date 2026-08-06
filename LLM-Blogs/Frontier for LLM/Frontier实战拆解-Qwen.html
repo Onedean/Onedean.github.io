@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 实战拆解 · Qwen 篇：范式定义者与自调节涌现</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2 current"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l3">
+<a href="#overview"><span class="num">3.3.1</span>代际总览</a>
+<a href="#q25"><span class="num">3.3.2</span>Qwen2.5 → QwQ</a>
+<a href="#q3"><span class="num">3.3.3</span>Qwen3：四阶段与自调节涌现</a>
+<a href="#gspo"><span class="num">3.3.4</span>GSPO 与后续迭代</a>
+<a href="#eco"><span class="num">3.3.5</span>生态：Frontier 研究的公共底座</a>
+<a href="#line"><span class="num">3.3.6</span>Frontier 主线</a>
+</div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 实战拆解 · Qwen 篇</h1>
+<div class="subtitle">Qwen2.5 → QwQ → Qwen3 → GSPO → Thinking 系列：范式输出者的 Frontier 成分在"自调节"与"生态"（截至 2026-08 公开资料）</div>
+
+<h2 id="overview">3.3.1   代际总览（Frontier 视角）</h2>
+
+<p>先把话说诚实：四家里 Qwen 的公开技术报告对 Frontier 机制（自改进、环境生成、记忆）着墨最少——它的 frontier 故事一半在模型报告里（自调节涌现、GSPO 稳 MoE），另一半在开源生态里（全世界拿 Qwen 权重做 frontier 研究）。本篇两半都讲，并明确标注证据强弱。</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Frontier 成分</th><th>对应支柱</th></tr>
+<tr><td>Qwen2.5</td><td>2024.09</td><td>SFT → 离线 DPO → 在线 GRPO 两阶段 RLHF 基本盘；无显著 frontier 成分</td><td>—</td></tr>
+<tr><td>QwQ-32B</td><td>2025.03</td><td>推理导向 RL 预览：验证 GRPO + RLVR 可行性，为 Qwen3 探路</td><td>自改进（规则信号）</td></tr>
+<tr><td>Qwen3</td><td>2025.04</td><td>四阶段范式；<strong>熵控制免调参</strong>；模式融合后<strong>涌现思考预算控制</strong>（self-regulation）；旗舰 → 小模型强到弱蒸馏</td><td>自调节涌现 + 蒸馏组织</td></tr>
+<tr><td>GSPO</td><td>2025.07</td><td>序列级重要性比率修正 GRPO 训 MoE 失稳——让长 CoT + MoE 的 RL 可持续迭代</td><td>训练可持续性</td></tr>
+<tr><td>Thinking 系列</td><td>2025–2026</td><td>Thinking-2507 等持续迭代版本：同一 base 上多轮刷新后训练（"版本期更新"常态化）</td><td>持续刷新</td></tr>
+</table>
+
+<h2 id="q25">3.3.2   Qwen2.5 → QwQ：frontier 真空期与探路</h2>
+
+<p>Qwen2.5（2024.09）是标准的时代 ① 产物：SFT + 两阶段 RLHF，frontier 成分接近零。真正有意思的是 QwQ-32B（2025.03）——一个 32B 的"推理 RL 预览版"，用 GRPO + 规则验证在数学/代码上探路。它的历史作用和 R1-Zero 类似：<strong>用较小代价验证"规则信号 + 自我改进循环"能出推理能力</strong>，为主力模型扫清不确定性。这是自改进（2.3 章规则信号路线）在 Qwen 系的第一次落地。</p>
+
+<h2 id="q3">3.3.3   Qwen3（2025.04）：范式里的两个自调节涌现</h2>
+
+<p>Qwen3 的四阶段（长 CoT 冷启动 → 推理 RL → 思维模式融合 → 通用 RL）本身属于时代 ② 的范式定义，RL 系列已详述。Frontier 视角值得单独拎出来的是两个"自调节"现象：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 熵控制：让 RL 自己保持稳定</div><div class="cd">RL 训推理模型最常见的死法是熵塌缩（2.3 章失败模式）。Qwen3 的做法是把熵维持在稳定或缓增区间，全程免调参——235B 在 170 步 RL 里 AIME'24 70.1→85.1。这是"训练过程自稳定"：不需要人盯曲线救火，改进循环可以自己跑下去。自改进可持续的前提条件。</div></div>
+  <div class="card"><div class="ct">② 预算控制是涌现的，不是训出来的</div><div class="cd">/think 与 /no_think 模式融合后，模型<em>自发</em>学会了"思考预算控制"：到阈值截断思考直接作答——没有任何显式训练目标教过它。这是 frontier 语境下最有意思的一类事件：系统在长 CoT + 混合模式的训练中自发长出了元认知（metacognition）的雏形——对自己的计算量进行决策。</div></div>
+</div>
+
+<p>第二个现象值得展开：2.2 章引过 Liu et al. 的批评——现有自改进系统缺元认知。Qwen3 的预算控制涌现提示了另一条路：<strong>元认知未必需要显式设计，它可以在合适的训练结构里自发涌现</strong>。这个发现的影响一直延续到 Kimi K3 的 Reasoning-Effort RL（把涌现变成了显式可训的旋钮）——从"碰巧涌现"到"刻意训练"，是 frontier 机制成熟的典型轨迹。</p>
+
+<p>组织方式上，Qwen3 延续并强化了"旗舰 → 小模型强到弱蒸馏"：最强的能力只训一份（旗舰），小尺寸全部蒸出来。这是 2.4 章"蒸馏合并"路线在模型家族层面的应用。</p>
+
+<h2 id="gspo">3.3.4   GSPO（2025.07）与 Thinking 系列：让迭代可持续</h2>
+
+<p>GSPO 的 frontier 意义不在算法精巧，而在它解决的问题性质：GRPO 训 MoE 时每次更新约 10% 专家路由变化，长 CoT 下失稳——<strong>这卡住的是"持续迭代"本身</strong>。序列级重要性比率（几何平均 + 长度归一）替掉 token 级之后，无需 Routing Replay 即稳定收敛。翻译成人话：<strong>GSPO 让"在同一 base 上反复做 RL 刷新"这件事变得可靠</strong>——它是 Thinking-2507 这类持续迭代版本的底层保障。</p>
+
+<p>Thinking 系列（2025–2026）则是"版本期更新"常态化的代表：同一 base，多轮刷新后训练，能力持续爬坡。这与 DeepSeek V4-Flash-0731 的"后训练即升级"遥相呼应（3.4 章详述），区别在 Qwen 以开源权重发布，每次刷新全世界都能核对。</p>
+
+<h2 id="eco">3.3.5   生态：Frontier 研究的公共底座</h2>
+
+<p>Qwen 独特的 frontier 角色在模型之外：<strong>开源权重让它成为全世界 frontier 研究的默认实验对象</strong>。本系列前两篇反复出现的证据——</p>
+<ul>
+<li>SEAL（2.2 章参数通路代表作）的实验底座是 Qwen2.5-7B；</li>
+<li>SAO（3.2 章 GLM-5.2 的异步训练）的全部实验在 Qwen3-30B-A3B 上做（AIME 2025 84.2→97.3）；</li>
+<li>Self-Harness（2.1 章）在三个开源模型上验证，Qwen 系在列；</li>
+<li>DGM 之外的大量自改进复现工作以 Qwen 开源权重为 base。</li>
+</ul>
+
+<div class="highlight">
+<strong>一个反直觉的判断：</strong>Qwen 对 frontier 的贡献未必小于自研 frontier 机制的厂商。frontier 研究的瓶颈是可复现的强 base——Qwen 持续供应"免费、强、可改"的权重，让整个领域能以月为单位试错。它输出的是时代 ② 的范式与时代 ③ 的实验材料。
+</div>
+
+<h2 id="line">3.3.6   Qwen 的 Frontier 主线</h2>
+
+<div class="highlight">
+<strong>Qwen 线的 Frontier 哲学：范式定义者 + 生态放大器。</strong>模型侧的 frontier 成分是"自调节"（熵控制免调参、预算控制涌现）与"可持续迭代"（GSPO 稳住 MoE 长 CoT）；生态侧的角色是公共底座——frontier 研究从 DGM 到 SEAL 到 SAO 都站在 Qwen 权重上。用 2.2 章分层说：Qwen 在 L2（规则信号自改进）上扎实，L1/L3 公开着墨少，但它以另一种方式影响了所有层——让别人能低成本地做 L1–L4 的实验。短板同样明确：环境自生成、harness 工程、记忆机制的公开披露粒度远粗于 Kimi/GLM， frontier 故事有相当部分只能靠生态反推。
+</div>
+
+</div>
+</body>
+</html>

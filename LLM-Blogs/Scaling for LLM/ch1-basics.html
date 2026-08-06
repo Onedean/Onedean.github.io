@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.1 什么是 Scaling Law：三要素与幂律 — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l3">
+<a href="#def"><span class="num">1.1.1</span>一句话定义</a>
+<a href="#three"><span class="num">1.1.2</span>三个基本量：N、D、C</a>
+<a href="#history"><span class="num">1.1.3</span>历史脉络</a>
+<a href="#why"><span class="num">1.1.4</span>为什么 Scaling Law 值钱</a>
+<a href="#form"><span class="num">1.1.5</span>幂律的三种常见形式</a>
+</div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>1.1 · 什么是 Scaling Law：三要素与幂律</h1>
+<p class="subtitle">基础篇 · 读完你会知道：为什么 loss 曲线在 log-log 坐标下是直线，以及这条直线为什么值钱</p>
+
+<h2 id="def">1.1.1 · 一句话定义</h2>
+
+<p>Scaling Law 指的是：语言模型的测试 loss 随<strong>模型参数量 N</strong>、<strong>训练数据量 D</strong>、<strong>训练计算量 C</strong> 的增加，按幂律（power law）平滑、可预测地下降。所谓幂律，就是 $L$ 与某个量 $x$ 满足：</p>
+
+<div class="formula">
+$$
+L(x) = L_0 + k \cdot x^{-\alpha}
+$$
+</div>
+
+<p>两边取对数后，$\log(L - L_0) = \log k - \alpha \log x$——在对数坐标下是一条斜率为 $-\alpha$ 的直线。这就是为什么所有 Scaling Law 论文的图都用 log-log 坐标：直线一眼可辨，外推一把尺子就能做。</p>
+
+<div class="highlight">
+幂律没有特征尺度：$x$ 放大 10 倍，loss 就乘以固定的因子 $10^{-\alpha}$。无论从 1 亿参数到 10 亿，还是从 1000 亿到 1 万亿，下降的比例规律是一样的。这正是它可以跨数量级外推的数学原因。
+</div>
+
+<h2 id="three">1.1.2 · 三个基本量：N、D、C</h2>
+
+<p>整个 Scaling Law 的话语体系只有三个变量，先把它们钉死：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">N — 模型参数量</div><div class="cd">通常只数非 embedding 参数。1B = 10 亿参数。注意不同论文口径不同，比较时要对齐。</div></div>
+  <div class="card"><div class="ct">D — 训练数据量</div><div class="cd">以 token 计。1T tokens ≈ 7500 亿英文单词。中文场景 1 个汉字约 1~2 个 token。</div></div>
+  <div class="card"><div class="ct">C — 训练计算量</div><div class="cd">以 FLOPs 计。对稠密 Transformer，一个近似公式把三者绑在一起：$C \approx 6ND$。</div></div>
+</div>
+
+<p>$C \approx 6ND$ 这条近似值得记住：前向传播每个 token 约 $2N$ FLOPs，反向传播约 $4N$，合计 $6N$；乘以 $D$ 个 token 就是总计算量。它意味着三个变量里只有两个是自由的——给定了预算 $C$，"模型做大一点、数据喂少一点"还是"模型做小一点、数据喂多一点"，是一个必须回答的分配问题。这正是 1.2 节 Chinchilla 要解决的。</p>
+
+<h2 id="history">1.1.3 · 历史脉络：这条曲线是怎么被发现的</h2>
+
+<table class="data">
+  <tr><th>时间</th><th>工作</th><th>贡献</th></tr>
+  <tr><td>2017</td><td>Baidu（Hestness et al.）</td><td>在语音、机器翻译上最早系统观察到幂律 scaling</td></tr>
+  <tr><td>2019</td><td>Rosenfeld et al.</td><td>给出 loss 与模型/数据联合关系的早期参数化</td></tr>
+  <tr><td>2020.01</td><td>OpenAI Kaplan et al.</td><td>确立语言模型 Scaling Law 的经典形式，结论"大模型优先"</td></tr>
+  <tr><td>2020.05</td><td>GPT-3</td><td>按 Kaplan 结论训练 175B 模型，Scaling Law 成为工业界共识</td></tr>
+  <tr><td>2022.03</td><td>DeepMind Chinchilla</td><td>修正 Kaplan：数据被严重低估，提出 compute-optimal 的 20 tokens/param</td></tr>
+  <tr><td>2023.03</td><td>GPT-4 技术报告</td><td>宣称用 1/10000 的算力准确预测了 GPT-4 的最终 loss，外推能力被公开验证</td></tr>
+  <tr><td>2024–</td><td>o1 / R1 等推理模型</td><td>Scaling 的战场从预训练扩展到推理时计算与 RL 训练（第 2 篇）</td></tr>
+</table>
+
+<h2 id="why">1.1.4 · 为什么 Scaling Law 值钱</h2>
+
+<p>大模型训练一次的成本是百万到上亿美元量级，没人能承受"训完才发现配方不对"。Scaling Law 把训练从赌博变成工程：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">工作流</div>
+    <div class="flow-path"><span>训一批 10M~1B 小模型</span><i>→</i><span>在 log-log 图拟合直线</span><i>→</i><span>外推到目标规模</span><i>→</i><span>决定 N / D / 超参</span><i>→</i><span>一次训成</span></div>
+  </div>
+  <div class="flow-note">GPT-4 报告称最终 loss 可从 1/10000 算力的实验外推；μP（Maximal Update Parametrization）甚至让最优学习率这类超参也能从小模型迁移到大模型（2.4.1 节细讲）。</div>
+</div>
+
+<p>它具体回答四类问题：</p>
+
+<ol>
+  <li><strong>预算够吗？</strong>想达到 loss $L^*$，需要多少 FLOPs、多少 token、多大模型？</li>
+  <li><strong>怎么分配？</strong>给定预算 $C$，$N$ 和 $D$ 的最优配比是多少（compute-optimal）？</li>
+  <li><strong>哪个性价比高？</strong>加数据便宜还是加参数便宜——取决于幂指数 $\alpha$ 与 $\beta$ 的相对大小。</li>
+  <li><strong>配方变了会怎样？</strong>换 tokenizer、换架构、换数据配比，幂律曲线平移还是变斜率？</li>
+</ol>
+
+<h3>1.1.4.1 · 一个直觉例子</h3>
+
+<p>假设某条幂律是 $L \propto C^{-0.05}$（这正是 Kaplan 论文里 loss 对计算量的指数量级）。这意味着：计算量翻 10 倍，loss 只乘 $10^{-0.05} \approx 0.89$，下降约 11%。想让 loss 减半，需要 $C$ 扩大约 $10^{14}$ 倍。Scaling Law 的美妙与残酷都在于此：它给了你确定性的进步，但每一步都要付出数量级的代价。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch good">Scaling Law 能预测的</div>
+    <div class="cl"><span class="step">预训练 loss（非常准，可跨 4+ 个数量级外推）</span><span class="step">compute-optimal 的 N/D 配比</span><span class="step">数据、算力需求随目标 loss 的增长速度</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch bad">Scaling Law 不直接保证的</div>
+    <div class="cl"><span class="step">下游任务准确率（loss ↓ 通常伴随能力 ↑，但不是一一对应）</span><span class="step">"涌现能力"出现的具体位置（3.1.2 节的争论）</span><span class="step">对齐、安全、幻觉等后训练性质</span></div>
+  </div>
+</div>
+
+<h2 id="form">1.1.5 · 幂律长什么样：三种常见形式</h2>
+
+<p>入门阶段记住三种写法就够了，1.2、1.3 节会逐一展开：</p>
+
+<div class="formula">
+$$
+\begin{aligned}
+\text{单变量（Kaplan 式）:}\quad & L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N} \\
+\text{双变量（Chinchilla 式）:}\quad & L(N,D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}} \\
+\text{预算约束:}\quad & C \approx 6ND \;\Rightarrow\; N^*(C),\; D^*(C) \text{ 都是 } C \text{ 的幂律}
+\end{aligned}
+$$
+</div>
+
+<p>第三种写法是实战的核心：它不是一条新定律，而是前两种在 $C \approx 6ND$ 约束下的推论——给定预算，loss 最小的那个 $(N^*, D^*)$ 随 $C$ 按幂律移动。Chinchilla 给出 $N^* \propto C^{0.46}$、$D^* \propto C^{0.54}$：模型和数据几乎等比例扩张。这个结论改写了整个行业的训练配方，下一章细讲。</p>
+
+<div class="chap-nav">
+  <a href="index.html">← 返回总目录</a>
+  <a href="ch2-classics.html">下一章：1.2 两大经典 Kaplan 与 Chinchilla →</a>
+</div>
+</div>
+</body>
+</html>

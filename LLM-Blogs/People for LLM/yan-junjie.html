@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闫俊杰 · MiniMax · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2 current"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.2.1</span>人物速览</a>
+<a href="#interviews"><span class="num">1.2.2</span>访谈索引</a>
+<a href="#int-latepost24"><span class="num">1.2.3</span>晚点访谈 2024</a>
+<a href="#int-latepost25"><span class="num">1.2.4</span>晚点访谈 2025</a>
+<a href="#int-luo"><span class="num">1.2.5</span>罗永浩十字路口 2025</a>
+<a href="#int-2026"><span class="num">1.2.6</span>环球时报专访 2026</a>
+<a href="#quotes"><span class="num">1.2.7</span>金句</a>
+<a href="#view"><span class="num">1.2.8</span>技术观与行业判断</a>
+<a href="#links"><span class="num">1.2.9</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>闫俊杰（Yan Junjie）</h1>
+<div class="subtitle">MiniMax（稀宇科技）创始人、CEO —— 从河南县城走出的"草根"创业者，用全模态与组织创新做一家 AI 原生公司</div>
+
+<h2 id="overview">1.2.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card">
+<div class="ct">现任职务</div>
+<div class="cd">上海稀宇极智科技有限公司（MiniMax）创始人、首席执行官；2026 年 1 月 9 日率公司在港交所上市，并启动"A+H"双上市进程</div>
+</div>
+<div class="card">
+<div class="ct">机构</div>
+<div class="cd">MiniMax（稀宇科技），2021 年底 / 2022 年初创立于上海，员工约 400 人、三层组织；股东含米哈游、阿里、腾讯、小红书、高瓴等；2025 年营收 7903.8 万美元（同比 +158.9%），约 73% 来自海外</div>
+</div>
+<div class="card">
+<div class="ct">代表工作</div>
+<div class="cd">国内首个 MoE 大模型（2024-01）；MiniMax-01 开源系列与 Lightning Attention 线性注意力（2025-01）；海螺 AI（视频/语音）、星野 / Talkie（出海社交娱乐）、MiniMax Agent；Google Scholar 引用近 3 万次</div>
+</div>
+<div class="card">
+<div class="ct">教育背景</div>
+<div class="cd">东南大学数学系本科（2006 级）；中国科学院自动化研究所硕博连读；清华大学博士后；曾任商汤科技副总裁、研究院副院长、智慧城市事业群 CTO</div>
+</div>
+</div>
+
+<p>闫俊杰 1989 年出生于河南商丘夏邑县，是"AI 六小虎"创始人中少有的无海外留学背景、非明星科学家出身的一位，他自称"二流研究者"、系统的胜出者。2014 年在百度实习时第一次接触 GPU 集群，认知被改变；此后加入商汤，从研发一路做到副总裁。2020 年他意识到"每天 AI 领域的论文已经看不完"，判断旧技术路线无法带来真正的社会价值；2021 年初 OpenAI 发布 CLIP 让他看到通用人工智能的可能，当年底离开商汤创立 MiniMax——在 ChatGPT 发布之前，"AGI 在中国还是一个巨大的非共识"。公司以"Intelligence with Everyone"为使命，从第一天起就同时做语言、语音、视觉三个模型：2022 年推出 Glow，其后星野与出海产品 Talkie 成为全球头部 AI 社交娱乐应用，海螺视频一度是按月访问量计全球最大的视频生成产品。2024 年 1 月 MiniMax 发布国内首个 MoE 大模型，2025 年 1 月首次开源（MiniMax-01 系列），2026 年 1 月 9 日在港交所敲钟——从创立到 IPO 刷新 AI 公司最快纪录之一。他在公司内部被称为"IO"，相信组织与环境的力量胜过英雄主义。</p>
+
+<h2 id="interviews">1.2.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>访谈 / 播客</th><th>媒体 / 平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr>
+<td>《晚点对话 MiniMax 闫俊杰：创业没有天选之子》（上）</td>
+<td>晚点 LatePost（文/程曼祺）</td>
+<td>访谈于 2023 底–2024-03，发表于 2024-04-17</td>
+<td>草根创业、商汤烙印、MoE 豪赌、组织函数、不买 GPU</td>
+<td><a href="https://www.latepost.com/news/dj_detail?id=3362">晚点（2026 合并重刊）</a></td>
+</tr>
+<tr>
+<td>《晚点对话 MiniMax 闫俊杰》（下）："千万别套用移动互联网的逻辑来做 AI"</td>
+<td>晚点 LatePost / 晚点聊 LateTalk 亦有音频版</td>
+<td>2025-01-17</td>
+<td>MiniMax-01 开源、DAU 虚荣指标、Agent 时代、信仰与信念</td>
+<td><a href="https://juejin.cn/post/7460718880539443237">对话实录转载</a></td>
+</tr>
+<tr>
+<td>罗永浩播客「十字路口」对谈闫俊杰（四小时）</td>
+<td>罗永浩「十字路口」播客；腾讯新闻等发布复盘长文</td>
+<td>2025-12</td>
+<td>AI 原生公司、模型即产品、人才与组织、非赢者通吃</td>
+<td><a href="https://new.qq.com/rain/a/20251211A0632700">腾讯新闻复盘</a></td>
+</tr>
+<tr>
+<td>《环球时报》独家专访："担心 AI 泡沫，不如专注自身进步"</td>
+<td>环球时报（上市后首个深度专访之一）</td>
+<td>2026-01-29</td>
+<td>AI 泡沫之辩、2026 展望、AI researcher、上市</td>
+<td><a href="https://new.qq.com/rain/a/20260129A01QOL00">腾讯新闻转载</a></td>
+</tr>
+<tr>
+<td>国新办"新征程上的奋斗者"中外记者见面会及会后群访</td>
+<td>国新办 / 河南日报、大众日报等</td>
+<td>2026-05-28</td>
+<td>Token 即核心生产力、AI 赋能产业、A 股 IPO 启动</td>
+<td><a href="https://www.toutiao.com/article/7648806290285675023">河南日报报道</a></td>
+</tr>
+</table>
+
+<h2 id="int-latepost24">1.2.3 访谈录 · 晚点 LatePost《创业没有天选之子》（2024-04）</h2>
+
+<p>背景：晚点 LatePost 于 2023 年底与 2024 年 3 月两次采访闫俊杰，2024 年 4 月发表。彼时 MiniMax 刚在 1 月发布国内首个 MoE 大模型，星野、Talkie 出海势头正盛，公司约 300 人。这是他第一次系统讲述"草根"创业路径与技术豪赌。</p>
+
+<h3>草根路径与技术觉醒</h3>
+<ul>
+<li>MiniMax 创立于 ChatGPT 发布之前："我们刚创业的那个时间点，AGI 在中国还是一个巨大的非共识"；回应"随热点而动"的质疑："大部分公司是在那之后成立的，这是核心的区别"。</li>
+<li>2020 年的触发点："有一天我突然发现，每天 AI 领域的论文我已经看不完了"——相信 AI 长期价值，但 2020 年前的 AI 给社会的收益没那么大，"唯一的可能性就是我们的技术路线不对"。</li>
+<li>2021 年初的 CLIP 是关键："我开始意识到自然语言和计算机视觉之间没有本质区别，就是一套统一的机器学习系统……如果你真的相信人工智能，你就应该去做点什么。"</li>
+<li>商汤烙印：正面是"集中力量干大事的技术路线的自信"；反面是"大家觉得一个事不对但又不直接说，这对所有人都是很大的伤害"——因此希望 MiniMax 组织足够简单。</li>
+<li>自评："虽然做过一些技术，但我不是最 top 的研究者，可能只是一个二流研究者"（其论文引用接近 3 万次，他的参照系是"最 top 的可能是 30 万"）。</li>
+</ul>
+
+<h3>MoE 豪赌：80% 资源、没有 Plan B</h3>
+<ul>
+<li>2023 年夏天开始研发 MoE，"放了 80% 以上的算力和研发资源做 MoE，而且没有 Plan B"；当时其他公司都在做迭代更快、更确定的 dense 模型。</li>
+<li>两个不得不做的原因：以当时的算力和数据"只有 MoE 能训完"；已有大量 2B/2C 用户，dense 模型的 token 生成成本和延时"很快会崩溃"。</li>
+<li>"很痛苦，失败了两次"——"模型训了半个月，发现指标离前期估测越来越远，就像发了火箭，本以为到三万米，但它偏航了。每一次都是很多钱，更重要的是时间。"</li>
+<li>复盘：挑战不来自 MoE 本身，而是实验方法、网络与数据结构等底层能力；解决问题的副产品是"整个研发团队效率更高、更科学了"。</li>
+<li>2024 年 1 月成为国内第一个推出 MoE 大模型的公司；星野上线自研 MoE 后"当天消息量涨了 40%，响应从 4 秒降到 1 秒"。</li>
+<li>对壁垒的冷静判断："如果一个东西能写在一篇论文里，你基本可以认为它不是个绝对壁垒"（Mistral 已开源 MoE，行业普遍认为 GPT-4 也是 MoE）。</li>
+</ul>
+
+<h3>算力、融资与组织</h3>
+<ul>
+<li>"我们没有一块 GPU，虽然我们应该是中国公司里实际用 GPU 数量最多的创业公司"——不买卡因为"持有资产会使动作变形"，2023 年 10 月算力紧缺的解法是"成为市场上最大的客户"。</li>
+<li>融资观："靠融资是打不死其他人的。排在前面的中国创业公司，没有谁的资源能比别人多一个量级。拐点只可能来自技术、产品或商业化效率的领先。"</li>
+<li>决策风格："我们大部分决策都是基于要优化某些东西计算的，我们就是在解方程"；"基本上都选最冒险的那种，因为做每件事都是做到极致才会好"。</li>
+<li>组织方法论："在优化一个没有解析解的函数，本质是寻找梯度下降最快的方向"；向 OpenAI 学的是"实验方法更科学、更快试错、把问题定义得更清晰"。</li>
+<li>人才判断（当时很惊人）："对大模型领域贡献前 20 甚至前 50 的人，可能没有一个在中国公司工作。我们现在靠天才路径不 work，唯一方式是聚拢基本素质足够优秀的人，做一个成长型组织。"</li>
+<li>组织形态：约 300 人、三层结构（"我，我的 -1 和我 -1 的 -1"）、三个部门；文化三条——不走捷径、User-in-the-Loop、技术驱动。</li>
+<li>自我比喻（泰勒展开）："你可以用一组基函数逼近任意函数。我感觉自己慢慢变成了一些基函数，通过不同权重的组合，在需要的时候变成不同的形态。"</li>
+</ul>
+
+<h2 id="int-latepost25">1.2.4 访谈录 · 晚点 LatePost《千万别套用移动互联网的逻辑来做 AI》（2025-01）</h2>
+
+<p>背景：2025 年 1 月 15 日 MiniMax 发布首个开源模型系列 MiniMax-01（含首个大规模使用线性注意力的模型与技术博客《新架构开启 Agent 时代》），两天前 DeepSeek-V3 正席卷全球技术社区。晚点再次对话闫俊杰，他抛出了当年传播最广的行业判断："用户越多模型越好"是个误区。</p>
+
+<h3>开源与技术品牌</h3>
+<ul>
+<li>开源两个原因："真正有价值的事不是当前做得怎么样，而是技术进化速度"，开源加速进化；以及过去两三年"对技术品牌没有很深的认知"，而技术品牌关乎算力、数据、钱与人才的聚集。</li>
+<li>"如果可以重新选，应该第一天就开源。如果我是 OpenAI，我今天都应该开源，因为它的核心能力已经不是模型比 Claude 或 Gemini 好多少，而是 ChatGPT 的品牌与心智。"</li>
+<li>"这次开源不会自己藏一个更好的东西，这没有意义，所有模型一年之后都会落后。我们的通用模型也会持续开源。"</li>
+<li>谈梁文锋（2023 年初认识）的两点启发：DeepSeek 品牌与口碑是量化行业最好之一；"DeepSeek 一开始没有产品，所以更聚焦"。评价同行："DeepSeek 很纯粹。智谱最早有 AI 路线图，这点我很佩服。"</li>
+</ul>
+
+<h3>DAU 是虚荣指标：对行业最大的认知纠偏</h3>
+<ul>
+<li>"中国人工智能产业过去一两年一直有个巨大误区：认为用户越多，模型能力提升越快。这个逻辑非常错。"</li>
+<li>数据论据："ChatGPT 的 DAU 是 Claude 的 50 倍到 100 倍，但它的模型并没有好 50 倍，二者其实差不多。"</li>
+<li>底层原理："在日常使用中，模型比大部分用户更聪明，大部分用户的 query 其实没有模型自己模拟得好"——模型变好靠先定技术 benchmark 再逼近，不靠用户反馈迭代。</li>
+<li>对行业的批评："中国大部分公司，不管创业公司还是大厂，都还在用做推荐系统的方法来做大模型产品"——AB Test 累加 feature 不是做 AGI 的方式；正确做法是"清晰定义模型能力分级，搞清楚每一代提升需要什么样的算法、数据和推理过程"。</li>
+<li>这一认知形成于 2024 年三四月，此后"技术和产品要分开，技术就是不断提升上限；产品的目的不是让模型变好，它就是一个商业化产品"。</li>
+<li>例证：海螺视频"按月访问量已是全球最大视频生成产品，但页面还很粗糙，刚上线时有很多海外用户却没有英文界面"——冲突时"我们的选择就是听算法的"。</li>
+<li>2022 年底 Glow 的惨痛教训：一次发版 bug 把对话体验拉低约 15%，"元旦三天 DAU 直接掉了 40%……其实就是非常小的一行算法"——"现阶段产品价值的来源，核心还是模型性能和算法能力"。</li>
+</ul>
+
+<h3>Agent 时代与线性注意力</h3>
+<ul>
+<li>Agent 定义：能处理复杂任务（标志是多步——o1 式单次多步、单 Agent 拆多步、或多 Agent 协同），"复杂任务就是在专业领域能到专业人士的水平"。</li>
+<li>为什么架构已就绪："AI 很难像人那样感受到时间的流逝"，Agent 需要越来越长的记忆；多 Agent 通讯（如 Anthropic 的 MCP）通讯量很长，都需要高效长 context。</li>
+<li>线性注意力的边界："token 在 20 万、30 万量级时线性和非线性效果差不多，差别在 80 万到 100 万 token 才特别明显"——长文本解决的是 100 万往上的问题。</li>
+<li>与 Google 路线差异：Gemini 用 sliding window attention 分段滑窗，"我们不是滑窗，而是都计算，只是找了一些近似算法让它算得更快"；坦承 Google 同时掌握 TPU、框架与算法，"做这件事相对简单一点"。</li>
+<li>为什么不做 o1 复刻："做一个看上去像 o1 的东西没那么难，蒸馏几千条 o1 数据就可以了，这是业内共识。但我们不太需要说自己有个 o1，然后发个新闻稿。"下一版重点是 coding 与 planning。</li>
+<li>关键 benchmark：SWE-bench 解决率"一年前只有百分之十几，现在是 70% 多"——能力层面的工具使用与规划"都有标准 benchmark，可以慢慢实现"。</li>
+</ul>
+
+<h3>信仰、信念与 AGI 定义</h3>
+<ul>
+<li>AGI 定义："什么时候大家认为 AI 不是 AI，那一天大概就到来了。就像今天谈到抖音，你不会觉得它是一个基于推荐系统的内容分发软件。"</li>
+<li>"AGI 不会像原子弹、一个大杀器，它就是普通人每天会用的一个产品、一个服务……也不应该是一家公司自己做出来，它要靠这家公司和它的用户一起做出来。"</li>
+<li>著名反问："一年前最喜欢说信仰的那些人，信仰都兑现了吗？"区分信仰与信念："信仰有点像描述一个很远的未来；信念是，自己想怎么做，并能坚持做下去。"</li>
+<li>长征比喻："现在没人能定义出什么是 AGI。能定义的只是智能水平会不停进步。它有点像长征，你不知道最终目的地具体在哪儿，但你知道更好的智能水平有意义。"</li>
+</ul>
+
+<h2 id="int-luo">1.2.5 访谈录 · 罗永浩「十字路口」四小时对谈（2025-12）</h2>
+
+<p>背景：2025 年 12 月，极少公开露面的闫俊杰做客罗永浩播客「十字路口」，进行了一场四小时长谈，从河南县城的成长经历讲到第一次剃光头的心情。腾讯新闻等以"一个 AI 原生的公司是怎么长出来的"为题发布复盘。此时 MiniMax 已通过港交所聆讯，正处在上市前夜。</p>
+
+<h3>反直觉的团队与人才观</h3>
+<ul>
+<li>"真正在公司里起到非常关键作用的同学，很多人都是他的第一份工作"——与 DeepSeek 类似，MiniMax 的人才更年轻、更多在公司内部"长出来"，而非高薪挖明星。</li>
+<li>创业之初 GPT-3.5 尚未出现，"当时国内非常顶尖的一些人，在传统 AI 时代已经取得成功，不太会愿意切换一个东西，所以创业的时候基本上只能和最年轻的人一起来做"；初创十几个人，"有些都不是学这个的"。</li>
+<li>不学硅谷高薪单点挖角的理由：年轻人的劣势是缺经验，但"想象力和自信心"更宝贵；硅谷经验直接拿来"不一定 work"。</li>
+<li>中国优势论：MacroPolo 数据显示中国顶尖 AI 研究人员占比 2019–2022 年从 29% 升到 47%；"美国最好的公司估值是中国创业公司的 100 倍，收入也是 100 倍，花的钱可能是几十倍，但技术可能就领先 5%，而且差距还在缩小"。</li>
+<li>超越美国的突破口："中国这些优秀的年轻人里面出来几个旗舰型的技术天才，有可能两三年是可以实现的。"</li>
+</ul>
+
+<h3>反直觉的组织：好的组织像好的大模型</h3>
+<ul>
+<li>OKR 失效："我们下一个模型要做成什么样，会有非常详细的计划，但它到底能不能做出来？"MiniMax 试过 OKR 发现行不通，更不必提 KPI。</li>
+<li>2025 年的组织大动作："算法和基础设施一定要是一体的，所有人要优化同一个目标，而不是每个人自己优化目标"——相当于内部每个人没有了自己的 scope，有人不认同离开了。</li>
+<li>核心命题："好的组织应该就像一个好的大模型，重要的是多样性，多样性越大，能力上限越高"——公司不应该有岗位，而是有几种不同画像的人，给底层原则让他们一起工作。</li>
+<li>组织杠杆："很多管理的问题其实是组织不顺导致的……坦白说如果不是在某些时间点做了组织上的创新，我们很多模型其实做不出来。"公司约四百多人，仍只有"我、我的 -1、我的 -2"三个层级。</li>
+<li>他认为"公司在变好"的标志：不是外部成绩，而是"发现公司有人有了自己的认知，并且在那个点上比我认知更好"。</li>
+</ul>
+
+<h3>反直觉的产品：真正的产品是模型本身</h3>
+<ul>
+<li>"在 AI 时代，传统意义上的产品其实更像是一个渠道"——AI 产品本质在提供某种智力，"真正的产品其实是模型本身"。</li>
+<li>重申："更好的模型可以导向更好的应用，但更好的应用和更多用户并不会导向更好的模型"；DAU 在 MiniMax 内部被称为"虚荣指标"。</li>
+<li>坦承约半年的摇摆："一开始想法很简单，我们有 AI 的人才，再加一些互联网的人才，这不就成了吗？但后面发现这事根本不 work。通过模型能力让产品变好，和复制移动互联网经典路线让业务变好，这两个有可能都是对的，但没办法共存。"</li>
+<li>不投流的逻辑：推荐算法时代"用户越多反馈越多引擎越聪明"，但这不是大模型的逻辑；"烧钱投流是把本就不富裕的资源做无谓消耗"。</li>
+<li>对产品经理的回答："不应该太在意移动互联网时代是怎么分工的。产品经理、开发、算法的边界会越来越模糊，只是在不同阶段由不同人主导"——MiniMax 的售前甚至会自己写代码给客户做 demo。</li>
+<li>2024 年外媒报道 MiniMax 营收将突破 7000 万美元，但他重申最重要的目标"不是应用的留存、增长，甚至不是收入，而是技术迭代"。</li>
+</ul>
+
+<h3>反直觉的格局：AI 也许不是赢者通吃</h3>
+<ul>
+<li>AGI 定义始终没变："最终模型能够把不同模态整合在一起，语言、图像视频、音频、音乐四个市场会慢慢融合"；创立之初就同时做好几个模型，代价很大，"但第一这件事一定会发生，第二至少发生了，我们的技术积累和人员组织跟得上"。</li>
+<li>乐观的理由："一个创造价值越来越多的市场里，参与的人却越来越少了"；移动互联网的资源是流量、可以垄断，"但 AI 的资源是智能，智能各有偏向"。</li>
+<li>差异化空间来自成本约束："所有模型都要考虑实际成本，这比过去互联网时代的成本高得多。一旦加上成本约束，大家都要开始做取舍"——MiniMax 的选择是智能程度："一是技术的领先性，二是技术领先性能带来收入的跳变"。</li>
+<li>多次复盘"本可以做得更好"的节点，归因都是"我的认知不够"——温和外表下是对自己判断的坚定。</li>
+</ul>
+
+<h2 id="int-2026">1.2.6 访谈录 · 环球时报独家专访（2026-01）及 2026 上半年公开发声</h2>
+
+<p>背景：2026 年 1 月 9 日 MiniMax 在港交所上市，IPO 募资约 6 亿美元，首日开盘涨超 42%。上市当月闫俊杰参加总理主持的专家企业家座谈会（继梁文锋之后第二位参会的 AI 大模型企业代表），并接受《环球时报》独家专访；5 月 28 日出席国新办"新征程上的奋斗者"中外记者见面会，次日公司启动 A 股上市辅导，6 月 1 日发布新一代通用模型 M3。</p>
+
+<h3>泡沫之辩与行业展望（环球时报，2026-01）</h3>
+<ul>
+<li>回应哈萨比斯"AI 投资狂热泡沫化"："每一次重大技术革命，无论蒸汽机、电力还是互联网，最初都伴随资本狂热"；判断标准很简单——"它是否真的降低了生产门槛，是否真的创造新的消费场景"。</li>
+<li>论据："MiniMax 拥有 2.12 亿用户且还在快速增长，大家对 AI 的需求是真实的"；"只要能把生产力门槛再降一点点，我们就永远在增长"。</li>
+<li>2025 年总结：国产模型 Coding 与 Agentic 能力全面提升，开源文本模型竞争力大幅逼近国际顶尖，海螺视频等多模态生成在局部领域并跑甚至领先。</li>
+<li>2026 年预判：原生多模态融合进展加快；AI 给生产力乃至科学研究带来真实效率提升、"带来 GDP 的增长"；MiniMax Agent 2.0 主打 Desktop 本地客户端与 Experts 技能。</li>
+<li>下一突破点："能不能用 AI 做 AI 的 AI researcher——自主探索、更大规模强化学习、自主学习；业界一部分人认为 2027 年会出现颠覆性发展。"</li>
+<li>上市心态：被问大模型公司市值超过互联网大厂时回应——"作为科技企业，核心还是把科技本身做好，尽更大可能服务社会"。</li>
+</ul>
+
+<h3>国新办见面会与产业观（2026-05）</h3>
+<ul>
+<li>核心论断："Token 真正成为核心生产力"——区别于传统 APP，可计价、高价值的 Token 成为全新产业载体；"模型产出的 Token 智能水平越高，经济价值就越大"。</li>
+<li>AI 与产业关系反转：早期 AI 受益于传统产业的数据、人才和标准，"如今关系已转变为 AI 怎样更深入融合到传统产业里去"；方法是"和产业专家一起把问题拆解清楚，让每一步变成可以被学习、被验证的流程"。</li>
+<li>迭代速度："去年 AI 公司每几个月更新一次模型，今年一些公司每一两个月就更新一次"；"过去 3 年技术进步速度非常快，接下来 3 年可能一样快"。</li>
+<li>经营数据：2025 年总营收 7903.8 万美元（+158.9%），毛利率从 12.2% 升至 25.4%，海外收入占比 73%；产品服务全球超 3 亿用户。</li>
+<li>资本动作：5 月 29 日启动 A 股上市辅导，冲刺"A+H"双平台；感悟两条——"相信积累、相信人才"。</li>
+</ul>
+
+<h2 id="quotes">1.2.7 金句</h2>
+
+<blockquote>更好的模型可以导向更好的应用，但更好的应用和更多用户并不会导向更好的模型。
+<span class="src">—— 晚点 LatePost 访谈，2025-01；罗永浩「十字路口」，2025-12</span></blockquote>
+
+<blockquote>如果可以重新选，应该第一天就开源。
+<span class="src">—— 晚点 LatePost 访谈，2025-01</span></blockquote>
+
+<blockquote>做一个看上去像 o1 的东西没那么难，蒸馏几千条 o1 数据就可以了……但我们不太需要说自己有个 o1，然后发个新闻稿。
+<span class="src">—— 晚点 LatePost 访谈，2025-01</span></blockquote>
+
+<blockquote>一年前最喜欢说信仰的那些人，信仰都兑现了吗？
+<span class="src">—— 晚点 LatePost 访谈，2025-01</span></blockquote>
+
+<blockquote>信仰，有点像描述一个很远的未来；信念是，自己想怎么做，并能坚持做下去。
+<span class="src">—— 晚点 LatePost 访谈，2025-01</span></blockquote>
+
+<blockquote>创业不是说你有个机会，你最合适，你就是天选之子。
+<span class="src">—— 晚点 LatePost 访谈，2024-04</span></blockquote>
+
+<blockquote>我选的技术路线是上限最高的，几乎没有退路。
+<span class="src">—— 晚点 LatePost 访谈，2024-04</span></blockquote>
+
+<blockquote>真正想做的事不应该天天说。
+<span class="src">—— 晚点 LatePost 访谈，2025-01</span></blockquote>
+
+<blockquote>好的组织应该就像一个好的大模型，重要的是多样性，多样性越大，能力上限越高。
+<span class="src">—— 罗永浩「十字路口」对谈，2025-12</span></blockquote>
+
+<h2 id="view">1.2.8 技术观与行业判断</h2>
+
+<p>把四场访谈放在一起看，闫俊杰的独特性不在某个单点技术判断，而在一整套"反移动互联网"的 AI 原生操作系统：从技术选型（上限最高、没有退路）到组织设计（多样性即能力上限）到产品哲学（模型即产品）。</p>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">模型即产品，DAU 是虚荣指标</div>
+<div class="cl">AI 产品只是展示模型能力的渠道；用户量和数据量不直接转化为智能——ChatGPT 的 DAU 是 Claude 的 50–100 倍，模型却差不多。因此不投流、不刷增长，技术冲突时"听算法的"。这是他对中国大模型行业影响最深的一次认知纠偏。</div>
+</div>
+<div class="compare-col">
+<div class="ch">上限最高的技术路线，没有退路</div>
+<div class="cl">2023 年 80% 资源 all in MoE、没有 Plan B；2024 年起押注线性注意力做百万级长 context；从第一天起语言、语音、视觉三模型并行赌全模态融合。"我们基本上都选最冒险的那种，因为做每件事都是做到极致才会好。"</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">组织即大模型：多样性决定上限</div>
+<div class="cl">OKR/KPI 对科研失效；取消个人 scope、算法与 infra 一体化；三层扁平结构；期权覆盖全职能。不靠明星天才，靠"成长型组织"让年轻人在内部长出来——目标是让对大模型贡献前 20、前 50 的人出自中国公司。</div>
+</div>
+<div class="compare-col">
+<div class="ch">成本约束下的非赢者通吃</div>
+<div class="cl">流量可以垄断，智能各有偏向；AI 推理成本远高于互联网边际成本，迫使所有人做取舍——这是创业公司的差异化空间。MiniMax 押注"技术领先性 + 领先性带来的收入跳变"，以出海与 API 实现 73% 海外收入。</div>
+</div>
+</div>
+
+<div class="compare">
+<div class="compare-col">
+<div class="ch">开源即技术品牌与进化加速器</div>
+<div class="cl">从 2024 年的闭源到 2025 年"应该第一天就开源"：开源的价值不在当前模型强弱，而在加速技术进化、聚拢算力/数据/钱/人才所需的信誉。"不会藏一个更好的东西，所有模型一年之后都会落后。"</div>
+</div>
+<div class="compare-col">
+<div class="ch">AGI 是长征，不是大杀器</div>
+<div class="cl">AGI 到来的标志是"大家认为 AI 不是 AI"；它不是一个公司的独门武器，而是公司与用户共同迭代出的日常服务。下一步的关键变量是"用 AI 做 AI 的 AI researcher"，业界预期 2027 年出现颠覆性发展。</div>
+</div>
+</div>
+
+<div class="highlight">一条暗线贯穿四场访谈：他把公司当成一个可优化的系统——"我们就是在解方程"；组织是"寻找梯度下降最快的方向"；连他自己也是"一组基函数，在需要的时候变成不同的形态"。</div>
+
+<h2 id="links">1.2.9 延伸阅读</h2>
+
+<ul>
+<li><a href="https://www.latepost.com/news/dj_detail?id=3362">晚点 LatePost：2024 到 2025，与闫俊杰的两次访谈，记录一条纯草根 AI 创业之路（2026-01 合并重刊）</a></li>
+<li><a href="https://juejin.cn/post/7460718880539443237">晚点对话 MiniMax 闫俊杰：如果可以重新选，应该第一天就开源（2025-01 实录转载）</a></li>
+<li><a href="https://new.qq.com/rain/a/20251211A0632700">腾讯新闻：复盘罗永浩对谈 MiniMax 闫俊杰——一个 AI 原生的公司是怎么长出来的（2025-12）</a></li>
+<li><a href="https://new.qq.com/rain/a/20260129A01QOL00">环球时报独家专访闫俊杰：担心 AI 泡沫，不如专注自身进步（2026-01）</a></li>
+<li><a href="https://www.toutiao.com/article/7648806290285675023">河南日报"了不起的豫商"：让中国人工智能在全球赛道实现突围——闫俊杰访谈（2026-05）</a></li>
+<li><a href="https://www.toutiao.com/article/7645138995105645092">大众日报"对话 CEO"：MiniMax 闫俊杰——Token 已成核心生产力（2026-05）</a></li>
+<li><a href="https://www.163.com/dy/article/JB3PPB7U05508TBC.html">对话大模型"六虎"MiniMax 闫俊杰：做 AI 技术很奢侈，每个月看到账单都会心疼（2024-06 媒体沟通会）</a></li>
+<li><a href="http://minimaxi.com/">MiniMax 官网（模型与产品矩阵）</a></li>
+</ul>
+
+</div>
+</body>
+</html>

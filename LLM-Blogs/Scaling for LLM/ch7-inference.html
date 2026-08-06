@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.3 深读 · 推理时计算：Test-Time Compute Scaling — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2 current"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l3">
+<a href="#three-types"><span class="num">2.3.1</span>三类 test-time compute</a>
+<a href="#sampling"><span class="num">2.3.2</span>采样 scaling：pass@k</a>
+<a href="#snell"><span class="num">2.3.3</span>按难度分配推理预算</a>
+<a href="#verifier"><span class="num">2.3.4</span>verifier 依赖</a>
+<a href="#practice"><span class="num">2.3.5</span>实践选型</a>
+</div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>2.3 · 深读 · 推理时计算：Test-Time Compute Scaling</h1>
+<p class="subtitle">前沿篇 · 2024 年后最重要的范式扩展：算力不只堆在训练，也堆在"多想一会儿"</p>
+
+<h2 id="three-types">2.3.1 · 三类 test-time compute</h2>
+
+<p>"推理时多花算力"不是一件事，而是三个机制不同的家族：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 并行采样</div><div class="cd">best-of-N、self-consistency / majority voting：同一问题采 N 条答案，靠投票或 verifier 选优。代表：Wang et al. self-consistency。</div></div>
+  <div class="card"><div class="ct">② 搜索</div><div class="cd">beam search / MCTS + process reward model：在推理树里做带评分的搜索，中间步骤也能被打分引导。代表：Tree of Thoughts、AlphaMath 类工作。</div></div>
+  <div class="card"><div class="ct">③ 长思维链</div><div class="cd">单条生成内部自我反思、验证、回溯——"顺序"scaling。代表：OpenAI o1、DeepSeek-R1，思维链长度本身就是算力刻度。</div></div>
+</div>
+
+<p>三者的共同点：准确率随推理算力按对数/幂律形态提升，且在 log 横轴上相当一段区间内接近直线——这就是为什么大家把预训练 scaling 的话语直接搬过来。不同点在于效率曲线和天花板：采样类最早饱和，搜索类依赖 verifier 质量，长思维链天花板最高但需要 RL 训练支撑（见 2.1.3）。</p>
+
+<h2 id="sampling">2.3.2 · 采样的 scaling：pass@k 与 best-of-N</h2>
+
+<p>最朴素的推理 scaling：同一题采 $k$ 次，至少一次答对的概率 pass@$k$。若单样本成功率为 $p$，理想独立假设下 pass@$k = 1-(1-p)^k$，随 $k$ 对数增长；实际模型样本间有相关性，曲线更平缓，但"log $k$ 近似线性"在代码生成（HumanEval）、数学（MATH）上都被反复验证。</p>
+
+<div class="formula">
+$$
+\text{pass@}k = 1 - (1-p)^k \;\;\xrightarrow{\;p \ll 1\;}\;\; 1 - e^{-pk}
+\qquad
+\text{best-of-}N:\;\; \mathbb{E}[\text{acc}] \approx \text{acc}_1 + c \log N
+$$
+</div>
+
+<p>两个注意点：</p>
+
+<ol>
+  <li><strong>pass@k 高 ≠ 能用。</strong>没有 verifier 时，你不知道 k 条里哪条对。pass@k 是"上限"，majority voting 或 RM 选出的才是"兑现值"，两者的差距就是 verifier 的价值。</li>
+  <li><strong>采样收益会饱和。</strong>当 $k$ 大到覆盖模型能力边界后，再加样本只是重复已知模式。采样的 scaling 曲线比长思维链更早撞到天花板。</li>
+</ol>
+
+<h2 id="snell">2.3.3 · 按难度分配推理预算：Snell et al. 2024</h2>
+
+<p><a href="https://arxiv.org/abs/2408.03314">Snell et al.（Scaling LLM Test-Time Compute Optimally）</a>是这条战线的标志性工作。核心问题：固定推理预算，怎么花最值？答案：<strong>按题目难度自适应分配</strong>。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">简单题</div>
+    <div class="cl"><span class="step">长思维链/多次修正反而降低准确率（overthinking）</span><span class="step">test-time compute 效率极高：少量推理 token 可顶约 14 倍大的模型</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">难题</div>
+    <div class="cl"><span class="step">需要深度搜索/长链，test-time compute 边际收益仍在</span><span class="step">但存在收益拐点：超过某预算后，换更大的预训练模型更划算</span></div>
+  </div>
+</div>
+
+<p>论文给出的"compute-optimal"策略：先用一个难度估计（可用 verifier 打分分布当信号）把题目分桶，简单桶少花、难题桶多花。相对"一刀切平均分"，同预算下准确率可提升数个百分点的等效算力。这把第 1 章的分配问题原样搬到了推理侧：预算约束下，算力在花在哪里同样是最优化问题。</p>
+
+<h2 id="verifier">2.3.4 · verifier 依赖与 reward hacking</h2>
+
+<p>推理 scaling 的一切收益都要经过"选优"环节兑现，而选优依赖 verifier：</p>
+
+<table class="data">
+  <tr><th>verifier 类型</th><th>信号粒度</th><th>风险</th></tr>
+  <tr><td>规则/环境（代码单测、数学答案匹配）</td><td>最终答案，硬判定</td><td>覆盖不了开放任务</td></tr>
+  <tr><td>ORM（outcome reward model）</td><td>最终答案打分</td><td>被表面特征 hack（长度、格式）</td></tr>
+  <tr><td>PRM（process reward model）</td><td>每个中间步骤打分</td><td>标注/训练成本高，步骤级噪声大</td></tr>
+</table>
+
+<p>verifier 越弱，test-time compute 的兑换率越低；verifier 被 hack 时，加算力反而让模型更擅长"装作想明白了"。这和预训练 scaling 的数据质量问题是同构的：<strong>横轴的算力是真的，纵轴的信号必须是干净的</strong>，否则曲线外推的都是假象。</p>
+
+<h2 id="practice">2.3.5 · 实践选型：best-of-N、搜索还是长思维链</h2>
+
+<ol>
+  <li><strong>有硬 verifier（代码/数学）</strong>：优先 best-of-N + 规则判定，便宜可靠；预算充足再上搜索。</li>
+  <li><strong>软任务（写作、分析）</strong>：majority voting 意义不大，靠 RM 选优或直接用长思维链模型一次生成。</li>
+  <li><strong>追求上限（竞赛级难题）</strong>：长思维链 RL 模型是当前天花板最高的路线，但单次成本也最高。</li>
+  <li><strong>线上服务控成本</strong>：难度分桶 + 自适应预算（Snell 式），把 test-time compute 当稀缺资源调度。</li>
+</ol>
+
+<div class="highlight">
+一句话总结本章：推理时计算把 Scaling Law 的"预算-分配-外推"三件套从训练侧完整复制到了推理侧；它没能绕过"信号质量决定上限"这条铁律——训练侧叫数据质量，推理侧叫 verifier 质量。
+</div>
+
+<div class="chap-nav">
+  <a href="ch6-data.html">← 上一章：2.2 深读 · 数据专题</a>
+  <a href="ch8-hyper.html">下一章：2.4 深读 · 超参与架构专题 →</a>
+</div>
+</div>
+</body>
+</html>

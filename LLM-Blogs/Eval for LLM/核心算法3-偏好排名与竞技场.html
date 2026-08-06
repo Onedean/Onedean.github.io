@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 3：偏好排名与竞技场——Elo、Bradley-Terry 与 Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2 current"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l3">
+<a href="#winrate"><span class="num">2.3.1</span>win-rate 的统计本质</a>
+<a href="#elo"><span class="num">2.3.2</span>Elo 递推公式</a>
+<a href="#bt"><span class="num">2.3.3</span>Bradley-Terry 模型与 MLE</a>
+<a href="#arena"><span class="num">2.3.4</span>Chatbot Arena 流水线</a>
+<a href="#arenahard"><span class="num">2.3.5</span>Arena-Hard 与 AlpacaEval</a>
+<a href="#lc"><span class="num">2.3.6</span>长度控制与风格剥离</a>
+</div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 3：偏好排名与竞技场——Elo、Bradley-Terry 与 Arena</h1>
+<div class="subtitle">把成千上万次"谁更好"的两两判断，聚合成一张可比较、带置信区间的排行榜 —— 本章是竞技场体系的数学与工程</div>
+
+<h2 id="winrate">2.3.1   win-rate 的统计本质</h2>
+
+<p>一切偏好排名都从一个最简单的量开始：模型 A 对模型 B 的胜率。给定 $n$ 场两两对决，A 胜 $w$ 场、负 $l$ 场、平 $t$ 场，胜率的常规估计是：</p>
+
+<div class="formula">
+$$
+\hat{p}_{A \succ B} = \frac{w + 0.5\,t}{n}
+$$
+</div>
+
+<p>平局计半分是惯例（等价于把平局视为"半胜半负"）。这个估计量的统计性质就是二项分布的样本均值，95% 置信区间用 Wilson 区间（比正态近似在小样本下更准）：</p>
+
+<div class="formula">
+$$
+\frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \qquad z = 1.96
+$$
+</div>
+
+<p>一个常踩的坑：<strong>win-rate 不可比于跨对局的传递性</strong>。A 胜 B 60%、B 胜 C 60%，推不出 A 胜 C——偏好可能有循环（石头剪刀布）。这就是为什么需要把全部两两结果联合建模，而不是逐对报胜率。Elo 和 Bradley-Terry 就是两种联合建模方案。</p>
+
+<h2 id="elo">2.3.2   Elo：增量式评分</h2>
+
+<p>Elo 来自国际象棋，核心假设是：每个选手有一个隐藏实力分 $R$，两个选手的胜率由分数差的 logistic 函数决定：</p>
+
+<div class="formula">
+$$
+P(A \succ B) = \frac{1}{1 + 10^{(R_B - R_A)/400}}
+$$
+</div>
+
+<p>400 分差距对应约 91% 胜率。每场比赛后按结果与预期的偏差更新分数：</p>
+
+<div class="formula">
+$$
+R_A \leftarrow R_A + K \cdot \big( S_A - P(A \succ B) \big)
+$$
+</div>
+
+<p>$S_A$ 是实际结果（胜 1 / 平 0.5 / 负 0），$K$ 是步长。直觉：<strong>爆冷赢强队涨分多，赢弱队涨分少</strong>——期望外的结果携带最多信息。Elo 的优点是在线、增量、便宜；缺点是顺序依赖（同一批对局换个顺序分数不同）、分数漂移、且没有原生的置信区间。Chatbot Arena 早期用在线 Elo，后来全面转向下一节的 Bradley-Terry 批处理拟合。</p>
+
+<h2 id="bt">2.3.3   Bradley-Terry：把排行榜变成一个优化问题</h2>
+
+<p>Bradley-Terry（BT）模型与 Elo 同源但换成了统计学语言：每个模型 $i$ 有一个强度参数 $\theta_i$，胜率由 softmax 形式给出：</p>
+
+<div class="formula">
+$$
+P(i \succ j) = \frac{e^{\theta_i}}{e^{\theta_i} + e^{\theta_j}} = \sigma(\theta_i - \theta_j)
+$$
+</div>
+
+<p>给定全部对局记录 $\mathcal{B} = \{(i, j, y)\}$（$y=1$ 表示 $i$ 胜），参数由最大似然估计解出：</p>
+
+<div class="formula">
+$$
+\hat{\theta} = \arg\max_{\theta} \sum_{(i,j,y) \in \mathcal{B}} \left[ y \log \sigma(\theta_i - \theta_j) + (1-y) \log \sigma(\theta_j - \theta_i) \right]
+$$
+</div>
+
+<p>这就是一个逻辑回归——可以扔进任何优化器，还能顺手得到每个 $\theta_i$ 的标准误（置信区间）。最后把 $\theta$ 线性映射到"Elo 尺度"展示（Arena 的做法：乘以 $400/\ln 10$ 再加 1000）。</p>
+
+<pre><code>import numpy as np
+from scipy.optimize import minimize
+
+def fit_bradley_terry(battles, models):
+    """battles: [(winner_idx, loser_idx), ...]"""
+    n = len(models)
+    def neg_loglik(theta):
+        ll = 0.0
+        for w, l in battles:
+            d = theta[w] - theta[l]
+            ll += d - np.logaddexp(0.0, d)   # log σ(θw - θl)
+        return -ll
+    theta0 = np.zeros(n)
+    res = minimize(neg_loglik, theta0, method="BFGS")
+    theta = res.x - res.x.mean()             # 可识别性约束：均值归零
+    return {m: round(1000 + 400 * t / np.log(10)) for m, t in zip(models, theta)}
+
+models = ["modelA", "modelB", "modelC"]
+battles = [(0,1)]*60 + [(1,0)]*40 + [(1,2)]*55 + [(2,1)]*45 + [(0,2)]*58 + [(2,0)]*42
+print(fit_bradley_terry(battles, models))</code></pre>
+
+<p>BT 相对在线 Elo 的四个优势：① 与对局顺序无关（批处理）；② 原生置信区间（Hessian 或 bootstrap）；③ 可以处理平局（加一个平局参数 $\nu$，$P(\text{平}) \propto \nu\sqrt{e^{\theta_i}e^{\theta_j}}$）；④ 可以加协变量——这就是 2.3.6 长度控制的入口。</p>
+
+<div class="highlight">
+<strong>置信区间比分数本身重要。</strong>Arena 榜单上相邻两名经常只差 5–10 Elo，而 bootstrap 95% CI 半宽常有 ±10 以上——名次在统计上不可分。读任何竞技场排名，先看 CI 重叠情况，再谈"谁更强"。2.5 章会系统讲这套统计纪律。
+</div>
+
+<h2 id="arena">2.3.4   Chatbot Arena：生产级流水线</h2>
+
+<p>LMArena（原 LMSYS Chatbot Arena）是把上述零件组装成的生产系统，它的流水线值得逐环看：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">投票采集</div>
+    <div class="flow-path"><span>真实用户提问</span><i>→</i><span>匿名双模型同答</span><i>→</i><span>用户投票（胜/负/平/都差）</span><i>→</i><span>投票后才揭名</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">数据清洗</div>
+    <div class="flow-path"><span>异常检测（刷票、bot）</span><i>→</i><span>身份泄漏过滤（模型自报家门）</span><i>→</i><span>去重</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">排名估计</div>
+    <div class="flow-path"><span>BT 模型 + 平局项</span><i>→</i><span>100 轮 bootstrap 出 CI</span><i>→</i><span>分领域切片（代码/中文/长文…）</span></div>
+  </div>
+  <div class="flow-note">三个设计决定它的公信力：匿名盲评（消除品牌偏差）、真实用户分布（题目是"真需求"而非学术题）、以及投票数据公开（可审计）。</div>
+</div>
+
+<p>Arena 的已知局限同样要写进使用手册：① 用户分布偏技术尝鲜者，题目偏编程与开放问答，不representative于所有场景；② 单轮短交互为主，测不出长程 agent 能力；③ 票数向热门模型倾斜，新模型上分慢（冷启动）；④ 风格讨喜（表情、结构、礼貌）在真实用户投票里占可观权重——"Arena 味"已成为一种可优化的风格，这本身就是 Goodhart 的活例。</p>
+
+<h2 id="arenahard">2.3.5   Arena-Hard 与 AlpacaEval：用 LLM 裁判模拟竞技场</h2>
+
+<p>真人投票贵且慢，于是一族"用 LLM 裁判近似 Arena"的基准出现，目标是<strong>低成本、高相关</strong>：</p>
+
+<table class="simple">
+<tr><th>基准</th><th>构造</th><th>裁判</th><th>指标</th><th>与真人 Arena 相关性</th></tr>
+<tr><td>AlpacaEval 2.0</td><td>805 条指令（来自真实用户分布）</td><td>GPT-4 系（后换 GPT-4o 等）</td><td>对基线模型的 LC-winrate</td><td>高（论文报告 Spearman 约 0.9+）</td></tr>
+<tr><td>Arena-Hard</td><td>从 Arena 真实提问里挑 500 条"难题"（多标准聚类选出区分度高的）</td><td>GPT-4-1106 等强模型，pairwise + 顺序交换</td><td>对基线的 win-rate，带 CI</td><td>官方报告与真人 Arena 相关性约 90% 档</td></tr>
+<tr><td>MT-Bench</td><td>80 条人工设计多轮问题</td><td>GPT-4，pointwise 1–10 分</td><td>平均分</td><td>中等（题量少、偏主观）</td></tr>
+</table>
+
+<p>这两个名字出现在几乎所有 2024–2025 技术报告里：R1 报 ArenaHard 92.3 与 AlpacaEval2.0 LC-winrate 87.6；Qwen3 把 Arena-Hard 放进通用对齐主表。读法注意两点：① 它们是"对固定基线的胜率"，基线模型换了数值就变，跨年报告对比前先核对基线；② 裁判模型版本同样影响分数，R1 注明 ArenaHard 用 GPT-4-1106 当裁判，就是在锁协议。</p>
+
+<h2 id="lc">2.3.6   长度控制与风格剥离：LC-winrate</h2>
+
+<p>2.2 章讲过冗长偏差：judge（无论人还是模型）系统性偏爱长答案。AlpacaEval 2.0 的解法是 <strong>Length-Controlled winrate</strong>——不消灭长度差异，而是在统计上把它"剥离"：</p>
+
+<div class="formula">
+$$
+P(\text{A wins}) = \sigma\big( \beta_0 + \beta_1 \cdot (\text{len}_A - \text{len}_B) + \beta_2 \cdot \mathbb{1}[\text{A 是基线}] + \gamma_A \big)
+$$
+</div>
+
+<p>对每个被测模型 A 拟合一个带长度协变量的 logistic 回归：胜率被分解为"长度能解释的部分"（$\beta_1$ 项）和"模型自身的部分"（$\gamma_A$）。LC-winrate 报告的是<strong>把长度差归零后的胜率</strong>——相当于问"如果两个模型输出一样长，谁赢"。效果立竿见影：LC 版与真人 Arena 排名的相关性显著高于原始 win-rate，而"靠写长刷分"的模型在 LC 榜上应声回落。</p>
+
+<p>风格剥离是同一思想的推广：后续工作把 markdown 使用、列表密度、emoji、语气等风格特征一起放进回归，估计"去除风格后的纯内容胜率"。这条线的终极形态是把 BT 模型升级为<strong>多协变量偏好模型</strong>——Arena 官方后来也采纳了类似做法（风格控制榜）。</p>
+
+<div class="highlight">
+<strong>本章的实操清单：</strong>① 少量关键对比 → 报 win-rate + Wilson CI，明写裁判与基线；② 多模型总排名 → BT 批处理拟合 + bootstrap CI，别用在线 Elo；③ 面向"用户体感" → 看 Arena 真人榜但警惕风格刷分；④ 低成本日常回归 → Arena-Hard / AlpacaEval，锁死裁判版本与基线；⑤ 任何胜率数字 → 先问"长度控制了吗"。
+</div>
+
+<p>下一章离开"聊天质量"，进入 agent 时代：当输出不是文本而是对环境的操作序列，评测要换成执行与状态断言。</p>
+
+</div>
+</body>
+</html>

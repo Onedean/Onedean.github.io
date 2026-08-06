@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 实战拆解 · DeepSeek 篇：涌现、架构铺路、后训练即升级</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2 current"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l3">
+<a href="#overview"><span class="num">3.4.1</span>代际总览</a>
+<a href="#v3"><span class="num">3.4.2</span>V3 → R1：涌现的起点</a>
+<a href="#v31"><span class="num">3.4.3</span>V3.1 / V3.2：架构铺路</a>
+<a href="#v4"><span class="num">3.4.4</span>V4：为 Agent 重构架构</a>
+<a href="#flash"><span class="num">3.4.5</span>V4-Flash-0731：后训练即升级</a>
+<a href="#line"><span class="num">3.4.6</span>Frontier 主线</a>
+</div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 实战拆解 · DeepSeek 篇</h1>
+<div class="subtitle">V3 → R1 → V3.1/V3.2 → V4 → V4-Flash-0731：用涌现点燃 RLVR、用架构给长程 agent 铺路、用"后训练即升级"证明持续刷新（截至 2026-08 公开资料）</div>
+
+<h2 id="overview">3.4.1   代际总览（Frontier 视角）</h2>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>Frontier 成分</th><th>对应支柱</th></tr>
+<tr><td>V3</td><td>2024.12</td><td>把 GRPO（DeepSeekMath 提出）用于通用对齐——自改进算法的弹药库</td><td>自改进（算法）</td></tr>
+<tr><td>R1</td><td>2025.01</td><td><strong>R1-Zero：base 纯规则奖励 RL，推理行为自发涌现</strong>（aha moment）；确立"蒸馏优于小模型直接 RL"</td><td>自改进（L2 涌现）</td></tr>
+<tr><td>V3.1</td><td>2025.08</td><td>hybrid thinking：思考/非思考融合进一个模型（自调节方向）</td><td>自调节</td></tr>
+<tr><td>V3.2</td><td>2025.12</td><td>DSA（稀疏注意力）进主线：长上下文成本大降——<strong>架构为 RL 长轨迹铺路</strong></td><td>架构 × harness</td></tr>
+<tr><td>V4</td><td>2026.04 预览 / 07 GA</td><td>1M 上下文 + KV cache 滑窗压缩（架构级记忆）；Hybrid Attention、mHC、Muon；明确面向 Agent/Coding</td><td>架构级记忆</td></tr>
+<tr><td>V4-Flash-0731</td><td>2026.07.31</td><td><strong>架构参数完全不动，仅重做后训练</strong>：TerminalBench 61.8→82.7——持续刷新的极端证明</td><td>后训练即升级</td></tr>
+</table>
+
+<h2 id="v3">3.4.2   V3 → R1：自改进史上最响的一声雷</h2>
+
+<p>V3（2024.12）本身 frontier 成分有限，但它带的弹药重要：GRPO——DeepSeekMath 提出的 critic-free 组内相对算法——被用于通用对齐。一个月后 R1 把它变成了时代 ② 的起点：</p>
+
+<div class="stats">
+  <div class="stat"><div class="sv">R1-Zero：无 SFT、无过程奖励，base 模型 + 规则奖励 + GRPO，纯 RL 涌现出长思考与 aha moment</div><div class="sl">Frontier 视角下这是一切的原点：它证明了 2.3 章那个最强命题——只要验证信号可靠，系统的自我改进循环能自发长出"检查自己的错误、延长思考、换策略重试"这类元行为。没有人教，没有示范数据，奖励只有"答案对不对"。</div></div>
+</div>
+
+<p>R1 的另一个产业级结论：<strong>小模型蒸馏优于小模型直接 RL</strong>——6 个蒸馏小模型胜过同尺寸直接 RL。这把"自改进"与"蒸馏"的分工钉死了：自改进循环在大模型上跑（涌现需要容量），小模型直接接收成果。2.3 章的工业答案之一就是从这里来的。</p>
+
+<h2 id="v31">3.4.3   V3.1 / V3.2：架构开始为 frontier 服务</h2>
+
+<ul>
+<li><strong>V3.1（2025.08）hybrid thinking：</strong>思考/非思考融合进一个模型，与 Qwen3 模式融合殊途同归——frontier 成分与 Qwen3 相同：单一模型内的计算量自调节。</li>
+<li><strong>V3.2（2025.12）DSA 进主线：</strong>DeepSeek Sparse Attention 让长上下文的训练与推理成本大降。注意它的定位变化——稀疏注意力不是为了刷长文本榜单，而是<strong>为 agentic RL 的长轨迹铺路</strong>：轨迹越长，RL 能覆盖的任务 horizon 越长（1.1 章的时间地平线），而长轨迹的成本由架构决定。架构创新第一次明确服务 frontier 目标。</li>
+</ul>
+
+<h2 id="v4">3.4.4   V4（2026.04 预览 / 07 GA）：架构级记忆与 Agent 导向</h2>
+
+<p>V4 把 V3.2 的逻辑推到底，四个组件全部指向 agent/coding 场景：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">1M 上下文 + KV cache 滑窗压缩</div><div class="cd">架构级的"记忆"方案：超长轨迹的 KV 按滑窗压缩驻留。与 GLM-5.2 的 CompactionRL 对照看最有意思——DeepSeek 在<em>架构/推理层</em>解决长程记忆，GLM 在<em>训练层</em>解决（摘要可训练）。同一个问题，两种载体。</div></div>
+  <div class="card"><div class="ct">Hybrid Attention（CSA 4× + HCA 128×）</div><div class="cd">压缩注意力组合：长程 agent 轨迹的成本再降一档，百万 token 级 rollout 变得日常。</div></div>
+  <div class="card"><div class="ct">mHC 稳定残差 + Muon 优化器</div><div class="cd">训练稳定性组件——对应 2.3 章"自改进可持续"的底层条件：大模型多轮 RL 不崩，持续刷新才有可能。</div></div>
+  <div class="card"><div class="ct">双档：Pro（1.6T/49B）与 Flash（284B/13B）</div><div class="cd">旗舰探上限、Flash 承主力——与 R1 时代"大模型跑自改进、小模型接收"的分工一脉相承。</div></div>
+</div>
+
+<h2 id="flash">3.4.5   V4-Flash-0731（2026.07.31）：后训练即升级</h2>
+
+<div class="stats">
+  <div class="stat"><div class="sv">架构参数完全不动，仅重新做一遍后训练：TerminalBench 61.8 → 82.7，DeepSWE 7.3 → 54.4，智能指数 +10</div><div class="sl">同一个权重底座，一个月后靠 agentic RL 后训练单独制造一次代际跃升。</div></div>
+</div>
+
+<p>这是整个 Frontier 版图里最重要的单个证据之一。它证明了：</p>
+<ol>
+<li><strong>能力可以不碰预训练持续刷新</strong>——1.1 章"Frontier 定义"的字面验证；</li>
+<li><strong>后训练流水线的改进（数据、环境、算法细节）本身复利</strong>——隔一个月重跑一遍，同样的配方产出显著更强的模型，说明真正在进化的是<strong>流水线</strong>而不是权重；</li>
+<li>与 Qwen Thinking 系列的持续迭代、Kimi 的环境扩张合看，"版本期更新"已经从发布会事件变成<strong>常规工程操作</strong>。</li>
+</ol>
+
+<p>注脚：推理专线 R2 截至 2026-08 仍未发布（公开报道指向性能未达预期与国产芯片训练受阻），V 系成为承载 agentic 能力的主力线——这也解释了为什么 DeepSeek 把 frontier 投入全部压进 V 系的架构与后训练流水线。</p>
+
+<h2 id="line">3.4.6   DeepSeek 的 Frontier 主线</h2>
+
+<div class="highlight">
+<strong>DeepSeek 线的 Frontier 哲学：少即是多 + 持续刷新。</strong>三个支柱各有一记代表作：自改进（R1-Zero 纯规则涌现，L2 的最简形态）、架构级记忆（DSA → 1M 上下文 + KV 滑窗压缩，为长程轨迹铺路）、持续升级（V4-Flash-0731 证明流水线本身在复利）。用 2.2 章分层说：DeepSeek 深耕 L2 的最小可行形态，把 L1（harness）的空间留给架构与开源生态去填。它的赌注是：只要验证信号可靠、轨迹够长够便宜、流水线能快速重跑，涌现与刷新就会持续发生—— Frontier 不需要复杂机制，需要便宜的试错。
+</div>
+
+</div>
+</body>
+</html>

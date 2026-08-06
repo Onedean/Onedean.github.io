@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.1 现在：数据墙、推理 Scaling 与 RL Scaling 总览 — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l3">
+<a href="#datawall"><span class="num">2.1.1</span>数据墙与数据受限</a>
+<a href="#inference"><span class="num">2.1.2</span>推理时计算</a>
+<a href="#rl"><span class="num">2.1.3</span>RL 训练的 Scaling</a>
+<a href="#mup"><span class="num">2.1.4</span>μP 与超参迁移</a>
+<a href="#map"><span class="num">2.1.5</span>一图总览</a>
+</div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>2.1 · 现在：数据墙、推理 Scaling 与 RL Scaling 总览</h1>
+<p class="subtitle">前沿篇 · 2023 年之后，Scaling 的战场从"预训练算力"扩展到三条新战线</p>
+
+<p>Chinchilla 范式统治了两年，但它有两个隐含前提：新鲜数据管够、算力主要花在预训练。2023 年之后这两个前提先后松动，Scaling Law 的研究前沿随之分裂成几条新战线。本章是地图，2.2–2.4 三章分别深入每条战线。</p>
+
+<h2 id="datawall">2.1.1 · 战线一：数据墙与数据受限 Scaling</h2>
+
+<p>Chinchilla 公式假设数据是"新鲜"的。但公开人类文本的存量是有限的——Epoch AI（Villalobos et al.）估计公开网页文本的有效存量在 300T tokens 量级，按头部实验室每年翻数倍的数据消耗速度，高质量公开文本在 2026–2028 年间就会遇到瓶颈，这就是所谓"数据墙"。</p>
+
+<p>数据不够时怎么办？<a href="https://arxiv.org/abs/2305.16264">Muennighoff et al. 2023（Scaling Data-Constrained Language Models）</a>把 Chinchilla 公式推广到"重复数据"场景：把重复 $k$ 个 epoch 的数据折算成有效数据量 $D'$。结论很实用：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">重复 ≤ 4 个 epoch</div><div class="cd">几乎不损失——重复数据的价值接近新鲜数据，数据不够时先重复几轮再说。</div></div>
+  <div class="card"><div class="ct">重复到 16+ 个 epoch</div><div class="cd">边际价值快速衰减，接近"零新信息"，再加算力也不划算。</div></div>
+  <div class="card"><div class="ct">数据受限时的分配</div><div class="cd">固定 D 不够时，把算力多分给参数 N，比硬凑 Chinchilla 比例更优。</div></div>
+  <div class="card"><div class="ct">补充手段</div><div class="cd">合成数据、代码/数学等高信息密度数据、多模态数据，都是绕开文本存量墙的尝试。</div></div>
+</div>
+
+<p>更完整的推导、有效数据量公式与合成数据的 collapse 风险见 <a href="ch6-data.html">2.2 数据专题</a>。</p>
+
+<h2 id="inference">2.1.2 · 战线二：推理时计算（Test-Time Compute）</h2>
+
+<p>2024 年 OpenAI o1 开启的范式转移：不只训练时堆算力，<strong>推理时也堆算力</strong>——让模型生成更长的思维链（chain-of-thought）再回答。经验规律同样呈幂律形态：随推理 token 数增加，准确率按对数线性提升。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">预训练 Scaling</div>
+    <div class="flow-path"><span>更多参数</span><i>+</i><span>更多数据</span><i>→</i><span>更低的 loss</span><i>→</i><span>更强的模型（一次性答题）</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">推理 Scaling</div>
+    <div class="flow-path"><span>同一模型</span><i>+</i><span>更长思维链 / 更多采样</span><i>→</i><span>更高准确率</span><i>→</i><span>算力从训练挪到推理</span></div>
+  </div>
+  <div class="flow-note">两类曲线可以换算：在一定范围内，推理算力的小幅扩张能顶替大得多的预训练扩张（Snell et al. 2024 的结论是：简单任务上 test-time compute 可比 14 倍大的模型）。</div>
+</div>
+
+<p>代表性工作包括 <a href="https://arxiv.org/abs/2408.03314">Snell et al. 2024（Scaling LLM Test-Time Compute Optimally）</a>：按问题难度自适应分配推理算力，比"一律多想"效率高得多。实践层面的经验法则：</p>
+
+<ol>
+  <li>简单问题：长思维链反而可能过犹不及，推理预算应按难度分配。</li>
+  <li>majority voting / best-of-N：采样数 $k$ 增加时 pass@1 对数线性上升，是推理 scaling 最朴素的形式。</li>
+  <li>推理 scaling 的收益高度依赖 verifier / reward model 的质量——没有办法判优的任务，多想未必有用。</li>
+</ol>
+
+<p>三类 test-time compute 的完整拆解、pass@k 曲线与选型建议见 <a href="ch7-inference.html">2.3 推理时计算专题</a>。</p>
+
+<h2 id="rl">2.1.3 · 战线三：RL 训练的 Scaling</h2>
+
+<p>o1/R1 类模型的另一条腿是 RL 后训练：在可验证任务（数学、代码）上用 RLHF/GRPO 大规模训练。2025 年的系统研究（如 <a href="https://arxiv.org/abs/2510.13786">The Art of Scaling RL Compute</a>）发现 RL 训练同样服从可预测的 scaling 规律，但形态不同：性能随 RL 算力呈 <strong>sigmoid 式饱和曲线</strong> 而非无限幂律——存在一个任务相关的天花板，逼近天花板时收益递减。实践要点：</p>
+
+<ol>
+  <li>RL 算力小几个数量级时也能外推：用 $10^3$ 量级的小实验预测 $10^5$ 量级的正式训练。</li>
+  <li>方法差异主要体现在"达到同一性能需要多少算力"，而非天花板本身——好方法是更省算力地摸到顶。</li>
+  <li>与推理 scaling 联动：RL 训出的长思维链能力，正是推理时 scaling 能兑现收益的前提。</li>
+</ol>
+
+<h2 id="mup">2.1.4 · 配套技术：μP 与超参迁移</h2>
+
+<p>经典 Scaling Law 外推的是 loss，但训练大模型还需要外推<strong>超参数</strong>——学习率、初始化、batch size。微软的 <a href="https://arxiv.org/abs/2203.03466">μP（Maximal Update Parametrization, Tensor Programs V）</a> 给出了一套参数化规则：按宽度缩放初始化和逐层学习率，使小模型上调好的最优学习率可以直接迁移到几十倍宽的大模型。GPT-4 级别的训练里，μP 类技术省下的调参算力是千万美元级的。它和 Scaling Law 的关系是：Scaling Law 告诉你"练多大的模型、喂多少数据"，μP 告诉你"按什么配置去练"。细节见 <a href="ch8-hyper.html">2.4 超参与架构专题</a>。</p>
+
+<h2 id="map">2.1.5 · 一图总览：Scaling 的现在</h2>
+
+<table class="data">
+  <tr><th>维度</th><th>经典问题</th><th>2023 后的新进展</th><th>深读</th></tr>
+  <tr><td>预训练算力</td><td>N / D 怎么配（Chinchilla）</td><td>数据墙逼近，tokens/param 被推高到数百甚至上千（LLaMA-3）</td><td>1.2</td></tr>
+  <tr><td>数据</td><td>新鲜 token 无限</td><td>数据受限 scaling：重复 ≤4 epoch 可用，合成数据补位</td><td>2.2</td></tr>
+  <tr><td>推理</td><td>不在 scaling 框架内</td><td>test-time compute 幂律；按难度分配推理预算</td><td>2.3</td></tr>
+  <tr><td>RL 后训练</td><td>不在 scaling 框架内</td><td>RL compute 的 sigmoid scaling，可小规模外推</td><td>2.1.3</td></tr>
+  <tr><td>超参数</td><td>每个规模重新调</td><td>μP：小模型调参，大模型直接用</td><td>2.4</td></tr>
+</table>
+
+<div class="chap-nav">
+  <a href="ch3-hands-on.html">← 上一章：1.3 实战拟合 Scaling Law</a>
+  <a href="ch6-data.html">下一章：2.2 深读 · 数据专题 →</a>
+</div>
+</div>
+</body>
+</html>

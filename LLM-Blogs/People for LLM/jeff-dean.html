@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeff Dean · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2 current"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a><div class="l3">
+<a href="#overview"><span class="num">2.9.0</span>人物速览</a>
+<a href="#interviews"><span class="num">2.9.0</span>访谈索引</a>
+<a href="#iv-dwarkesh"><span class="num">2.9.1</span>Dwarkesh 双人访谈</a>
+<a href="#iv-moonshot"><span class="num">2.9.2</span>The Moonshot 播客</a>
+<a href="#iv-latentspace"><span class="num">2.9.3</span>Latent Space 播客</a>
+<a href="#iv-hinton"><span class="num">2.9.4</span>Radical Talks 对话辛顿</a>
+<a href="#iv-laude"><span class="num">2.9.5</span>Laude Institute 对谈</a>
+<a href="#quotes"><span class="num">2.9.6</span>金句</a>
+<a href="#view"><span class="num">2.9.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.9.8</span>延伸阅读</a>
+</div></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Jeff Dean（杰夫·迪恩）</h1>
+<p class="subtitle">Google 首席科学家、Gemini 项目联合技术负责人——从 MapReduce 到 TPU 再到 Gemini，过去二十五年现代计算基础设施背后最重要的工程师。</p>
+
+<h2 id="overview">2.9.0 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">Google 首席科学家（Chief Scientist, Google DeepMind &amp; Google Research）、Google Senior Fellow（公司内部最高技术级别），Gemini 项目三位联合负责人之一。</div></div>
+<div class="card"><div class="ct">代表成就</div><div class="cd">MapReduce、BigTable、Spanner、Protocol Buffers、TensorFlow、TPU、Google Brain、Gemini。被誉为"工程超级英雄口中的工程超级英雄"。</div></div>
+<div class="card"><div class="ct">职业轨迹</div><div class="cd">1999 年加入约 25 人规模的 Google；2012 年与吴恩达共创 Google Brain；2023 年 ChatGPT 后写下一页备忘录推动 Brain 与 DeepMind 合并，催生 Gemini。</div></div>
+<div class="card"><div class="ct">核心理念</div><div class="cd">软硬件协同设计（co-design）；全栈能效优化；"3 到 5 年时间窗口"的登月式研究；让推理成本降到数十亿人用得起。</div></div>
+</div>
+
+<p>Jeff Dean 1968 年出生，童年随家人频繁搬迁，12 年里换了 11 所学校。1990 年在明尼苏达大学的本科毕业论文研究的就是"用并行算法训练神经网络"——数据并行与模型并行的雏形，比这些术语流行早了二十多年。1996 年在华盛顿大学获计算机科学博士学位（方向为编译器优化），随后在 DEC/Compaq 西部研究实验室工作，1999 年加入 Google。</p>
+<p>他在 Google 的履历几乎就是一部现代大规模计算史：2004 年与 Sanjay Ghemawat 发表 MapReduce，奠定大数据时代基础设施；2012 年在公司微厨房偶遇吴恩达，一句"我们有很多电脑"催生了 Google Brain 和著名的"猫神经元"实验；2013 年一次"信封背面计算"让他判断 CPU 撑不起神经网络推理，由此推动 TPU 立项；2015 年主导开源 TensorFlow；2022 年底 ChatGPT 发布后，他写下一页备忘录主张合并 Google 内部分散的大模型力量，这就是 Gemini 项目的起点。2025 年 12 月，Gemini 3 系列发布并登顶多项基准。</p>
+<p>与多数 AI 布道者不同，Jeff Dean 极少谈论"AGI 何时到来"，他反复强调的是系统、成本、数据与现实约束——"我不喜欢炒作那些还没做出来的东西"。他也长期投入 AI 医疗、学术研究资助等方向，是 Laude Institute"登月资助计划"的推动者之一。</p>
+
+<h2 id="interviews">2.9.0 访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.9.1</td><td>Dwarkesh Podcast（与 Noam Shazeer 双人）</td><td>在 Google 的 25 年：从 PageRank 到 AGI</td><td>2025-02</td></tr>
+<tr><td>2.9.2</td><td>The Moonshot Podcast · Deep Dive</td><td>Google Brain 起源、TPU、Gemini 能效与可部署 AI</td><td>2025-08</td></tr>
+<tr><td>2.9.3</td><td>Latent Space Podcast（Swyx &amp; Alessio Fanelli）</td><td>蒸馏、万亿 token 上下文、软硬件协同、虚拟实习生</td><td>2026-02</td></tr>
+<tr><td>2.9.4</td><td>Radical Talks（与 Geoffrey Hinton 双人，NeurIPS 2025）</td><td>复盘现代 AI 四十年</td><td>2025-12</td></tr>
+<tr><td>2.9.5</td><td>Laude Institute 登月计划对谈（NeurIPS 2025 现场）</td><td>第七代 TPU、AI 医疗登月、推理成本、Gemini 秘方</td><td>2025-12</td></tr>
+</table>
+
+<p>说明：2.9.1 这场双人访谈在本系列 noam-shazeer.html（2.2）中已有覆盖，本节从 Jeff Dean 视角重新提炼，侧重系统与硬件部分，与 Shazeer 视角的架构与 AGI 判断互为补充。</p>
+
+<h2 id="iv-dwarkesh">2.9.1 访谈录 · Dwarkesh Podcast《25 years at Google: from PageRank to AGI》（2025-02）</h2>
+
+<p>2025 年 2 月，Dwarkesh Patel 同时请到 Gemini 三位联合负责人中的两位：Jeff Dean 与 Transformer 共同发明人 Noam Shazeer，做了一场 2 小时 14 分钟的长谈。话题从 1999 年的 Google 一路延伸到 ASI 畅想。以下聚焦 Jeff Dean 的发言。</p>
+
+<h3>硬件与摩尔定律</h3>
+<ul>
+<li>摩尔定律近十年明显放缓：制程提速变慢，CPU 架构也难以再带来倍增效应，未来的算力增长要靠"专用芯片 + 算法适配"的协同设计（co-design）。</li>
+<li>TPU 的演进路径是不断压低数值精度、增大矩阵阵列：TPU v1 尝试 8-bit 整数推理，后续版本走向 16-bit、4-bit，甚至有人探索 2-bit、1-bit 量化。</li>
+<li>算法与芯片互相塑造：有更强的低精度硬件，算法研究就会去适配量化与稀疏；算法的新需求也会推动硬件团队定制算子。推理需求越强，对芯片能效的要求越高。</li>
+<li>他 1990 年的本科毕业论文就在 32 处理器的 hypercube 机器上做并行反向传播，但犯了一个关键错误：没有随处理器数量增加而放大模型规模，"把 10 个神经元分散到 32 个处理器上，加速曲线惨不忍睹"。</li>
+</ul>
+
+<h3>大模型的前史与"Holy shit"时刻</h3>
+<ul>
+<li>早在 2007 年，他和团队就为机器翻译训练过 2 万亿词规模的 N-gram 统计语言模型——"海量数据 + 统计学习"的思路在神经网络时代之前就已显现威力。</li>
+<li>Google Brain 的"Holy shit"时刻：用 16,000 个 CPU 核在 1000 万张 YouTube 截图上做无监督学习，模型自动学出了"猫脸"特征神经元——第一次证明大规模并行 + 深度网络能在真实数据上自动发现高级概念。</li>
+<li>他认为 AI 正在实现 Google 的原始使命："组织全球信息"正在从检索走向理解、生成与跨语言综合——"无论你说几千种语言中的哪一种，我们都能让任何内容为你可用"，这是尚未完成但终将实现的愿景。</li>
+</ul>
+
+<h3>模型能力走向与内部实践</h3>
+<ul>
+<li>Google 内部有一个在全公司代码库上继续训练的代码模型，约 25% 提交到内部代码库的新字符由 AI 辅助生成。</li>
+<li>对 2027 年模型的期待：把长链推理从"10 步推理 80% 全对"提升到"100 到 1000 步推理 90% 全对"——这将是模型能力的重大跃升，"我们还没到，但这是我们努力的方向"。</li>
+<li>长上下文的终极形态是"把整个互联网放进上下文"，但注意力是平方复杂度，必须靠分层、近似、检索增强等混合方法才有可能逼近。</li>
+<li>AI 辅助架构搜索可能让"每天都有新突破"：小规模实验大量并行筛选，最佳方案再做大规模训练——自动化机器学习研究者的迭代速度将远超纯人工。</li>
+<li>用 AI 做芯片设计（布局布线）已在多代 TPU 上实用；若能压缩 12–18 个月的设计周期，硬件与算法迭代会进入互相加速的反馈回路（流片物理下限约 3–5 个月）。</li>
+<li>他透露 Google 已经在做跨多个数据中心、跨城市的单一训练任务运行。</li>
+</ul>
+
+<h3>模块化"有机模型"与蒸馏</h3>
+<ul>
+<li>他设想未来的大模型更像"有机体"：不同模块各有专长、大小不一，可增量生长、局部替换，而不必整包重训——类似人脑不同脑区各有分工并不断建立新连接。</li>
+<li>对应的系统底座是 Pathways：在同一芯片（HBM）内连接最密，跨机架/跨集群更稀疏，跨地理数据中心只交换少量关键信息，形成"分层拓扑"。</li>
+<li>部署侧配合周期性蒸馏：把庞大"有机模型"的知识蒸馏到紧凑子模型，日常推理只加载小模型，复杂请求再调用完整模型。</li>
+<li>谈到蒸馏的不足：蒸馏能传递行为，但难以完整传递大模型的全部"暗知识"，这是他列出的开放问题之一。</li>
+<li>被问到 Google 是否后悔公开发表 Transformer 论文，他答：不后悔，因为它对世界产生了很好的影响。</li>
+</ul>
+
+<h2 id="iv-moonshot">2.9.2 访谈录 · The Moonshot Podcast · Deep Dive（2025-08）</h2>
+
+<p>2025 年 8 月，Jeff Dean 做客 The Moonshot Podcast，近一小时长谈从童年讲到 Gemini 能效报告。这场访谈罕见地披露了大量个人成长细节与 Google 内部的系统数据。</p>
+
+<h3>成长与工程师底色</h3>
+<ul>
+<li>童年 12 年换 11 所学校；父亲是痴迷"用计算机改善公共卫生"的医生，买下 Imsai 8080 套件，父子俩一起焊板子、接键盘、装 BASIC 解释器。</li>
+<li>他照着《101 个 BASIC 游戏》一行行敲代码再调试："那是我第一次意识到，代码不仅能运行，还能让别人玩——你创造的东西可以被反复使用。"</li>
+<li>13 岁时他用激光打印机打出 400 页一个多用户文字冒险游戏（MUD）的 Pascal 源码，自学另一种 Pascal 方言，把这套为大型机设计的系统逐模块移植到家用电脑上——"没人教我，但我必须让它能跑"。</li>
+<li>这段经历奠定了他的系统观：不是单点聪明，而是让多个部件协同运行；不是解决一个问题，而是构造能持续服务的底座。</li>
+</ul>
+
+<h3>Google Brain 与 TPU 的起源</h3>
+<ul>
+<li>Google Brain 诞生于微厨房偶遇：他问吴恩达在做什么，吴说学生用神经网络在语音和视觉上取得了好结果，他说"哦，我喜欢神经网络，我们应该训练一些真的非常大的网络"。</li>
+<li>早期没有 GPU，只用 CPU：2,000 台机器、16,000 核，训练 20 亿参数的网络，模型切片分布部署、参数服务器集中更新。</li>
+<li>"猫神经元"实验："我们没有告诉模型什么是猫，它自己从 1000 万帧里找出了猫的概念。"同一模型在 ImageNet 22K（22,000 类）上把错误率相对降低约 60%。</li>
+<li>用神经网络替换语音识别声学模型，词错误率一下降低约 30%——"这是过去 20 年语音研究慢慢积累才能达到的改进量，而我们只用五天训练就做到了"。</li>
+<li>TPU 起源于一次"信封背面计算"：如果 1 亿用户每天对手机说 3 分钟话，用 CPU 跑新语音模型的推理需要把 Google 服务器数量翻一倍，计算量是"18 后面跟着 28 个零"。专用芯片成为唯一出路。</li>
+<li>TPU 的设计取舍：只做少数几种运算（矩阵乘法、向量点积）、容忍低精度（8-bit 整数起步）、砍掉一切不必要的通用功能，把能效最大化。</li>
+</ul>
+
+<h3>Gemini 能效与"可部署的 AI"</h3>
+<ul>
+<li>首度披露全栈口径的 Gemini 能效数据：一条文本提示平均能耗 0.24 瓦时、碳排放 0.03 克、耗水 0.26 毫升（约 5 滴水）——相当于看约 9 秒电视。</li>
+<li>"全栈方法"：不仅算模型运行能耗，还把主机 CPU、内存、数据中心冷却、电源系统、备用芯片全部计入。</li>
+<li>过去 12 个月，Gemini 单条提示平均能耗下降 33 倍、平均碳排放下降 44 倍——靠的是从硬件、编译器、运行时到模型结构的逐层优化，而非单点突破。</li>
+<li>他把语言理解的进步归为三次架构演进而非"像人脑"：Word2Vec 语义向量（"国王-男人+女人=王后"）→ Seq2Seq/LSTM 状态压缩 → Transformer 注意力（保留中间状态、并行计算、与芯片能力匹配）。</li>
+<li>推理才是成本大头："训练是模型的出生，推理是模型真正开始干活。"降本三板斧：投机解码（小模型猜、大模型验）、蒸馏（轻量替身优先服务）、大批量调度（延迟允许时批越大越省）。</li>
+<li>可部署性三问：算得起吗？跑得动吗？调得顺吗？他强调版本标记与请求溯源——不能定位出错位置、不能回退的模型，"没法投入真正的产品"。</li>
+<li>未来不是更大的模型，而是"按需组合、按场景裁剪、按资源部署"的模型：轻量模型跑在端侧，复杂请求走云端，MoE 只激活需要的模块。</li>
+</ul>
+
+<h2 id="iv-latentspace">2.9.3 访谈录 · Latent Space Podcast（Swyx &amp; Alessio Fanelli）（2026-02）</h2>
+
+<p>2026 年 2 月，Jeff Dean 做客 Latent Space，这是 Gemini 3 发布后他最深入的一次技术对谈，覆盖蒸馏、上下文极限、软硬件协同与 AI 时代的工作形态。</p>
+
+<h3>通用模型、垂直模型与蒸馏</h3>
+<ul>
+<li>"通用模型在绝大多数情况下都会胜过专用模型。"证据是数学竞赛系统的演变：第一年要翻译成 Lean、第二年要专用几何模型，到最新一代直接用线上通用模型多给推理资源即可。</li>
+<li>但垂直模型仍有价值，形态是"基座 + 领域富集"：在强基座上用更多机器人/医疗数据继续训练，"可能损失一点翻译能力，但机器人能力大幅提升"。</li>
+<li>训练基座 Gemini 就是不断做数据配比权衡：想加 200 多种语言的数据，就会挤占其他能力——"可能 Perl 编程变弱，Python 还能保住"。</li>
+<li>"可安装的知识"分两种：一部分靠检索（个人邮件、照片不该拿去训练，而是当工具检索后推理），另一部分靠预训练（用千亿、万亿 token 的领域数据提前训好模块）。</li>
+<li>蒸馏的起源故事：3 亿张图像、50 个类别专家模型组成的集成无法部署，于是把集成"压缩"成一个可部署模型——小模型配合超大数据集、用逻辑概率软标签引导，能学到硬标签学不到的行为。</li>
+<li>蒸馏是 Gemini 产品线的核心打法："每一代 Flash 都能达到甚至大幅超越上一代 Pro 的水平。"蒸馏与前沿模型相辅相成——必须先有前沿模型，才有东西可蒸。</li>
+</ul>
+
+<h3>上下文极限、检索与推理</h3>
+<ul>
+<li>一百万 token 已是现有平方复杂度方案的极限，"你不可能做到十亿、更别说万亿 token"。</li>
+<li>出路是借鉴搜索架构的分层筛选：轻量模型高并发筛出 3 万候选 → 中等模型缩到 117 → 最强模型深读 117 个内容，"只有这样才能营造出'模型能处理万亿 token'的效果"。</li>
+<li>"让宝贵的参数空间去记那些可以查到的冷僻知识，不是最优使用方式"——参数应用于通用能力，但基本世界知识（如"桥大概有多长"）仍需保留。</li>
+<li>公开基准刷到 95% 后边际收益极低（能力达标或数据泄露），Google 因此维护一批不公开的内部基准，专门代表"模型目前不具备但希望拥有"的能力。</li>
+<li>双线策略：一条线做高能力低成本模型（Flash，支撑智能体编程等低延迟场景），一条线冲前沿（Pro/DeepThink，深度推理与复杂数学）——因为"模型越强，人们对它的期待越高"，需求分布不是静止的。</li>
+</ul>
+
+<h3>软硬件协同的方法论</h3>
+<ul>
+<li>真正的瓶颈是能耗而非算力：一次乘加运算不到 1 pJ，但把数据从芯片一端的 SRAM 搬到另一端可能花 1000 pJ——"这就是 batch 维度的意义"，batch=1 延迟最美但能效极不划算。</li>
+<li>芯片设计要提前 2–6 年预测机器学习计算的走向；策略是加入"试探性特性"——占面积小、押中了就快 10 倍、没押中也只浪费一点面积，大改动则非常谨慎。</li>
+<li>硬件反过来塑造模型架构：会为了在某代芯片上高效训练推理而调整模型，甚至提前用下一代芯片才支持的精度训练。</li>
+<li>他个人非常支持极低精度（包括三值）："能耗按每比特传输算，减少比特数是最直接的省钱方式"，配上每组权重的缩放因子效果就很稳。</li>
+<li>看好投机解码（先预测 8 个 token 等效 batch 扩大 8 倍）、扩散式解码、能量基模型，以及"把中小模型打散到 16–64 块芯片全部驻留 SRAM"的模型并行。</li>
+<li>10,000 token/s 的意义在于思维链："最终可能只输出 1000 token 代码，但背后有 9000 token 推理，这样的代码质量高得多。"他预期模型+软件+硬件整体延迟还能再降 20–50 倍。</li>
+</ul>
+
+<h3>AI 时代的工作形态与历史故事</h3>
+<ul>
+<li>"未来很可能每个人都能拥有 50 个虚拟实习生"——5 个人各管 50 个智能体的沟通带宽，可能比传统 5 个组长协调 50 人更高；难的是人机交互模式：智能体什么时候该打断你说"我需要更多指引"。</li>
+<li>清晰描述需求成为关键技能："以前让大家写需求文档都没人当回事，但让智能体帮你写代码，需求定义直接决定输出质量。"</li>
+<li>2001 年的神级决策：60 分片 × 20 副本 = 1,200 台机器的内存加起来刚好装下整个搜索索引，"直接把全量索引塞进内存，效果直接起飞"。</li>
+<li>设计原则："把系统设计成能扩容 5 到 10 倍，但不用更多——一旦变成 100 倍规模，整个设计空间会完全不一样。"他喜欢在写代码前先在脑内推演设计空间。</li>
+<li>Gemini 命名由来：Brain 与 DeepMind 两个团队合并"某种意义上就像双胞胎"，且 NASA 的 Gemini 计划正是阿波罗登月前最关键的一步。</li>
+<li>开放问题清单：让模型更可靠地完成长链多子任务；模型互相调用当工具；让强化学习在不可验证领域生效（可用另一个模型当评判器）。</li>
+</ul>
+
+<h2 id="iv-hinton">2.9.4 访谈录 · Radical Talks（与 Geoffrey Hinton 双人，NeurIPS 2025）（2025-12）</h2>
+
+<p>2025 年 12 月 NeurIPS 大会期间，Radical Ventures 联合创始人 Jordan Jacobs 主持了 Geoffrey Hinton 与 Jeff Dean 的罕见同台对谈，复盘现代 AI 四十年。录制同一周，多伦多大学宣布设立"辛顿人工智能讲席教授"（Google 与多大各捐 1,000 万美元）；录制前三天，Google 刚发布 Gemini 3 Flash。以下聚焦 Jeff Dean 的部分。</p>
+
+<h3>被神化的历史时刻，当时的样子</h3>
+<ul>
+<li>Jeff Dean 回忆 1990 年本科论文的教训："我当时想，如果把计算量提高 32 倍，就能做出惊人的神经网络"——但没放大模型规模。Hinton 接话："我们应该意识到，做大就是做好。但我们没学到这个教训。很蠢，但就是没学到。"</li>
+<li>Google Brain 起点是微厨房对话，那句改变历史的话是："那为什么我们不在这里训练非常非常大的神经网络？我们有很多电脑。"</li>
+<li>早期 Brain 为了"更像大脑"刻意不用卷积权值共享，给图像每个位置配独立滤镜，参数膨胀到 20 亿——尽管如此，ImageNet 22K 上仍取得 70% 的相对错误率提升。</li>
+<li>团队没有正式提出"scaling law"这个词，"但我们有一句口号：bigger model, more data, more compute"。</li>
+<li>早期 Brain 只有约 20 人，挤在一间比会议室还小的没窗办公室。Hinton 记得一次算力不够，Jeff Dean 打了个电话，他只听到那头说"200 万够了"——"在大学里，想多拿 200 万做计算要写好几年基金申请"。</li>
+</ul>
+
+<h3>Transformer、TPU 与 Gemini 的内部视角</h3>
+<ul>
+<li>Transformer 发表时 Google 内部并不觉得它特别重要。Jeff Dean 原话："和 sequence-to-sequence 或 mixture of experts 比起来，我不确定它重要多少。非常有用，但我们今天用的所有东西看起来都有用，因为那就是我们为什么用它们。"</li>
+<li>被问是否后悔发表 Transformer："不后悔，因为它对世界产生了很好的影响。"但他承认，最大规模模型的某些训练细节，现在确实不再公开发表。</li>
+<li>2013 年"信封背面计算"后，他在走廊里"堵住"时任 CFO Patrick Pichette，说服他先投 5,000 万美元部署第一代 TPU——尽管当时还不完全知道怎么用。</li>
+<li>TPU v1 专做推理，性能比同期 CPU 好 15–30 倍、能效好 30–80 倍；这篇论文如今是计算机架构顶会 ISCA 历史上被引用最多的论文。</li>
+<li>用强化学习做芯片布局布线已用在三代 TPU 和其他几种芯片上，效果超过人类工程师用传统 CAD 工具，质量与开发速度双提升。</li>
+<li>ChatGPT 发布时，Google 内部其实有一个 8 万员工在用的聊天机器人，但从搜索产品的视角看，幻觉和准确性问题不可接受——"我们有点短视，没意识到聊天系统还能做很多其他事情：帮你给兽医写一封关于生病狗狗的信，帮你总结论文"。</li>
+<li>ChatGPT 发布后一两周，他写下一页备忘录：多个团队分做大模型"既分散人才也分散算力，这没有道理"，应合并成一个团队，目标是造世界上最好的多模态模型——这就是 Gemini 的起源。</li>
+<li>被主持人问"还有谁竞争得过 Google"（最强模型、十亿用户产品、年千亿美元自由现金流、自有芯片），他笑着回答："加入我们。"</li>
+</ul>
+
+<h3>未来路线图</h3>
+<ul>
+<li>方向一：把 attention 扩展到数十亿甚至万亿 token——模型若能"看清"整个科学文献库或所有视频，能做的事会完全不同，需要软硬件共同创新。</li>
+<li>方向二：更节能、更高性价比的推理硬件。</li>
+<li>方向三：持续学习（continuous learning），让模型在服务中也能更新，而不是训练完就冻结（Hinton 当场表示谨慎：静态模型可测试，自学习的模型"你很难知道它会学到什么"）。</li>
+<li>方向四：突破现有架构限制——现在的 MoE 都是固定数量、固定大小的专家，"分支、合并、再分支，这看起来不太对劲"，应探索更自由的连接模式。</li>
+</ul>
+
+<h2 id="iv-laude">2.9.5 访谈录 · Laude Institute 登月计划对谈（NeurIPS 2025 现场）（2025-12）</h2>
+
+<p>NeurIPS 2025 期间，Jeff Dean 在圣地亚哥会议中心外接受了 Laude Institute（他担任董事的学术研究资助机构）的播客对谈。话题从第七代 TPU 一路到"登月资助计划"与 AI 医疗——一场几乎不谈参数规模、只谈系统、成本与现实约束的访谈。</p>
+
+<h3>第七代 TPU 与全栈协同</h3>
+<ul>
+<li>第七代 TPU（Ironwood）可连接成约 9,216 颗芯片的 Pod 超大规模配置，在 FP4 等低精度浮点格式下性能显著提升，对训练与推理都很有帮助。</li>
+<li>TPU 项目的起点是内部推理需求：2013 年测算发现，若把更强的语音模型开放给 1 亿用户每天用几分钟，"用 CPU 几乎需要把 Google 全部计算机数量翻一倍"。</li>
+<li>第一代 TPU 能效比当时的 CPU/GPU 高 30–70 倍、速度快 15–30 倍；2015 年进入数据中心，还在最后关头调整设计以支持当时流行的 LSTM，从而能跑机器翻译。</li>
+<li>每一代 TPU 都做软硬件协同设计：研究者思考"两年半到六年后会跑什么样的机器学习计算"，在芯片里预埋特性——"如果将来它真的变重要，硬件已经准备好了；如果没有，最多占用一小块芯片面积"。</li>
+<li>软件栈最成熟的路径是 Pathways 上跑 JAX、底下接 XLA 编译器："所有 Gemini 的开发、研究与大规模训练基本都跑在这套栈上。"Pathways 约七年前开始构建，提供"单一系统镜像"错觉——一个 Python 进程仿佛直接拥有两万个设备。</li>
+<li>实际已在运行"由一个 Python 进程同时驱动分布在多个城市的多个 TPU Pod"的超大规模训练：Pod 内走高速互连，跨 Pod 走数据中心网络，跨城市走长距离链路。</li>
+</ul>
+
+<h3>登月计划、AI 医疗与推理成本</h3>
+<ul>
+<li>他与同事在 ACM《Communications》专题撰文回顾 Google 赖以建立的学术研究成果（TCP/IP、RISC、互联网、斯坦福数字图书馆项目）："整个深度学习革命实际上建立在三四十年前的学术研究之上。"他主张建立健康、有活力的学术研究资助体系。</li>
+<li>他特别喜欢 3 到 5 年的时间窗口："不至于遥远到看不到影响，也不至于短到无法做出真正有雄心的事情。每当启动一个新项目，我往往都会问自己：三到五年内，我们能做到什么？"——这与 AGI 炒作形成鲜明对比。</li>
+<li>他心中的"登月级目标"是 AI 医疗："作为一个社会，我们是否有可能让过去在医疗中做出的每一个决策，都能为未来的每一个决策提供参考？"</li>
+<li>最大挑战不是模型能力而是数据：医疗数据分散在无数系统里、格式混乱、被隐私与法规锁死，"你不可能把数据集中迁移出来，必须在数据原地、以保护隐私的方式学习"——联邦学习与隐私计算因此从研究方向变成必选项。</li>
+<li>当前最着迷的问题：如何在前沿 TPU/GPU 之上再显著降低推理成本。"如果今天重画 2013 年那张餐巾纸草图，我们会需要比现在低得多的延迟、更高的吞吐量，每瓦性能变得极其关键。"</li>
+<li>关于开放："在当前高度竞争的环境下，我们通常不会公开 Gemini 模型架构里的核心秘方"，但早期探索性研究仍大量发表。发表不是非黑即白，而是一个连续谱——如计算摄影技术先进入 Pixel 手机产品，过一段时间再以 SIGGRAPH 论文公开原理。</li>
+</ul>
+
+<h2 id="quotes">2.9.6 金句</h2>
+
+<blockquote>"Why don't we train really big neural networks here? We have lots of computers."
+<span class="src">—— 2012 年在 Google 微厨房对吴恩达说的话（Google Brain 的起点），据 Moonshot Podcast 与 Radical Talks 回忆。中译："那我们为什么不在这里训练非常非常大的神经网络呢？我们有很多电脑。"</span></blockquote>
+
+<blockquote>"I just don't like to hype things that aren't done yet."
+<span class="src">—— Dwarkesh Podcast（2025-02），回应 Dwarkesh 说"自动化研究被低估"时。中译："我只是不喜欢炒作那些还没做出来的东西。"</span></blockquote>
+
+<blockquote>"If you could go from 80% of the time a perfect answer to something that's ten steps long, to something that 90% of the time gives you a perfect answer to something that's 100–1,000 steps long, that would be an amazing improvement in the capability of these models."
+<span class="src">—— Dwarkesh Podcast（2025-02），谈推理模型下一步。中译："如果你能把'十步推理 80% 全对'提升到'一百到一千步推理 90% 全对'，这将是模型能力的惊人进步。"</span></blockquote>
+
+<blockquote>"Organizing information is clearly a trillion-dollar opportunity, but a trillion dollars is not cool anymore. What's cool is a quadrillion dollars."
+<span class="src">—— Dwarkesh Podcast（2025-02），化用 Google 使命谈 AI 的价值空间。中译："组织信息显然是一个万亿美元的机会，但万亿美元已经不酷了，酷的是千万亿美元。"</span></blockquote>
+
+<blockquote>"The goal is an agent that takes a high-level description of what you want — and figures out the right actions to achieve it."
+<span class="src">—— AI Across Borders 播客（2025），谈智能体愿景。中译："目标是这样一个智能体：你用高层语言描述你想要什么，它自己找出实现它的正确行动。"</span></blockquote>
+
+<blockquote>"模型训练得再好，如果推理阶段撑不住，那它就不是一个能交付的产品。"
+<span class="src">—— The Moonshot Podcast（2025-08），转述自中文编译版本的核心观点。</span></blockquote>
+
+<h2 id="view">2.9.7 技术观与行业判断</h2>
+
+<h3>软硬件协同设计是最深的护城河</h3>
+<p>Jeff Dean 在多场访谈中反复强调：摩尔定律放缓之后，算力增长只能来自"算法 × 芯片 × 编译器 × 系统"的联合优化。硬件设计师必须预测 2.5–6 年后的模型形态，而机器学习研究者与芯片工程师坐在一起，预测才会准。这种垂直整合能力（TPU + Pathways + JAX + XLA + 自有数据中心）被他视为 Google 区别于其他实验室的核心优势——硬件能耗账甚至直接解释了 batching、低精度、投机解码这些算法选择的根本原因。</p>
+
+<h3>推理成本与能效才是 AI 民主化的瓶颈</h3>
+<p>"训练是出生，推理是干活。"他判断行业最大的创新空间在显著降低推理成本与延迟：更低精度、更大批量、蒸馏小模型、分层调度。Gemini 单条提示能耗一年降 33 倍的数据，是他"全栈优化"哲学的成绩单。他心中"重画的餐巾纸草图"不是把算力堆到极限，而是"能耗大幅降低、质量和性能不打折扣的系统"——让数十亿人用得起，比让榜单多一分更重要。</p>
+
+<h3>对 AGI 炒作的务实态度：3 到 5 年的登月尺度</h3>
+<p>他明确说"不喜欢炒作没做出来的东西"，相比 AGI/超级智能叙事，他更喜欢 3–5 年时间窗口的研究——如 AI 医疗这种目标具体、现实可达的"登月"。这并非看低模型能力（他同样畅想过 1000 步推理、万亿 token 上下文、自动化研究者），而是一种工程纪律：先让 AI 在真实世界的规则、成本与系统中站得住。</p>
+
+<h3>模块化与"有机模型"：后 Transformer 的架构想象</h3>
+<p>他认为现在"固定数量、固定大小专家"的 MoE"看起来不太对劲"。他设想的未来模型像有机体：模块各有专长、可增量生长、可局部替换；跨芯片/跨数据中心形成分层拓扑；配合周期性蒸馏兼顾能力与部署成本。这与他在 Dwarkesh 和 Radical Talks 两场对谈中给出的"四方向路线图"（超长 attention、节能推理硬件、持续学习、自由连接架构）一脉相承。</p>
+
+<h3>开放研究的连续谱</h3>
+<p>作为 Transformer、TensorFlow 等开放成果的主导者，他不后悔发表（"对世界产生了很好的影响"），但也坦言竞争环境下 Gemini 的"核心秘方"不会公开。他的框架是把发表看作连续谱：早期探索性想法放给学界，产品化技术晚于产品发布再公开（Pixel 计算摄影模式），最大规模训练细节保留。他同时积极为学术研究生态鼓呼——从 ACM 撰文到推动 Laude Institute 的"登月资助计划"，因为"整个深度学习革命建立在三四十年前的学术研究之上"。</p>
+
+<h2 id="links">2.9.8 延伸阅读</h2>
+
+<ul>
+<li>Dwarkesh Podcast：<a href="https://www.dwarkeshpatel.com/p/jeff-dean-and-noam-shazeer">Jeff Dean &amp; Noam Shazeer — 25 years at Google: from PageRank to AGI</a>（2025-02，含完整 transcript）</li>
+<li>The Moonshot Podcast · Deep Dive：Jeff Dean 专访（2025-08，中文编译见网易"AI深度研究员"）</li>
+<li>Latent Space Podcast：Jeff Dean on distillation, co-design &amp; trillion-token context（2026-02，Swyx &amp; Alessio Fanelli）</li>
+<li>Radical Talks：Geoffrey Hinton &amp; Jeff Dean @ NeurIPS 2025（2025-12，Radical Ventures）</li>
+<li>Barroso, Dean &amp; Hölzle：<a href="https://research.google/pubs/the-tail-at-scale/">"The Tail at Scale"</a>（CACM, 2013）——延迟工程经典</li>
+<li>Jouppi et al.：<a href="https://arxiv.org/abs/1704.04760">"In-Datacenter Performance Analysis of a Tensor Processing Unit"</a>（ISCA 2017）——ISCA 史上引用最多论文</li>
+<li>Google：Gemini 推理能耗环境报告（2025-08，单条提示 0.24 Wh 数据来源）</li>
+<li>Dean, Patterson et al.："Shaping AI's Impact on Billions of Lives"（CACM 专题，学术研究资助与 Laude Institute 的背景论文）</li>
+<li><a href="https://research.google/people/jeff/">Jeff Dean 在 Google Research 的主页</a></li>
+</ul>
+
+</div>
+</body>
+</html>

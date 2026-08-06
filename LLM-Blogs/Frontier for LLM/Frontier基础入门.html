@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier 零基础入门：定义·全景·度量</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.stats { margin:14px 0; }
+.stat { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; margin:10px 0; }
+.stat .sv { font-size:15px; font-weight:700; color:#000; }
+.stat .sl { font-size:12.5px; color:#444; line-height:1.6; margin-top:4px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Frontier for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="Frontier基础入门.html"><span class="num">1.1</span>Frontier 零基础入门</a></div>
+<div class="l3">
+<a href="#what"><span class="num">1.1.1</span>什么是 Frontier</a>
+<a href="#eras"><span class="num">1.1.2</span>三个时代</a>
+<a href="#pillars"><span class="num">1.1.3</span>四大支柱</a>
+<a href="#measure"><span class="num">1.1.4</span>怎么度量 Frontier</a>
+<a href="#map2026"><span class="num">1.1.5</span>2026 文献地图</a>
+<a href="#roadmap"><span class="num">1.1.6</span>学习路线图</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier核心1-Harness.html"><span class="num">2.1</span>Harness</a></div>
+<div class="l2"><a href="Frontier核心2-RSI递归自我改进.html"><span class="num">2.2</span>RSI 递归自我改进</a></div>
+<div class="l2"><a href="Frontier核心3-Self-Improvement自改进.html"><span class="num">2.3</span>Self-Improvement 自改进</a></div>
+<div class="l2"><a href="Frontier核心4-持续学习与记忆.html"><span class="num">2.4</span>持续学习与记忆</a></div>
+<div class="l2"><a href="Frontier核心5-自进化Agent与自动科研.html"><span class="num">2.5</span>自进化 Agent 与自动科研</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Frontier实战拆解-Kimi.html"><span class="num">3.1</span>Kimi 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-GLM.html"><span class="num">3.2</span>GLM 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-Qwen.html"><span class="num">3.3</span>Qwen 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek 篇</a></div>
+<div class="l2"><a href="Frontier实战拆解-横向总结.html"><span class="num">3.5</span>横向总结</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Frontier 零基础入门：定义·全景·度量</h1>
+<div class="subtitle">预训练 Scaling 放缓之后，能力还能从哪来？—— 本篇给出 Frontier for LLM 的定义、全景地图与度量方法</div>
+
+<h2 id="what">1.1.1   什么是 "Frontier for LLM"</h2>
+
+<p>2024 年之前，"模型变强"基本等于"下一次预训练"：更多数据、更多参数、更多 FLOPs。但到 2025–2026 年，一个越来越清楚的事实是：<strong>旗舰模型的竞争力，越来越由预训练之外的一整套机制决定</strong>——同一批权重，换一套 agent 脚手架（harness），SWE-bench 可以差出一倍；同一个 base，加一个会自我改进的循环，能力可以一周一个样；同一条训练流水线，环境能自动造题之后，RL 的天花板被整个掀掉。</p>
+
+<p>本系列把这些机制统称为 <strong>Frontier（前沿能力机制）</strong>，给它一个工作定义：</p>
+
+<div class="highlight">
+<strong>Frontier for LLM = 让语言模型系统在不依赖下一次大规模预训练的前提下，持续获得新能力的全部机制。</strong>它关心的对象不是单个权重文件，而是"模型 + 脚手架 + 记忆 + 环境 + 改进循环"这整个系统。
+</div>
+
+<p>三个推论，帮你划清边界：</p>
+<ul>
+<li><strong>Frontier 是系统概念，不是模型概念。</strong>讨论 Frontier 时，最小分析单位是"agent 系统"：权重只是其中一个可被改进的组件，harness、记忆、评价器同样可以被改进——而且往往先被改进。</li>
+<li><strong>Frontier 的核心问题是"改进的闭环在哪"。</strong>数据从哪来（环境自生成？）、奖励从哪来（规则？自评？）、经验存在哪（上下文？磁盘？权重？）、谁来发起下一次改进（人？模型自己？）——四个问题回答了，一个系统的 frontier 水平就定位了。</li>
+<li><strong>RL 是 Frontier 的引擎之一，不是全部。</strong>RL for LLM 系列讲的 PPO/GRPO/GSPO 解决"给定奖励怎么优化"；Frontier 解决"奖励、环境、经验、脚手架本身怎么进化"。两者是引擎与整车的关系。</li>
+</ul>
+
+<h2 id="eras">1.1.2   三个时代：能力来源的迁移</h2>
+
+<table class="simple">
+<tr><th>时代</th><th>大致时间</th><th>能力的主要来源</th><th>标志性事件</th></tr>
+<tr><td>① 预训练 Scaling 时代</td><td>2020–2024</td><td>参数 × 数据 × 算力，scaling law 主导；后训练只是"对齐"</td><td>GPT-3/4；Chinchilla；RLHF 成为标配</td></tr>
+<tr><td>② 后训练 Reasoning 时代</td><td>2024–2025</td><td>RLVR + long CoT：同一 base，靠可验证奖励 RL 出推理能力；test-time compute 成为新变量</td><td>o1；DeepSeek-R1（R1-Zero 纯 RL 涌现）；Qwen3 四阶段</td></tr>
+<tr><td>③ Frontier 自增强时代</td><td>2025–</td><td>系统层面的自增强：harness 工程、环境自生成、经验沉淀、自我改进循环；预训练定型后竞争力靠流水线持续刷新</td><td>Claude Code / Codex 类 harness 爆发；K3 Environment Scaling；GLM-5.2 可训练压缩；V4-Flash-0731"后训练即升级"</td></tr>
+</table>
+
+<p>注意三个时代不是替代关系而是叠加关系：预训练决定下限，后训练决定推理上限，Frontier 机制决定<strong>能力的增长率</strong>。时代 ③ 与 ② 的分界线在于：时代 ② 里"出题、判分、改进"还主要由人完成；时代 ③ 里这三件事开始被移交给了系统自己。</p>
+
+<h2 id="pillars">1.1.3   四大支柱：Frontier 的全景地图</h2>
+
+<p>把 2025–2026 年的前沿工作摊开，可以归到四根支柱上。它们也是本系列第 2 篇的五章结构（支柱三拆成两章）：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">支柱一 · Harness（脚手架）</div><div class="cd">模型外的那层软件：agent loop、工具接口、上下文管理、持久状态、子代理编排、验证器。同一个模型，harness 不同，能力差一倍是常态。Lilian Weng（2026.07）的判断：近端 RSI 不从权重开始，从 harness 开始。→ 第 2.1 章</div></div>
+  <div class="card"><div class="ct">支柱二 · 自我改进（Self-Improvement / RSI）</div><div class="cd">系统的产出反过来改进系统自身：自举采样（STaR/ReST）、自奖励（Self-Rewarding）、自改代码（STOP/DGM）、自产微调数据（SEAL）。递归自我改进（RSI）是其极限形态。→ 第 2.2 / 2.3 章</div></div>
+  <div class="card"><div class="ct">支柱三 · 持续学习与记忆</div><div class="cd">让经验跨会话、跨任务累积：外部记忆、上下文记忆（ACE）、参数记忆（TTT/LoRA/SEAL）、睡眠阶段整合、skill 沉淀（Voyager）。核心矛盾：灾难性遗忘 vs 可塑性。→ 第 2.4 章</div></div>
+  <div class="card"><div class="ct">支柱四 · 环境与任务自生成</div><div class="cd">能力增长需要任务与奖励，人从出题者变成出题系统的设计者：K3 TaskSynth 知识图谱造题、五类可验证环境、自我对弈环境、AI Scientist 自动科研闭环。→ 第 2.5 章 + 第 3 篇实战</div></div>
+</div>
+
+<p>四根支柱不是并列的，它们构成一个循环：<strong>harness 定义系统怎么行动，环境提供行动的信号，记忆把信号变成经验，自我改进把经验变成下一次更强的行动</strong>。四家国产旗舰的实战拆解（第 3 篇）会反复印证这个循环：Kimi 押注支柱四（环境规模），GLM 押注支柱一+三（harness 进训练循环、可训练记忆），DeepSeek 押注架构给支柱一铺路，Qwen 输出时代 ② 的范式并靠生态承接时代 ③。</p>
+
+<h2 id="measure">1.1.4   怎么度量 Frontier：时间地平线</h2>
+
+<p>Frontier 机制讲的是"系统能做多长、多自主的事"，传统单轮 QA 榜单度量不了。目前最有影响力的度量框架是 METR 的<strong>时间地平线（time horizon）</strong>：测量模型能以 50% 成功率完成的任务，其"人类完成所需时间"有多长。核心发现是这条曲线随时间指数增长——2024–2026 年间，前沿模型的时间地平线大约<strong>每 7 个月翻一倍</strong>，从分钟级（写个函数）涨到小时级（修真实 repo 的 bug），正向"天级"（独立完成一个小项目）逼近。</p>
+
+<table class="simple">
+<tr><th>基准</th><th>度量什么</th><th>2026 年中前沿水平（约）</th></tr>
+<tr><td>SWE-bench Verified</td><td>真实 GitHub issue 修复</td><td>70–80%+（头部 agent + 强 harness）</td></tr>
+<tr><td>Terminal-Bench 2.0</td><td>终端长程任务（编译、运维、数据管线）</td><td>20–80 区间分化大，harness 差异主导</td></tr>
+<tr><td>MLE-bench</td><td>Kaggle 级机器学习工程全流程</td><td>铜牌率 ~17%（最好配置）</td></tr>
+<tr><td>PaperBench</td><td>从零复现 ICML 论文</td><td>~21%（vs ML PhD 基线）</td></tr>
+<tr><td>Meta-Agent Challenge</td><td>给定沙箱+评估 API+预算，自动<strong>开发</strong>一个 agent 系统</td><td>刚起步——直接度量"造 agent 的能力"</td></tr>
+</table>
+
+<p>注意最后两行的趋势：评测对象正从"agent 执行任务"转向"agent 建造 agent"。这正是 Frontier 度量的方向——<strong>不度量你会什么，度量你改进自己的速率</strong>。</p>
+
+<h2 id="map2026">1.1.5   2026 文献地图：弱 RSI 爆炸，强 RSI 未至</h2>
+
+<p>2026 年 7 月的一篇综述（arXiv 2607.07663）系统分类了 2024–2026 约 1250 篇 RSI 相关论文，它的结论是理解当下一切炒作的基准线：</p>
+
+<div class="stats">
+  <div class="stat"><div class="sv">"文献的质量集中在人类还在审核循环的地方。"</div><div class="sl">部署时自我精炼 393 篇 · 训练自举 340 篇 · 自我评估 318 篇 · 自动化研究仅 139 篇 · 安全仅 60 篇；约 74% 的论文发表于 2026 年——领域在爆炸，但爆炸的是"弱 RSI"（人类在环、有界、可评估的自我改进），真正闭环的自我修改仍然稀少。</div></div>
+</div>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch good">弱 RSI（今天的主流）</div>
+    <div class="cl">有界：改进对象被限定（prompt、代码、数据）；可评估：每次改动过 benchmark；人在环：合并前有人审。代表：DGM、SEAL、ACE、AlphaEvolve。这是工程上成立、安全上可控的形态。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch bad">强 RSI（假想敌）</div>
+    <div class="cl">无界：系统自己设定改进方向；闭环：无需人类审核；递归：改进"改进能力"本身。今天只存在于安全政策的推演里——但它是治理框架（如各家的 RSI 红线）真正担心的对象。</div>
+  </div>
+</div>
+
+<h2 id="roadmap">1.1.6   学习路线图</h2>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">第 1 篇</div>
+    <div class="flow-path"><span>基础：定义与全景</span><i>→</i><span>四大支柱</span><i>→</i><span>度量与文献地图</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">第 2 篇</div>
+    <div class="flow-path"><span>2.1 Harness</span><i>→</i><span>2.2 RSI</span><i>→</i><span>2.3 自改进</span><i>→</i><span>2.4 持续学习与记忆</span><i>→</i><span>2.5 自进化与自动科研</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">第 3 篇</div>
+    <div class="flow-path"><span>Kimi</span><i>→</i><span>GLM</span><i>→</i><span>Qwen</span><i>→</i><span>DeepSeek</span><i>→</i><span>横向总结</span></div>
+  </div>
+  <div class="flow-note">建议顺序阅读；若已有 agentic RL 基础，可直接从 2.2 RSI 切入。每章末尾给最小可运行代码或可直接核对的数字，拒绝空谈。</div>
+</div>
+
+<div class="highlight">
+<strong>一句话记住本篇：</strong>Frontier for LLM 研究的是"系统如何不停靠下一次预训练也持续变强"；它有四根支柱（harness、自改进、记忆、环境自生成），用时间地平线度量，2026 年的真实现状是——弱 RSI 已经工业化，强 RSI 还只存在于红线文件里。
+</div>
+
+</div>
+</body>
+</html>

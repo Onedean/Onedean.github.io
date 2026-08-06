@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic RL 入门 3：Credit 错分与算法接口</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+.method { background:#f7f7f7; border-left:3px solid #000; padding:14px 18px; margin:16px 0; }
+.method .mt { font-size:14px; font-weight:700; color:#000; margin-bottom:2px; }
+.method .mm { font-size:11.5px; color:#888; letter-spacing:.5px; margin-bottom:8px; text-transform:uppercase; }
+.method p { font-size:13.5px; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2 current"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l3">
+<a href="#problem"><span class="num">2.3.1</span>Credit 错分问题</a>
+<a href="#interfaces"><span class="num">2.3.2</span>五个算法接口总览</a>
+<a href="#intrinsic"><span class="num">2.3.3</span>Intrinsic：APPO / T2PO</a>
+<a href="#progress"><span class="num">2.3.4</span>Progress：Orchard / PiCA</a>
+<a href="#skill"><span class="num">2.3.5</span>Skill：SDAR / SLIM</a>
+<a href="#reward"><span class="num">2.3.6</span>Reward：SRL / ToolOmni / OpenWebRL</a>
+<a href="#aux"><span class="num">2.3.7</span>Aux Loss：AKBE</a>
+</div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Agentic RL 入门 3：Credit 错分与算法接口</h1>
+<div class="subtitle">先把 agentic RL 最容易错分 credit 的地方画清楚，再看 2026 年 4–6 月窗口里的工作分别改哪个接口</div>
+
+<h2 id="problem">2.3.1   Credit 错分问题</h2>
+
+<p>agentic RL 的核心难点是：<strong>长轨迹只拿到终点 0/1 reward，credit 很容易错分</strong>——成功轨迹里的坏工具调用会被奖励，失败轨迹里的好搜索也会被惩罚：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">τ₁（R=1）</div>
+    <div class="flow-path"><span>读任务</span><i>→</i><span>好搜索</span><i>→</i><span>网页返回</span><i>→</i><span>多余工具</span><i>→</i><span>答对</span></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">τ₂（R=0）</div>
+    <div class="flow-path"><span>读任务</span><i>→</i><span>好搜索</span><i>→</i><span>网页返回</span><i>→</i><span>证据误读</span><i>→</i><span>答错</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-label">τ₃（R=0）</div>
+    <div class="flow-path"><span>读任务</span><i>→</i><span>错搜索</span><i>→</i><span>工具返回</span><i>→</i><span>无效工具</span><i>→</i><span>答错</span></div>
+  </div>
+  <div class="flow-note">GRPO/PPO 先把每条轨迹的 reward 变成一个 trajectory-level advantage，乘到该轨迹所有 decision tokens 上（$A(\tau) \times$ all decision tokens）。断点在于：τ₁ 的"多余工具"吃正 credit，τ₂ 的"好搜索"吃负 credit——最终分数知道这一局成没成，却不知道哪一步该负责。</div>
+</div>
+
+<p>信用分配要补的一层，是从轨迹分数到 step-level signal：</p>
+
+<div class="formula">
+$$
+R(\tau_i) \;\rightarrow\; \{A_{i,1}, A_{i,2}, \ldots, A_{i,T}\}
+$$
+</div>
+
+<p>训练时真正更新的是 $A_{i,t} \times \log \pi_\theta(a_{i,t} \mid h_{i,t})$：credit 只乘到模型生成的 action tokens 上，环境 observation 保持 masked。</p>
+
+<h2 id="interfaces">2.3.2   五个算法接口总览</h2>
+
+<p>围绕 credit 错分问题，近期工作大致从五个接口切入：</p>
+
+<table class="simple">
+<tr><th>接口</th><th>动什么</th><th>修什么</th><th>代表方法</th></tr>
+<tr><td>01 Intrinsic / Rollout 信号</td><td>分支 / 截断 / 重采</td><td>关键决策点被长轨迹淹没，坏 rollout 污染组内比较</td><td>APPO、T2PO</td></tr>
+<tr><td>02 信用分配 / 中间信号</td><td>process reward / retrospective value</td><td>末端结果无法定位哪一步贡献最大</td><td>Orchard、PiCA</td></tr>
+<tr><td>03 Reward 设计</td><td>reward source / composition / density</td><td>0/1 太稀疏，组级方差归零</td><td>SRL、ToolOmni、OpenWebRL</td></tr>
+<tr><td>04 Skill 信号 / 生命周期</td><td>skill prompt、skill 蒸馏、skill 库增删</td><td>高层经验只在外部说明书里，不能稳定内化或维护</td><td>SDAR、SLIM</td></tr>
+<tr><td>05 Loss 旁路监督</td><td>PPO/GRPO 主项旁加 SFT-style aux loss</td><td>主 reward 不教的局部行为学不到</td><td>AKBE</td></tr>
+</table>
+
+<h2 id="intrinsic">2.3.3   1.1 Intrinsic Signal：用策略自身信号定位关键决策点</h2>
+
+<p>共性：不额外训练 PRM，从 policy 自身的不确定性、迟疑度或未来升值里找信号；信号可用于截断、重采、branch，也可辅助 advantage 加权。</p>
+
+<div class="method">
+<div class="mt">APPO — Agentic Procedural Policy Optimization</div>
+<div class="mm">USTC × Alibaba AMAP · 2026/06 · token 级 branching · 未来感 advantage</div>
+<p><strong>一句话：</strong>同一个"未来升值量"，既挑 token 分叉点又放大功劳。</p>
+<p><strong>动机：</strong>前作 ARPO 只在 tool-call 边界 branching。APPO 想把粒度推到每个 token，但 pilot 发现"光挑高熵 token"会大量命中 march/november 这类罕见词，而不是真正的决策点——需要再加一个信号来过滤。</p>
+<p><strong>Ω 升值：</strong>对 rollout 第 $i$ 个 token，把之后所有 token 的新旧策略概率比 $\rho_{i'}$ 按距离衰减地累乘。Ω 大意味着沿这条路走下去，新模型相对旧模型显著更看好——量化"这个位置的选择对后续轨迹有多重要"：</p>
+<p>$$\Omega_{n,i} = \exp\Big(\sum_{i' \ge i} \gamma^{i'-i} \log \rho_{i'}\Big)$$</p>
+<p><strong>BS 选位置：</strong>Branching Score = 熵 × 未来升值，两个信号各自 z-score 再相乘，任一项接近 0 都被压掉——只有"现在不确定 + 未来真的会改变模型偏好"的 token 才拿高分，自动过滤高熵罕见词：</p>
+<p>$$\mathrm{BS}_{n,i} = Z\big(\mathrm{clip}(\Omega_{n,i})\big) \cdot Z(H_{n,i})$$</p>
+<p><strong>结果：</strong>GAIA Qwen3-14B 46.6 新 SOTA；消融去掉 Ω 派生的 advantage 放大项掉 3.4 点——"选位置"和"分功劳"两处复用都有贡献。</p>
+</div>
+
+<div class="method">
+<div class="mt">T2PO — Two-level Trajectory Policy Optimization</div>
+<div class="mm">UCLA · ICML Spotlight · token 不确定性 · turn 重采</div>
+<p><strong>一句话：</strong>loss 和 reward 都不动，靠一个迟疑度信号在 rollout 当下截断卡壳段、重采重复轮。</p>
+<p><strong>动机：</strong>前几篇都在动 reward/advantage/loss 三件套，T2PO 反过来——三件全不改，只改 rollout 本身。理由：多轮 agentic RL 的崩塌有相当一部分来自坏 rollout 污染组内对比（think 里磨蹭半天、这一轮重复上一轮的推理），砍掉这些样本，组内方差自然稳。</p>
+<p><strong>迟疑度：</strong>把每步 Shannon 熵 $H_t$ 和 top-$j$ 负对数概率均值 $C_t$ 各自 min-max 归一后线性融合成 token 级标量：</p>
+<p>$$M_t = \alpha \cdot \tilde{H}_t + (1-\alpha) \cdot \tilde{C}_t$$</p>
+<p><strong>token 层 TTI：</strong>判 over-thinking 不看 $M_t$ 绝对值，而看相邻步差 $\Delta_t = |M_t - M_{t-1}|$ 在滑动窗口内的均值是否塌到阈值以下——塌了说明思考原地踏步，覆写下一步 logits 强制收尾 <code>&lt;/think&gt;</code>。每条轨迹只触发一次，防模型学到"先吐废 token 就被切"的退化解。</p>
+<p><strong>turn 层 TDS：</strong>把本轮所有 token 的 $M_t$ 几何平均得整轮迟疑度 $\Phi^k$，跨轮差 $\Gamma^k = |\Phi^k - \Phi^{k-1}|$ 小于阈值说明这轮和上轮"迟疑 profile"几乎一样（典型：反复 search 同款商品又选错颜色），同 state 重采本轮。</p>
+<p><strong>收益：</strong>两个钩子跑在采样路径上，零反向传播、零额外模型，可叠到 GRPO/GiGPO/DAPO 之上。WebShop 上 Qwen3-4B SR 推到 81.64，三 seed 方差从 ±4.11 压到 ±0.39——稳定性才是真正的护城河。</p>
+</div>
+
+<h2 id="progress">2.3.4   1.2 Progress Reward：给中间步骤打进展分</h2>
+
+<p>共性：借助事后价值 $V(s_t)$ 或 step-PRM 给中间步打"进展分"，再按方法差异落到 SFT 监督、reward tensor 或 GAE 回流路径上。</p>
+
+<div class="method">
+<div class="mt">Orchard — CA-SFT + Balanced Adaptive Rollout</div>
+<div class="mm">Microsoft Research · CA-SFT · 自适应采样 · SWE+GUI</div>
+<p><strong>一句话：</strong>失败轨迹里仍有"做对的子段"，事后给每步打价值，把上升段捞出来当 SFT 监督。</p>
+<p><strong>动机：</strong>SWE 任务约 30% 轨迹最终测试不过，常规做法整条丢掉——但失败轨迹里往往有几步确实在朝对的方向走，全扔等于浪费免费监督。</p>
+<p><strong>事后价值：</strong>$V(s_t)$ 不是要训的 critic，而是 teacher 已知最终结果后回头打的事后分数（"站在这一步往后看，通过测试的概率"），只在数据准备阶段算一次，不进训练 loop。由它派生每步功劳 $c_t = V(s_{t+1}) - V(s_t)$，找出连续满足 $c_t \ge 0.05$ 的上升子段 $S(\tau)$，只在这些 token 上算 SFT loss：</p>
+<p>$$\mathcal{L} = -\sum_{t \in S(\tau)} \log \pi_\theta(a_t \mid h_t)$$</p>
+<p><strong>注意：</strong>$c_t$ 只用来定位高功劳子段，定位完做的是 SFT，不是当 advantage 喂 PPO——不需要外挂 step-PRM，是纯 trajectory-internal 的信用分配。</p>
+<p><strong>结果：</strong>4B VLM 在 SWE-bench Verified 上反超 235B 的 distill teacher——"从失败轨迹捞高功劳子段"在小模型上尤其划算。</p>
+</div>
+
+<div class="method">
+<div class="mt">PiCA — Pivot Credit Assignment</div>
+<div class="mm">HKUST(GZ) · step-PRM · GAE 兼容 · 无 value head</div>
+<p><strong>一句话：</strong>用单调 PRM 把每次检索的信息增益写成中间 reward，让 GAE 自己把功劳回流到 pivot 步。</p>
+<p><strong>动机：</strong>Search-R1 类多跳检索只在末端拿 outcome reward（EM/F1），中间哪次检索是 pivot（从"不会"跳到"会"的关键步）、哪步只是凑数，advantage 均摊后完全分不清。</p>
+<p><strong>单调 PRM：</strong>训一个 step-PRM 吃截至第 $t$ 步的部分轨迹，输出"还没答对"的概率 $h(t)$，并加单调性约束（hinge 罚好轨迹上回升、坏轨迹上反悔），强制"信息只增不减"——$h(t)$ 的下降量才是可信的"这一步真有进展"信号。每碰到 <code>&lt;/search&gt;</code> 就把增益写进该 token 的 reward：</p>
+<p>$$r_t^{\text{step}} = 1 - h(t) - r_{\text{base}}$$</p>
+<p><strong>GAE 回流：</strong>中间 reward 已在轨迹内，GAE 自然沿 $\gamma\lambda$ 衰减回流到造成 pivot 的所有 token 上——不需要新增 value head，这是 PiCA 相对 step-level RM 路线最便宜的地方（约 80 行改动）。</p>
+</div>
+
+<table class="simple">
+<tr><th>方法</th><th>credit 来源</th><th>关键设计</th><th>结果亮点</th></tr>
+<tr><td>APPO</td><td>未来感 Ω（intrinsic）</td><td>BS 选位置 + advantage 放大</td><td>GAIA 14B 46.6 SOTA</td></tr>
+<tr><td>T2PO</td><td>token 迟疑度（intrinsic）</td><td>TTI 截 think + TDS 重采 turn</td><td>WebShop 81.64 / 方差 ±0.39</td></tr>
+<tr><td>Orchard (CA-SFT)</td><td>retrospective value $V(s_t)$</td><td>失败 → 监督信号</td><td>SWE-V 64.3 → 67.5%</td></tr>
+<tr><td>PiCA</td><td>step-PRM</td><td>注入 reward tensor 让 GAE 接手</td><td>不动 trainer，~80 行</td></tr>
+</table>
+
+<h2 id="skill">2.3.5   2. Skill 信号：把外部经验内化或维护起来</h2>
+
+<div class="method">
+<div class="mt">SDAR — Self-Distilled Agentic RL</div>
+<div class="mm">ZJU-REAL · aux loss · 蒸馏门控 · verl 兼容</div>
+<p><strong>一句话：</strong>同模型双前向自蒸馏，只在"看了攻略才会"的 token 上拉 student。</p>
+<p><strong>双前向：</strong>第一遍只喂原 prompt $x$，第二遍把人工写的 skill markdown $r$ 拼在前面再 forward。两次共享同一份权重，第二次充当"看了攻略的 teacher"——老师就是带 hint 的自己。</p>
+<p><strong>δ_t 门控：</strong>对每个生成 token，算 teacher 比 student 多出的 log-prob，过 sigmoid 压成软门控：</p>
+<p>$$\delta_t = \log \pi_\theta(y_t \mid r, x) - \log \pi_\theta(y_t \mid x), \qquad g_t = \sigma(\beta \cdot \delta_t)$$</p>
+<p>$g_t \to 1$ 意味"看了攻略才会"，该蒸馏；$g_t \to 0$ 说明 student 已反超，别瞎纠正。</p>
+<p><strong>加权 NLL：</strong>aux loss 与主 policy gradient 并行相加，GRPO 的 advantage、rollout、reward 全不动：</p>
+<p>$$\mathcal{L}_{\text{SDAR}} = -\sum_t g_t \cdot \log \pi_\theta(y_t \mid x)$$</p>
+<p>推理时撤掉 $r$，student 必须把"看攻略才学得到"的技巧内化到权重里。</p>
+</div>
+
+<div class="method">
+<div class="mt">SLIM — Skill Lifecycle Management</div>
+<div class="mm">CUHK · skill 生命周期 · 边际贡献估计</div>
+<p><strong>一句话：</strong>把 skill 库本身当成可学变量，用 leave-one-out 决定每张小抄的去留。</p>
+<p><strong>动机：</strong>skill（自然语言小抄，写成 SKILL.md 挂外部库供 agent 现查现用）该怎么管，前人各执一端——Voyager 只增不减；SkillRL 训完就丢。SLIM 把活跃 skill 集和策略并列为训练变量：策略在学，库也在学。</p>
+<p><strong>边际贡献：</strong>同一批 validation 任务跑两遍，一遍带某 skill、一遍抠掉，成功率差就是它的贡献：</p>
+<p>$$\Delta_k = \mathrm{Eval}(\mathcal{S}) - \mathrm{Eval}(\mathcal{S} \setminus \{s_k\})$$</p>
+<p><strong>保守退役：</strong>$\Delta_k$ 走 EMA 平滑后三档调度：高于上界留下，中间带观望，跌破下界且曝光数与连续低分轮次达标才退役——门槛刻意压低，避免误杀"暂时没用上但关键时刻顶事"的 skill。</p>
+<p><strong>扩库：</strong>某类任务带现有 skill 仍频繁失败时触发 expand——失败轨迹喂外部 LLM 写一张新 SKILL.md 补进库。skill 集大小是先扩后缩的非单调曲线，库随策略一起被裁剪和补完。</p>
+</div>
+
+<h2 id="reward">2.3.6   3. Reward 设计：让终点信号变密、变可分</h2>
+
+<p>共性：advantage 公式、PPO loss、采样策略都不动，只换 reward 的"来源"或"形状"。</p>
+
+<div class="method">
+<div class="mt">SRL — Step-wise Reward Learning</div>
+<div class="mm">Google · 稠密 reward · SWE-Bench</div>
+<p><strong>一句话：</strong>稀疏奖励全挂时，用字符相似度救活 GRPO 梯度。</p>
+<p><strong>动机：</strong>难题上 7B 模型一组 rollout 经常全答错，组内 reward 全 0，GRPO 标准化后 advantage 整组归零——模型完全没梯度可学。</p>
+<p><strong>稠密 reward：</strong>专家轨迹切分沿用 teacher 已有的结构化分段（一次 bash 工具调用或一个编号子标题为一步），用 <code>difflib</code> 的 Ratcliff-Obershelp 算法算模型 action 与专家 action 的字符重合率 $r \in [0,1]$ 作 reward——能对"部分对"给出连续分数。</p>
+<p><strong>救活梯度：</strong>即便整组都不像专家，字符重合率也会散开、σ&gt;0，advantage 不再塌零。</p>
+<p><strong>结果：</strong>7B 模型 SWE-Bench Verified 端到端 3.2% → 8.6%（oracle file edit 下 5.8 → 14.8%，相对 +74%）。最强配方是两阶段：先用 SRL dense reward 把 policy 拉进专家行为流形，再切 RLVR 稀疏 0/1 做 outcome 校准。</p>
+</div>
+
+<div class="method">
+<div class="mt">ToolOmni — 多目标 GRPO 乘性组合</div>
+<div class="mm">ACL 2026 · 多目标 GRPO · 乘性 reward</div>
+<p><strong>一句话：</strong>工具使用拆成两段独立 GRPO，乘性 reward 让模型没法靠格式分凑数。</p>
+<p><strong>两段 RL：</strong>开放工具使用其实是两件事——先翻到对的资料，再基于资料拼出答案。检索段只考"召回到没"，回答段只考"答得对不对"，各自独立训练互不干扰。</p>
+<p><strong>乘性 reward：</strong>检索段把"召回率"和"工具顺序命中率"相乘再加小项 format 分——任一项归零则主分归零，光召回拉满但工具乱排照样零分：</p>
+<p>$$R_{\text{ret}} = \text{InfoRecall} \times \text{AnswerTran} + 0.2 \cdot \text{format}$$</p>
+<p><strong>段间隔离：</strong>两段 reward 量纲不同，各自做组内归一化避免互相挤压；再用 $R_{\text{ret}} \ge 0.95$ 门槛把"资料没找全"的烂样本挡在回答段之外。</p>
+</div>
+
+<div class="method">
+<div class="mt">OpenWebRL — MM-GRPO + 自蒸 judge</div>
+<div class="mm">Microsoft Research · MM-GRPO · 自蒸 judge · 多模态</div>
+<p><strong>一句话：</strong>把闭源 judge 蒸成会讲理由的小模型抗 hack，再用整轨广播 + 不对称 clip 的 MM-GRPO 续命视觉 agent 的探索。</p>
+<p><strong>蒸 judge：</strong>让闭源大模型给一批 rollout 打"(理由, 0/1)"双标签，蒸出小 judge 替代 API。关键不是省钱，而是让 student 同时学"为什么判 1"——只学 bit 的 judge 容易把判断折叠成表面信号被 policy 骗分；逼 judge 输出理由能把判断顶到更鲁棒的语义层。</p>
+<p><strong>MM-GRPO：</strong>不做 step 级拆解，整条轨迹共享同一 advantage 广播给每个 assistant token——赌注是 judge 的语义信号足够 dense，整轨广播就能区分轨迹好坏。</p>
+<p><strong>不对称 clip：</strong>稀疏正奖励一旦命中会把 token 概率快速推向 1、探索消失。把上探空间故意做得比下压大，给"提概率"方向多留 headroom：</p>
+<p>$$\rho \in [1-\epsilon_{\text{low}},\ 1+\epsilon_{\text{high}}], \qquad \epsilon_{\text{high}} > \epsilon_{\text{low}}$$</p>
+<p><strong>另两 trick：</strong>dynamic sampling（零方差组当场丢）；K=1 截图（只留最近一张网页截图，省显存跑长轨迹）。最终 4B 视觉 agent 在 Online-Mind2Web 上反超自家 235B Thinking 基线。</p>
+</div>
+
+<table class="simple">
+<tr><th>方法</th><th>改 reward 的方式</th><th>关键设计</th><th>代表结果</th></tr>
+<tr><td>SRL</td><td>形态：0/1 → 连续相似度</td><td>Ratcliff-Obershelp + format gate</td><td>SWE-V 3.2 → 8.6%</td></tr>
+<tr><td>ToolOmni</td><td>组合：加性 → 乘性</td><td>Recall × Tran，分段 GRPO</td><td>双段独立 GRPO</td></tr>
+<tr><td>OpenWebRL</td><td>判别源：规则 → 自蒸 Judge-8B</td><td>$545 蒸 43.2K rollout</td><td>4B → Mind2Web 67%</td></tr>
+</table>
+
+<h2 id="aux">2.3.7   4. Auxiliary Loss：用旁路监督补主 reward</h2>
+
+<div class="method">
+<div class="mt">AKBE — Active Knowledge Boundary Exploration</div>
+<div class="mm">腾讯 · 双路 rollout · aux loss · 工具成本</div>
+<p><strong>一句话：</strong>把"该不该查工具"从 reward 拆出来，靠双路 rollout 投出 2-bit 标签，挂一条便宜的辅助 CE。</p>
+<p><strong>动机：</strong>Search-R1 类 agentic RL 越训越爱调搜索，因为"该不该查"本质是 per-instance 的决策，塞进全局 reward 必然 mismatch——模型学不到"这题我自己会"和"这题我真不会"的区别。</p>
+<p><strong>双路 rollout：</strong>同一道题采两组轨迹：允许调工具的 with-tool 组、屏蔽工具的 no-tool 组。每组只问"有没有至少一条答对"，得到两个 0/1 指示符拼成 2-bit 标签：</p>
+<p>$$(WT, NT) = \big(\mathbb 1[\text{with-tool 组有答对}],\ \mathbb 1[\text{no-tool 组有答对}]\big)$$</p>
+<p><strong>四象限：</strong>(1,1) 自己就能答 → 模仿 no-tool 正解，教它别多查；(0,1) 工具反把答案带歪 → 同样回拉到 no-tool；(0,0) 都不会 → 不动梯度留给 GRPO；(1,0) 才是真知识盲区，需要专门挑模范。</p>
+<p><strong>挑模范：</strong>(1,0) 象限里同时可能有"调 3 次工具才答对"和"调 1 次就答对"的轨迹，AKBE 选后者——用最便宜的成功轨迹隐式传递 step 级节制信号，免去单训 PRM。</p>
+<p><strong>辅助 CE：</strong>模范轨迹当 gold 做 token-CE 挂到 GRPO 旁边，reward 和 advantage 全程不动，与 GRPO/DAPO/GSPO 即插即用：</p>
+<p>$$\mathcal{L}_{\text{AKBE}} = \lambda \cdot \mathcal{L}_{\text{SFT}}(\pi_\theta \mid y_q^*), \qquad \lambda = 0.05$$</p>
+<p><strong>结果：</strong>工具调用 −18%，且 no-tool 组省了检索 I/O，每步还顺带快一截。</p>
+</div>
+
+<div class="highlight">
+<strong>五接口一句话收束：</strong>APPO/T2PO 在 rollout 路径上动刀（分叉、截断、重采），Orchard/PiCA 给中间步注入外部进展信号，SRL/ToolOmni/OpenWebRL 只改 reward 的形状与来源，SDAR/SLIM 把 skill 从外挂说明书变成训练变量，AKBE 用旁路 CE 教主 reward 教不动的局部行为。共同原则：outcome reward 永远是地基，dense signal 是装饰、不是承重墙。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPD 入门 1：概念与统一数学视角</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l3">
+<a href="#kd"><span class="num">3.1.1</span>知识蒸馏基础</a>
+<a href="#exposure"><span class="num">3.1.2</span>暴露偏差</a>
+<a href="#fdiv"><span class="num">3.1.3</span>f-散度家族</a>
+<a href="#unified"><span class="num">3.1.4</span>统一数学视角</a>
+<a href="#mapping"><span class="num">3.1.5</span>三个经典方法的映射</a>
+<a href="#summary"><span class="num">3.1.6</span>总结</a>
+</div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">OPD 入门 1：概念与统一数学视角</h1>
+<div class="subtitle">On-Policy Distillation 的理论地基 —— 暴露偏差、f-散度家族与现代 OPD 的统一形式（参考 Song &amp; Zheng, arXiv:2604.00626）</div>
+
+<h2 id="kd">3.1.1   知识蒸馏基础</h2>
+
+<p>知识蒸馏（Knowledge Distillation, KD）自 Hinton et al. 2015 提出：让小模型（student）模仿大模型（teacher）的输出分布，把"暗知识"（dark knowledge——teacher 在非正确类别上分配的相对概率，包含了类间相似性信息）迁移过来。对 LLM 而言，蒸馏分两种粒度：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Token-Level 蒸馏</div>
+    <div class="cl">逐 token 匹配 teacher 的完整概率分布。信号最稠密（每步损失向量大小为词表 |V|），梯度稳定、收敛快，但逐 token 的"短视"可能损害全局连贯性。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Sequence-Level 蒸馏</div>
+    <div class="cl">（Kim &amp; Rush 2016）让 student 模仿 teacher 生成的完整序列——本质是"背老师的作业"，只在序列终点给信号，探索自由度大但梯度极稀疏。</div>
+  </div>
+</div>
+
+<p>无论哪种粒度，经典蒸馏都是<strong>离线</strong>的：teacher 先把数据生成好，student 在固定数据集上训练。问题就出在这里。</p>
+
+<h2 id="exposure">3.1.2   暴露偏差：为什么必须 on-policy</h2>
+
+<p>把自回归生成形式化为 MDP：状态 $s_t = (x, y_{&lt;t})$，动作空间是词表 $V$。离线蒸馏在<em>数据分布</em> $d_{\mathcal{D}}(s)$ 下训练，但推理时 student 是在<em>自己的访问分布</em> $d_{\pi_\theta}(s)$ 下逐 token 生成——训练时见过的前缀和推理时自己写出的前缀不是一回事。一旦前面写错一步，后面的状态就偏离训练分布，错误开始连锁累积。这就是暴露偏差（exposure bias）。</p>
+
+<p>由 DAgger（Ross et al., 2011）的经典分析：逐步误差 $\epsilon$ 在长度 $T$ 的轨迹上，离线模仿学习的累积误差是二次的：</p>
+
+<div class="formula">
+$$
+\text{离线蒸馏：} \quad \mathbb{E}_{s \sim d_{\pi_\theta}}\left[\sum_{t=1}^{T} \mathcal{L}(s_t)\right] \leq O(\epsilon T^2)
+$$
+</div>
+
+<p>OPD 把训练期望从数据分布换成 student 自己的访问分布——让 student 自己生成轨迹，teacher 在 student 实际走到的状态上现场纠偏，累积误差降为线性：</p>
+
+<div class="formula">
+$$
+\text{On-Policy 蒸馏：} \quad \mathbb{E}_{s \sim d_{\pi_\theta}}\left[\sum_{t=1}^{T} \mathcal{L}(s_t)\right] \leq O(\epsilon T)
+$$
+</div>
+
+<div class="highlight">
+<strong>LLM 场景的重要 caveat：</strong>这个 $O(\epsilon T^2) \to O(\epsilon T)$ 的改进不是免费的。如果 student 幻觉出严重 OOD 的前缀，teacher 在这种前缀上的条件分布本身可能校准不良——盲目匹配反而破坏训练稳定性。综述把这叫"回音室效应"（在低置信 student 状态上查询 teacher），这正是第 4 章自适应散度方法的动机：不是任何状态下都该全听老师的。
+</div>
+
+<h2 id="fdiv">3.1.3   f-散度家族与几何直觉</h2>
+
+<p>蒸馏目标的一般形式是 f-散度：</p>
+
+<div class="formula">
+$$
+D_f(P \| Q) = \mathbb{E}_{x \sim Q}\left[ f\left(\frac{P(x)}{Q(x)}\right) \right]
+$$
+</div>
+
+<p>取不同的 $f$，得到行为迥异的蒸馏目标：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Forward KL（$f(u) = u \log u$）</div><div class="cd">mode-covering（zero-avoiding）：student 被迫覆盖 teacher 的所有模式，代价是在模式之间的"幻觉区"也放置概率质量——生成更多样但可能不连贯。</div></div>
+  <div class="card"><div class="ct">Reverse KL（$f(u) = -\log u$）</div><div class="cd">mode-seeking（zero-forcing）：student 坍缩到单一主模式——生成连贯但多样性低。推理蒸馏里最常用，因为我们通常只要"一个好答案"。</div></div>
+  <div class="card"><div class="ct">JSD</div><div class="cd">有界于 $[0, \log 2]$，梯度稳定，行为介于 F-KL 与 R-KL 之间——GKD 的默认选择。</div></div>
+  <div class="card"><div class="ct">TVD</div><div class="cd">鲁棒但在 $u=1$ 处不可微，优化不便。</div></div>
+</div>
+
+<h2 id="unified">3.1.4   统一数学视角</h2>
+
+<p>综述的核心贡献（§2.5，全文式 14）：把现代 OPD 写成一条统一目标：</p>
+
+<div class="formula">
+$$
+\mathcal{L}_{\mathrm{OPD}}(\theta) = \mathbb{E}_{y \sim \pi_{\mathrm{mix}}} \left[ \sum_{t=1}^{|y|} \mathcal{D}_{f}\left( p_T(\cdot \mid x, y_{&lt;t}),\; p_\theta(\cdot \mid x, y_{&lt;t}) \right) \right]
+$$
+</div>
+
+<p>设计空间由<strong>三个相互作用的要素</strong>决定：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">① 轨迹采样策略 $\pi_{\text{mix}}$</div><div class="cd">行为策略：轨迹从哪采？纯 student、纯数据集，还是两者的混合——这决定 on-policy 的程度。</div></div>
+  <div class="card"><div class="ct">② 散度生成函数 $f$</div><div class="cd">用哪种 f-散度度量师生差距——决定 mode-covering 还是 mode-seeking 行为。</div></div>
+  <div class="card"><div class="ct">③ 散度的参数顺序与目标分布</div><div class="cd">$D(p_T \| p_\theta)$ 还是 $D(p_\theta \| p_T)$，或者对某个偏斜混合分布求散度——改变梯度的解析性质。</div></div>
+</div>
+
+<h2 id="mapping">3.1.5   三个经典方法的映射</h2>
+
+<table class="simple">
+<tr><th>方法</th><th>$\pi_{\text{mix}}$（轨迹从哪采）</th><th>散度与优化方式</th><th>关键设计</th></tr>
+<tr><td><strong>GKD</strong>（Agarwal et al., 2024）</td><td>student 分布（概率 $\lambda$）与数据集（概率 $1-\lambda$）的显式插值</td><td>F-KL / R-KL / JSD 可选（默认 JSD）</td><td>把 on-policy 程度做成可调旋钮 $\lambda$，一条式子覆盖 SFT 到纯 OPD</td></tr>
+<tr><td><strong>MiniLLM</strong>（Gu et al., 2024）</td><td>$(1-\alpha) p_\theta + \alpha p_T$（$\alpha = 0.2$）</td><td>Reverse KL，用 REINFORCE 策略梯度优化；奖励 $R_t = \sum_{t' \ge t} \log \frac{p_T}{p_\theta}$</td><td>单步奖励分解 + 逐 token 基线降方差——"OPD 即 RL"的早期形态</td></tr>
+<tr><td><strong>DistiLLM</strong>（Ko et al., 2024）</td><td>$\pi_{\text{mix}} = p_\theta$（纯 student）</td><td>偏斜混合 $\tilde{p} = \alpha p_T + (1-\alpha) p_\theta$ 替代标准 KL（SKL + SRKL）</td><td>保证密度比有界，避免 REINFORCE 高方差，损失退化为可解析的交叉熵</td></tr>
+</table>
+
+<p>注意 MiniLLM 和 DistiLLM 解决的是同一个问题的两种路线：纯 student 采样 + R-KL 的梯度方差大。MiniLLM 用 RL 技术（基线、奖励分解）降方差；DistiLLM 修改散度本身让梯度可解析。<strong>这个"散度设计 vs 方差控制"的二元张力贯穿整个 OPD 文献</strong>——入门 2 的方法分类里会反复看到它。</p>
+
+<h2 id="summary">3.1.6   总结</h2>
+
+<p>本篇三个要点：第一，离线蒸馏的根本缺陷是暴露偏差，DAgger 分析给出 $O(\epsilon T^2)$ 的累积误差，OPD 换成 student 自己的访问分布后降为 $O(\epsilon T)$——但在 student 幻觉出的 OOD 前缀上不可盲信 teacher；第二，f-散度家族给出蒸馏目标的设计语言，F-KL 求全、R-KL 求精、JSD 折中；第三，现代 OPD 可以统一写成"$\pi_{\text{mix}}$ + f-散度 + 参数顺序"三要素，GKD / MiniLLM / DistiLLM 只是这个空间里的三个点。下一篇按反馈信号、教师访问、损失粒度三个维度给整个方法家族分类。</p>
+
+</div>
+</body>
+</html>

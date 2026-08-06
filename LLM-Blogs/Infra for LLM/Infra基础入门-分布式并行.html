@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infra 基础入门 2：分布式并行——DP/TP/PP/EP/SP 与 ZeRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2 current"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+<div class="l3">
+<a href="#why"><span class="num">1.2.1</span>为什么必须并行</a>
+<a href="#dp"><span class="num">1.2.2</span>DP 与 ZeRO</a>
+<a href="#tp"><span class="num">1.2.3</span>TP 张量并行</a>
+<a href="#pp"><span class="num">1.2.4</span>PP 流水线并行</a>
+<a href="#ep"><span class="num">1.2.5</span>EP 专家并行</a>
+<a href="#sp"><span class="num">1.2.6</span>SP/CP 序列并行</a>
+<a href="#combo"><span class="num">1.2.7</span>组合实践</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Infra 基础入门 2：分布式并行——DP/TP/PP/EP/SP 与 ZeRO</h1>
+<div class="subtitle">五种并行维度各切一刀：切数据、切权重、切层、切专家、切序列 —— 组合方式由通信带宽悬崖决定</div>
+
+<p>上一篇的结论是：单卡放不下模型（显存账），也等不起训练（算力账），所以必须多卡。但"多卡怎么分工"不是自由题——节点内 NVLink 约 900GB/s、跨节点 IB 约 50GB/s 的带宽悬崖，决定了每种并行方式的合法摆放位置。本篇把五种并行维度讲透，最后给出工业界的组合范式。</p>
+
+<h2 id="why">1.2.1   为什么必须并行：三种切法回答三个问题</h2>
+
+<p>并行策略本质上是回答三个问题：<strong>数据太大怎么办（切数据）、单层权重太大怎么办（切权重）、层数太多怎么办（切层）</strong>。后来 MoE 和长上下文又各加了一个维度：专家太多怎么办（切专家）、序列太长怎么办（切序列）。五种维度可以叠加，一个 2048 卡的任务通常是其中 3–4 种的乘积。</p>
+
+<h2 id="dp">1.2.2   DP 数据并行 与 ZeRO</h2>
+
+<p><strong>朴素 DP（DDP）</strong>：每张卡放完整模型副本，各吃 1/P 的数据，前向反向各自独立算，反向结束后对梯度做一次 AllReduce 求平均。通信只在每层反向结束时发生，可以用梯度分桶（bucketing）与反向计算重叠，因此 DP 是通信最友好、最"能放远"的并行方式——但<strong>不省显存</strong>：16N 的优化器+权重+梯度每卡都有一份。</p>
+
+<p><strong>ZeRO（Zero Redundancy Optimizer，DeepSpeed）</strong>把"每卡一份"改成"每卡 1/P 份"，按切分对象分三个阶段：</p>
+
+<table class="simple">
+<tr><th>阶段</th><th>切分什么</th><th>每卡显存（N 参数）</th><th>通信代价</th></tr>
+<tr><td>ZeRO-1</td><td>优化器状态（8N 中的大头）</td><td>约 4N + 8N/P</td><td>与 DDP 相同</td></tr>
+<tr><td>ZeRO-2</td><td>+ 梯度</td><td>约 4N + (8+2)N/P</td><td>ReduceScatter 替代 AllReduce，量相同</td></tr>
+<tr><td>ZeRO-3</td><td>+ 权重本身</td><td>约 16N/P</td><td>每层前向/反向都要 AllGather 取回权重，通信约 1.5 倍，且发生在关键路径上</td></tr>
+</table>
+
+<p>PyTorch 的 <strong>FSDP</strong> 基本对应 ZeRO-3。工程取舍：ZeRO-1/2 通信与 DDP 等价、几乎免费；ZeRO-3 省显存最多但每层多出权重 AllGather，跨节点带宽下常常得不偿失——所以大集群实践里"ZeRO-1 + 其他并行省显存"比"裸 ZeRO-3 打天下"更常见（DeepSeek-V3 就是 ZeRO-1 + EP + PP）。</p>
+
+<h2 id="tp">1.2.3   TP 张量并行：节点内的贵族</h2>
+
+<p>TP 把每一层的大矩阵乘沿列/行切开：第一个 GEMM 按列切（各卡算输出的一半维度），第二个 GEMM 按行切（各卡算部分和），中间做一次 AllReduce 合并。Megatron-LM 的经典设计让每个 transformer 层只需<strong>前向、反向各 2 次 AllReduce</strong>，且 attention 和 MLP 的分块天然衔接。</p>
+
+<div class="flow-row"><div class="flow-label">TP=2 一层</div><div class="flow-path"><span>输入 X（全量）</span><i>→</i><span>GEMM1 列切：各算 h/2</span><i>→</i><span>GELU 各自算</span><i>→</i><span>GEMM2 行切：各算部分和</span><i>→</i><span><strong>AllReduce</strong></span><i>→</i><span>输出（全量）</span></div></div>
+
+<p>代价：AllReduce 在<strong>每层的关键路径上</strong>，通信量 = batch × seq × hidden × 若干倍，随 TP 度数线性增长。这决定了 TP 只能放在节点内（NVLink 约 900GB/s 才扛得住），TP 度数通常 ≤ 8。TP 省的是单层权重显存（权重、激活都切），对稠密大模型是必需品；但 MoE 时代有了替代品——EP。</p>
+
+<h2 id="pp">1.2.4   PP 流水线并行：用气泡换简单</h2>
+
+<p>PP 把 L 层切成 p 段，每段放在一个（或一组）卡上，数据像流水一样逐段通过。通信只是段与段之间点对点 send/recv 激活（batch × seq × hidden），量很小，跨节点完全没问题。代价是<strong>流水线气泡</strong>：前面的段算完自己的 micro-batch 后要等后面的段，首尾段在填充/排空阶段空转。</p>
+
+<div class="formula">
+GPipe 气泡比例 = (p − 1) / (m + p − 1)<br>
+p = 流水段数，m = micro-batch 数。m >> p 时气泡可压到几个百分点
+</div>
+
+<p>1F1B（one-forward-one-backward）调度在稳定阶段让每个设备交替执行一个前向和一个反向，<strong>气泡比例不变，但峰值激活显存从 m 个 micro-batch 降到 p 个</strong>，成为现代默认调度。更激进的 interleaved 1F1B 和 DeepSeek 的 DualPipe 留在 <a href="训练Infra核心算法.html">训练核心算法篇</a> 细讲。</p>
+
+<h2 id="ep">1.2.5   EP 专家并行：MoE 的专属维度</h2>
+
+<p>MoE 层有 E 个专家（V3 是 256 个 routed + 1 个 shared），但每个 token 只激活其中 k 个（V3 是 8 个）。EP 的做法：专家分散到不同卡上（每卡放 E/P<sub>ep</sub> 个专家），token 按路由结果通过 <strong>AllToAll</strong> 发给专家所在卡，算完再 AllToAll 送回来。</p>
+
+<div class="flow-row"><div class="flow-label">EP 一个 MoE 层</div><div class="flow-path"><span>router 算 top-k</span><i>→</i><span><strong>AllToAll dispatch</strong>（token → 专家卡）</span><i>→</i><span>各卡算本地专家 FFN</span><i>→</i><span><strong>AllToAll combine</strong>（结果送回）</span><i>→</i><span>加权和</span></div></div>
+
+<p>EP 的三个工程痛点，正好对应三篇后文的核心技术：</p>
+<ul>
+<li><strong>AllToAll 在关键路径上且跨节点</strong> → 必须用计算重叠藏起来（DualPipe 的核心动机）；</li>
+<li><strong>路由天然不均</strong>（热门专家挤爆、冷门专家闲置）→ 负载均衡（auxiliary-loss-free bias、EPLB）；</li>
+<li><strong>通信域越大越慢</strong> → 节点限制路由（每 token 最多发往若干节点，V3 约 4 个）。</li>
+</ul>
+<p>注意 EP 与 DP 的关系：EP 维度本质上替代了一部分 DP 维度（同一份数据不再人人有副本，而是 token 各有去处），这也是为什么超大 MoE 训练里"EP 64 路 + ZeRO-1"可以完全不碰 TP。</p>
+
+<h2 id="sp">1.2.6   SP/CP 序列并行：长上下文的钥匙</h2>
+
+<p>序列长度到 32K+ 之后，激活显存随长度线性增长、注意力计算随长度平方增长，单卡连一个样本都放不下。两种主流切法：</p>
+
+<table class="simple">
+<tr><th>方案</th><th>切法</th><th>通信模式</th><th>特点</th></tr>
+<tr><td>Megatron-SP</td><td>只在 LayerNorm/Dropout 段沿序列维切（TP 段之外的"缝隙"）</td><td>AllGather/RS，与 TP 复用同一通信组</td><td>几乎免费的激活显存节省，现代训练默认开</td></tr>
+<tr><td>DeepSpeed-Ulysses</td><td>沿序列切，注意力前 AllToAll 换成"按头分"</td><td>AllToAll（序列 ↔ 头）</td><td>通信量与序列长无关，但受头数限制</td></tr>
+<tr><td>Ring Attention（CP）</td><td>序列切成块围成环，KV 块沿环逐站传递</td><td>环形 P2P，可与计算重叠</td><td>不受头数限制，超长上下文（100K+）主流</td></tr>
+</table>
+
+<h2 id="combo">1.2.7   组合实践：带宽悬崖决定摆放</h2>
+
+<p>组合原则一句话：<strong>通信越频繁的维度，放得越"近"</strong>。</p>
+
+<table class="simple">
+<tr><th>并行维度</th><th>通信模式 / 频率</th><th>合法位置</th><th>典型度数</th></tr>
+<tr><td>TP</td><td>AllReduce，每层 4 次，关键路径</td><td><strong>仅节点内</strong>（NVLink）</td><td>≤ 8</td></tr>
+<tr><td>EP（AllToAll）</td><td>每个 MoE 层 2 次，关键路径</td><td>节点内最优；跨节点需强重叠（DualPipe）+ 路由限域</td><td>8–64</td></tr>
+<tr><td>SP/CP</td><td>AllToAll 或环形 P2P</td><td>节点内为主</td><td>2–16</td></tr>
+<tr><td>PP</td><td>点对点 send/recv，每段边界 2 次</td><td>跨节点自由</td><td>4–16</td></tr>
+<tr><td>DP / ZeRO-1</td><td>AllReduce/RS，每层 1 次，可重叠</td><td>跨节点最外层</td><td>剩余全部</td></tr>
+</table>
+
+<p>三个真实组合（均为公开报告口径）：</p>
+<table class="simple">
+<tr><th>系统</th><th>组合</th><th>说明</th></tr>
+<tr><td>Megatron 系稠密模型（GPT 系惯例）</td><td>TP8（节点内）× PP（跨节点）× DP（最外）</td><td>教科书式 3D 并行</td></tr>
+<tr><td>GLM-130B（96 节点 × 8×A100）</td><td>Megatron-DeepSpeed：DP(ZeRO) × TP × PP</td><td>2022 年千亿级的标准答案（<a href="Infra实战拆解-GLM.html">GLM 拆解页</a>）</td></tr>
+<tr><td>DeepSeek-V3（2048×H800）</td><td>EP64（跨 8 节点）× PP16 × ZeRO-1，<strong>不用 TP</strong></td><td>H800 NVLink 阉割 → TP 不成立，EP + DualPipe 取而代之（<a href="Infra实战拆解-DeepSeek.html">DeepSeek 拆解页</a>）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>本篇要点：</strong>① DP 省不了显存但通信最友好，ZeRO 按"优化器→梯度→权重"逐级切分换显存；② TP 是节点内贵族（每层 4 次关键路径 AllReduce）；③ PP 用气泡换跨节点自由；④ EP 是 MoE 的主维度，痛点是 AllToAll、负载不均、通信域；⑤ SP/CP 服务长上下文。组合的总原则：通信频率高的维度贴近 NVLink，低的扔到跨节点。下一篇看这些维度上跑什么调度算法：<a href="训练Infra核心算法.html">训练核心算法：流水线·通信·显存·数值</a>。
+</div>
+
+</div>
+</body>
+</html>

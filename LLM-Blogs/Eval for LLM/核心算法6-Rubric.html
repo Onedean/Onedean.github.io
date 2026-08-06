@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 6：Rubric——结构化评分标准的完整体系</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2 current"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+<div class="l3">
+<a href="#def"><span class="num">2.6.1</span>定义：四大属性与三级粒度</a>
+<a href="#taxonomy"><span class="num">2.6.2</span>双轴分类体系</a>
+<a href="#build"><span class="num">2.6.3</span>构建：专家·自动·人机协同</a>
+<a href="#optimize"><span class="num">2.6.4</span>优化：被动修正与主动演化</a>
+<a href="#eval"><span class="num">2.6.5</span>评估层：显式化到忠实化</a>
+<a href="#train"><span class="num">2.6.6</span>训练层：Rubrics as Rewards</a>
+<a href="#intrinsic"><span class="num">2.6.7</span>内生层：rubric 的涌现与共演化</a>
+<a href="#reliability"><span class="num">2.6.8</span>可靠性五问与边界</a>
+<a href="#bench"><span class="num">2.6.9</span>代表性 rubric 基准</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 6：Rubric——结构化评分标准的完整体系</h1>
+<div class="subtitle">从"打个总分"到"逐条核对" —— rubric 如何把主观质量判断变成可验证、可训练、可演化的结构化信号（本章基于 Chen et al. 2026 综述 arXiv:2606.08625 的框架展开）</div>
+
+<p>2.2 章讲了 LLM-as-a-Judge 的协议与偏差，其中 2.2.5 节提到 rubric 是"性价比最高的 judge 改进"。但 2025–2026 年的进展表明，rubric 远不止是 judge 的一个 prompt 技巧——它正在成为一个<strong>贯穿评估、训练与安全的统一抽象</strong>：评估时它是把整体判断分解为可核对维度的结构化标准；训练时它是比标量奖励更稠密、更难 hack 的反馈信号；最前沿处，它开始从模型自身行为中涌现，形成"生成→评估→优化"的自演化闭环。本章按综述的框架，把 rubric 的定义、分类、构建、应用与可靠性完整铺开。</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">五阶段演化</div>
+    <div class="flow-path"><span>评估工具（G-Eval/MT-Bench，≤2023）</span><i>→</i><span>对齐脚手架（Constitutional/RBR，23–24）</span><i>→</i><span>过程感知（HealthBench，24–25）</span><i>→</i><span>奖励信号（RaR/Rubicon，25–26）</span><i>→</i><span>内生机制（自演化，26–）</span></div>
+  </div>
+  <div class="flow-note">rubric 的角色沿"评估 → 训练 → 内生"三级递进：评估层分解整体判断为可验证维度；训练层提供标量奖励给不出的过程级稠密信号；内生层从模型行为中动态涌现，与能力共演化。</div>
+</div>
+
+<h2 id="def">2.6.1   定义：四大属性与三级粒度</h2>
+
+<p>Rubric 源于教育测量——老师批改作文时手里的评分细则。综述把它形式化为满足四大属性的标准集合：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">显式性（Explicitness）</div><div class="cd">标准以自然语言明确写出，而非藏在裁判脑子里。"回答引用了给定材料中的事实"是标准；"感觉不错"不是。</div></div>
+  <div class="card"><div class="ct">结构性（Structuredness）</div><div class="cd">标准之间有显式组织关系（分组、权重、层级），不是一锅杂烩。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">可分解性（Decomposability）</div><div class="cd">每条标准相互独立，可单独判定——一条不通过不污染其他条的判定。</div></div>
+  <div class="card"><div class="ct">可验证性（Verifiability）</div><div class="cd">每条标准能被独立、可复现地核对——不同裁判（或同一裁判两次）对同一条应得相同结论。</div></div>
+</div>
+
+<p>四性把 rubric 与两样东西区分开：与<strong>标量奖励</strong>（只有数，没有可审计的理由）区分，与<strong>非结构化自然语言反馈</strong>（有理由但不可核对）区分。形式上，rubric 评分可以写成逐条核对后的加权和：</p>
+
+<div class="formula">
+$$
+S(y \mid x) = \sum_{i=1}^{m} w_i \cdot v_i(y, x), \qquad v_i \in \{0, 1\} \;\text{（atomic）或}\; [0, 1] \;\text{（analytic）}
+$$
+</div>
+
+<p>每条标准 $v_i$ 是一个可独立执行的核对函数，$w_i$ 是权重。教育测量按粒度把 rubric 分三级，这个分级直接决定判断的性质：</p>
+
+<table class="simple">
+<tr><th>粒度</th><th>判定形式</th><th>例子</th><th>特性</th></tr>
+<tr><td>Holistic（整体级）</td><td>单一整体判断</td><td>MT-Bench 的 1–10 分</td><td>概念前身，不算完整 rubric；快但不透明</td></tr>
+<tr><td>Analytic（分析级）</td><td>分解为独立维度分别评分</td><td>G-Eval 的连贯性/一致性/流畅性/相关性四维</td><td>支持维度级诊断；维度间可能冗余</td></tr>
+<tr><td>Atomic（原子级）</td><td>每条还原为最小二元命题</td><td>HealthBench 的 48,562 条 0/1 标准</td><td>判"是否"不判"程度"，评分者间一致性最高</td></tr>
+</table>
+
+<div class="highlight">
+<strong>为什么 atomic 是趋势：</strong>Likert 量表（1–5 分）把"程度判断"交给裁判的自由裁量，方差大；Boolean 二元核对把自由裁量压到最小——Mallinar et al. 的实验显示二元化显著提升评分者间一致性。原子化的代价是标准数量爆炸（HealthBench 平均每个对话近 10 条），构建成本成为主要约束——这正是 2.6.3 节自动化构建要解决的问题。
+</div>
+
+<h2 id="taxonomy">2.6.2   双轴分类体系</h2>
+
+<p>综述用两个正交的轴组织全部 rubric 设计：<strong>结构轴</strong>（评什么层级 × 什么粒度）与<strong>内容轴</strong>（标准从哪里锚定）。</p>
+
+<p>结构轴 = 评估层级 × 评估粒度。层级区分 rubric 检查的对象：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Output-level</div>
+    <div class="cl">只评最终响应。G-Eval、HealthBench 属此。便宜、与使用体验对齐，但对"答案对、过程错"（spurious reasoning）失明。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Process-level</div>
+    <div class="cl">深入中间推理步骤逐段核对。RM-R1、AutoRubric-R1V 属此。能抓住"靠运气蒙对"的轨迹，代价是要解析长思维链。</div>
+  </div>
+</div>
+
+<p>内容轴回答"标准的内容从何而来"，分三族：</p>
+
+<table class="simple">
+<tr><th>内容族</th><th>子类</th><th>说明与代表</th></tr>
+<tr><td rowspan="3">任务锚定（Task-Grounded）</td><td>任务约束 rubric</td><td>从指令本身提取可验证约束（"用中文回答""不超过 200 字"）</td></tr>
+<tr><td>质量维度 rubric</td><td>分级量表评估通用质量面（准确性、完整性、表达）</td></tr>
+<tr><td>隐式期望 rubric</td><td>捕捉用户没说出口的期望（深度研究场景的 ResearchRubrics）——最难也最有价值</td></tr>
+<tr><td rowspan="3">行为锚定（Behavior-Grounded）</td><td>过程批判 rubric</td><td>诊断推理轨迹中的逻辑断点</td></tr>
+<tr><td>错误归纳 rubric</td><td>从历史失败模式蒸馏检查项（"上次漏了边界条件，这次专门查"）</td></tr>
+<tr><td>比较判别 rubric</td><td>从候选响应的差异中提炼判别标准（CDRRM、Auto-Rubric）</td></tr>
+<tr><td rowspan="2">知识锚定（Knowledge-Grounded）</td><td>事实核查 rubric</td><td>对照外部知识库逐条验证事实陈述</td></tr>
+<tr><td>领域规范 rubric</td><td>源自法律条文、金融准则、医学指南的专业标准（PRBench）</td></tr>
+</table>
+
+<h2 id="build">2.6.3   构建：专家·自动·人机协同</h2>
+
+<p>Rubric 的全部价值由质量决定——综述引用的一个警告很直白：<strong>低质量 rubric 不只是没有信号，它会主动误导奖励模型、拉低评估精度</strong>。构建方式是一个"质量-可扩展性"的权衡谱系：</p>
+
+<h3>人类专家构建：质量天花板</h3>
+
+<p>HealthBench 是标杆：262 名医生撰写 48,562 条二元标准，覆盖 5,000 个医疗对话。PRBench（法律/金融）同样纯专家撰写。专家构建的成本是真实的——但综述指出，在高风险领域，专家先验不可替代，机器生成的标准会系统性地漏掉"只有从业者才知道会出错"的检查点。</p>
+
+<h3>自动化 LLM 构建：五条路径</h3>
+
+<table class="simple">
+<tr><th>路径</th><th>思路</th><th>代表</th></tr>
+<tr><td>演绎（从任务描述分解）</td><td>把任务指令机械分解为检查项</td><td>TICK、RubricHub、ARES</td></tr>
+<tr><td>归纳（从样本蒸馏）</td><td>聚合多条轨迹找共性标准；对比好/坏样本找判别点；反思失败案例补盲</td><td>AutoRubric-R1V（轨迹聚合）、CDRRM（对比驱动）</td></tr>
+<tr><td>迁移（从外部知识）</td><td>从学术综述、法律判决结构、检索语料中挖标准</td><td>ResearchQA、RubricRAG</td></tr>
+<tr><td>即时生成（on-the-fly）</td><td>评判现场为这道题临时生成 rubric 再打分</td><td>RM-R1、CARMO、Think-with-Rubrics</td></tr>
+<tr><td>查询自适应</td><td>按查询难度/类型动态调整标准集</td><td>AdaRubric、DR Tulu、QUBRIC</td></tr>
+</table>
+
+<p>即时生成值得单独注意：它把"固定 rubric"变成"每题定制 rubric"，裁判先自问"这道题该检查什么"再核对——这正是 Kimi K3 的 rubric-scorepad 协议采用的结构（3.1 章），也是 RaR 类训练方法的标准姿势。</p>
+
+<h3>人机协同：主流工程解</h3>
+
+<p>"专家精炼、模型规模化"：LLM 先生成候选标准草案，专家做删改与分级，再由模型按定稿标准大规模执行。ARCANE、RubricsTree（医生小组迭代精炼原子 Boolean rubric）都是这个范式。纯专家太贵、纯自动太糙，协同是成本与质量的帕累托点。</p>
+
+<h2 id="optimize">2.6.4   优化：被动修正与主动演化</h2>
+
+<p>Rubric 不是一次写好就完事——和评测协议一样需要迭代。综述把优化分两种姿态：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">被动优化（外部信号驱动）</div>
+    <div class="cl">用评判结果反哺标准修订：OptimSyn 按"每条标准对最终判断的因果贡献"淘汰无效条款；混淆矩阵定位误判条款；SibylSense 用记忆库检测"rubric 饱和"（标准被模型刷穿、失去区分度时自动报警）；SVR 把标准筛选重构为最大间隔问题。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">主动演化（rubric 自我进化）</div>
+    <div class="cl">标准本身成为优化对象：OnlineRubrics 在每步训练中从当前策略与参考策略的输出差异里递归涌现新条款；InfiMed-ORBIT 递增标准难度（课程化）；EvoRubrics 让标准生成器持续产出更难、更有判别力的条款，且可迁移到新任务。</div>
+  </div>
+</div>
+
+<p>注意"rubric 饱和"与 2.5 章基准饱和的同构关系：<strong>任何静态标准集都会被变强的模型刷穿</strong>，rubric 和 benchmark 一样需要持续翻新——主动演化就是把"翻新"自动化的尝试。</p>
+
+<h2 id="eval">2.6.5   评估层：从显式化到忠实化</h2>
+
+<p>在评估场景，rubric 解决的是整体评分的三大痼疾——解释不透明、执行不一致、静态被动。路径分三步：</p>
+
+<h3>第一步：显式化——结构分解 + 格式离散</h3>
+
+<p>固定维度分解（LLM-RUBRIC 按校准网络建模评分者差异；MTalk-Bench 按语义/副语言/环境三轴）适合标准化场景；<strong>实例自适应分解</strong>（每题定制标准集）在专家级任务上显著更优——Pathak et al. 证明问题专属 rubric 远好于通用标准。格式上则是 Likert → Boolean → 双轨（SedarEval 同时记录加分项与扣分项，区分"答对但有瑕疵"与"答错但有部分道理"）。</p>
+
+<h3>第二步：忠实化——证据锚定 + 偏差抑制</h3>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">客观证据锚定</div><div class="cd">RULERS 要求裁判的每个评分决策都引用可审计证据，且 rubric 版本化锁定；DeCE 把精度与召回拆成正交流程；RubricEval 是首个<strong>标准级</strong>元评估基准——不再问"裁判总体准不准"，而是逐条问"这条标准的判定准不准"。</div></div>
+  <div class="card"><div class="ct">主观偏差抑制</div><div class="cd">rubric 引入了新偏差面：rubric 顺序偏差、分数 ID 偏差、参考分数锚定、以及顽固的自我偏好（即使标准完全客观，裁判仍偏袒同族模型输出，错误接受率可达 50%）。缓解：FairJudge 课程式训练、rubric 锁定、共识投票。</div></div>
+</div>
+
+<h3>第三步：超越评估——rubric 驱动的 test-time scaling</h3>
+
+<p>结构化反馈不必止步于打分：<strong>迭代自我精炼</strong>把逐条核对结果注回生成循环（哪条没过就改哪条，比"整体重写"高效得多）；<strong>并行路径选择</strong>用 rubric 当轻量 verifier，从多条推理轨迹中选最优——这是 2.1 章 cons@k 的精细化：不看答案是否一致，看哪条轨迹通过的标准最多。rubric 在此从"事后评分器"变成"推理时的主动信号源"。</p>
+
+<h2 id="train">2.6.6   训练层：Rubrics as Rewards</h2>
+
+<p>RLVR 的天花板是"可验证"三个字——数学代码有规则判分，开放任务没有。rubric 给出的出路是：<strong>把开放任务的质量判断分解为一组可独立验证的条款，每条 0/1，加权和当奖励</strong>。这弥合了"规则奖励太窄、标量 RM 太黑"的中间地带。</p>
+
+<p>为什么 rubric 奖励优于标量奖励模型？综述引用的理论与实证（Viswanathan et al. 2025 "Checklists are better than reward models"）给出两条核心论据：</p>
+
+<ol>
+  <li><strong>稠密且可归因</strong>：标量 RM 只给一个数，模型不知道哪里好哪里坏；rubric 奖励逐条给分，信用分配天然细化到条款级——GRPO 组内同一 prompt 的 rollout 可以在<strong>条款维度</strong>上比较，而不只是总分维度；</li>
+  <li><strong>更难 hack</strong>：骗过一个黑盒 RM 只需迎合它的整体偏好（写长、加格式）；骗过一组显式条款需要真的逐条做到——每条都是独立检查点，hack 成本随条款数线性上升。</li>
+</ol>
+
+<table class="simple">
+<tr><th>方法</th><th>要点</th><th>与本系列的连接</th></tr>
+<tr><td>RBR（Rule-Based Rewards，2024）</td><td>安全领域：把安全政策写成规则条款，模型自评核对</td><td>rubric-as-reward 的早期形态</td></tr>
+<tr><td>RLCF / Checklist-as-Reward（2025）</td><td>把指令分解为可验证 checklist，一致优于标量 RM</td><td>理论支柱</td></tr>
+<tr><td>RaR（Rubrics as Rewards，2025）</td><td>从参考答案导出多类别 rubric，把 RL 扩展到可验证领域之外</td><td>与 2.1 章"可验证"的边界拓展</td></tr>
+<tr><td>Rubicon（2025）</td><td>大规模可复用 rubric 奖励库（rubric anchors）</td><td>rubric 的资产化</td></tr>
+<tr><td>过程级 rubric 奖励</td><td>奖励中间推理步骤的正确性，治"miracle steps"（跳步蒙对）</td><td>2.4 章 process 评测的训练版</td></tr>
+</table>
+
+<p>四家前沿模型都在用这个范式（详见 3.x 各章）：K2 的 <strong>Self-Critique Rubric Reward</strong>（模型自评 + 可验证 rollout 校准 judge）是 rubric 奖励与裁判校准的闭环；K3 的 <strong>Agentic GRM</strong> 用 rubric-scorepad 协议为每个 agentic 任务动态生成评分细则；GLM 的<strong>三级审美 reward</strong> 是分析级 rubric 的领域实例；Qwen3 通用 RL 的 <strong>20+ 任务奖励系统</strong>里，指令遵循类奖励多为条款核对式。<strong>可以说 2025 年后的"通用 RL"很大程度上就是 rubric-reward RL。</strong></p>
+
+<h2 id="intrinsic">2.6.7   内生层：rubric 的涌现与共演化</h2>
+
+<p>最深一层，rubric 不再是外部施加的约束，而是从模型自身行为中涌现、与能力共演化的内生机制。两个演化回路：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">模型内回路（Intra-Model）</div><div class="cd">同一模型既生成响应又生成 rubric：EvoLM 让 rubric 生成器与响应生成器共享参数——更好的标准引出更好的响应，更好的响应要求更有判别力的标准；RLCER 彻底取消生成-评判分离，单一策略同时当出题人、答题人和裁判。</div></div>
+  <div class="card"><div class="ct">跨训练回路（Inter-Training）</div><div class="cd">rubric 随训练迭代持续升级：Rubric-ARM 交替优化标准与策略（理论上交替更新比联合更新梯度方差更低）；RLAC 走对抗路线——裁判被显式训练去暴露生成的弱点，用竞争而非协作驱动改进。</div></div>
+</div>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">自演化闭环</div>
+    <div class="flow-path"><span>生成响应</span><i>→</i><span>生成/更新 rubric</span><i>→</i><span>逐条评判</span><i>→</i><span>优化策略</span><i>→</i><span>更强的生成要求更强的 rubric</span><i>↺</i></div>
+  </div>
+  <div class="flow-note">终局愿景：rubric 成为贯穿模型全生命周期的"持久监督基础设施"——系统同时改进它的行为和用于评估行为的标准。这与 Kimi K2 的"judge 用可验证 rollout 持续校准"是同一方向的早期工业形态。</div>
+</div>
+
+<p>但要清醒：RIFT 识别了内在 rubric 的失效模式分类，RubricBench 证明机器生成标准与人类标准存在显著质量退化，自我偏好偏差在自评场景被放大——<strong>可信的自我监督仍是根本性的开放问题</strong>。内生层是方向，不是现成答案。</p>
+
+<h2 id="reliability">2.6.8   可靠性五问与边界</h2>
+
+<table class="simple">
+<tr><th>问题</th><th>关键证据</th><th>工程对策</th></tr>
+<tr><td>① 生成质量：标准本身好吗？</td><td>低质 rubric 主动误导 RM；RubricBench 显示机器标准质量退化</td><td>专家审核关键域；元评估（RubricEval 逐条验收）</td></tr>
+<tr><td>② 执行保真：标准被忠实执行了吗？</td><td>rubric 顺序偏差、分数 ID 偏差、自我偏好（错误接受率至 50%）</td><td>顺序打乱、rubric 锁定、盲评、共识投票</td></tr>
+<tr><td>③ 理论约束：范式有极限吗？</td><td>静态 rubric 难以逼近复杂奖励函数（CARMO）；开放查询产出欠约束标准（QUBRIC）</td><td>查询-标准协同设计；即时生成替代静态库</td></tr>
+<tr><td>④ 安全威胁：会被武器化吗？</td><td>rubric-based RL 里的 reward hacking 已有专门研究</td><td>在线生成负规则抑制（DR Tulu）；条款独立性审计</td></tr>
+<tr><td>⑤ 边界：何时不该用 rubric？</td><td>高完整性任务上整体判断更优（Zhang 2026）；细粒度标准损害代码任务</td><td>粒度匹配任务类型——分解利于推理，碎片化伤害整体创作</td></tr>
+</table>
+
+<p>第五问最容易被忽视，值得展开：<strong>分解不是免费的</strong>。当任务的质量来自整体大于部分之和的涌现属性（一篇好文章的气韵、一段优雅代码的结构美），逐条核对会碎片化判断、引入无关条款。综述的结论不是"永远用 rubric"，而是"粒度必须与任务匹配"：推理与合规任务原子化，创作与整体审美任务保留整体判断。</p>
+
+<h2 id="bench">2.6.9   代表性 rubric 基准</h2>
+
+<table class="simple">
+<tr><th>基准</th><th>领域与规模</th><th>结构定位</th></tr>
+<tr><td>HealthBench</td><td>医疗对话；262 医生 × 48,562 条二元标准 × 5,000 对话</td><td>Output × Atomic，专家构建的标杆</td></tr>
+<tr><td>PRBench</td><td>法律与金融；大规模纯专家标准</td><td>Output × Analytic</td></tr>
+<tr><td>ExpertLongBench</td><td>法律/临床专家级长文；rubric→checklist→对比参考三步流程</td><td>专家构建</td></tr>
+<tr><td>ResearchRubrics</td><td>深度研究 agent 的隐式期望标准</td><td>任务锚定 · 隐式期望</td></tr>
+<tr><td>RubricBench</td><td>对齐机器生成 rubric 与人类标准</td><td>元评估（rubric 的 rubric）</td></tr>
+<tr><td>RubricEval</td><td>首个标准级（criterion-level）元评估基准</td><td>元评估，逐条款验收裁判</td></tr>
+</table>
+
+<div class="highlight">
+<strong>本章总结——rubric 的完整定位：</strong>① 定义上，四属性（显式/结构/可分解/可验证）把主观判断变成可执行标准；② 设计上，结构轴（层级×粒度）与内容轴（任务/行为/知识锚定）是全部设计的坐标系；③ 工程上，"专家定标、机器规模化、持续演化"是质量与成本的平衡解；④ 评估层，rubric 走"显式化→忠实化→test-time scaling"三步；⑤ 训练层，rubric-as-reward 把 RL 推出可验证领域，2025 年后的通用 RL 很大程度上就是 rubric-reward RL；⑥ 内生层，自演化闭环是方向但可靠性未解；⑦ 边界上，粒度匹配任务——分解利于推理，碎片化伤害整体创作。与 2.2 章的关系：judge 是"谁来判"，rubric 是"按什么判"——两者正交，组合使用。
+</div>
+
+<p>下一章（3.x）看四家如何把 rubric 组装进各自的发布级体系：Kimi 的 Self-Critique 与 rubric-scorepad、GLM 的三级审美 reward、Qwen 的 20+ 任务奖励系统里，都有本章概念的具体形态。</p>
+
+</div>
+</body>
+</html>

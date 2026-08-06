@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战拆解 · DeepSeek：R1 的评测协议教科书与"后训练即升级"的度量</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Eval for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Eval基础入门.html"><span class="num">1.1</span>Eval 零基础入门：概念·指标·代码</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="核心算法1-客观题评测.html"><span class="num">2.1</span>客观题评测：抽取·匹配·pass@k</a></div>
+<div class="l2"><a href="核心算法2-LLM-as-a-Judge.html"><span class="num">2.2</span>LLM-as-a-Judge：协议·偏差·元评估</a></div>
+<div class="l2"><a href="核心算法3-偏好排名与竞技场.html"><span class="num">2.3</span>偏好排名：Elo·Bradley-Terry·Arena</a></div>
+<div class="l2"><a href="核心算法4-Agentic与长程评测.html"><span class="num">2.4</span>Agentic 与长程任务评测</a></div>
+<div class="l2"><a href="核心算法5-统计学与数据污染.html"><span class="num">2.5</span>统计学·污染·评测基建</a></div>
+<div class="l2"><a href="核心算法6-Rubric.html"><span class="num">2.6</span>Rubric：结构化评分标准</a></div>
+</div></details>
+<details class="l1" open>
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → K2 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Thinking 迭代</a></div>
+<div class="l2 current"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V3 → R1 → V4</a></div>
+<div class="l3">
+<a href="#v3"><span class="num">3.4.1</span>V3：base/chat 双轨</a>
+<a href="#r1"><span class="num">3.4.2</span>R1：评测协议教科书</a>
+<a href="#v31"><span class="num">3.4.3</span>V3.1/V3.2：hybrid thinking 评测</a>
+<a href="#v4"><span class="num">3.4.4</span>V4：agent 时代的评测重心</a>
+<a href="#flash"><span class="num">3.4.5</span>V4-Flash-0731：后训练即升级</a>
+<a href="#lessons"><span class="num">3.4.6</span>DeepSeek 评测哲学总结</a>
+</div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">实战拆解 · DeepSeek：R1 的评测协议教科书与"后训练即升级"的度量</h1>
+<div class="subtitle">从公开技术报告逐代梳理评测流程与技术改进 —— DeepSeek 篇（截至 2026-08 公开资料）</div>
+
+<p>DeepSeek 线的评测演进关键词是"克制"：基准不多、数字不花哨，但每个分数背后的协议钉得极死；到 V4-Flash-0731，评测更成为"架构不动、只重做后训练"这一实验的唯一证据形式。总览：</p>
+
+<table class="simple">
+<tr><th>代际</th><th>时间</th><th>评测主线</th><th>评测侧关键技术改进</th></tr>
+<tr><td>V3</td><td>2024.12</td><td>base/chat 双轨广覆盖</td><td>base 用 loglikelihood 口径、chat 用生成式口径，双轨分明；开源评测配置</td></tr>
+<tr><td>R1 / R1-Zero</td><td>2025.01</td><td>推理可验证基准 + 少量主观基准</td><td>协议教科书：temp 0.6 / top-p 0.95 / 32K 上限 / 64 采样估 pass@1 / cons@64；zero-shot 纪律；训练数据时间切片声明</td></tr>
+<tr><td>V3.1 / V3.2</td><td>2025.08 / 2025.12</td><td>hybrid thinking 双模式口径</td><td>思考/非思考分列评测；DSA 长上下文架构的长文与长轨迹评测补强</td></tr>
+<tr><td>V4（Pro / Flash）</td><td>2026.04 预览 / 2026.07 GA</td><td>Agent / Coding 为绝对重心</td><td>TerminalBench、DeepSWE 等长程执行式基准成主表；1M 上下文带来超长轨迹评测基建</td></tr>
+<tr><td>V4-Flash-0731</td><td>2026.07.31</td><td>"控制变量"式升级证明</td><td>同架构同参数、仅重做后训练：TerminalBench 61.8→82.7、DeepSWE 7.3→54.4——评测分数成为"后训练即升级"命题的全部证据</td></tr>
+</table>
+
+<h2 id="v3">3.4.1   V3：base/chat 双轨的口径分明（2024.12）</h2>
+
+<p>V3 报告的评测部分不长，但立了一个规矩：<strong>base model 与 chat model 用两套不同口径，各自与同族对手比</strong>。base 走 loglikelihood/生成式混合的传统套件（MMLU、BBH、HumanEval 等），chat 走生成式 + 指令遵循 + 对齐基准。混口径是 2024 年报告的常见病（2.1 章），V3 的双轨分明让它的数字在二手引用里很少被误用。同时开源了评测配置——DeepSeek 从这一代起就把"协议公开"当作报告的一部分。</p>
+
+<h2 id="r1">3.4.2   R1：评测协议教科书（2025.01）</h2>
+
+<p>R1 的 Evaluation 一节只有几段，但信息密度是全报告最高之一。它把推理协议的四个旋钮一次性钉死，这段文字值得当范文读：</p>
+
+<div class="highlight">
+"For all our models, the maximum generation length is set to 32,768 tokens. For benchmarks requiring sampling, we use a temperature of 0.6, a top-p value of 0.95, and generate 64 responses per query to estimate pass@1." —— 最大生成长度、温度、top-p、采样次数，四项齐全；并另附 usage recommendation 说明为何 zero-shot（few-shot 反而伤 R1 性能）、建议温度区间防复读。
+</div>
+
+<p>拆开看这段协议为什么是教科书：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">64 采样估 pass@1</div><div class="cd">2.5 章 avg@k 的标准实践：AIME 30 题 × 64 采样 = 1920 个伯努利试验，把小样本基准的方差压到可接受区。R1-Zero 的 AIME 曲线（训练全程 pass@1 从 15.6→71.0，cons@64 86.7）也基于此口径，曲线全程可比。</div></div>
+  <div class="card"><div class="ct">cons@64 双指标并列</div><div class="cd">pass@1 与 cons@64 同时报告——前者是真实使用水平，后者是自一致性上限（2.1 章）。86.7 vs 71.0 的 15 分 gap 本身就是"模型会但不稳"的量化诊断。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">zero-shot 纪律</div><div class="cd">明确声明所有评测 zero-shot，因为发现 few-shot 示例对长思考模型是干扰。这是把"prompt 协议"当作模型特性的一部分来管理，而不是沿用惯例。</div></div>
+  <div class="card"><div class="ct">时间切片声明</div><div class="cd">报告注明数学 RL 训练数据只用 2023 年前的竞赛题，确保与评测无重叠——2.5 章污染防御第③层的明文承诺。AIME 2025 作为"训练结束后才发布"的新鲜题被单独报告（pass@1 75%），交叉验证泛化。</div></div>
+</div>
+
+<p>主观域的口径同样讲究：AlpacaEval2.0 报 <strong>LC-winrate</strong> 87.6（长度控制版，2.3 章），ArenaHard 注明裁判为 GPT-4-1106——裁判版本锁定。知识类用 MMLU-Redux/MMLU-Pro 而非原版 MMLU，回避原版的标注噪声。整套选择透露一个原则：<strong>每个基准都选当时最干净的版本与最严的口径</strong>。</p>
+
+<p>R1 评测还承担了一个叙事功能：用表格对照"R1-Zero → Dev 各阶段 → R1"的分数变化，证明冷启动 SFT 牺牲少量推理性能换来可读性与通用能力——阶段记账的极简版（Qwen3 后来把它扩展成完整矩阵）。以及一个常被忽视的诚实细节：IF-Eval 上 R1（83.3）低于 V3（86.1），报告照样印出来——推理专化的代价不藏。</p>
+
+<h2 id="v31">3.4.3   V3.1 / V3.2：hybrid thinking 的双模式口径（2025.08 / 2025.12）</h2>
+
+<p>V3.1 把思考/非思考融合进一个模型（与 Qwen3 模式融合殊途同归），评测随之切换为双模式分列——同一个模型两行分数，thinking 行对齐 R1 口径、non-thinking 行对齐 V3 口径，与两家（Qwen 的双轨、Kimi 的代际分工）形成第三种处理方案：<strong>同代同模双行</strong>。V3.2 引入 DSA 稀疏注意力后，长上下文基准与长轨迹 agent 评测比重上升——架构改进（长上下文成本大降）直接需要长程评测来证明价值，评测组合跟着架构走。</p>
+
+<h2 id="v4">3.4.4   V4：Agent/Coding 为绝对重心（2026）</h2>
+
+<p>V4（Pro 1.6T/49B 与 Flash 284B/13B 双档）的架构创新明确服务 Agent 与 Coding，评测主表也随之几乎全面倒向执行式基准：TerminalBench、SWE 系、以及内部的 DeepSWE（深度软件工程任务集）。1M 上下文 + KV cache 滑窗压缩带来了与 GLM-5.2 类似的评测需求——超长轨迹的确定性执行与成本归因，评测基建（沙箱集群、轨迹存证、token 账目）成为发布团队的正式编制。到这一代，数学竞赛类基准已退居"锚点档"，主叙事完全由 agentic 执行式分数承载。</p>
+
+<h2 id="flash">3.4.5   V4-Flash-0731：评测作为"控制变量实验"的证据（2026.07.31）</h2>
+
+<p>V4-Flash-0731 是整个评测史上一个独特的案例：架构、参数量、预训练<strong>完全不动</strong>，只重新做了一遍后训练，然后发布。这相当于一个严格控制变量的实验——唯一自变量是 post-training，因变量只能由评测分数度量：</p>
+
+<table class="simple">
+<tr><th>指标</th><th>改动前</th><th>改动后</th><th>Δ</th></tr>
+<tr><td>TerminalBench</td><td>61.8</td><td>82.7</td><td>+20.9</td></tr>
+<tr><td>DeepSWE</td><td>7.3</td><td>54.4</td><td>+47.1</td></tr>
+<tr><td>综合智能指数</td><td>—</td><td>—</td><td>约 +10</td></tr>
+</table>
+
+<p>它的方法论启示超出 DeepSeek 本身：</p>
+
+<ol>
+  <li><strong>控制变量让评测的因果效力最大化</strong>：常规代际升级里，架构、数据、算法全在变，分数提升无法归因；0731 把变量压到一个，分数差就是后训练的净效应——这是"评测当实验仪器用"的纯粹形态；</li>
+  <li><strong>长程执行式基准成为主证据</strong>：+20.9 与 +47.1 都发生在 TerminalBench / DeepSWE 这类长程任务上——agentic 能力对后训练最敏感，这类基准的信号-噪声比远高于饱和的学科基准（2.5 章"区分档"的极端案例）；</li>
+  <li><strong>版本号即协议</strong>：以日期号发布、模型卡即评测表，"预训练定型后持续刷后训练"成为常态节奏——评测门禁取代架构评审成为发布的守门员。</li>
+</ol>
+
+<h2 id="lessons">3.4.6   DeepSeek 评测哲学总结</h2>
+
+<div class="highlight">
+<strong>四条主线：</strong>① <strong>协议钉死</strong>——R1 的四旋钮声明（长度/温度/top-p/采样数）+ zero-shot 纪律 + judge 版本锁定，每个分数都可复现；② <strong>双指标诚实</strong>——pass@1 与 cons@64 并列、IF-Eval 回退照印，上限与代价都不藏；③ <strong>防污染明文化</strong>——训练数据时间切片 + 新鲜题交叉验证，把污染问题写进承诺而非留给读者猜；④ <strong>评测即实验</strong>——V4-Flash-0731 用控制变量设计让分数成为因果证据，"后训练即升级"整条命题由评测独立支撑。一句话：DeepSeek 的评测风格是<strong>少说、钉死、敢用分数下大结论</strong>。
+</div>
+
+<p>→ 横向对照四家：<a href="实战拆解-Kimi.html">Kimi</a>（口径叙事 + 效率维）、<a href="实战拆解-GLM.html">GLM</a>（体系化 + 协议交底）、<a href="实战拆解-Qwen.html">Qwen</a>（矩阵化 + 自建补盲）、DeepSeek（克制 + 控制变量）。四种风格没有高下，但拼在一起就是 2024–2026 前沿评测方法论的完整光谱。</p>
+
+</div>
+</body>
+</html>

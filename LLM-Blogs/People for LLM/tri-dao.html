@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tri Dao · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2 current"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.13.1</span>人物速览</a>
+<a href="#interviews"><span class="num">2.13.2</span>访谈索引</a>
+<a href="#latent-space"><span class="num">2.13.3</span>Latent Space（2023.07）</a>
+<a href="#imbue"><span class="num">2.13.4</span>Imbue Podcast（2024.02）</a>
+<a href="#unsupervised"><span class="num">2.13.5</span>Unsupervised Learning（2025.09）</a>
+<a href="#quotes"><span class="num">2.13.6</span>金句</a>
+<a href="#view"><span class="num">2.13.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">2.13.8</span>延伸阅读</a>
+</div>
+</div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>Tri Dao</h1>
+<p class="subtitle">FlashAttention 与 Mamba 作者 · 普林斯顿大学计算机科学助理教授 · Together AI 联合创始人兼首席科学家</p>
+
+<h2 id="overview">2.13.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">普林斯顿大学 CS 助理教授（2024 年入职，领导 Dao AI Lab）；Together AI 联合创始人兼首席科学家（2023 年加入）。</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">FlashAttention / 2 / 3 / 4（精确注意力的 IO-aware 实现，已成行业默认）；Mamba 与 Mamba-2（选择性状态空间模型，Transformer 的主流替代路线之一）。</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">斯坦福本科（数学方向）→ 斯坦福 CS 博士（2023 年毕业），导师为 Christopher Ré 与 Stefano Ermon，隶属 Hazy Research 实验室。</div></div>
+<div class="card"><div class="ct">近期荣誉</div><div class="cd">Schmidt Sciences AI2050 Early Career Fellow（2025）；Google Research Scholar（2025）；Google ML and Systems Junior Faculty Award（2025）；MLSys 2026 Best Paper Honorable Mention（FlashAttention-4）。</div></div>
+</div>
+
+<p>Tri Dao 是过去三年里"你可能天天在用、却不知道作者是谁"的那种研究者：几乎所有主流大模型在训练和推理时都在跑他写的 FlashAttention 内核。这条工作线不改变 Transformer"算什么"，只改变它"怎么算"——通过重排内存访问模式，把注意力计算从慢速的 HBM 显存搬进片上 SRAM，在不损失任何精度的前提下把速度提升数倍、把显存占用从平方级降到线性，直接让长上下文模型从论文里的设想变成可部署的产品。</p>
+<p>他的第二条工作线则反过来追问 Transformer 本身：与 Albert Gu 合作的 Mamba（2023）用选择性状态空间模型（SSM）把序列建模做到线性时间，2024 年的《Transformers are SSMs》（即 Mamba-2）进一步建立了 SSM 与注意力机制之间的对偶性理论，让整个子领域重新思考序列建模的本质。一边把 attention 优化到极致，一边认真做 attention 的替代品——他自己称之为"两头下注"（hedging and playing both sides）。</p>
+<p>在斯坦福读博期间，他师从 Chris Ré 与 Stefano Ermon，在 Hazy Research 形成了"理论—系统—应用"闭环的研究方式；2023 年博士毕业后同时接受两个身份：普林斯顿助理教授与 Together AI 首席科学家，学术探索与工业落地并行。2025 年入选 Schmidt Sciences AI2050 会士计划；2026 年 3 月发布 FlashAttention-4，针对 NVIDIA Blackwell 架构重新设计算法与内核流水线，并获 MLSys 2026 最佳论文荣誉提名。</p>
+
+<h2 id="interviews">2.13.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 场合</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.13.3</td><td>Latent Space: The AI Engineer Podcast（Alessio 主持，"Papers Explained"系列首期）</td><td>FlashAttention 原理深潜、FlashAttention-2、Hazy Lab 研究方式、Transformer 替代架构、开源生态</td><td>2023-07</td></tr>
+<tr><td>2.13.4</td><td>Imbue Podcast 第 33 期</td><td>FlashAttention 回顾、稀疏化、量化、高效推理、为何押注序列长度扩展性更好的架构</td><td>2024-02（录制于其在斯坦福期间）</td></tr>
+<tr><td>2.13.5</td><td>Unsupervised Learning（Redpoint 出品，Jacob Effron 主持）</td><td>英伟达主导地位、推理成本为何下降 100 倍、下一个 10 倍、MoE 与 Mamba、AI 编程提效、学术与工业</td><td>2025-09</td></tr>
+</table>
+<p>此外可参考的公开演讲：Stanford MLSys Seminar #67《FlashAttention》（2023-01）、#87《Hardware-aware Algorithms for Sequence Modeling》（2024-01）；Interconnects（Nathan Lambert）与 Michael Poli 的联合访谈（2023-12）。</p>
+
+<h2 id="latent-space">2.13.3 访谈录 · Latent Space《FlashAttention 2: making Transformers 800% faster w/o approximation》（2023-07）</h2>
+
+<p>这是 Latent Space 播客"Papers Explained"系列的第一期，录制于 2023 年 7 月 26 日——Tri Dao 刚拿到斯坦福博士学位一个月、当周刚入职 Together AI，FlashAttention-2 于当周周一刚刚发布。访谈完整覆盖了 FlashAttention 的设计动机与技术细节，是理解 IO-aware 思想最好的第一人称材料。</p>
+
+<h3>个人背景与研究品味</h3>
+<ul>
+<li>他本科进斯坦福时原本打算学经济学、当经济学家，第一周上了几门数学课后立刻转为主修数学——"这改变了我整个职业轨迹"。</li>
+<li>博士早期研究的是矩阵-向量乘法的快速算法（什么样的矩阵存在理论上的快速乘法），看似与 AI 无关，但那段训练给了他"数学成熟度、研究品味和研究技能"。</li>
+<li>Hazy Lab 的关键在于人员构成：有人做算法理论、有人做系统、有人做应用（如医学影像、癫痫检测），形成"想法流动"的闭环——做应用的人"如果你的方法在他们的任务上不 work，他们会直接告诉你"，这种直接反馈迫使研究者搞清楚为什么，从而做出更好的工作。</li>
+<li>导师 Chris Ré 的核心建议：理解基础知识。"很多研究想法来自理解旧文献、看它如何适配新格局。每天只刷 arXiv 新论文是不够的，你还需要读教科书。"</li>
+<li>面对领域飞速变化，他认为是 explore/exploit 困境，没有通用答案："如果你把 100% 的时间只花在其中一边，长期看大概率行不通。"</li>
+</ul>
+
+<h3>FlashAttention 的设计思路</h3>
+<ul>
+<li>论文标题的三个关键词：Memory-Efficient（显存随序列长度线性 O(N)，而非平方）、Exact（精确计算，不是稀疏近似，不牺牲任何精度）、IO-Awareness（瓶颈在读写，不在算力）。</li>
+<li>GPU 内存层级的不对称是设计动机：A100 上 SRAM 约 20MB、带宽 19TB/s；HBM 40GB、带宽仅 1.5TB/s；DRAM 更是只有约 12.8GB/s。标准 attention 的每一步都在"写 HBM、读 HBM"。</li>
+<li>反直觉的实践发现：各种稀疏/近似 attention 虽然计算量更少，wall-clock 时间却往往并不更快——"FLOPs 并不必然与运行时间相关，还有内存读写、并行度等因素。"这促使团队把焦点从计算量转向内存读写。</li>
+<li>核心思想并不新：kernel fusion（一个内核完成所有操作，中间结果留在 SRAM）、tiling（分块载入快速内存，类比 CPU cache）都是系统侧经典技术；难点在 softmax 需要整行归约、阻碍分块——解法来自 ML 侧的 online softmax（分块计算再 rescale，数学上仍精确），该技巧可追溯至 NVIDIA 2018 年论文和 Rabe &amp; Staats 2021 年的工作。</li>
+<li>"FlashAttention 的想法在文献中早已存在，关键是站在机器学习与系统的交叉点上，把两边的想法组合起来。"</li>
+<li>效果：wall-clock 提速 2–4 倍、显存线性——同样的预算可以训练 2–4 倍长的序列，且无任何近似。RedPajama、MPT、LLaMA、Falcon 等几乎所有开源模型迅速采用。</li>
+<li>代价是灵活性：融合内核是固定子程序，研究者想改 attention（比如在 QK 之后插入操作）就用不了。出路在编译器自动融合，他预计一两年内编译器能自动完成大量这类优化。</li>
+<li>同样的思想可追溯到 1980 年代的排序问题（慢速硬盘 vs 快速 DRAM 的不对称）；他判断 SRAM 受物理面积限制不会显著变大、HBM 会持续变大变快，因此"利用内存层级不对称性的算法设计会越来越重要"。</li>
+<li>走红在意料之外。写论文时他就给导师发邮件："我对这篇论文很兴奋，但我认为最重要的将是 artifact——也就是代码。"团队因此把重心放在代码可用、尽可能快、持续维护上。</li>
+</ul>
+
+<h3>FlashAttention-2 与硬件生态</h3>
+<ul>
+<li>契机是 NVIDIA 发布 CUTLASS 3："我非常兴奋，想玩这个新库。作为借口，我说好吧，我来重构我的代码用上它。"深入代码后发现 v1 仍有大量效率不足，最终 FA2 比 v1 再快 2 倍。</li>
+<li>"现在它已经相当接近矩阵乘法的效率——而矩阵乘法大概是这个星球上被优化得最彻底的子程序。"</li>
+<li>AMD 团队当时也实现了 FlashAttention 版本，CPU 侧有 ggml 的同思路实现；核心思想（内存层级不对称）普遍适用于不同加速器。</li>
+</ul>
+
+<h3>Transformer 替代架构与开源生态</h3>
+<ul>
+<li>当时看好的候选：S4 等状态空间模型（长序列上次二次扩展）、RNN 复兴（RWKV 已扩到 140 亿参数）。"我个人看好 RNN——它把历史总结成一个固定大小的状态向量，大小不随历史增长。"高吞吐生成场景下这意味着更大的 batch、更充分的 GPU 利用。</li>
+<li>两大动机：学术上要搞清楚"我们是否真的需要 attention"；实际上超长序列（即使用了 FlashAttention 计算仍是平方级）与高吞吐推理（KV cache 限制 batch size）都有替代架构的空间。</li>
+<li>"同时我也花大量时间把 attention 做到尽可能快——算是两头下注。"两边都推到同等规模，才能公平比较、理解能力来源。</li>
+<li>呼应 Sara Hooker 的 Hardware Lottery：能利用硬件的架构变流行，软硬件又反过来为它优化，形成反馈循环；还存在"software framework lottery"——LSTM 等架构"不是不好，只是不 hardware friendly"。</li>
+<li>对 LLaMA2 的判断：基本允许商用将显著改变闭源 API 与开放权重的平衡，"我们不想让决策权集中在少数几家公司手里"。</li>
+<li>开放数据愿景："在数据层面像 Wikipedia，在模型开发层面像 Linux——人们提交补丁、持续改进模型。"</li>
+<li>Lightning Round：①最意外的进展是"模型居然能听懂笑话"；②最有趣的未解问题是广义上的推理（reasoning）——未来可能需要显式带推理模块的架构；③希望大家记住的一句话："同时理解算法和算法所运行的系统。"</li>
+</ul>
+
+<h2 id="imbue">2.13.4 访谈录 · Imbue Podcast《On FlashAttention and sparsity, quantization, and efficient inference》（2024-02）</h2>
+
+<p>Imbue（原 Generally Intelligent）播客第 33 期，话题从 FlashAttention 延伸到稀疏化、量化与推理优化的整体版图，以及他为什么要在 attention 之外押注替代架构。以下为访谈要点（依据 Imbue 官方发布的对话摘录整理）。</p>
+
+<h3>模型成功路径与稀疏化</h3>
+<ul>
+<li>"通往高性能语言模型有很多条路。现在有一条被验证的路线，大家都跟着走，但这不一定是唯一的路。我的先验是：只要你的架构合理、硬件高效，有足够的算力和数据，模型就会表现好。"</li>
+<li>稀疏化正在变得更实用，因为人们开始思考 hardware-friendly 的稀疏："我们证明了有办法让稀疏对硬件友好，同时在使用稀疏时保持质量。"</li>
+</ul>
+
+<h3>推理将成为重心</h3>
+<ul>
+<li>"我认为会出现一个转向——大量聚焦推理：如何从模型设计、软件框架、乃至硬件层面把推理做到尽可能高效。"</li>
+<li>佐证：硬件设计已经开始为推理分家——比如 Google TPU 有专门的推理版本和训练版本，FLOPS 与内存带宽配置都不同。</li>
+</ul>
+
+<h3>为什么做 attention 的替代品</h3>
+<ul>
+<li>"我们想从学术角度搞清楚：什么时候、为什么需要 attention？能不能有在序列长度上扩展得更好的替代品？长上下文长期以来都是 attention 的大问题。"</li>
+<li>他把这称作一个"逆向押注"（contrarian bet）："我环顾四周，决定去做一个在序列长度上扩展性可能更好的东西——也许两三年内，它有机会不是取代 Transformer，而是在某些场景增强 Transformer。"</li>
+</ul>
+
+<h2 id="unsupervised">2.13.5 访谈录 · Unsupervised Learning《The End of Nvidia's Dominance, Why Inference Costs Fell &amp; The Next 10X in Speed》（2025-09）</h2>
+
+<p>Redpoint 出品的 Unsupervised Learning 播客（Jacob Effron 主持），2025 年 9 月上线。这是 Tri Dao 近年最全面的一次公开对谈：硬件竞争格局、推理成本下降的归因、下一个 10 倍的来源、MoE 与 Mamba 的路线判断、以及他用 AI 编程助手提效 1.5 倍的一手经验。（以下要点依据播客内容及量子位 2025-09-29 发布的全文整理稿转述。）</p>
+
+<h3>英伟达主导地位与硬件竞争</h3>
+<ul>
+<li>核心判断：未来 2–3 年内，AI 硬件将从 NVIDIA 约 90% 的主导地位转向更多元的生态——"我预计部分工作负载会进入'多芯片'时代，不会都像现在这样跑在英伟达上。"</li>
+<li>原因：工作负载正收敛到特定架构（Transformer、MoE），为这类负载设计专用芯片变得更容易；打造优秀训练芯片和推理芯片的挑战分别是什么，业界已经搞清楚了，"最后比拼的就是执行力"。</li>
+<li>分端看：推理端 AMD 有更大内存等优势，Cerebras、Groq、SambaNova 以极低延迟切入；训练端更难，网络通信是主要瓶颈，英伟达仍然领先。</li>
+<li>架构表面稳定、底层暗流涌动：MoE 带来稀疏计算，DeepSeek 的 MLA 用了非常大的 head dimension——"如果你的矩阵乘引擎只有某个固定大小，可能就不匹配了。"</li>
+<li>Agent 型负载（Cursor、Windsurf 类）带来新挑战："如果芯片只专注于让模型本身跑得最快，就可能忽略与主机连接去执行网页搜索这类任务的能力。"</li>
+<li>创业公司的角色就是下注："如果你不押注、只说为通用负载优化，大厂会在执行力上完全碾压你。"</li>
+<li>对硬件可移植性泼冷水："硬件可移植性有点像神话。CPU 每年提升 5%–10%、旧代码还能跑，GPU 完全不是这样——英伟达几乎每一代芯片都要重写所有底层代码。"</li>
+<li>抽象层的现状与权衡：Triton 支持多厂商、PyTorch 编译器直接生成 Triton 代码；但"如果只损失 5% 性能、换来 3 倍生产力，完全值得；损失太大，大家就会回到更贴近硬件的做法"。新的尝试包括 Gluon、Mojo、斯坦福的 Kittens、谷歌的 MosaicGPU。</li>
+</ul>
+
+<h3>推理成本为何下降 100 倍、下一个 10 倍在哪</h3>
+<ul>
+<li>归因一（模型层面）：相同参数量级下模型更强——更多数据 + 架构改进（MoE、更高效的注意力变体）。</li>
+<li>归因二（推理优化）：业界逐渐认清瓶颈是数据搬运（权重、KV cache），量化是主力手段——两三年前每参数 16 位，现在 8 位常见、4 位大量使用；GPT-oss 大部分层量化到 4 位，1200 亿参数可放进约 60GB。</li>
+<li>归因三（架构与硬件协同设计）：FlashAttention 减少内存访问；DeepSeek MLA 把 KV cache 投影到更小空间；MoE 稀疏化从"8 选 2"走到 GPT-oss 的"128 选 4"。</li>
+<li>下一个 10 倍的拆解：硬件约 2–3 倍（推理专用优化、低精度原生支持、网络改进），模型架构约 2–3 倍（Mamba 类压缩历史状态，适配多路径探索类推理），内核实现约 2 倍——"短期一年左右再实现约 10 倍整体改进是可能的。"</li>
+<li>三类工作负载模式正在分化：传统聊天机器人（交互但不要求极低延迟）、极低延迟场景（代码辅助，"响应快 2–3 倍能显著提升效率，我愿意为此付更多钱"）、大规模批处理/高吞吐场景（合成数据生成、RL rollout）。</li>
+<li>舰队级优化：数千 GPU 上动态调配——交互查询不忙时调入批量任务，因此 batch API 通常有 50% 折扣（OpenAI、DeepSeek 类似）。</li>
+<li>开源推理栈（vLLM、SGLang）已达生产级质量，基线大幅抬高；但"工作负载变化也很快，总有新事情可做"。</li>
+</ul>
+
+<h3>架构判断：MoE 的稀疏极限与 Mamba 的位置</h3>
+<ul>
+<li>"要达到 AGI 或 ASI，目前的架构可能已经足够了——但成本如何？如果有更好的架构，也许能提前一两年、或用低 10 倍的成本实现。"架构研究的价值正在于此：现在每年 AI 基础设施投入约 5000 亿美元量级，要不要花 10 倍的预算？</li>
+<li>对 MoE 特别感兴趣，尤其是极致稀疏化："DeepSeek 证明了可以让模型非常稀疏。这是用同样算力获得更多智能的方法。"</li>
+<li>优化目标拆成两项：每 FLOP 的智能（靠架构、数据、算法）× 每分钱的 FLOPs（靠硬件与内核）。</li>
+<li>Mamba 的位置：把历史压缩成更小的状态向量而非保存完整 KV cache——有代价，但在大批量推理场景（如同时探索多条思路的搜索式推理）效果好；Gemini Deep Think 这类多路径场景会让 KV cache 成为更大瓶颈，压缩历史的方向因此更重要。与 NVIDIA 团队合作的混合架构（Transformer + Mamba）已显示可在更低成本下达到高质量。</li>
+<li>"我现在非常强调'推理优先'的架构设计——大部分 FLOPs 都用于推理，架构要最大化推理效率。"</li>
+<li>开源与闭源差距预判：一年后会更接近——"现在的扩展更多依赖 RL，而 RL 更依赖工具链，不只是原始算力，开源在这方面会做得很好。"</li>
+<li>被低估的方向：数据。"合成数据——用模型重新生成或改写数据——会产生巨大影响，但关注的人少。"</li>
+</ul>
+
+<h3>AI 编程提效与未来应用</h3>
+<ul>
+<li>两个"质变"时刻：o3/GPT-5 的推理能力（头脑风暴高层优化思路"出乎意料地好"）；Claude Code 写 Triton 内核表现相当不错。</li>
+<li>"我是 Claude Code 重度用户。它让我的整体生产效率提升大约 1.5 倍。"他更多时间花在架构设计上，繁重的实现交给模型——"让模型与人类协同工作，而不是指望完全自动生成内核，作用其实非常大。"</li>
+<li>完全自动化的内核生成还很早期：模型能写逐元素、归约类简单内核，复杂了就写不对；瓶颈是训练数据——网上抓到的多是课堂项目和过时文档。出路是从专家数据生成合成数据、把模型接进编译器和 profiler（GPU Mode 社区已生成约 1.5 万对 PyTorch–Triton 程序对）。</li>
+<li>他看重的下一里程碑：agentic 能力——"知道自己不知道，以及什么时候该主动去寻找新信息。"</li>
+<li>下一个杀手级负载：agentic 应用（AI 自主行动、调用人类工具）；消费端预测实时视频生成会起来（合作方包括 Pika Labs 等），这将极其耗算力、进一步推动芯片与推理优化。</li>
+<li>个人研究新方向：机器人——用基础模型初始化控制、用语言模型做规划，缺的是真实世界交互数据；机器人需要多时间尺度的复合系统，"如何把它们组合在一起是个大问题"。</li>
+<li>最想回答的问题："我们如何让 AI 达到人类专家水平？"模型在前端编程等任务上是人类中等水平，但经济价值最高的任务（飞机设计、硬件设计、医生、律师）依赖专业工具数据，不在互联网语料里——这才是价值所在。</li>
+</ul>
+
+<h3>学术 × 工业的双轨</h3>
+<ul>
+<li>"我喜欢同时做创业和做教授。"创业节奏快（几天到几个月出结果），学术时间尺度长（想两三年的问题）；学术算力少、评价看"思想是否有趣"，但给人深入思考长周期问题的自由。</li>
+<li>学术的角色是探索：很多基础组件出自学界——Attention 源自 Mila 的 Bahdanau/Bengio 一脉，Adam、LayerNorm 同样来自学术探索；工业界负责商业化和规模化执行。</li>
+<li>过去一年改变的观点："这些模型出乎意料地有用，即便在我日常的高级、专家级工作中，它们在数学和编码上也非常出色，比我预期的高很多。"</li>
+</ul>
+
+<h2 id="quotes">2.13.6 金句</h2>
+
+<blockquote>"Flops or floating point operations don't necessarily correlate with runtime. There are other factors like memory reading and writing, parallelism, and so on."<span class="src">—— Latent Space 播客，2023-07（FLOPs 并不必然与运行时间相关）</span></blockquote>
+
+<blockquote>"I'm excited about this paper, but I think the most important thing will be the artifact, which is the code."<span class="src">—— 写 FlashAttention 论文期间给导师的邮件，Latent Space 播客转述，2023-07</span></blockquote>
+
+<blockquote>"I am personally bullish on RNNs. I think RNNs, they essentially summarize the past into a state vector that has fixed size, so the size doesn't grow with the history."<span class="src">—— Latent Space 播客，2023-07（当时对 RNN/SSM 路线的判断，半年后 Mamba 发布）</span></blockquote>
+
+<blockquote>"Try to understand both the algorithm and the systems that these algorithms run on."<span class="src">—— Latent Space 播客 Lightning Round，2023-07（"希望大家记住的一句话"）</span></blockquote>
+
+<blockquote>"As long as your model architecture is reasonable and is hardware efficient, and you have lots of compute, and you have lots of data, the model would just do well."<span class="src">—— Imbue Podcast，2024-02（对"模型成功路径不唯一"的先验）</span></blockquote>
+
+<blockquote>"Now it's pretty close to probably the efficiency of things like matrix multiply, which is probably the most optimized subroutine on the planet."<span class="src">—— 谈 FlashAttention-2 的效率，Latent Space 播客，2023-07</span></blockquote>
+
+<h2 id="view">2.13.7 技术观与行业判断</h2>
+
+<h3>IO-aware：先问瓶颈在哪，再谈算法</h3>
+<p>Tri Dao 方法论的底色是"把硬件当作一等约束"。FlashAttention 的整个出发点是一个测量结论：attention 的大部分时间花在内存读写而不是计算上，因此"减少 FLOPs"的近似路线不如"减少 IO"的精确路线有效。他反复强调 FLOPs 与运行时间脱钩，并预判 SRAM 增长放缓、HBM 持续变快会让这类"利用内存层级不对称"的算法设计越来越重要。FA3（Hopper 异步执行 + FP8）与 FA4（Blackwell 全异步 MMA、softmax 成为新瓶颈后用条件重缩放和多项式指数绕开 SFU）都是同一方法论在新硬件上的迭代。</p>
+
+<h3>两头下注：把 attention 推到极致，同时认真做替代品</h3>
+<p>他一边把 FlashAttention 做成行业标准，一边与 Albert Gu 做 Mamba/SSD 对偶理论。动机始终是双重的：学术上回答"我们是否真的需要 attention"，工程上解决超长序列（平方计算）和高吞吐推理（KV cache 限制 batch）两个真实痛点。2025 年的表述已收敛为"混合"与"推理优先"：Transformer+SSM 混合架构在 NVIDIA 的合作模型中验证了成本优势，而压缩历史状态在多路径探索类推理中价值更大。</p>
+
+<h3>推理经济学：100 倍已经发生过，还有 10 倍</h3>
+<p>他把推理成本下降归因于模型改进、量化、架构-硬件协同设计三股力量，并给出可分解的"再 10 倍"路线图（硬件 2–3 倍 × 架构 2–3 倍 × 内核 2 倍）。对应地，推理市场会沿"低延迟 / 交互 / 高吞吐"三类负载分化，芯片供应商各自下注，英伟达约 90% 的份额将被稀释——这个"三年内"的判断在 2025 年引发了广泛讨论。</p>
+
+<h3>软件抽象与"硬件可移植性是神话"</h3>
+<p>作为手写内核的人，他对抽象层的态度务实：Triton 类抽象若只损失 5% 性能就值得，但别指望一份代码跨芯片无忧——连英伟达自己的代际之间都要重写底层。他认为当前正处于 DSL 百花齐放的阶段（Triton/Gluon/Mojo/Kittens/MosaicGPU），而下一个变量是"为 AI 设计的内核抽象"：让模型参与甚至部分接管内核编写，人类负责设计和抽象，机器负责繁重实现。</p>
+
+<h3>学术与工业是探索与开发的互补</h3>
+<p>他身体力行"教授 + 首席科学家"双轨：学术做长周期、低成功率但高回报的下注（attention、Adam、LayerNorm 皆出自学界），工业界负责 scaling 与商业化。对学生和年轻研究者的建议也一脉相承：读教科书、理解旧文献、同时懂算法与系统——"交叉点上出了大量惊人的成果，而当模型扩展到大规模时，ML 侧和系统侧都真正重要。"</p>
+
+<h2 id="links">2.13.8 延伸阅读</h2>
+
+<ul>
+<li>个人主页与 CV（2026-01 更新）：<a href="https://tridao.me/">tridao.me</a></li>
+<li>Latent Space 播客全文转录（2023-07）：<a href="https://podscripts.co/podcasts/latent-space-the-ai-engineer-podcast/flashattention-2-making-transformers-800-faster-wo-approximation-with-tri-dao-of-together-ai">FlashAttention 2: making Transformers 800% faster w/o approximation</a></li>
+<li>Imbue Podcast 第 33 期（2024-02）：<a href="https://imbue.com/blog/2024-02-08-podcast-episode-33-tri-dao">On FlashAttention and sparsity, quantization, and efficient inference</a></li>
+<li>Unsupervised Learning 播客（2025-09）中文全文整理：<a href="https://new.qq.com/rain/a/20250929A043L500">量子位《Flash Attention 作者最新播客：英伟达 GPU 统治三年内将终结》</a></li>
+<li>FlashAttention-4 论文与发布（2026-03）：<a href="https://github.com/Dao-AILab/flash-attention">github.com/Dao-AILab/flash-attention</a>（MLSys 2026 Best Paper Honorable Mention）</li>
+<li>Stanford MLSys Seminar #87《Hardware-aware Algorithms for Sequence Modeling》（2024-01，YouTube）</li>
+<li>普林斯顿 CS 新闻：<a href="https://www.cs.princeton.edu/node/6798">Tri Dao and Ellen Zhong named AI2050 Fellows by Schmidt Sciences</a>（2025）</li>
+<li>Mamba 论文：<a href="https://arxiv.org/abs/2312.00752">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>（COLM 2024 Outstanding Paper）；<a href="https://arxiv.org/abs/2405.21060">Transformers are SSMs</a>（ICML 2024）</li>
+</ul>
+
+</div>
+</body>
+</html>

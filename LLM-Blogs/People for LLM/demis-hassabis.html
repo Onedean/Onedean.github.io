@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demis Hassabis · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a></div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2 current"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a>
+<div class="l3">
+<a href="#overview"><span class="num">2.8.0</span>人物速览</a>
+<a href="#interviews"><span class="num">◇</span>访谈索引</a>
+<a href="#dwarkesh-2024"><span class="num">2.8.1</span>Dwarkesh 2024</a>
+<a href="#nobel"><span class="num">2.8.2</span>诺贝尔奖 2024</a>
+<a href="#ft-2025"><span class="num">2.8.3</span>FT 达沃斯 2025</a>
+<a href="#lex-2025"><span class="num">2.8.4</span>Lex Fridman 2025</a>
+<a href="#bloomberg-2026"><span class="num">2.8.5</span>Bloomberg 达沃斯 2026</a>
+<a href="#fortune-2026"><span class="num">2.8.6</span>Fortune 专访 2026</a>
+<a href="#wired-2026"><span class="num">2.8.7</span>WIRED 2026</a>
+<a href="#quotes"><span class="num">◇</span>金句</a>
+<a href="#view"><span class="num">◇</span>技术观与判断</a>
+<a href="#links"><span class="num">◇</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>Demis Hassabis（德米斯·哈萨比斯）</h1>
+<p class="subtitle">Google DeepMind 联合创始人兼 CEO · 2024 年诺贝尔化学奖得主 · AlphaGo / AlphaFold / Gemini 背后的「科学家 CEO」</p>
+
+<h2 id="overview">2.8.0 人物速览</h2>
+<div class="card-grid">
+<div class="card"><div class="ct">身份</div><div class="cd">Google DeepMind 联合创始人兼 CEO（2010 年创立 DeepMind，2014 年被 Google 收购，2023 年合并 Google Brain 后统管谷歌全部 AI）；同时兼任 AI 制药公司 Isomorphic Labs CEO。</div></div>
+<div class="card"><div class="ct">学术背景</div><div class="cd">剑桥大学计算机科学本科，UCL 认知神经科学博士（研究记忆与想象）；4 岁学棋、13 岁成为国际象棋大师，17 岁参与设计经典游戏《Theme Park》。</div></div>
+<div class="card"><div class="ct">代表成就</div><div class="cd">AlphaGo / AlphaZero（2016 击败李世石）、AlphaFold（2020 破解 50 年蛋白质折叠难题，2024 诺贝尔化学奖）、Gemini 系列模型；2024 年诺贝尔化学奖与 John Jumper、David Baker 共享。</div></div>
+<div class="card"><div class="ct">核心主张</div><div class="cd">「先解决智能，再用智能解决其他一切问题」；AGI 是探索宇宙终极问题（时间、意识、现实本质）的「终极工具」；2030 年前后有 50% 概率实现完整 AGI，但仍需 1-5 项关键突破。</div></div>
+</div>
+<p>Demis Hassabis 是当今 AI 行业罕见的「大满贯」人物：游戏设计师、神经科学家、创业者、诺贝尔奖得主、万亿美元公司的 AI 统帅。与 Dario Amodei 的「预警者」气质不同，Hassabis 的公共叙事始终围绕「科学发现」展开——他把 AI 定位为「科学的终极工具」，AlphaFold 是这一愿景的第一个证据，Isomorphic Labs 的药物研发、Genie 的世界模型、Project Astra 的通用助手则是同一蓝图的不同切片。2024 年 10 月获诺贝尔化学奖后，他在诺贝尔演讲中提出著名猜想：「自然中任何能被生成或发现的模式，都可以被经典学习算法高效地发现并建模。」2025-2026 年，随着 Gemini 3 发布、谷歌重回大模型竞争前沿，他每周工作约 100 小时，把谷歌拉回「战时节奏」，同时坚持他的 AGI 时间表不变：2030 年，50% 概率。</p>
+
+<h2 id="interviews">访谈索引</h2>
+<table class="simple">
+<tr><th>编号</th><th>媒体 / 栏目</th><th>主题</th><th>时间</th></tr>
+<tr><td>2.8.1</td><td>Dwarkesh Podcast</td><td>Scaling、AlphaZero 式规划叠加大模型、自我对弈与合成数据、AGI 十年内</td><td>2024-02</td></tr>
+<tr><td>2.8.2</td><td>诺贝尔委员会电话专访 &amp; 诺贝尔演讲</td><td>AlphaFold 与科学家关系、贝尔实验室式研究环境、经典计算猜想</td><td>2024-10 / 2024-12</td></tr>
+<tr><td>2.8.3</td><td>Financial Times 达沃斯专访</td><td>AI 设计药物年底进临床、AGI 5-10 年、数十亿智能体的未来</td><td>2025-01</td></tr>
+<tr><td>2.8.4</td><td>Lex Fridman Podcast #475</td><td>信息宇宙观、P vs NP、Veo 3 与直觉物理、AGI 图灵测试、激进富足</td><td>2025-07</td></tr>
+<tr><td>2.8.5</td><td>Bloomberg 达沃斯专访（Emily Chang）</td><td>谷歌「红色警报」、Gemini 3 重回前沿、物理 AI、字节跳动、CERN 式国际机构</td><td>2026-01</td></tr>
+<tr><td>2.8.6</td><td>Fortune 视频专访</td><td>17 个药物项目、自动化材料实验室、AI 泡沫判断、凌晨四点的第二轮工作</td><td>2026-02</td></tr>
+<tr><td>2.8.7</td><td>WIRED（Google I/O）</td><td>Gemini 3.5 Flash、反驳「AI 裁员论」、自我改进的边界</td><td>2026-05</td></tr>
+</table>
+
+<h2 id="dwarkesh-2024">2.8.1 访谈录 · Dwarkesh Podcast《Scaling, Superhuman AIs, AlphaZero atop LLMs》（2024-02）</h2>
+<p>这是 o1 发布前约七个月的一期访谈，Hassabis 提前勾勒出后来成为行业共识的「推理模型配方」：在大模型世界模型之上叠加 AlphaZero 式的规划与搜索。访谈还涵盖他的神经科学智能观、scaling 与创新的双轨投入、以及流氓国家威胁下的 AI 治理。</p>
+<h3>智能的本质与神经科学视角</h3>
+<ul>
+<li>智能是宽泛且通用的能力，说明大脑处理世界的方式存在「算法层面的共同之处」——特定脑区做特定的事，但底层有普遍原则支撑。</li>
+<li>大模型在特定领域（如编程）上的提升会迁移到一般推理能力，这与人类学习同构：大量练习象棋或写作也会让人在对应领域专精，尽管使用的是通用学习系统。</li>
+<li>他把对模型表征的分析称为「虚拟脑分析（virtual brain analytics）」——类比 fMRI 或单细胞记录，但现有分析技术还不足以看清神经网络内部机制。</li>
+<li>人类样本效率高的原因：人脑不是为蒙特卡洛树搜索设计的，我们用直觉（丰富的世界模型）来大幅收窄搜索空间。</li>
+</ul>
+<h3>AlphaZero 式规划叠加大模型</h3>
+<ul>
+<li>核心论断：大模型作为「越来越可靠的世界模型」是 AGI 的「必要但很可能不充分」组件；在此之上需要 AlphaZero 式的规划机制——「把思维链条串联起来，用搜索探索巨大的可能性空间」。</li>
+<li>世界模型与搜索深度存在权衡：「世界模型越好，搜索就可以越高效。」例证：Deep Blue/Stockfish 每步看数百万个局面，AlphaZero 看数万，人类世界冠军只看数百——因为人类拥有丰富得多的内部模型。</li>
+<li>自我对弈 + 合成数据是突破数据瓶颈的出路：「我对此非常乐观」，先例就是 AlphaGo/AlphaZero 系统互相对弈、从彼此的错误中学习；延伸到 LLM 则需要仿真环境与多模态/视频数据。</li>
+<li>超越游戏的开放难题是奖励定义：「如何以足够通用又足够具体的方式定义正确的目标函数、奖励函数和目标」——这是把 RL 从游戏搬到现实世界的关键卡点。</li>
+<li>被低估的技术方向：让旧思想回归并与新方法结合——强化学习、Q-learning 等「过气」技术值得重新捡起。</li>
+</ul>
+<h3>Scaling、AGI 与治理</h3>
+<ul>
+<li>「我们要尽可能用力地推 scaling，这正是我们在做的。它会不会撞上渐近线或砖墙，是个经验问题——没有人知道，我们应该直接去测试。但与此同时，我们也要加倍投入创新与发明。」他的精力大致在 scaling 与新想法之间对半分。</li>
+<li>「如果未来十年内出现类似 AGI 的系统，我不会感到惊讶。」</li>
+<li>对齐要两条腿走路：系统既要扎根于物理世界的因果（grounding），也要扎根于人类偏好；现有评估基准不够好——「系统能欺骗你吗？能窃取自己的代码吗」这类不良行为缺乏好的评测。</li>
+<li>他点名「流氓国家」威胁：强 AI 时代的安全不仅是技术问题，也是国际治理问题。</li>
+</ul>
+
+<h2 id="nobel">2.8.2 访谈录 · 诺贝尔委员会电话专访与诺贝尔演讲（2024-10 / 2024-12）</h2>
+<p>2024 年 10 月 9 日，Hassabis 与 John Jumper 因蛋白质结构预测、与 David Baker 因计算蛋白质设计共享诺贝尔化学奖。从成果发表到获奖仅四年，远快于诺奖通常几十年的等待期。12 月 8 日他在斯德哥尔摩发表诺贝尔演讲。</p>
+<h3>获奖时刻与研究环境</h3>
+<ul>
+<li>第一反应：「完全不知道，脑子一片空白」；当天原本排满了工作日程，「所有计划大概都得改了」。</li>
+<li>AI 与科学家的关系：系统是强大的工具，擅长从数据中发现模式与结构，但「提出正确的问题、正确的假设和猜想，仍然必须来自人类科学家」；「最优秀的科学家配上这类工具，可以做出不可思议的事情——甚至用比以前更小的团队」。</li>
+<li>Google DeepMind 的环境设计灵感来自贝尔实验室的黄金年代：把机器学习、工程、物理、生物乃至哲学的世界级专家放进同一个「熔炉」，再配上算力资源。</li>
+<li>为「私营企业做基础科学」辩护：新科学需要巨量资源（算力很昂贵），「只要忠于科学方法、以真正的科学严谨性追求大问题」，伟大的科学可以在任何地方发生。</li>
+</ul>
+<h3>诺贝尔演讲：经典计算的猜想</h3>
+<ul>
+<li>他抛出贯穿此后所有访谈的核心猜想：「自然中任何能被生成或发现的模式，都可以被经典学习算法高效地发现并建模」——蛋白质、材料等自然系统都有可被学习的结构。</li>
+<li>边界同样清晰：大数分解这类没有模式的抽象问题不在此列；「没有底层结构可学的东西」仍然困难。</li>
+<li>方法论：通过大规模预计算建立对问题/环境的良好模型，再用模型在多项式时间内高效探索解空间——如果经典系统因此能建模某些量子系统，将对 P vs NP 乃至信息论、基础物理产生深远影响。</li>
+<li>AI for Science 的版图：医学影像诊断、基因错义变异判定、核聚变等离子体控制、更快的矩阵乘法算法、天气预测、数千种新材料发现——「我们可能正在进入一个发现的新黄金时代」。</li>
+<li>收尾定调：AGI 这种变革性技术「堪比火与电的发明」，需要极度的审慎与远见；科学家必须与政府、学术界、公民社会广泛接触，「AI 是双重用途的技术，必须负责任、安全地构建，并为所有人的利益所用」。</li>
+</ul>
+
+<h2 id="ft-2025">2.8.3 访谈录 · Financial Times 达沃斯专访（2025-01）</h2>
+<p>2025 年达沃斯世界经济论坛期间，Hassabis 接受 FT 专访，给出两个此后被反复引用的时间点：首个 AI 设计药物当年进入临床试验；真正的 AGI 仍需 5-10 年。这也是他在 Nobel 之后首次系统谈 Isomorphic Labs 的商业化路径。</p>
+<h3>AI 制药：从结构预测到药物设计</h3>
+<ul>
+<li>「我们关注的是肿瘤、心血管、神经退行性疾病这些大的疾病领域，我认为到今年年底，我们会有第一个药物进入临床试验。」</li>
+<li>「传统上发现一种药物平均需要 5-10 年，也许我们能把它加速 10 倍——这将是人类健康领域难以置信的革命。」</li>
+<li>Isomorphic 与礼来（Eli Lilly）、诺华（Novartis）合作六个药物项目，对方给的是「连他们的化学家都找不到好候选物的最难靶点」。</li>
+<li>AlphaFold 的影响速度：全球已有 250 多万研究者使用，2 亿个蛋白质结构被解析；传统实验方法解析一个结构平均 5 年、一个博士生整个生涯可能只解一个——「2 亿个相当于 10 亿年的博士生时间」，而全部免费开放，这就是他所说的「数字速度的科学」。</li>
+</ul>
+<h3>AGI、智能体与风险</h3>
+<ul>
+<li>AGI 定义二十年未变：「能展现人类所有认知能力的系统」，包括创造力——人类心智是宇宙中唯一已知的通用智能样本，所以以此为标准。</li>
+<li>「尽管社交媒体上有炒作说 AGI 已近，真正的 AGI 仍有 5-10 年」，可能还需要一两个关键突破。</li>
+<li>三年内将出现「数十亿个 AI 智能体，代表买卖双方互相谈判」——这需要重新思考万维网本身；Project Astra 通用助手预计当年晚些时候向消费者开放。</li>
+<li>两大风险：恶意行为者滥用通用 AI 系统；AGI 本身失控的风险。「如果一件事是可能的且有价值的，人们就会去做——AI 的精灵已经收不回瓶子里了，所以我们必须努力把它以尽可能安全的方式引导进这个世界。」</li>
+<li>呼吁建立类似 CERN 的国际 AI 研究机构，以国际合作确保 AI 安全可控；自称「谨慎的乐观主义者」。</li>
+<li>信息过载时代的解法是个性化 Agent：「今天我需要专注，只在真正紧急时打断我」——让 AI 做智能化的信息管理，而非简单屏蔽。</li>
+</ul>
+
+<h2 id="lex-2025">2.8.4 访谈录 · Lex Fridman Podcast #475（2025-07）</h2>
+<p>2025 年 7 月 23 日上线的两个半小时对谈，是 Hassabis 哲学体系最完整的一次展开：从「信息是宇宙最基本的单位」到 P vs NP 的物理化，从 Veo 3 的「直觉物理」到 AGI 的「爱因斯坦测试」，再到激进富足与意识问题。</p>
+<h3>信息宇宙观与可学习的自然</h3>
+<ul>
+<li>「我认为信息是第一性的。信息是宇宙最基本的单位，比能量和物质更基本。我把宇宙看作一种信息系统。」</li>
+<li>「最稳定者生存（survival of the stablest）」：山脉被风化塑造、行星轨道、小行星形状——凡是经过漫长过程筛选而存留下来的自然结构，都落在可学习的低维流形上。</li>
+<li>他正与同事在业余时间尝试定义一个新的复杂性类别：能被「神经网络式过程」高效求解的自然系统问题；在此框架下，P vs NP 从数学难题变成一个「关于物理现实的问题」。</li>
+<li>「我们甚至还远没有触及经典系统能力的表面」——许多十多年前被认为需要量子计算机的问题，经典学习算法已经能解决。</li>
+</ul>
+<h3>Veo 3、世界模型与「直觉物理」</h3>
+<ul>
+<li>Veo 3 仅凭观看 YouTube 视频就能精准建模流体、气体与光照（他特别爱看网友用它生成的液压机压液体视频），证明视频模型正在「逆向工程」物理世界的底层规律。</li>
+<li>「只要它能以连贯的方式预测下一帧，那本身就是一种『理解』。」</li>
+<li>世界模型的下一步是从「预测视频」到「可交互的世界」：Genie 2 已能实时生成交互式 3D 环境，让模型「在自己造的世界里学物理」，其上再叠加规划系统。</li>
+<li>现实世界的规划远难于围棋：世界模型哪怕只有 1% 的误差（实际常有 10%），推理 100 步后误差累积会让结果落入「完全随机、毫无意义的状态」——这是他对长链条推理保持谨慎的技术理由。</li>
+</ul>
+<h3>AGI 的定义、测试与时间线</h3>
+<ul>
+<li>2030 年前实现 AGI 的概率约 50%；定义是「在所有认知功能上与人类大脑匹配，且跨领域保持一致」——当前模型缺乏一致性（可能在简单高中数学上翻车）、不能持续学习、也没有真正的创造性思考。</li>
+<li>他提出的 AGI「图灵测试」：把系统知识截断在 1900 年，看它能否独立提出相对论；或者让它发明一款像围棋一样深邃优雅的新游戏——「提出真正重要的问题」比解决问题更难。</li>
+<li>研究方法论：「只要你在挑选能真正有意义上二分假设空间的实验与假设，就不存在真正的失败。」</li>
+<li>能源与激进富足：核聚变或先进太阳能带来的能源富足可以解决水稀缺、让太空旅行变成「公交服务」；AGI 之后的经济学需要现在就开始研究——如何分配额外的富足，是经济学家应立即着手的问题。</li>
+<li>意识问题：他探索「量子计算是否是意识火花的关键」这一开放问题，但主流工作仍假设经典基质足够。</li>
+<li>「博士级智能纯属无稽之谈」：他批评行业用「PhD-level intelligence」营销模型——真正的博士级能力意味着跨领域稳定的高水准，现在的系统差得远。</li>
+</ul>
+
+<h2 id="bloomberg-2026">2.8.5 访谈录 · Bloomberg 达沃斯专访（2026-01）</h2>
+<p>2026 年达沃斯论坛期间接受 Emily Chang 专访，Hassabis 罕见地系统性回应了对谷歌的全部质疑：「谷歌慢半拍」、中国 AI 威胁、Transformer 是否走到尽头、AGI 时间线。他把 Gemini 3 的发布定义为谷歌「重回行业最前沿」的节点。</p>
+<h3>「谷歌从未慢半拍」</h3>
+<ul>
+<li>「没有，从来都没有安心的时候。」过去三四年谷歌 AI 团队一直处于「红色警报」状态；他本人每周工作 100 小时、一年 50 周，把万亿美元巨头拉回创业公司节奏。</li>
+<li>「过去十年，现代 AI 行业所依赖的约 90% 的突破性技术都是我们研发的」——Transformer 架构、深度强化学习、AlphaGo 背后的技术体系。</li>
+<li>「我们是唯一一家拥有全栈能力的机构」：硬件、数据中心、前沿实验室、数十亿用户的产品矩阵；问题从来不是能力，而是整合——Gemini 3 标志着整合完成。</li>
+<li>谷歌的科学家基因：公司始于佩奇与布林的博士研究项目；董事会里 John Hennessy 是图灵奖得主、Frances Arnold 是诺贝尔奖得主；佩奇管战略，布林甚至亲自参与 Gemini 编码。</li>
+</ul>
+<h3>物理 AI、中国与 AGI</h3>
+<ul>
+<li>他过去一年的研究重心转向机器人：「我们正处在物理 AI 取得突破性进展的临界点」，距离突破还有 18 个月到两年；与波士顿动力深度合作，一年内推出原型机测试。</li>
+<li>Gemini 从第一天起就不是「聊天模型」，而是理解现实世界的多模态系统、通往物理 AI 的入口；未来只有两个方向：随身的通用 AI 助手（眼镜、手机）与真正能干活的机器人。</li>
+<li>谈 DeepSeek：「我不认为那是一场真正意义上的危机，西方当时的反应多少有些过度」；但「字节跳动距离技术前沿大约只差 6 个月，而不是 1-2 年」。真正的开放问题是：中国公司能否在跟进之外做出原创性突破、引领下一代技术。</li>
+<li>AGI 判断不变：2030 年 50% 概率；「有 50% 的可能，只需在现有方法上优化并扩大规模就能实现 AGI」，但也承认还需「一两项、最多不超过五项突破」，可能出现在世界模型、持续学习、稳定性、推理或规划上。他同时不认同 LeCun 的「Transformer 尽头论」、Ilya 的「规模扩展终结论」和 Musk 的「奇点已至论」。</li>
+<li>被问是否支持暂停 AI 研发，他给出意外回答：「我会支持」——15 年来的梦想是建立 CERN 式的国际 AI 研究机构，让全社会（哲学家、社会科学家、经济学家）共同参与 AGI 最后阶段；但「即便只有一家企业暂停，没有全世界参与就毫无意义」。</li>
+<li>后稀缺时代的担忧不在经济而在精神：「很多人从工作和科研中获得意义，新时代我们该如何找到这些？我们需要新一代伟大的哲学家。」</li>
+<li>给年轻人的建议：「未来唯一可以确定的是变化会发生。学会学习，才是最重要的能力。」对孩子：「像使用母语一样熟练使用这些新工具。」</li>
+</ul>
+
+<h2 id="fortune-2026">2.8.6 访谈录 · Fortune 视频专访（2026-02）</h2>
+<p>2026 年 2 月中旬播出的 Fortune 专访，主题是「洗牌与富足」：Gemini App 月活 6.5 亿、Search AI Overview 日触达 20 亿人的背景下，Hassabis 谈了竞争烈度、算力瓶颈、AI 泡沫判断，以及 Isomorphic Labs 的最新管线。</p>
+<h3>洗牌已经开始</h3>
+<ul>
+<li>「领先可能只保持几个月。」模型更新从一年一版变成几个月一版，代码、多模态、视频、语音同时迭代，能力上慢一拍就会被挤到第二梯队。</li>
+<li>算力是新门槛：「需求前所未有，即使是谷歌的芯片也远远不够」——预算重点从买服务器变成抢计算资源，能不能做研究先看跑不跑得动。</li>
+<li>人才争夺：行业已出现 1 亿美元量级的报价，但「真正能留下顶尖人才的是使命感」——能否参与前沿研究、能否让成果被上亿用户使用、能否解决医学与材料的真问题。</li>
+<li>泡沫判断：AI 行业整体需求是真实的，但「部分早期项目估值确实偏高」——大量未完成技术验证的公司仅凭概念拿到融资，资本急于抢占入口导致定价失效；钱最终会跟着价值走。</li>
+<li>路线分化：中国团队更专注应用落地（现金流快、易规模化），西方团队更专注前沿突破（壁垒高、周期长）；能穿越周期的团队两者都要。</li>
+</ul>
+<h3>富足的三条路径与「第二轮工作」</h3>
+<ul>
+<li>多模态助手：AI 从搜索框进入眼镜，成为随身设备；谷歌十多年前做智能眼镜太超前，「现在时机成熟了，AI 助手就是那个杀手级应用」——与 Warby Parker、Gentle Monster 的合作即为此。</li>
+<li>AI 制药进展：Isomorphic 已有约 17 个药物项目在推进（计划扩展到数百个），与礼来、诺华、强生合作；「我们希望到 2026 年初，首个药物能进入临床试验阶段」；目标是把「硅基」设计做到位，湿实验室只做验证，效率提升「几十万倍」。</li>
+<li>自动化材料实验室：将在英国建设，形成「AI 设计 → 机器人合成 → 设备测量 → 数据反馈」的 24 小时闭环，瞄准电池、芯片、氢能、超导等新材料。</li>
+<li>他的作息成为报道焦点：白天会议排满，「大约晚上 10 点开始第二轮工作，一直做到凌晨 4 点」，夜里六小时只做一件事——思考；这一节奏他已坚持十年。</li>
+<li>「最早 2030 年，可能有 50% 的机会到达 AGI」；未来 10-15 年人类将迎来「发现的黄金时代」，但在此之前是一场持续数年的残酷洗牌。</li>
+</ul>
+
+<h2 id="wired-2026">2.8.7 访谈录 · WIRED 专访（Google I/O，2026-05）</h2>
+<p>2026 年 Google I/O 期间，Hassabis 借 Gemini 3.5 Flash 发布接受 WIRED 专访，正面反驳了当时席卷行业的「AI 裁员论」——与 Dario Amodei 的就业警告形成鲜明对照。</p>
+<h3>反驳「AI 裁员论」</h3>
+<ul>
+<li>Gemini 3.5 Flash 主打复杂智能体编码：跨语言迁移大型代码库、深挖并修复深层 bug、「从零写出整个操作系统」；Gemini 3.5 Pro 次月发布；配套的 Antigravity 编码工具主打更快更便宜。</li>
+<li>「我不知道为什么人们到处言之凿凿地谈论这个（程序员消失）。也许放这些话另有动机——比如融资。」</li>
+<li>「从 DeepMind 和谷歌的角度，如果工程师的生产力提高三四倍，那我们就多做三四倍的事情。」他自己「有一百万个点子，从药物发现到游戏设计」，巴不得有空出来的工程师去做。</li>
+<li>用 AI 替换开发者的公司「既是想象力的匮乏，也是对将要发生什么缺乏理解」。</li>
+</ul>
+<h3>自我改进的边界</h3>
+<ul>
+<li>对「模型改写自身代码、形成自我改进循环」的热门叙事，他认为可能，但怀疑不会立刻导向超人类 AI：科学其他领域的进步需要模型对物理世界有更深理解，甚至要能在其中做实验。</li>
+<li>即使在看似已被攻克的编码领域，AI 至今没有在无人帮助的情况下产出过爆款应用或游戏——「我认为还缺了点什么」。</li>
+<li>智能体产品 Spark（驻留 Google Cloud、可调用谷歌应用）刻意限制个人数据访问权限，设计上比 OpenClaw 类产品更保守——安全是他给智能体产品划的底线。</li>
+</ul>
+
+<h2 id="quotes">金句</h2>
+<blockquote>"Any pattern or structure that can be generated or found in nature can be efficiently discovered and modeled by a classical learning algorithm."<span class="src">「自然中任何能被生成或发现的模式，都可以被经典学习算法高效地发现并建模。」—— 诺贝尔演讲，2024-12</span></blockquote>
+<blockquote>"When the best scientists put these kinds of tools together, they can do incredible things."<span class="src">「当最优秀的科学家与这类工具结合，他们就能做出不可思议的事情。」—— 诺贝尔委员会电话专访，2024-10</span></blockquote>
+<blockquote>"I think we've got to push scaling as hard as we can, and that's what we're doing here. And it's an empirical question whether that will hit an asymptote or a brick wall... But in the meantime, we should also double down on innovation and invention."<span class="src">「我们必须尽可能用力地推 scaling……它会不会撞上渐近线或砖墙是个经验问题。但与此同时，我们也要加倍投入创新与发明。」—— Dwarkesh Podcast，2024-02</span></blockquote>
+<blockquote>"I think information is primary. Information is the most fundamental unit of the universe, more fundamental than energy and matter."<span class="src">「我认为信息是第一性的。信息是宇宙最基本的单位，比能量和物质更基本。」—— Lex Fridman Podcast #475，2025-07</span></blockquote>
+<blockquote>"There's no such thing as failure really as long as you are picking experiments and hypotheses that meaningfully split the hypothesis space."<span class="src">「只要你在挑选能真正有意义上二分假设空间的实验与假设，就不存在真正的失败。」—— Lex Fridman Podcast #475，2025-07</span></blockquote>
+<blockquote>"We're past that point now with AI, the genie can't be put back in the bottle... so we have to try and make sure to steward that into the world in as safe a way as possible."<span class="src">「AI 的精灵已经收不回瓶子里了……所以我们必须努力把它以尽可能安全的方式引导进这个世界。」—— FT 达沃斯专访，2025-01</span></blockquote>
+<blockquote>"I think it's a lack of imagination—and a lack of understanding of what's really going to happen."<span class="src">「（用 AI 替换开发者）既是想象力的匮乏，也是对将要发生什么缺乏理解。」—— WIRED，2026-05</span></blockquote>
+
+<h2 id="view">技术观与行业判断</h2>
+<h3>智能观：信息第一性与「可学习的自然」</h3>
+<ul>
+<li>宇宙本质是信息系统；自然结构经「最稳定者生存」式的过程筛选，落在可学习的低维流形上——这是他全部科学 AI 工作的形而上学基础。</li>
+<li>经典计算被严重低估：大规模预计算 + 模型引导的高效搜索，使经典图灵机的能力远超此前想象；P vs NP 应被视为物理问题。</li>
+</ul>
+<h3>AGI 路线：世界模型 + 规划 + 搜索</h3>
+<ul>
+<li>大模型是必要不充分条件；AGI = 可靠世界模型 + AlphaZero 式规划/搜索 + 扎根（物理因果与人类偏好），这是 DeepMind 从游戏时代延续至今的一贯路线。</li>
+<li>scaling 与创新双轨：「用力推 scaling，同时加倍投入发明」，精力对半分；「撞墙」与否是经验问题，直接去测。</li>
+<li>AGI 标准极高且二十年未变：完整人类认知能力 + 跨领域一致性 + 科学创造力（能提出重要问题）；2030 年 50% 概率，还差 1-5 项突破。</li>
+</ul>
+<h3>AI for Science：科学的终极工具</h3>
+<ul>
+<li>使命陈述：「先解决智能，再用智能解决其他一切问题」；AlphaFold 是第一个证据，Isomorphic 的药物管线、自动化材料实验室是商业化延伸。</li>
+<li>方法论是「混合模型」：神经网络的概率学习 + 物理化学规则的确定性约束（如原子键角不可重叠），在数据稀缺的生物化学领域尤其必要。</li>
+<li>「数字速度的科学」：AI 把以年计的实验流程压缩到以周/月计，发现的新黄金时代将持续 10-15 年。</li>
+</ul>
+<h3>行业与社会判断</h3>
+<ul>
+<li>竞争观：领先以月计；谷歌的护城河是全栈整合与 90% 的底层技术贡献；对中国追赶冷静评估（字节差 6 个月），真正的问题是原创突破能力。</li>
+<li>就业观与 Amodei 相反：生产力提升应用于「做更多事」而非裁员；真正的挑战是后稀缺时代的意义问题，「需要新一代伟大的哲学家」。</li>
+<li>治理观：CERN 式国际 AGI 研究机构是 15 年梦想；对暂停研发持条件性支持；风险双分（坏人滥用 + 系统失控），自称谨慎乐观主义者。</li>
+</ul>
+
+<h2 id="links">延伸阅读</h2>
+<ul>
+<li><a href="https://www.dwarkesh.com/p/demis-hassabis">Dwarkesh Podcast：Scaling, Superhuman AIs, AlphaZero atop LLMs</a>（2024-02）</li>
+<li><a href="https://www.nobelprize.org/prizes/chemistry/2024/hassabis/interview/">诺贝尔委员会电话专访</a>（2024-10）</li>
+<li><a href="https://www.nobelprize.org/prizes/chemistry/2024/hassabis/lecture/">诺贝尔演讲：AI 与科学发现</a>（2024-12）</li>
+<li><a href="https://lexfridman.com/demis-hassabis-2">Lex Fridman Podcast #475：Future of AI, Simulating Reality, Physics and Video Games</a>（2025-07）</li>
+<li><a href="https://deepmind.google">Google DeepMind 官方博客</a>（AlphaFold / Gemini / Genie / Project Astra）</li>
+<li><a href="https://www.isomorphiclabs.com">Isomorphic Labs</a>（AI 制药管线与合作）</li>
+<li><a href="https://alphafold.ebi.ac.uk">AlphaFold Protein Structure Database</a>（2 亿+ 蛋白质结构，免费开放）</li>
+<li><a href="https://www.wired.com/story/demis-hassabis-ai-layoffs-deepmind-google-io/">WIRED：Demis Hassabis Thinks AI Job Cuts Are Dumb</a>（2026-05）</li>
+<li><a href="https://www.amacad.org/sites/default/files/publication/downloads/daedalus_wi-sp26_02_hassabis.pdf">Dædalus 对谈：AI as the Ultimate Tool for Science</a>（James Manyika 主持）</li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>姚顺雨（Shunyu Yao） · People for LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.toc-sidebar a { text-decoration:none; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+blockquote { background:#f7f7f7; border-left:3px solid #000; padding:12px 16px; margin:12px 0; font-style:italic; color:#333; }
+blockquote .src { display:block; font-size:12px; color:#888; font-style:normal; margin-top:6px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+html { scroll-behavior:smooth; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } .main { margin-left:0; padding:24px 20px 80px; } }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>People for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 国内篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="yang-zhilin.html"><span class="num">1.1</span>杨植麟 · Moonshot AI</a></div>
+<div class="l2"><a href="yan-junjie.html"><span class="num">1.2</span>闫俊杰 · MiniMax</a></div>
+<div class="l2"><a href="you-kaichao.html"><span class="num">1.3</span>游凯超 · vLLM</a></div>
+<div class="l2 current"><a href="yao-shunyu.html"><span class="num">1.4</span>姚顺雨 · ReAct/SWE-bench</a>
+<div class="l3">
+<a href="#overview"><span class="num">1.4.1</span>人物速览</a>
+<a href="#interviews"><span class="num">1.4.2</span>访谈索引</a>
+<a href="#second-half"><span class="num">1.4.3</span>长文深读 · The Second Half</a>
+<a href="#interview-xiaojun"><span class="num">1.4.4</span>访谈录 · 张小珺商业访谈录</a>
+<a href="#tencent-talk"><span class="num">1.4.5</span>对谈 · 腾讯云AI产业大会</a>
+<a href="#quotes"><span class="num">1.4.6</span>金句</a>
+<a href="#view"><span class="num">1.4.7</span>技术观与行业判断</a>
+<a href="#links"><span class="num">1.4.8</span>延伸阅读</a>
+</div>
+</div>
+<div class="l2"><a href="yao-shunyu-phys.html"><span class="num">1.5</span>姚顺宇 · Anthropic→GDM</a></div>
+<div class="l2"><a href="liang-wenfeng.html"><span class="num">1.6</span>梁文锋 · DeepSeek</a></div>
+<div class="l2"><a href="zhang-peng.html"><span class="num">1.7</span>张鹏 · 智谱</a></div>
+<div class="l2"><a href="lin-junyang.html"><span class="num">1.8</span>林俊旸 · 前Qwen</a></div>
+<div class="l2"><a href="tang-jie.html"><span class="num">1.9</span>唐杰 · 智谱/清华</a></div>
+<div class="l2"><a href="zhang-xiangyu.html"><span class="num">1.10</span>张祥雨 · 阶跃星辰</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 国际篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ilya-sutskever.html"><span class="num">2.1</span>Ilya Sutskever · SSI</a></div>
+<div class="l2"><a href="noam-shazeer.html"><span class="num">2.2</span>Noam Shazeer · Google→OpenAI</a></div>
+<div class="l2"><a href="mark-chen.html"><span class="num">2.3</span>Mark Chen · OpenAI</a></div>
+<div class="l2"><a href="john-schulman.html"><span class="num">2.4</span>John Schulman · Thinking Machines</a></div>
+<div class="l2"><a href="ying-sheng.html"><span class="num">2.5</span>Ying Sheng · SGLang/LMSYS</a></div>
+<div class="l2"><a href="andrej-karpathy.html"><span class="num">2.6</span>Andrej Karpathy · Eureka→Anthropic</a></div>
+<div class="l2"><a href="dario-amodei.html"><span class="num">2.7</span>Dario Amodei · Anthropic</a></div>
+<div class="l2"><a href="demis-hassabis.html"><span class="num">2.8</span>Demis Hassabis · DeepMind</a></div>
+<div class="l2"><a href="jeff-dean.html"><span class="num">2.9</span>Jeff Dean · Google</a></div>
+<div class="l2"><a href="yann-lecun.html"><span class="num">2.10</span>Yann LeCun · Meta→AMI</a></div>
+<div class="l2"><a href="jared-kaplan.html"><span class="num">2.11</span>Jared Kaplan · Anthropic</a></div>
+<div class="l2"><a href="jim-fan.html"><span class="num">2.12</span>Jim Fan · NVIDIA</a></div>
+<div class="l2"><a href="tri-dao.html"><span class="num">2.13</span>Tri Dao · FlashAttention</a></div>
+</div></details>
+</div>
+
+<div class="main">
+
+<h1>姚顺雨（Shunyu Yao）</h1>
+<div class="subtitle">
+ReAct 与 Tree of Thoughts 提出者、SWE-bench 作者、《The Second Half》博主——从 OpenAI 研究员到腾讯首席 AI 科学家，语言智能体（Language Agent）路线最早的坚持者。</div>
+
+<h2 id="overview">1.4.1 人物速览</h2>
+
+<div class="card-grid">
+<div class="card"><div class="ct">现任职务</div><div class="cd">
+腾讯"CEO/总裁办公室"首席 AI 科学家（向总裁刘炽平汇报）；2026 年 7 月起统领新成立的基础模型部，统筹语言、多模态、智能体等全模态模型研发</div></div>
+<div class="card"><div class="ct">机构</div><div class="cd">
+腾讯（2025 年 9 月离开 OpenAI 加入，12 月官宣组织架构）；
+此前为 OpenAI 研究员（2024.8–2025.9），参与 Operator 与 Deep Research</div></div>
+<div class="card"><div class="ct">代表工作</div><div class="cd">
+ReAct、Tree of Thoughts、Reflexion、WebShop、InterCode、SWE-bench / SWE-agent、τ-bench、CoALA；
+博文《The Second Half》（2025）</div></div>
+<div class="card"><div class="ct">教育背景</div><div class="cd">清华大学姚班（2015–2019）；
+普林斯顿大学计算机科学博士（2019–2024），导师 Karthik Narasimhan</div></div>
+</div>
+
+<p>
+姚顺雨 1998 年生于安徽，高中就读合肥一中，2014 年获 NOI 银牌，2015 年以安徽省理科第三名考入清华姚班，曾任姚班联席会主席，还是清华大学学生说唱社联合创始人。
+2019 年赴普林斯顿读博，在 GPT-2 时代就做出世界上第一个基于预训练语言模型的智能体 CALM，此后以 ReAct、思维树、SWE-bench 等工作奠定了语言智能体方向的方法与评测基础。
+2024 年 8 月加入 OpenAI，深度参与 Operator（Computer-Using Agent）与 Deep Research。
+2025 年 4 月发表博文《The Second Half》，提出"AI 已进入下半场"的判断，引发全球范围讨论；
+同年 5 月以 27 岁入选《麻省理工科技评论》"35 岁以下科技创新 35 人"中国区名单，为最年轻入选者。
+2025 年 9 月离开 OpenAI 加入腾讯，12 月官宣出任"CEO/总裁办公室"首席 AI 科学家并兼任 AI Infra 部、大语言模型部负责人；
+2026 年 3 月腾讯撤销 AI Lab 并入混元团队向其汇报，4 月发布混元 Hy3 preview，7 月多模态与大语言模型部门合并为基础模型部，由其统一管理。</p>
+
+<h2 id="interviews">1.4.2 访谈索引</h2>
+
+<table class="simple">
+<tr><th>名称</th><th>媒体/平台</th><th>时间</th><th>核心主题</th><th>链接</th></tr>
+<tr><td>《The Second Half》</td><td>个人博客（基于 Stanford 224N 与 Columbia 的演讲）</td><td>2025-04-10</td><td>
+AI 上下半场之辨、RL 泛化、评估重于训练、效用问题</td><td><a href="https://ysymyth.github.io/The-Second-Half/">
+原文</a></td></tr>
+<tr><td>《115. 对 OpenAI 姚顺雨 3 小时访谈：6 年 Agent 研究、人与系统、吞噬的边界、既单极又多元的世界》</td><td>
+张小珺Jùn｜商业访谈录（与李广密共同主持；小宇宙/公众号"语言即世界"）</td><td>2025-05 录制，2025-09 文字版</td><td>
+Agent 方法论、The Second Half、创业机会、行业格局、人与系统</td><td><a href="https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127">
+小宇宙单集</a> / <a href="https://finance.sina.com.cn/roll/2025-09-11/doc-infqfhch2370372.shtml">
+文字实录</a></td></tr>
+<tr><td>《腾讯姚顺雨：AI 是长期游戏，下半场刚刚开始》（与汤道生对谈）</td><td>腾讯云 AI 产业大会 / 科创板日报</td><td>2026-06-05</td><td>
+加入腾讯后的首次公开对谈：下半场再阐释、混元 Hy3、Co-Design、真实评测</td><td><a href="https://new.qq.com/rain/a/20260605A05ER400">
+对谈实录</a></td></tr>
+<tr><td>混元 Hy3 preview 发布相关报道</td><td>澎湃新闻</td><td>2026-04-23</td><td>
+姚顺雨执掌混元后的首个模型：295B 总参 / 21B 激活 MoE、256K 上下文；重建后的三原则</td><td><a href="https://www.thepaper.cn/newsDetail_forward_33035994">
+报道</a></td></tr>
+<tr><td>ReAct 论文：Synergizing Reasoning and Acting in Language Models</td><td>ICLR 2023</td><td>
+2022-10</td><td>推理与行动协同的智能体范式</td><td><a href="https://arxiv.org/abs/2210.03629">arXiv</a></td></tr>
+<tr><td>SWE-bench：Can Language Models Resolve Real-World GitHub Issues?</td><td>ICLR 2024</td><td>
+2023-10</td><td>用真实 GitHub issue 评测代码智能体</td><td><a href="https://arxiv.org/abs/2310.06770">
+arXiv</a></td></tr>
+</table>
+
+<h2 id="second-half">1.4.3 长文深读 · 《The Second Half》（2025-04）</h2>
+
+<p>这篇博文源于姚顺雨受邀在 Stanford 224N 课程做的演讲——"没法讲太技术，只能讲更哲学的内容"。
+全文以"We're at AI's halftime"（我们正处于 AI 的中场）开篇，被业界与 Rich Sutton 的《The Bitter Lesson》相提并论。</p>
+
+<h3>上半场：方法主导的刷榜循环</h3>
+<ul>
+<li>上半场数十年的主线是"开发新的训练方法和模型"，游戏循环为：发明新方法刷榜 → 造更难的 benchmark → 继续循环。</li>
+<li>证据：课堂上调查最有影响力的论文（Transformer、AlexNet、GPT-3）全是方法/模型而非任务；ImageNet 引用量不到 AlexNet 的三分之一；
+Transformer 超过 16 万次引用，而其主 benchmark WMT'14 的 workshop 报告仅约 1300 次。</li>
+<li>方法主导的原因：上半场方法比任务更难、更令人兴奋（反向传播、卷积、Transformer 都需要深刻洞察）；
+且方法更通用——Transformer 最终驱动了 CV、NLP、RL，远超最初验证它的翻译任务。</li>
+</ul>
+
+<h3>转折点：RL 终于能泛化了，而且优先级彻底反转</h3>
+<ul>
+<li>
+核心判断用三个词概括："RL finally works. More precisely: RL finally generalizes."通用配方 = 大规模语言预训练 + 规模（数据与算力）+ 推理与行动。</li>
+<li>RL 三要素的优先级反转：传统 RL 研究最看重算法（REINFORCE、DQN、PPO、TRPO）；
+深度 RL 时代发现环境重要（OpenAI 的 Gym、Universe）；最终发现最缺的是先验（priors）——由语言预训练提供，且"可以用完全与 RL 无关的方式获得"。</li>
+<li>
+OpenAI 早年"环境先行"的尝试（Gym、World of Bits、Universe）未能成功：RL 能解决 Dota、机械手转魔方，却始终搞不定电脑操作与网页导航，一个领域的 RL agent 无法迁移到另一个领域——缺的不是环境，而是先验。</li>
+<li>亲身经历：2019 年 GPT-2 刚发布时，他用 SFT/RL 解文字游戏，构建了世界上第一个基于预训练语言模型的 agent——CALM；
+但它需要数百万 RL 步才能刷通单个游戏，且无法迁移到新游戏。</li>
+<li>顿悟时刻：人面对新游戏能零样本上手，是因为除了动作还会"思考"——"地牢很危险，我需要武器；武器可能在上锁的箱子里；箱子 3 在柜子 2 里……"。
+这直接催生了 ReAct：把推理作为 agent 的原始动作。</li>
+<li>盒子思想实验：两个盒子（一个有 100 万美元）期望收益 50 万；
+加入无穷个空盒子后期望收益归零——按经典 RL 理论把"推理"加入动作空间是糟糕的交易，但一生中在各种游戏里见过这些空盒子的经验，让你能为任何新游戏更好决策。
+抽象表述："Language generalizes through reasoning in agents."（语言通过智能体中的推理实现泛化。）</li>
+</ul>
+
+<h3>下半场：评估重于训练，重思评估的基本假设</h3>
+<ul>
+<li>下半场的定义："从解决问题转向定义问题"（shift focus from solving problems to defining problems）；
+"在这个新时代，评估比训练更重要"。</li>
+<li>
+效用问题（utility problem）：AI 赢了棋类冠军、拿了 IMO/IOI 金牌、超越人类考生，但世界经济和 GDP 并未因此改变多少——"我称之为效用问题，并认为它是 AI 最重要的问题"。</li>
+<li>批判评估假设一："评估应该自动运行、与人无关"——现实中你不会给客服发一条超长消息然后等十分钟指望一次解决；
+对应新方向：Chatbot Arena（真人参与）、τ-bench（用户模拟）。</li>
+<li>
+批判评估假设二："评估应该独立同分布（i.i.d.）"——现实中任务是顺序解决的：Google 工程师对 google3 代码库越熟悉修 issue 越好，而 SWE agent 在同一 repo 解决多个 issue 却不积累熟悉度；
+这需要长期记忆方法，而学术界连质疑 i.i.d. 假设的勇气都缺。</li>
+<li>评估"惯性"的两个例子：MMLU 饱和后的惯性是造更难的考试（Humanity's Last Exam）；
+HumanEval 解决后的惯性是找更难的编程题直到 IOI 金牌——而不是质疑评估设置本身。</li>
+<li>对渐进式研究的过滤效应："通用配方会直接碾压你的渐进式方法，除非你创造出打破该配方的新假设"——你为某任务提升 5%，下一代 o 系列模型可能顺带提升 30%。</li>
+<li>"智能水平低时，提升智能通常就能提升效用"——旧假设在低智能时代成立，所以游戏必须改变。</li>
+<li>结论：下半场的玩家将"通过把智能变成有用的产品，建立十亿或万亿美元级的公司"；研究者需要转向更接近产品经理的技能组合。
+收尾："Welcome to the second half!"</li>
+</ul>
+
+<h2 id="interview-xiaojun">1.4.4 访谈录 · 张小珺Jùn商业访谈录《对 OpenAI 姚顺雨 3 小时访谈》（2025-05 录制）</h2>
+
+<p>这是《The Second Half》发布一个月后，张小珺与李广密对姚顺雨的三小时对谈（时为 OpenAI 研究员），也是他迄今最完整的一次公开表达。
+全集分四部分：人、系统、吞噬的边界、人类的全局。以下按主题整理要点。</p>
+
+<h3>个人经历与两个关键 learning</h3>
+<ul>
+<li>自述前 28 年"非常乖"：合肥考进清华姚班 → 按姚班传统去普林斯顿读 PhD → 毕业进 OpenAI，"按部就班"；但自认"有一点反叛精神"。</li>
+<li>
+2016 年在李建老师课上看到多模态 embedding 演示——king − man + queen ≈ woman 的向量运算——第一次意识到深度学习在语义表示上的惊艳；
+对纯理论 CS 失望的原因是把图算法复杂度从 n^2.83 优化到 n^2.82"在现实中意义不大"。</li>
+<li>
+2018 年赴 MIT 交流师从吴佳俊，从计算机视觉起步，但直觉判断"Vision 很难实现通用人工智能，Language 更核心"，读博主动转向 NLP，师从 Karthik Narasimhan（GPT-1 第二作者），由此开始 6 年 Agent 研究。</li>
+<li>Learning 一："要用 GPT，不要用 BERT"——当时 95% 的人做 BERT；
+但语言智能体需要在开放动作空间中自由产生新动作（"用剑杀怪兽、去第三个房间、用金色钥匙开门"），"这种在开放空间决策的能力 BERT 永远做不到。
+我发现这个之后，就再也没用过 BERT"。</li>
+<li>Learning 二：任务与环境至关重要——"当你有一个非常差的任务，你永远不可能学到非常好的东西"；
+当时唯一可用的环境是 Zork 这类文字游戏，RL 打通关也无法迁移，"你可以把围棋下得特别好，但对世界上其他事情没有价值"。</li>
+<li>研究串联逻辑：WebShop（2022）为解决"环境问题"而生，受 2015 年 World of Bits 启发，判断"技术没成熟反而是好的时间点"；
+ReAct 借 GPT-3.5 与思维链出现的方法机会而做——"我现在还是觉得，我自己最喜欢的工作是 ReAct"。</li>
+<li>研究两大核心：做有价值、与现实世界更相关的任务和环境；做简单但通用的方法。
+当时学术界不接受把 prompting 当 research（"太软"），他的判断是"想训练模型会落后 OpenAI 好几年，怎么去使用模型更有价值"。</li>
+</ul>
+
+<h3>Agent 方法论：推理、Code 与"手"</h3>
+<ul>
+<li>
+Agent 三波演变：符号主义专家系统（规则覆盖不全 → AI 寒冬）→ 深度 RL（AlphaGo、Dota，但换环境就要大量工程、无法泛化）→ 大语言模型（推理 + 数字环境）。
+"大家可能更多注意到方法线，容易忽视任务线，但这两条线是相辅相成的。"</li>
+<li>语言智能体与传统 Agent 的本质区别："是可以推理，因为推理才可以泛化"——语言模型提供足够强的先验，先验支撑推理，推理支撑跨环境泛化。</li>
+<li>"对于物理世界，人最重要的 affordance 是手；
+对 Digital Agent 来说，最重要的 affordance 可能就是 code——网页、小说、视频都是给人定义的，code 是天然给机器使用的表达形式。"</li>
+<li>API 还是 GUI 之争，他的经典比喻："你是想改造你的车让它适应所有路，还是改造所有路让它适应现在的车？
+"预测最终 meet in the middle——Agent 既用 code 又操作 GUI 截图，"什么都能做"。</li>
+<li>InterCode 把"单轮生成代码再评估"变成"执行结果反馈给模型"的多轮 Agent 任务，后续延伸出 SWE-bench 与 SWE-agent。
+感悟："一个东西明明非常重要，但就是没人做……可能它真的很重要，只是大家还没开始。"</li>
+</ul>
+
+<h3>The Second Half 的延伸：Reward、鲁棒性与泛化</h3>
+<ul>
+<li>"以前我面对很多怪兽，需要造各种不同武器去打它们；现在我有了一把通用武器，比如机关枪……接下来要思考的问题就变成：我该朝哪个方向开枪？"</li>
+<li>选任务的 filter：奖励要基于结果（outcome-based）而非过程；要基于规则、白盒、可计算，而非人的偏好或黑盒指标。
+数学与编程 RL 之所以成功正因为"答案是 3 就是 3"；基于过程的奖励会导致 hacking（生成优美但不解决问题的代码）。</li>
+<li>
+任务分两类：可靠性型（如客服，100 次需 99 次不出错，优化 Pass^k——τ-bench 即为此定义）与创造型（如证明黎曼猜想，允许失败多次、一次成功即可，优化 Pass@k）。
+反直觉判断：人觉得客服比软件工程师简单，对 Agent 反而更难。</li>
+<li>"现在我们对于简单任务的 robustness 并没有特别重视——因为大家做 AI 还是在做 benchmark，而不是实际应用。"</li>
+<li>泛化是谱系而非 0/1：DeepSeek 在数学和编程上做 RL，创意写作也变强了（对比 AlphaGo 只会下围棋）；
+他引 Ilya："Maybe the ultimate generalization，就是你去 overfit 现实。"</li>
+<li>"一旦你可以定义一个考试或游戏，离它被解决也不远了。世界之所以难，是因为它不是一个被设计出来的东西——真实世界没有标准答案，没有标准的 reward function。"</li>
+</ul>
+
+<h3>创业机会、Super App 与行业格局</h3>
+<ul>
+<li>"创业公司应该担心的是模型没有溢出能力——有溢出能力是非常好的事。创业公司最大的机会是：能设计不同的 interface（交互方式）。
+"成功公式：新交互方式 × 模型持续的溢出能力，缺一不可。</li>
+<li>交互方式判断：Her/Assistant 形态生态位已被 ChatGPT 占住；Cursor 的价值在于创造了"不像人"的 Copilot 式交互；
+Google 当年用"让人不熟悉的交互"打败 Yahoo 的黄页式交互。"我们的想象力仍被以往的交互方式所限制。"</li>
+<li>数据飞轮的前提是能自己训模型 + 通过交互获得清晰 reward；Midjourney 是正面案例（人更喜欢哪张图 = 清晰且与应用对齐的奖励）。</li>
+<li>回应"Agent 的 token 消耗是 Chatbot 的 500–1000 倍"："Cost 本身不是最大问题，问题是你的成本并不能证明你的 value 是合理的。
+如果花 500 美元能赚 1000 美元，根本不是问题——这是 product-market fit 问题，不是技术瓶颈。"</li>
+<li>Memory 是 ChatGPT 的关键壁垒："没有 Memory，大家拼谁的模型更强；有了 Memory，拼的是用户用哪个更多、粘性更强。
+"MCP 本质也是 Memory（hack Context 的方法）。
+他引冯·诺依曼《The Computer and the Brain》（1956）："环境永远是记忆层级中最外层的部分。"</li>
+<li>
+Long-Term Memory 本质是 Utility 问题："现在模型的 bottleneck 不是缺少推理能力，而是缺少一个完整的上下文"——一个普通员工数学不如 o3，但他能 manage Context，"他去一个公司 7 天，脑子里就积累了 o3 没有的 Context"。</li>
+<li>对 AGI 的阶段性定义："现在的 Agent 就像一个普通大学生做数字化实习生；AGI 就是一个普通一本大学生在电脑上能做所有事情的能力。
+"OpenAI 分级中 L4（Innovator）与 L5（Organizer）正交并列，对应三大基础方向：Memory、内生奖励（Intrinsic Reward）、Multi-Agent。</li>
+<li>行业格局："最终的智能边界由不同的交互方式决定，而不是由一个 single model 决定"；"这个世界在变得越来越单极的同时，也在变得越来越多元"；
+未来可能有朋友型 Agent、Agent 社会（中间商靠信息差，会发明 Multi-Agent 网络维护权利）。</li>
+<li>"这世界是个相互抄的关系，而不是一个单向抄的关系"——小厂的交互创新也会被模型公司借鉴；
+评 Manus"产品 sense 很好"，问其是否在 OpenAI 主线上，答"You will see"。</li>
+<li>OpenAI 史观：前七八年是 bottom-up 的 research lab，最初聚焦 RL 是因 DeepMind/AlphaGo 的成功；
+"你要超越之前的霸主，就必须有一个 different bet，而 GPT 是那个不同的赌注"。
+2017 年 Ilya 对其导师说："Language is basically solved, and we just need to scale up."当时 OpenAI 内部 70%–80% 资源仍在做 RL。</li>
+<li>方法论自白："创业需要 product market fit，做 research 需要 method-task fit——这是最难的"；
+"这个时代再激进也不叫激进——Anything is possible"；"我好像一直对于通用性有一种执念"。</li>
+</ul>
+
+<h2 id="tencent-talk">1.4.5 对谈实录 · 腾讯云 AI 产业大会 × 汤道生（2026-06-05）</h2>
+
+<p>这是姚顺雨加入腾讯后的首次公开对谈，被视作其对中国 AI 产业的"思想报到"。对谈人为腾讯集团高级执行副总裁汤道生。</p>
+
+<ul>
+<li>再释"下半场"："最近感觉这个词有点被滥用"——过去几十年重点是找方法，如今预训练 + 后训练成为通用方法论，"反而更困难的是怎么寻找好的问题去解决"。</li>
+<li>加入腾讯的原因：这里有很多好问题、好产品；环境对 Agent 至关重要；
+"最重要的是 context——模型越来越擅长把复杂输入变成输出，竞争壁垒就在于你有没有最原始的输入，这一点腾讯有非常强的优势"。</li>
+<li>文化因素："第一次和总办老板聊天，第一印象是大家都非常诚实——哪里做得好、哪里做得不好，非常直白，不会掩盖"；
+"腾讯总体是一个基于 trust、而不是基于 metric 去运转的公司"，low ego、solid 的文化"对于长期做一个 AI 的组织非常重要"。</li>
+<li>
+组织蓝图："我们应该在中国建立一个长期的、基于 AGI 的组织"——Foundation（预训练/后训练做 solid）、产品（真正产生价值）、Frontier（探索新范式）构成"均衡的三角形"，并希望把 frontier exploration 精神注入组织。</li>
+<li>评测观：中国业界"有个不好的倾向是喜欢刷榜"，更重要的是基于产品、基于真实应用构造更真实的 Eval；"实用性价值大于刷榜价值"。
+公开榜容易 overfitting，真实世界的 prompt distribution（模糊提问、不停追问）能启发训练。</li>
+<li>混元 Hy3 preview 的三件事：重建预训练与强化学习的 Infrastructure；
+改变数据与 Eval（定义更真实的问题、丰富数据 taxonomy、提高质量）；承认"很多决策是 taste driven 的，没有很清晰的公式"。</li>
+<li>
+Co-Design 的关键是信任：他曾派后训练最强骨干去帮元宝做后训练——当时预训练还没准备好，很多算法同学不理解，但这个动作让产品团队意识到模型团队真的为产品着想，为 Hy3 preview 在元宝上线起了重要作用。
+"技术可以探讨，最难的反而是信任和换位思考。"</li>
+<li>
+能力观：即使 Coding 已是重中之重，仍强调体系全面化——"要把 Coding 做好，需要远远不止 Coding 的数据，也需要聊天、推理、各种各样不同的东西，因为大模型最重要的点是泛化性"。</li>
+<li>
+回望博士论文《Language Agents: From Next-Token Prediction to Digital Automation》：2022 年 7 月第一次把大模型 API 与 Wikipedia API 连在一起做多轮问答，"那一刻感觉像微弱的电灯突然亮了——人类第一次把 LLM 和互联网连在一起做多轮交互"。</li>
+<li>
+感慨论文结尾的 future work（train models for Agent、robust deployment、scientific discovery、help human）："我现在很幸运，确实在做当时列的 future direction。
+"当时想的是 digital automation，"现在看起来也有可能是 digital and physical automation"。</li>
+<li>Token 效率观：性价比不能只看模型架构——第一是 performance（更好的模型一次做对反而更省钱，简单任务的 robustness 很重要）；
+第二是成本（中国领先于世界），"最重要的事情是怎么用一个更小的模型把更高价值的任务做好"。</li>
+<li>
+回应"腾讯是不是慢了"：先幽默反客为主"这应该是我问你的问题"，然后给出两个判断——AI 是长期游戏而非短期窗口（不认同硅谷"赶快赚两年钱退休"的套利心态，"今天可能就像 70 年代 PC 刚刚产生的时候"，ChatGPT 和 Claude Code 不会是仅有的超级应用）；
+AI 将走向多元而非单一路径（Coding Agent 之外，多模态、具身智能等新方向正在形成，"世界还有很多空间没有被填满"）。</li>
+</ul>
+
+<h2 id="quotes">1.4.6 金句</h2>
+
+<blockquote>语言是人为了实现泛化而发明出来的工具，这一点比其他东西更本质。<span class="src">—— 张小珺商业访谈录 Ep.115（2025-05）</span></blockquote>
+
+<blockquote>本质区别是可以推理，因为推理才可以泛化。<span class="src">—— 谈语言智能体与传统 Agent 的区别，张小珺 Ep.115</span></blockquote>
+
+<blockquote>我一直有这个非共识：我想要去做 Agent。<span class="src">—— 谈为何比多数人更早进入 Agent 研究，张小珺 Ep.115</span></blockquote>
+
+<blockquote>创业公司最大的机会是：能够设计不同的 interface。<span class="src">—— 张小珺 Ep.115</span></blockquote>
+
+<blockquote>Cost 本身不是最大问题，问题是你的成本并不能证明你的 value 是合理的。<span class="src">
+—— 回应 Agent token 成本是 Chatbot 的 500–1000 倍，张小珺 Ep.115</span></blockquote>
+
+<blockquote>一旦你可以定义一个考试或游戏，离它被解决也不远了。<span class="src">—— 谈评估与现实价值的距离，张小珺 Ep.115</span></blockquote>
+
+<blockquote>真正的危险，不是说一个类似于微信的东西打败了微信，而是一个很不一样的东西打败了微信。就像微信打败了 QQ。<span class="src">
+—— 谈平台护城河，张小珺 Ep.115</span></blockquote>
+
+<blockquote>创业需要 product market fit，做 research 需要 method-task fit——这是最难的。<span class="src">
+—— 张小珺 Ep.115</span></blockquote>
+
+<blockquote>这个时代再激进也不叫激进——Anything is possible。<span class="src">—— 张小珺 Ep.115</span></blockquote>
+
+<blockquote>
+We're at AI's halftime. … In this new era, evaluation becomes more important than training.<span class="src">
+—— 《The Second Half》（2025-04）</span></blockquote>
+
+<blockquote>我们应该在中国建立一个长期的、基于 AGI 的组织。<span class="src">—— 腾讯云 AI 产业大会对谈（2026-06）</span></blockquote>
+
+<h2 id="view">1.4.7 技术观与行业判断</h2>
+
+<h3>判断一：下半场的主线是"定义问题"，评估重于训练</h3>
+<p>当"预训练 + 后训练 + 推理/行动"的通用配方成型，方法问题基本解决，瓶颈转移到任务定义、环境构建与评估真实性。研究者需要更接近产品经理的思维；
+通用的渐进式方法改进会被配方碾压，只有"打破配方的新假设"才是改变游戏的研究。</p>
+
+<h3>判断二：泛化来自推理，而推理由语言先验支撑</h3>
+<p>RL 三要素的优先级是"先验 &gt; 环境 &gt; 算法"——语言预训练提供的先验才是关键，且与 RL 本身无关。
+语言不是与语音、图像并列的一种数据，而是"人为了实现泛化而发明的工具"；语言通过智能体中的推理实现泛化。
+这是他从 CV 转 NLP、从 BERT 转 GPT、从刷榜转任务的整条研究路线的第一性原理。</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch">可靠性任务（Pass^k）</div><div class="cl">
+如客服：100 次需 99 次不出错，每一次都要成功。反直觉的是，这类"人类眼中的简单任务"对 Agent 反而更难。对应评测：τ-bench。
+行业对简单任务的 robustness 重视不足，因为大家还在做 benchmark 而非实际应用。</div></div>
+<div class="compare-col"><div class="ch">创造型任务（Pass@k）</div><div class="cl">
+如证明黎曼猜想、Deep Research：允许失败多次、一次成功即可。对应评测：SWE-bench 式的结果导向 reward。
+筛选任务的 filter：基于结果、基于规则、白盒可计算的奖励——数学和编程 RL 成功正源于此。</div></div>
+</div>
+
+<h3>判断三：模型的瓶颈是 Context，Memory 是护城河</h3>
+<p>"模型缺的不是推理能力，而是完整的上下文。"人类社会的 Context 大量分布式地存在于人脑、无法全部写下，这既是人暂时不可或缺的原因，也是 AI 创造经济价值的最大堵点。
+产品层面，Memory 把竞争从"谁的模型强"变成"谁的用户粘性高"；MCP 本质也是 hack Context 的方法。他引冯·诺依曼："环境永远是记忆层级中最外层的部分。"</p>
+
+<h3>判断四：机会在交互方式，世界既单极又多元</h3>
+<p>创业公司最大的机会不是复刻 ChatGPT，而是设计新的人与数字世界的交互方式——新交互 × 模型溢出能力 = Super App 机会。
+由此推出行业格局判断：智能的边界不由单一模型或单极机构定义，而由不同交互方式、不同 Super App 共同定义；"世界在变得越来越单极的同时，也在变得越来越多元"。
+对在位者的忠告：真正的危险不是被同类打败，而是"被很不一样的东西打败，就像微信打败了 QQ"。</p>
+
+<h3>判断五（2026 新增）：AI 是长期游戏，组织与文化决定长跑胜负</h3>
+<p>加入腾讯后，他把"下半场"落地为组织命题：在中国建立一个长期的、基于 AGI 的组织，由 Foundation、产品、Frontier 构成均衡三角形；
+拒绝刷榜文化，用真实 Eval 与产品 Co-Design 闭环（派骨干支援元宝后训练的故事）；
+并反复强调 trust、诚实、low ego 的文化对长期 AI 组织的重要性——"今天可能就像 70 年代 PC 刚刚产生的时候"，套利心态是对 AI 最大的误读。</p>
+
+<h2 id="links">1.4.8 延伸阅读</h2>
+
+<ul>
+<li><a href="https://ysymyth.github.io/The-Second-Half/">《The Second Half》原文（2025-04）</a></li>
+<li><a href="https://ysymyth.github.io/">姚顺雨个人主页</a></li>
+<li><a href="https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127">
+张小珺Jùn Ep.115：对 OpenAI 姚顺雨 3 小时访谈（小宇宙）</a></li>
+<li><a href="https://finance.sina.com.cn/roll/2025-09-11/doc-infqfhch2370372.shtml">
+语言即世界工作室：独家对话 OpenAI 姚顺雨《生成新世界的系统》（文字实录）</a></li>
+<li><a href="https://new.qq.com/rain/a/20260605A05ER400">
+科创板日报：腾讯姚顺雨——AI 是长期游戏，下半场刚刚开始（2026-06 对谈实录）</a></li>
+<li><a href="https://www.thepaper.cn/newsDetail_forward_33035994">
+澎湃新闻：姚顺雨加盟后首交"成绩单"，腾讯混元 Hy3 preview 发布</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629">
+ReAct: Synergizing Reasoning and Acting in Language Models（ICLR 2023）</a></li>
+<li><a href="https://arxiv.org/abs/2305.10601">
+Tree of Thoughts: Deliberate Problem Solving with Large Language Models（NeurIPS 2023）</a></li>
+<li><a href="https://arxiv.org/abs/2310.06770">
+SWE-bench: Can Language Models Resolve Real-World GitHub Issues?（ICLR 2024）</a></li>
+<li><a href="https://arxiv.org/abs/2207.01206">
+WebShop: Towards Scalable Real-World Web Interaction with Grounded Language Agents（NeurIPS 2022）</a></li>
+</ul>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.2 两大经典：Kaplan 与 Chinchilla — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2 current"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l3">
+<a href="#kaplan"><span class="num">1.2.1</span>Kaplan 2020：确立范式</a>
+<a href="#chinchilla"><span class="num">1.2.2</span>Chinchilla 2022：推翻结论</a>
+<a href="#after"><span class="num">1.2.3</span>行业配方被改写</a>
+<a href="#limits"><span class="num">1.2.4</span>适用边界</a>
+</div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>1.2 · 两大经典：Kaplan 与 Chinchilla</h1>
+<p class="subtitle">经典篇 · 同一条幂律，两个相反的结论——读懂这场争论，才算读懂 Scaling Law</p>
+
+<h2 id="kaplan">1.2.1 · Kaplan et al. 2020：确立范式</h2>
+
+<p>OpenAI 的 <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>（Kaplan et al., 2020）是这个领域的奠基论文。它系统地验证了：loss 对 $N$、$D$、$C$ 各自都是干净的幂律，且与模型形状（depth/width 比例）关系不大。核心公式：</p>
+
+<div class="formula">
+$$
+L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N},\quad
+L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D},\quad
+L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}
+$$
+</div>
+
+<table class="data">
+  <tr><th>量</th><th>幂指数</th><th>含义</th></tr>
+  <tr><td>模型参数 N</td><td>$\alpha_N \approx 0.076$</td><td>参数翻 10 倍，loss 降约 16%</td></tr>
+  <tr><td>数据量 D</td><td>$\alpha_D \approx 0.095$</td><td>数据翻 10 倍，loss 降约 20%</td></tr>
+  <tr><td>计算量 C</td><td>$\alpha_C \approx 0.050$</td><td>算力翻 10 倍，loss 降约 11%</td></tr>
+</table>
+
+<p>从这些指数出发，Kaplan 推导出 compute-optimal 分配：预算扩大时，大部分增量应该给模型规模——$N^* \propto C^{0.73}$，而数据只需 $D^* \propto C^{0.27}$。翻译成工程语言：<strong>把模型做大，比把数据喂多更重要</strong>，大模型不需要训练到"数据收敛"，early stop 也划算。GPT-3（175B，300B tokens，约 1.7 tokens/param）就是这个结论的直接产物。</p>
+
+<div class="highlight">
+Kaplan 时代的经验法则：模型优先，数据其次。于是 2020–2022 年间出现了一批"大模型、小数据"的训练：GPT-3 175B / 300B tokens、Gopher 280B / 300B tokens、Megatron-Turing 530B / 270B tokens。
+</div>
+
+<h2 id="chinchilla">1.2.2 · Chinchilla 2022：推翻结论</h2>
+
+<p>DeepMind 的 <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>（Hoffmann et al., 2022，即 Chinchilla 论文）用更系统的实验发现：Kaplan 低估了数据。它提出联合参数化：</p>
+
+<div class="formula">
+$$
+L(N,D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}
+$$
+</div>
+
+<p>三项分别对应：$E$ 是不可约损失（自然语言的熵下限），$A/N^\alpha$ 是模型容量不足带来的损失，$B/D^\beta$ 是数据不足带来的损失。论文用三种相互独立的方法拟合，互相印证：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">方法 1 · 固定模型扫数据</div><div class="cd">固定 N，变化 D（训练步数），得到每条曲线的最低点，连成最优前沿。</div></div>
+  <div class="card"><div class="ct">方法 2 · IsoFLOP 曲线</div><div class="cd">固定预算 C=6ND，扫不同的 N/D 分配，找每条预算曲线上的最优模型大小。</div></div>
+  <div class="card"><div class="ct">方法 3 · 参数化拟合</div><div class="cd">把所有 (N, D, L) 实验点一起拟合上式，log 空间 + Huber loss（1.3 节实战复现这个方法）。</div></div>
+</div>
+
+<p>三种方法给出一致的答案（方法 3 的结果）：$E = 1.69$，$A = 406.4$，$B = 410.7$，$\alpha = 0.34$，$\beta = 0.28$。由此推出 compute-optimal 分配：</p>
+
+<div class="formula">
+$$
+N^*(C) \propto C^{a},\; a = \frac{\beta}{\alpha+\beta} \approx 0.46
+\qquad
+D^*(C) \propto C^{b},\; b = \frac{\alpha}{\alpha+\beta} \approx 0.54
+$$
+</div>
+
+<p>$a \approx b \approx 0.5$：预算扩大时，模型和数据应该<strong>几乎等比例</strong>扩张，而不是 Kaplan 说的 73/27 开。在最优点附近，$D^*/N^* \approx 20$ tokens/param——这就是著名的"20 tokens 每参数"法则。按此法则，Gopher 的 280B 参数应配约 5.6T tokens，但它只训了 300B，严重"喂不饱"。DeepMind 用同样的算力训了 70B 参数 + 1.4T tokens 的 Chinchilla，全面反超 280B 的 Gopher。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">Kaplan 2020（OpenAI）</div>
+    <div class="cl"><span class="step">$N^* \propto C^{0.73}$，模型优先</span><span class="step">GPT-3：175B / 300B tokens</span><span class="step">≈ 1.7 tokens/param，大模型"没训饱"</span></div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">Chinchilla 2022（DeepMind）</div>
+    <div class="cl"><span class="step">$N^* \propto C^{0.46}$，$D^* \propto C^{0.54}$，等比例扩张</span><span class="step">Chinchilla：70B / 1.4T tokens</span><span class="step">≈ 20 tokens/param，同算力全面击败 Gopher</span></div>
+  </div>
+</div>
+
+<h3>1.2.2.1 · 为什么 Kaplan 会错</h3>
+
+<p>两篇论文的实验都干净，分歧出在实验设计：</p>
+
+<ol>
+  <li><strong>学习率 schedule 没有随训练长度重调。</strong>Kaplan 用固定的 LR schedule 扫不同训练时长，长训的模型没有被充分训练，导致"加数据"的收益被系统性低估。Chinchilla 为每个训练长度单独调 cosine schedule。</li>
+  <li><strong>外推用的是 loss 的"当前值"而非"收敛值"。</strong>没训到位的曲线上，数据维度的幂指数被低估，最优分配自然偏向参数。</li>
+</ol>
+
+<p>这个教训对实战极其重要，1.3 节会再强调：<strong>拟合 scaling law 时，每个实验点本身必须训到位</strong>，否则你拟合出来的不是容量极限，而是 schedule 瑕疵。</p>
+
+<h2 id="after">1.2.3 · Chinchilla 之后：行业配方被改写</h2>
+
+<p>Chinchilla 之后，主流开源模型的 tokens/param 比集体向 20 甚至更高迁移：</p>
+
+<table class="data">
+  <tr><th>模型</th><th>参数</th><th>训练 tokens</th><th>tokens/param</th></tr>
+  <tr><td>GPT-3 (2020)</td><td>175B</td><td>300B</td><td>≈ 1.7</td></tr>
+  <tr><td>Gopher (2021)</td><td>280B</td><td>300B</td><td>≈ 1.1</td></tr>
+  <tr><td>Chinchilla (2022)</td><td>70B</td><td>1.4T</td><td>20</td></tr>
+  <tr><td>LLaMA-1 65B (2023)</td><td>65B</td><td>1.4T</td><td>≈ 21</td></tr>
+  <tr><td>LLaMA-2 70B (2023)</td><td>70B</td><td>2T</td><td>≈ 29</td></tr>
+  <tr><td>LLaMA-3 8B (2024)</td><td>8B</td><td>15T</td><td>≈ 1875</td></tr>
+</table>
+
+<p>注意最后一行：LLaMA-3 的 8B 模型吃了 15T tokens，远超 Chinchilla 最优点。这不是推翻 Chinchilla，而是目标变了——Chinchilla 最优是<strong>训练算力</strong>最优，而开源小模型要服役无数次推理，值得多花训练算力换更小的部署模型。这引出"推理最优"（inference-optimal）的概念：把推理成本也算进总账后，最优配比会向"小模型 + 更多数据"移动。同一个 Scaling Law 框架，换一个目标函数，结论就不同。</p>
+
+<h2 id="limits">1.2.4 · 经典 Scaling Law 的适用边界</h2>
+
+<p>入门阶段就要知道这些公式什么时候不能用：</p>
+
+<ol>
+  <li><strong>只描述预训练 loss。</strong>下游能力、指令遵循、安全性不由它直接决定。</li>
+  <li><strong>系数随配方漂移。</strong>换数据分布、tokenizer、架构（如 MoE），$E, A, B, \alpha, \beta$ 全部要重拟合；幂律形式本身却很稳。</li>
+  <li><strong>数据不能无限重复。</strong>公式假设 token 是新鲜的；数据耗尽后重复训练，$D$ 的有效价值递减（2.2 节数据受限 scaling）。</li>
+  <li><strong>小尺度外推大尺度有前提。</strong>训练动态要可比（同样的 schedule 族、不发散），否则曲线会拐弯。</li>
+</ol>
+
+<div class="chap-nav">
+  <a href="ch1-basics.html">← 上一章：1.1 什么是 Scaling Law</a>
+  <a href="ch3-hands-on.html">下一章：1.3 实战拟合 Scaling Law →</a>
+</div>
+</div>
+</body>
+</html>

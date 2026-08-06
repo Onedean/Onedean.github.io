@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kimi K3 百万 token 的 agentic RL 怎么做？</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1" open>
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2 current"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l3">
+<a href="#sft"><span class="num">4.2.1</span>SFT 冷启动</a>
+<a href="#rl"><span class="num">4.2.2</span>百万 Token RL（9 专家）</a>
+<a href="#four"><span class="num">4.2.3</span>RL 四件套</a>
+<a href="#env"><span class="num">4.2.4</span>Environment Scaling</a>
+<a href="#envs"><span class="num">4.2.5</span>五类可验证环境</a>
+<a href="#infra"><span class="num">4.2.6</span>Infra for 1M RL</a>
+<a href="#deploy"><span class="num">4.2.7</span>Deployment-aware</a>
+<a href="#summary"><span class="num">4.2.8</span>一句话主线</a>
+</div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">Kimi K3 百万 token 的 agentic RL 怎么做？</h1>
+<div class="subtitle">拆解 SFT 冷启动、百万 Token RL、跨领域 9 专家训练与 MOPD 蒸馏 —— 数字与机制来自 K3 技术报告 §4</div>
+
+<h2 id="sft">4.2.1   第一步 · SFT 冷启动：给 RL 打一个高质量地基</h2>
+
+<p>K3 在前代 Kimi 的 SFT pipeline 基础上扩大数据集，大幅拓宽对复杂 agentic 任务的覆盖：</p>
+
+<ol>
+  <li><strong>合成数据轨迹。</strong>用前代 Kimi 系列的 domain-specialized 模型批量合成 agentic 交互轨迹——让"已经很强的老模型"当数据生产者，快速铺出覆盖广、难度够的训练轨迹。</li>
+  <li><strong>多阶段验证 + human-in-the-loop 标注。</strong>合成轨迹先过多阶段自动验证筛掉低质量样本，再叠人在环的人工标注把关。</li>
+  <li><strong>XTML 统一序列化。</strong>复杂 agentic 轨迹（多轮 reasoning + 工具调用 + 观测回灌）结构杂、难对齐，K3 用自研 XTML chat template（eXtensible Token Markup Language）把所有数据统一序列化成一致格式。</li>
+  <li><strong>从 SFT 起就上 QAT。</strong>量化感知训练从 SFT 阶段开始：MXFP4 权重 / MXFP8 激活——训练时看到的就是上线时的低精度数值分布，从根上消除 train-inference mismatch。</li>
+</ol>
+
+<p>四步合起来产出大规模 instruction dataset，赋予 K3 三样冷启动能力：自适应推理、精准工具调用、长程 agentic 场景的稳健执行。</p>
+
+<h2 id="rl">4.2.2   第二步 · 百万 Token RL：3 domain × 3 effort = 9 个专家</h2>
+
+<p><strong>核心决策：</strong>不为每个单独任务各训一个专门 RL 模型，而是把 RL 跨三大广域 domain 一起 scale，每个 domain × 每档 reasoning effort 只训 1 个 expert——<strong>3 domain × 3 effort = 9 个 expert</strong>：</p>
+
+<table class="simple">
+<tr><th>domain（含子任务模块）</th><th>low effort</th><th>high effort</th><th>max effort</th></tr>
+<tr><td><strong>通用 general</strong>：通用体验 · 视觉 · 推理 · 忠实性 · 搜索 · 知识工作</td><td>E1 gen·low</td><td>E2 gen·high</td><td>E3 gen·max</td></tr>
+<tr><td><strong>通用 agent</strong>：长程助手 · 深度研究 · 段落级写作</td><td>E4 ag·low</td><td>E5 ag·high</td><td>E6 ag·max</td></tr>
+<tr><td><strong>编程 agent</strong>：SWE · 编程体验 · 算子内核 · Web 开发</td><td>E7 code·low</td><td>E8 code·high</td><td>E9 code·max</td></tr>
+</table>
+
+<p>随 RL FLOPs 增加，三大 domain 在 knowledge / reasoning / vision / general agent / coding 上一致提升，平均 tool-call 步数也持续上升——"多花算力做 RL"确实换来"更会用工具、更强"。</p>
+
+<h2 id="four">4.2.3   RL 阶段的四件套算法</h2>
+
+<h3>① partial rollout：跑完一大半就先开饭</h3>
+
+<p>long-horizon 任务最大的痛点是拖尾：一批任务里总有几条特别慢，非等它们全跑完才更新策略，GPU 就一直空等"钉子户"。partial rollout 的思路很朴素——<em>跑完一大半就先开饭，剩下没跑完的下顿接着热</em>：</p>
+
+<ol>
+  <li>每个 iteration 取 $N$ 个 prompt，每个采 $K$ 条轨迹，共 $N \times K$ 条活跃轨迹并行生成；</li>
+  <li>不等全部结束——一旦有 $\lambda \in (0,1)$ 比例轨迹完成，生成阶段就暂停，让 policy optimization 先跑起来；</li>
+  <li><strong>但 dispatch 的粒度是 prompt，不是单条轨迹</strong>：某个 prompt 的全部 K 条 response 一旦都完成，就立即整组打包送去策略优化——保证同一 prompt 的 K 条能凑成一组做组内比较；</li>
+  <li>被暂停的 rollout 入队，下一轮优先恢复接着跑，靠 sandbox 基础设施保存现场；</li>
+  <li>后果：一条 long-horizon 轨迹横跨好几个 iteration 才生成完，数据变得极端 off-policy（陈旧），靠 per-token 邻域正则兜住稳定。</li>
+</ol>
+
+<h3>② Reasoning-Effort RL：把"想多久"训成可控旋钮</h3>
+
+<p>同一道题，有人两句话答完，有人写满三页草稿。K3 的洞察：别让模型自由发挥，给每题定一个 token 预算，超支就扣分：</p>
+
+<ol>
+  <li>对每个问题 $x$，由冷启动模型估初始 token 预算 $b_0(x)$；</li>
+  <li>轨迹实际花的 budget $T(y)$ 若超过阈值 $\tau \cdot b_0(x)$，reward 直接覆盖为 $-1$（不管对不对，话痨就罚）；</li>
+  <li>$T(y)$ 口径分场景：general 数 thinking token，agentic 数累积输出 token（含 reasoning + tool-call 参数）；</li>
+  <li>stage-wise curriculum：先用大 $\tau$（宽松预算）训 max-budget 变体，再逐步退火 $\tau$（收紧）得到 high / low effort 专家。</li>
+</ol>
+
+<h3>③ Agentic GRM：不可验证任务怎么打分</h3>
+
+<p>写作、deep research 这类任务没有标准答案。K3 沿用 K2.5 的锦标赛式二元比较（judge 两两 PK 候选答案），但裁判会犯懒——容易"谁写得长判谁赢"，于是给裁判上强制协议和话痨预算：judge 必须走四步 <strong>rubric-scorepad</strong> 协议（①读产出 → ②生成 rubric → ③按 rubric 打分 → ④记入 scorepad），且某输出长度超过 $\sigma \cdot \ell_0$ 就<strong>自动输掉</strong>这场比较——从制度上堵死"堆字取胜"。</p>
+
+<h3>④ MOPD 蒸馏：9 个 teacher → 1 个 student</h3>
+
+<p>手里有 9 个专家，但上线只能部署一个模型。MOPD（Multi-Teacher On-Policy Distillation）让一个 student 同时拜 9 位师傅：当前采样属于哪个 domain $d$、哪档 effort $e$，就听对应那位老师的。整个过程 on-policy（用 student 自己生成的轨迹），蒸馏信号做成 <strong>per-token dense reward</strong>，直接塞进现成 RL 框架，兼容 partial rollout：</p>
+
+<div class="formula">
+$$
+r_{opd}^{d}(y_t \mid e, x, y_{&lt;t}) = \mathrm{clip}\!\left(\mathrm{sg}\!\left(\log \frac{\pi_{\text{teacher}}(y_t \mid x, y_{&lt;t})}{\pi_\theta(y_t \mid e, x, y_{&lt;t})}\right), -R_{max}, R_{max}\right)
+$$
+</div>
+
+<ul>
+  <li>$\log \frac{\pi_{\text{teacher}}}{\pi_\theta}$：teacher 与 student 的对数概率比——teacher 觉得更该出的 token 值为正，变正向奖励；</li>
+  <li>$\mathrm{sg}(\cdot)$：stop-gradient，只当数值奖励用，不让梯度从这里回传；</li>
+  <li>$\mathrm{clip}(\cdot, -R_{max}, R_{max})$：裁掉极端 log-ratio 造成的巨大 advantage，防训练打飞。</li>
+</ul>
+
+<p><strong>本质：</strong>让 student 在"teacher 高概率、自己却低概率"的 token 上被推着对齐——把 log 概率比当每个 token 的 dense reward，分歧越大奖励越强。最小骨架代码：</p>
+
+<pre><code>d, e = sample_domain_and_effort()        # 采样域 d 与 effort 档 e ∈ {low,high,max}
+teacher = EXPERTS[(d, e)]                 # 9 个专家里选对应那位, 冻结
+y = student.generate(x, effort=e)         # on-policy: 用 student 自己当前生成轨迹
+
+rewards = []
+for t in range(len(y)):
+    logp_teacher = teacher.logprob(y[t], x, y[:t])
+    logp_student = student.logprob(y[t], x, y[:t], e)
+    r = stop_gradient(logp_teacher - logp_student)      # sg(log(π_teacher/π_θ))
+    r = clip(r, -R_MAX, R_MAX)                          # 裁掉极端 advantage 稳训
+    rewards.append(r)                                   # per-token dense reward
+
+loss = policy_gradient_loss(student, y, rewards)        # 兼容 partial rollout</code></pre>
+
+<p>作者试过更精细的 top-k distillation（对齐 top-k 分布），但没有明显收益，遂保留这个更简洁的单 token log-ratio 方案。更多 OPD 细节见本系列专篇《On-Policy Distillation 前沿实践》。</p>
+
+<h2 id="env">4.2.4   Environment Scaling —— RL 真正的护城河</h2>
+
+<p>前面四件套都是"怎么训"的招式。但 agentic RL 有个更卡脖子的问题：<strong>训练信号从哪来</strong>？"帮我把这个 3D 相机维修系统复刻成网页""做一次尽职调查写份投行报告"这类长任务，既没现成数据集，也没有函数告诉你"做对了没有"。K3 花整整一章讲一件事：如何大规模地"制造"可验证、够多样、难度可控的任务与环境。拆成三层：</p>
+
+<h3>(A) 统一 White-Box RL 环境 —— 不让模型过拟合单一 agent 壳</h3>
+
+<p>踩过的坑：如果 RL 全程只用一种固定 agent harness（工具 schema、system prompt、上下文管理都写死），模型会过拟合到这套壳的习惯——换个 harness 就变笨。K3 把 harness 抽象成可组合模块（工具接口、system prompt、上下文管理策略、skills、memories、subagents），按配置拼出 Kimi Code、Claude Code、Codex、OpenClaw、Hermes 等主流壳，训练时给不同任务组动态换壳——逼模型学"通用 agent 能力"而非"某个壳的肌肉记忆"。</p>
+
+<h3>(B) 知识图谱驱动的任务合成（TaskSynth）—— 广度与深度都可控</h3>
+
+<p>任务质量和多样性本质由源材料决定。K3 让 agent 自己长出一棵不断扩张的"概念树"（有向无环图），再从树上采样概念去检索真实材料、合成任务：</p>
+
+<ol>
+  <li><strong>建图：agent 递归自演化。</strong>从粗粒度种子节点出发，每个节点派 agent 做多轮 web search 深挖；加新节点前先逛一遍现有图找等价/相关概念尽量复用；边永远"粗概念 → 细概念"，节点足够原子就停止分裂；</li>
+  <li><strong>采样：控制粒度与覆盖。</strong>在不同粒度层采样节点（细粒度概念挖专业冷门知识，跨概念采样保证领域覆盖）；</li>
+  <li><strong>检索 + 合成。</strong>用采样节点关键词 + 祖先节点上下文拼 web query 抓真实材料（学术文章/博客/代码库），合成 agent 据此产出各类任务。</li>
+</ol>
+
+<p>它把"任务从哪来"从人工出题变成可无限扩张、粒度可调、覆盖可控的自动流水线——图越长越大，能造的任务就越多越专。这是 environment scaling 的引擎。</p>
+
+<h2 id="envs">4.2.5   (C) 五类可验证环境 —— 每一类都自带"裁判"</h2>
+
+<table class="simple">
+<tr><th>环境类型</th><th>任务形态</th><th>reward 怎么给</th></tr>
+<tr><td>① 可验证 agentic 问题</td><td>多步复杂信息搜索（产出可对拍答案）、专业日常工作（投行/数据分析/法律，sandbox 里跨几十到几百步产出 deliverable）、多步视觉推理（Python sandbox 迭代 crop/zoom 图像，执行输出当新观测）</td><td>答案对拍 / deliverable 验收</td></tr>
+<tr><td>② GPU Kernel 优化</td><td>单算子到融合 mega-kernel；CUDA / Triton / CuTe DSL / Gluon / ThunderKittens / TileLang；BF16 / FP8 / FP4</td><td>正确性门（超数值误差阈值判 0）+ 性能分（追平专家 0.5，逼近 roofline 趋近 1）+ hacking-detection（罚 CUDA graph replay / 输入缓存 / 降精度）</td></tr>
+<tr><td>③ 个人助理任务</td><td>Gmail / Notion / Slack / Canvas 高保真 mock，持久、逐日演化的环境，几十个跨应用相互依赖事件；单 rollout 可达数千次工具调用、百万级 context token</td><td>每个事件自带评判（确定性规则或 LLM evaluator）</td></tr>
+<tr><td>④ AET 自主执行</td><td>只给五样东西：初始状态、受约束目标、动作空间、执行预算、独立 verifier。不给参考轨迹——agent 必须自主完成任务分解/工具选择/规划/错误恢复/终止判断</td><td>reward 锚在环境最终状态；public verifier（给诊断）+ hidden verifier（评 held-out 场景防过拟合）+ 惩罚式 reward 三重反 hacking</td></tr>
+<tr><td>⑤ Web 开发</td><td>一行描述到多段规格；网站/交互游戏/3D·WebGL/数据可视化/SVG/全栈应用；容器化 sandbox + 多种 agent scaffold 下 rollout</td><td>确定性检查（功能测试 + 结构/像素级相似度）+ 模型判分（源码审查 + 交互）；build 失败、运行报错、假装实现 → reward 直接清零</td></tr>
+</table>
+
+<div class="highlight">
+<strong>一句话看懂 environment scaling 的价值：</strong>K3 把"agentic RL 该给什么信号"这个最脏最难的问题，变成一条可扩张的流水线——知识图谱负责造题量与覆盖，五类可验证环境负责给可靠 reward，white-box 壳负责防过拟合，hidden verifier + hacking-detection 负责防作弊。相比之下，换个 loss、调个 advantage 反而是小事。
+</div>
+
+<h2 id="infra">4.2.6   Infra for 1M Agentic RL —— 护城河的另一半在工程</h2>
+
+<h3>5.3.1   Long-context RL infrastructure：三招省显存 / 降尾延迟</h3>
+
+<p>K3 用 co-located RL training（训练与 rollout 同卡）把每个 1M-context 实验压进几百张 GPU，再用 partial rollout 削超长轨迹尾延迟。硬件利用率上去了，却带来新矛盾：要留给下一轮的 rollout KV-cache 和训练本身要的显存互相抢地方。三招各治一处：</p>
+
+<ol>
+  <li><strong>External KV-cache pool（write-back 设计）。</strong>active decoding block 留在 GPU KV cache，可复用的 idle prefix 只在被逐出 GPU 时才 write-back 到 CPU DRAM 外部池，下次复用前 prefetch 回来（KDA state 与 MLA KV 块对齐生命周期一起搬）。比 write-through 只为"离开 active decode 的 prefix"付 DRAM 与带宽；DRAM 不够就在 iteration 结束后把训练态 offload 到 NVMe。</li>
+  <li><strong>Rollout auto-throttling scheduler。</strong>多步 rollout 里 context 越来越长，固定并发既难估又过保守。用运行时信号（active 请求数、queued 请求数、KV 利用率）动态决定发多少请求进推理引擎——早期高利用，KV 压力升就降并发，无需手调避开欠饱和与过载两头。</li>
+  <li><strong>Gradient-buffer reuse。</strong>reference model 这类 forward-only 的非策略模型权重太大不能常驻 GPU，放 CPU 用时才物化，且借 policy model 的 FP32 gradient-buffer 来放——零额外分配、不产生碎片，真梯度算出时正好覆盖回来。ZeRO-2 梯度分片下每 GPU 只留 2 个 VPP chunk 的 grad buffer：一个做当前前向、另一个 prefetch 下一 chunk。</li>
+</ol>
+
+<h3>5.3.2   Sandbox Infrastructure：AgentENV（microVM 沙箱）</h3>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">高保真隔离 runtime</div><div class="cd">agent 越强越爱激进探索——早期用传统 container 时出现过 agent 误操作引发 kernel panic / deadlock。用 Firecracker 跑隔离 microVM，隔离度与保真度是容器给不了的（agent 得能挂盘、跑容器、甚至随手起虚拟机）。</div></div>
+  <div class="card"><div class="ct">灵活的沙箱生命周期</div><div class="cd">底层增量 checkpoint 只存脏页：checkpoint 低至 133ms、resume 低至 49ms。之上三大能力：Pause/Resume（等推理时暂停沙箱，暂停态零内存零 CPU——"等推理"可占沙箱生命周期高达 98%）、Fork（复制精确状态做无副作用的 reward 判分）、Snapshot（定时快照容错）。</div></div>
+  <div class="card"><div class="ct">高效率、高密度</div><div class="cd">数万个各带不同 image 的沙箱可能要在几秒内创建：OverlayBD image 格式 + 自定义 ublk 驱动 + 存储层共享与 P2P 传输，亚秒级启动；copy-on-write + page-cache 优化，内存 overcommit 实测高达 6.5×。</div></div>
+  <div class="card"><div class="ct">体量即注脚</div><div class="cd">全程训练 + 评测共创建 51,219,741 个 sandbox、跨 1,505,678 个 image——"环境即基础设施"。</div></div>
+</div>
+
+<h2 id="deploy">4.2.7   Deployment-aware：训练即部署</h2>
+
+<ul>
+  <li><strong>MXFP4 QAT 贯穿 SFT + RL</strong>：rollout（生成）与 training（更新）用同一套量化方案——训练时看到的就是上线时的数值分布，从根上消掉 mismatch；</li>
+  <li><strong>MTP 层 → EAGLE-3 draft model</strong>：把 Multi-Token-Prediction 层 fine-tune 成 EAGLE-3 draft model 做投机解码，直接优化接受率：</li>
+</ul>
+
+<div class="formula">
+$$
+L_{LK} = -\log \sum_x \min\big(p(x),\, q(x)\big)
+$$
+</div>
+
+<p>$p(x)$ / $q(x)$ 是 target / draft 模型对 token $x$ 的概率；$\sum_x \min(p, q)$ 是两分布的重叠面积——越大代表 draft 与 target 越一致。翻译成人话：<strong>最大化 draft 与 target 分布的重叠，就是直接最大化投机解码的接受率</strong>。</p>
+
+<h2 id="summary">4.2.8   一句话记住这条主线</h2>
+
+<p>Kimi K3 的后训练，<strong>不是发明一个新目标函数，而是把 agentic 能力拆成一条"分工再合并 + 环境自造"的流水线</strong>：SFT 冷启动 → 3 domain × 3 effort 裂变出 9 个专家分别 RL → MOPD 用 per-token log-ratio 把 9 个专家蒸回一个 student。而真正的护城河藏在 Environment Scaling：white-box 壳防过拟合、知识图谱造题量与覆盖、五类可验证环境给可靠 reward、hidden verifier + hacking-detection 防作弊——<strong>与其说 K3 赢在模型，不如说赢在能把环境本身 scale 起来</strong>。</p>
+
+</div>
+</body>
+</html>

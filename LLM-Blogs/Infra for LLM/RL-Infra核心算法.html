@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RL Infra 核心算法：训推一体·权重同步·异步·沙箱</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a { display:block; color:#555; text-decoration:none; padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Infra for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra基础入门-硬件与显存.html"><span class="num">1.1</span>硬件·算力·显存·通信</a></div>
+<div class="l2"><a href="Infra基础入门-分布式并行.html"><span class="num">1.2</span>分布式并行：DP/TP/PP/EP/SP 与 ZeRO</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="训练Infra核心算法.html"><span class="num">2.1</span>训练：流水线·通信·显存·数值</a></div>
+<div class="l2"><a href="推理Infra核心算法.html"><span class="num">2.2</span>推理：KV Cache·PD 分离·投机解码</a></div>
+<div class="l2 current"><a href="RL-Infra核心算法.html"><span class="num">2.3</span>RL Infra：训推一体·异步·沙箱</a></div>
+<div class="l3">
+<a href="#special"><span class="num">2.3.1</span>RL 负载的特殊性</a>
+<a href="#deploy"><span class="num">2.3.2</span>部署模式：colocate vs 分离</a>
+<a href="#sync"><span class="num">2.3.3</span>权重同步</a>
+<a href="#consistency"><span class="num">2.3.4</span>训推一致性</a>
+<a href="#tail"><span class="num">2.3.5</span>长尾与 partial rollout</a>
+<a href="#async"><span class="num">2.3.6</span>异步 RL</a>
+<a href="#env"><span class="num">2.3.7</span>环境侧基建</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="Infra实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：Mooncake → K2 → K3</a></div>
+<div class="l2"><a href="Infra实战拆解-GLM.html"><span class="num">3.2</span>GLM：130B → 4.5 → 5 → 5.2</a></div>
+<div class="l2"><a href="Infra实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：2.5 → 3 → Coder → Next</a></div>
+<div class="l2"><a href="Infra实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：V2 → V3 → V3.2 → V4</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">RL Infra 核心算法：训推一体·权重同步·异步·沙箱</h1>
+<div class="subtitle">RL 把推理引擎塞进训练循环，infra 问题从"跑得快"变成"转得动" —— 2025 年后 RL 的瓶颈几乎全在系统侧</div>
+
+<p>预训练的 infra 优化一个静态计算图，推理的 infra 优化一个在线服务，而 RL 训练的 infra 要同时驾驭两者：<strong>模型既在被训练（训练负载），又在被用来生成数据（推理负载），还要和环境交互（外部服务）</strong>。GLM-5.2 的报告说得直白：长程 agentic RL 的瓶颈已经不是算法，而是环境与基础设施。本篇拆解这条链路上的七个核心问题。</p>
+
+<h2 id="special">2.3.1   RL 负载的特殊性：一个循环里的三种负载</h2>
+
+<div class="flow-row"><div class="flow-label">RL 一步</div><div class="flow-path"><span><strong>Rollout</strong>：推理引擎批量生成轨迹（可能含多轮工具调用）</span><i>→</i><span><strong>Reward</strong>：规则/模型/环境打分</span><i>→</i><span><strong>Train</strong>：训练框架吃轨迹做策略更新</span><i>→</i><span><strong>Sync</strong>：新权重推回推理引擎</span><i>→</i><span>下一轮</span></div></div>
+
+<p>三个结构性矛盾由此产生：① <strong>负载画像冲突</strong>——rollout 是 decode 型（带宽受限、要 serving 引擎），train 是 GEMM 型（算力受限、要训练框架），同一批 GPU 要轮流当两种角色；② <strong>时长分布极端</strong>——agentic 任务里一条轨迹可能百万 token，而短的只有几百，rollout 阶段尾巴效应严重；③ <strong>节奏失配</strong>——训练一步几分钟，环境交互一圈可能几十分钟，谁先等谁？整篇的技术都是在解这三个矛盾。</p>
+
+<h2 id="deploy">2.3.2   部署模式：colocate vs 训推分离</h2>
+
+<table class="simple">
+<tr><th>模式</th><th>做法</th><th>优点</th><th>缺点</th><th>代表</th></tr>
+<tr><td>Colocate（共置）</td><td>同一批 GPU 时分复用：rollout 阶段加载推理引擎，train 阶段切换成训练框架</td><td>无额外集群；权重同步本地完成</td><td>切换有开销（权重重载/KV 清理）；两种负载都无法持续满转</td><td>TRL、早期 OpenRLHF、k1.5</td></tr>
+<tr><td>训推分离</td><td>训练集群 + 推理集群常驻，靠高速互联交换权重与轨迹</td><td>各自硬件配比可调（MoE 训练要 EP、推理要 TP）；可流水线化</td><td>权重同步跨集群；资源总量要求高</td><td>slime（GLM）、verl hybrid、Kimi K2+</td></tr>
+<tr><td>全异步</td><td>分离 + 训练不等当轮 rollout，消费"稍旧"的轨迹</td><td>两侧永不停转，吞吐最高</td><td>引入 staleness（off-policy），需要算法侧修正</td><td>slime 异步模式、GLM-5/5.2 的 SAO</td></tr>
+</table>
+
+<p>选型规律：小模型/实验期用 colocate（简单）；旗舰模型 production 用分离（效率）；追求极限吞吐且能消化 off-policy 修正的用全异步。框架地图：<strong>TRL</strong>（教学/小规模）、<strong>OpenRLHF</strong>（Ray + vLLM + DeepSpeed，colocate 成熟）、<strong>verl</strong>（字节，hybrid 编排 + 3D 并行）、<strong>slime</strong>（智谱，SGLang + Megatron 训推分离，异步原生）、<strong>Nemo-RL</strong>（NVIDIA）。</p>
+
+<h2 id="sync">2.3.3   权重同步：万亿参数的接力棒</h2>
+
+<p>训推分离模式下，每次策略更新都要把新权重从训练集群（EP64/PP16 布局）搬到推理集群（TP8 布局）。朴素做法"存 checkpoint 再加载"要几分钟——RL 一步才几分钟，这条路直接不可行。工程解法分三层：</p>
+
+<ul>
+<li><strong>布局转换在线化</strong>：训练侧按推理布局重新分片（resharding）后再发，或推理侧按训练分片接收后本地重组；checkpoint resharding 工具（torch.distributed.checkpoint 系）是底座；</li>
+<li><strong>传输走 RDMA/NCCL 而非存储</strong>：训练 GPU 显存 → 推理 GPU 显存的直接广播，跳过磁盘；</li>
+<li><strong>分层/流水广播</strong>：树形或分块流水广播，边收边用。</li>
+</ul>
+
+<p>标杆是 Moonshot 开源的 <strong>checkpoint-engine</strong>：公开口径在数千 GPU 的推理集群上完成一次约 1T 参数模型的全量权重更新只需约 20 秒（<a href="Infra实战拆解-Kimi.html">Kimi 拆解页</a>）。权重同步从"分钟级 I/O 问题"变成"秒级通信问题"，是大规模 on-policy RL 成立的前提。</p>
+
+<h2 id="consistency">2.3.4   训推一致性：看不见的分布偏移</h2>
+
+<p>RL 的梯度估计依赖"轨迹是由当前策略产生的"。但 rollout 用的是推理引擎（SGLang/vLLM，FP8 KV、融合 kernel、特定数值路径），训练算 logprob 用的是训练框架（Megatron，BF16、不同 kernel）——<strong>同一个模型、同一条序列，两边算出的 logprob 不同</strong>。这个偏差在小模型上是噪声，在 MoE + 长 CoT + 长轨迹上是失稳之源（重要性比率指数级放大偏差）。</p>
+
+<table class="simple">
+<tr><th>对策</th><th>出处</th><th>机制</th></tr>
+<tr><td>精度对齐</td><td>通用</td><td>rollout 尽量用 BF16；或训练时 QAT 对齐低精度（Kimi K3 冷启动 XTML+QAT）</td></tr>
+<tr><td>TITO（token-in-token-out）</td><td>GLM-5 / slime</td><td>rollout 与训练之间直接传 token id，不重复 detokenize→tokenize，消除分词往返引入的不一致</td></tr>
+<tr><td>双侧 IS 掩码 / IcePop</td><td>GLM-5</td><td>对训推 logprob 比值过大的 token 做掩码或截断，把失配样本挡在梯度之外</td></tr>
+<tr><td>序列级重要性比率</td><td>Qwen GSPO</td><td>用几何平均的序列级比率替代 token 级，单点失配不再指数放大（<a href="Infra实战拆解-Qwen.html">Qwen 拆解页</a>）</td></tr>
+</table>
+
+<p>这一节是"纯 infra 问题以算法形式出现"的最佳样本：偏差来自系统（kernel/精度/分词），药方写在损失函数里。</p>
+
+<h2 id="tail">2.3.5   长尾与 partial rollout：和最长的那条轨迹死磕</h2>
+
+<p>Agentic RL 的轨迹长度是重尾分布：一个 batch 里 90% 的轨迹几分钟完成，剩下 10% 要几十分钟。同步模式下全组等最慢的一条——GPU 利用率被尾巴拖垮。解法演进：</p>
+
+<ul>
+<li><strong>超时截断 + 判负/丢弃</strong>：最简单，但长任务（恰是价值最高的）被系统性惩罚；</li>
+<li><strong>Partial rollout</strong>（Kimi k1.5 雏形 → K2.5 整组 dispatch）：长轨迹到点截断，<strong>状态（含 KV cache）入池保存</strong>，下一轮换批继续生成；被截断的不是样本而是"进度"。配合按 prompt 整组 dispatch，保证同组样本难度可比；</li>
+<li><strong>动态负载均衡</strong>：rollout worker 之间按预计剩余时长再平衡，DP 维度不再静态划分。</li>
+</ul>
+
+<h2 id="async">2.3.6   异步 RL：用 off-policy 换永不停机</h2>
+
+<p>全异步模式让训练消费第 $t-k$ 版策略产生的轨迹，吞吐拉满，但引入了 staleness：数据分布滞后于当前策略 $k$ 步。算法侧的配套（GLM-5.2 的 SAO 是公开最完整的一套）：DIS 双侧掩码过滤滞后过多的样本、价值函数三件套（价值预训练等）稳定 critic、Skip-Obs GAE 跳过环境观测段避免优势估计污染。值得注意的是 GLM-5.2 同时承认：<strong>GRPO 的组采样在"长程 + 压缩 + 异步"下结构性失配，退回 single-rollout critic PPO</strong>——infra 约束反过来决定了算法形态（<a href="Infra实战拆解-GLM.html">GLM 拆解页</a>）。</p>
+
+<h2 id="env">2.3.7   环境侧基建：被低估的另一半</h2>
+
+<p>Agentic RL 的环境里跑的是真实代码、浏览器、终端——它们不是 tensor，不能进 GPU。环境基建的三个层级：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">沙箱隔离</div><div class="cd">不可信模型输出要真实执行：microVM / 容器级隔离是安全底线。Kimi K3 的 AgentENV 公开口径支撑 5100 万实例；单位成本与启动延迟是关键指标。</div></div>
+<div class="card"><div class="ct">并发规模</div><div class="cd">RL 每步要成千上万条轨迹，每条数次工具调用 → 环境集群要万级并发。Qwen3-Coder 公开口径约 2 万并行验证环境（依托云）；GLM 的 RepoLaunch 构建 1 万+ 可验证 SWE 环境。</div></div>
+<div class="card"><div class="ct">可验证奖励流水线</div><div class="cd">单测执行、答案核对、rubric 打分都是异步服务：结果回传延迟直接决定 rollout 的有效吞吐，需要与调度器联动（先回的先训）。</div></div>
+<div class="card"><div class="ct">环境造题</div><div class="cd">环境本身也要规模化生产：Kimi K3 的 TaskSynth 用知识图谱批量合成任务 + white-box 动态换壳防过拟合——Environment Scaling 把"数据瓶颈"转成"环境工程"。</div></div>
+</div>
+
+<p>判断一个 agentic RL 系统的成熟度，看环境侧的利用率曲线与沙箱成本占比，比看 GPU 的 MFU 更有信息量——2026 年的前沿实践里，环境预算已经可以和 GPU 预算同量级。</p>
+
+<div class="highlight">
+<strong>本篇要点：</strong>① RL infra = 训练栈 + 推理栈 + 环境栈的三体协同；② 部署从 colocate 到分离到全异步，是用 off-policy 修正换利用率；③ 权重同步（checkpoint-engine 级）与训推一致性（TITO/IcePop/GSPO）是 on-policy 成立的两个隐形前提；④ partial rollout 解长尾，异步解利用率，staleness 用算法兜；⑤ 环境侧（沙箱/并发/造题）已升格为与 GPU 并列的一等资源。四家模型厂在这条链路上的真实取舍，见第 3 篇实战拆解：<a href="Infra实战拆解-Kimi.html">Kimi</a> / <a href="Infra实战拆解-GLM.html">GLM</a> / <a href="Infra实战拆解-Qwen.html">Qwen</a> / <a href="Infra实战拆解-DeepSeek.html">DeepSeek</a>。
+</div>
+
+</div>
+</body>
+</html>

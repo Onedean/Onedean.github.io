@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.4 深读 · 超参与架构专题：μP、Batch Size 与 MoE — Scaling Law 系列教程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<nav class="toc-sidebar">
+<h2>Scaling for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch1-basics.html"><span class="num">1.1</span>什么是 Scaling Law</a></div>
+<div class="l2"><a href="ch2-classics.html"><span class="num">1.2</span>两大经典：Kaplan 与 Chinchilla</a></div>
+<div class="l2"><a href="ch3-hands-on.html"><span class="num">1.3</span>实战：亲手拟合一条 Scaling Law</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 前沿篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch4-frontier.html"><span class="num">2.1</span>现在：三条新战线总览</a></div>
+<div class="l2"><a href="ch6-data.html"><span class="num">2.2</span>深读 · 数据专题</a></div>
+<div class="l2"><a href="ch7-inference.html"><span class="num">2.3</span>深读 · 推理时计算</a></div>
+<div class="l2 current"><a href="ch8-hyper.html"><span class="num">2.4</span>深读 · 超参与架构专题</a></div>
+<div class="l3">
+<a href="#mup"><span class="num">2.4.1</span>μP：学习率跨规模迁移</a>
+<a href="#batch"><span class="num">2.4.2</span>Batch size 与梯度噪声</a>
+<a href="#lr"><span class="num">2.4.3</span>学习率 schedule 的 scaling</a>
+<a href="#moe"><span class="num">2.4.4</span>MoE：C≈6ND 失效之后</a>
+<a href="#precision"><span class="num">2.4.5</span>低精度与 vocab scaling</a>
+</div>
+</div></details>
+<details class="l1">
+<summary>3 · 展望篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="ch5-future.html"><span class="num">3.1</span>未来：争论、边界与总结</a></div>
+</div></details>
+</nav>
+<div class="main">
+<h1>2.4 · 深读 · 超参与架构专题：μP、Batch Size 与 MoE</h1>
+<p class="subtitle">前沿篇 · Scaling Law 外推 loss，μP 外推超参；架构变了，公式也要跟着改</p>
+
+<h2 id="mup">2.4.1 · μP：让学习率跨规模迁移</h2>
+
+<p>经典 Scaling Law 有一个尴尬的前提：每条小模型曲线都得用"当时最优"的超参训出来，否则拟合的是次优点。但小模型的最优学习率和大模型的并不一样——直接外推 loss 曲线会系统性偏差。微软的 <a href="https://arxiv.org/abs/2203.03466">μP（Maximal Update Parametrization）</a> 解决了这个问题。</p>
+
+<p>μP 的理论出发点：标准参数化下，当网络宽度 $d$ 增大时，每层权重更新对激活值的影响会随宽度漂移，导致最优学习率随宽度变化。μP 重新规定初始化和逐层学习率对宽度的依赖，使得<strong>宽度变化时各层的"每步更新幅度"保持稳定</strong>。关键规则（以宽度 $d$ 为基准）：</p>
+
+<div class="formula">
+$$
+\text{隐藏层权重初始化} \propto 1/d,\qquad
+\text{隐藏层学习率} \propto 1/d,\qquad
+\text{输出层/logits 相关量} \propto 1/d \text{ 缩放到 } \Theta(1)
+$$
+</div>
+
+<p>效果是"μTransfer"：在 40M 小模型上扫出的最优学习率、初始化尺度，可以直接搬给 6.7B 模型且接近最优。Cerebras-GPT 和多个开源训练用 μP 后，大模型一次训成的概率显著提高。对 scaling law 实验的意义：用 μP 参数化做 IsoFLOP 扫描，每条曲线的点才是"同等调参水平"的可比点——这直接回应了 1.2 节 Kaplan 翻车的教训。</p>
+
+<h2 id="batch">2.4.2 · Batch size 的 scaling：梯度噪声尺度</h2>
+
+<p>batch size 也有 scaling 问题：太小则梯度噪声大、step 效率低；太大则样本效率下降、硬件吃不满。OpenAI 的 <a href="https://arxiv.org/abs/1812.06162">McCandlish et al. 2018</a> 提出<strong>梯度噪声尺度</strong>（gradient noise scale）：</p>
+
+<div class="formula">
+$$
+\mathcal{B}_{\text{noise}} = \frac{\mathrm{tr}(\Sigma)}{|\nabla L|^2}
+\qquad\Rightarrow\qquad
+B_{\text{crit}} \approx \mathcal{B}_{\text{noise}}
+$$
+</div>
+
+<p>直觉：$B_{\text{crit}}$ 是"梯度信号"与"梯度噪声"打平的 batch size。低于它，加 batch 几乎线性地加速收敛（同样数据量内更多有效 step）；高于它，再加 batch 只是浪费样本。训练越到后期 loss 越平、梯度信号越弱，$B_{\text{crit}}$ 越大——所以大模型训练后期可以逐步加大 batch。Kaplan 论文进一步发现 $B_{\text{crit}}$ 本身随 loss 按幂律增长：$B_{\text{crit}} \propto L^{-1/\alpha_B}$，这让 batch size 也能纳入外推体系。</p>
+
+<h2 id="lr">2.4.3 · 学习率 schedule 的 scaling</h2>
+
+<p>1.2 节说过，LR schedule 没调到位是 Kaplan 误判数据的根源。近两年对 schedule 本身的 scaling 研究收敛出几个实用结论：</p>
+
+<ol>
+  <li><strong>Cosine schedule 必须匹配训练长度。</strong>decay 终点对准目标 step 数；同一个 run 中途取值和 decay 到底的值不可混用做 scaling 拟合。</li>
+  <li><strong>WSD（Warmup-Stable-Decay）</strong>成为主流替代：warmup 后恒定学习率，最后 10–20% 快速 decay。好处是训练长度可以随时延长——decay 前的任何 checkpoint 都可继续训，这对 scaling 实验和数据墙时代的"边训边加数据"极其友好（MiniCPM、Qwen 系均采用）。</li>
+  <li><strong>最优学习率随规模缓慢下降</strong>，幂指数较小；μP 之外，实践中常用"小模型扫 LR + 按宽度/参数幂律外推"的组合。</li>
+</ol>
+
+<h2 id="moe">2.4.4 · MoE：C ≈ 6ND 失效之后</h2>
+
+<p>MoE（Mixture of Experts）把"总参数"和"每 token 激活参数"解耦：总参数 $N_{\text{total}}$ 很大，但每个 token 只激活 $N_{\text{act}}$。于是经典近似 $C \approx 6ND$ 里的 $N$ 必须换成 $N_{\text{act}}$：</p>
+
+<div class="formula">
+$$
+C \approx 6\, N_{\text{act}}\, D
+\qquad\text{而容量更接近由 } N_{\text{total}} \text{ 决定}
+$$
+</div>
+
+<p>这把 Chinchilla 的二维分配问题变成三维：$N_{\text{total}}$、$N_{\text{act}}$（或专家数与 top-k）、$D$。经验结论（Switch、GLaM 及后续研究）：</p>
+
+<ol>
+  <li>同算力下 MoE 显著优于稠密模型，等效于把 IsoFLOP 曲线整体下移——<strong>架构改变的是幂律的系数，而不是幂律本身</strong>。</li>
+  <li>MoE 的 scaling 需要重新拟合：以激活参数为横轴时，幂指数与稠密模型接近，但截距更优；以总参数为横轴则完全是另一条线。</li>
+  <li>专家粒度（细粒度小专家 vs 粗粒度大专家）、共享专家、负载均衡损耗都会微动指数——DeepSeek-V3 类报告里这些都被当作 scaling 变量单独消融。</li>
+</ol>
+
+<h2 id="precision">2.4.5 · 低精度训练与 vocab scaling</h2>
+
+<p>两个容易被忽略但正在变重要的 scaling 维度：</p>
+
+<p><strong>低精度训练。</strong>FP8 已成主流，FP4 在路上。<a href="https://arxiv.org/abs/2411.04330">Kumar et al. 2024（Scaling Laws for Precision）</a> 指出：训练精度也可以写进 scaling 公式——低精度训练的等效参数量要打折扣（int4 训练大约损失一半"有效参数"），但<strong>推理时量化过度比训练时用低精度更伤</strong>：在数据很多的"过训练" regime 里，权重被压进更多 bit，后训练量化（PTQ）的损失随 $D/N$ 上升。结论：打算训很多 token 的模型，要么保持较高推理精度，要么一开始就 QAT。</p>
+
+<p><strong>Vocab size。</strong>tokenizer 词表 $V$ 也服从收益递减：词表太小则序列变长（等效算力变贵），太大则 embedding 参数吃掉容量且尾部 token 学不充分。最优词表随模型规模按幂律增长——LLaMA-3 的 128K 词表就是这个权衡的产物。做 scaling 实验时固定词表跨规模比较，本身就会引入可测的系统偏差。</p>
+
+<div class="highlight">
+本章一句话：C ≈ 6ND、固定 vocab、固定精度、固定 schedule——经典公式的每个"隐含固定量"，都是一条可以被打开、被拟合、被优化的新 scaling 维度。Scaling Law 的生命力就在于它能不断吸收新变量。
+</div>
+
+<div class="chap-nav">
+  <a href="ch7-inference.html">← 上一章：2.3 深读 · 推理时计算</a>
+  <a href="ch5-future.html">下一章：3.1 未来、争论与总结 →</a>
+</div>
+</div>
+</body>
+</html>

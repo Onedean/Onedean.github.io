@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 1：视觉编码器与图像 Token 化</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --card:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:250px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+.formula { background:#f7f7f7; padding:14px 18px; margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px; overflow-x:auto; border-left:2px solid #000; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual { margin:18px 0 30px; padding:16px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-250px); } .main { margin-left:0; padding:24px 20px 80px; } .flow-row { grid-template-columns:1fr; gap:4px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Multimodality for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="多模态LLM基础入门.html"><span class="num">1.1</span>多模态 LLM 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="核心算法-视觉编码器与图像Token化.html"><span class="num">2.1</span>视觉编码器与图像 Token 化</a></div>
+<div class="l2"><a href="核心算法-模态对齐与连接器.html"><span class="num">2.2</span>模态对齐与连接器</a></div>
+<div class="l2"><a href="核心算法-多模态预训练.html"><span class="num">2.3</span>多模态预训练</a></div>
+<div class="l2"><a href="核心算法-多模态后训练.html"><span class="num">2.4</span>多模态后训练与视觉推理</a></div>
+<div class="l2"><a href="核心算法-音频与Omni.html"><span class="num">2.5</span>音频与 Omni</a></div>
+<div class="l2"><a href="核心算法-统一理解与生成.html"><span class="num">2.6</span>统一理解与生成</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="实战拆解-Kimi.html"><span class="num">3.1</span>Kimi：k1.5 → Kimi-VL → K2.5 → K3</a></div>
+<div class="l2"><a href="实战拆解-GLM.html"><span class="num">3.2</span>GLM：CogVLM → 4V 系 → 5V + Voice</a></div>
+<div class="l2"><a href="实战拆解-Qwen.html"><span class="num">3.3</span>Qwen：VL 四代 + Omni 三代</a></div>
+<div class="l2"><a href="实战拆解-DeepSeek.html"><span class="num">3.4</span>DeepSeek：VL → Janus → VL2 → V4</a></div>
+<div class="l2"><a href="实战拆解-横向对比.html"><span class="num">3.5</span>四家横向对比</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1>核心算法 1：视觉编码器与图像 Token 化</h1>
+<div class="subtitle">从 CLIP 到 NaViT 到从零训练——视觉塔的三次范式转移 —— 作者：陈伟</div>
+
+<!-- 正文从这里开始 -->
+
+<p>在多模态大语言模型（VLM）的整体架构中，视觉编码器（vision encoder，俗称"视觉塔"）承担着把连续像素转化为 LLM 可以消费的离散序列这一根本任务。它决定了模型"看到什么""看得多细""以什么代价看"。从 2021 年 CLIP 确立对比学习范式，到 2023 年 NaViT 解放分辨率，再到 2025 年前后各大实验室纷纷抛弃 CLIP 初始化、从零训练原生 ViT，视觉塔经历了三次清晰的范式转移。本章按时间线与问题链逐一拆解，并在最后给出选型决策表。</p>
+
+<div class="highlight"><strong>本章主线：</strong>① CLIP/SigLIP 对比预训练如何成为 VLM 的默认视觉表征 → ② CLIP 特征的两个结构性短板 → ③ NaViT 如何去掉 resize、支持原生分辨率 → ④ 为什么 2025 年起头部实验室转向从零训练 ViT → ⑤ 离散图像 token 的另一条技术路线 → ⑥ token 压缩的工程三角。</div>
+
+<h2>1. 对比预训练范式：CLIP 与 SigLIP</h2>
+
+<h3>1.1 CLIP 的双塔结构与 InfoNCE 损失</h3>
+
+<p>CLIP（Contrastive Language-Image Pre-training，OpenAI 2021）的核心思想极其朴素：用一个图像编码器和一个文本编码器分别把图像与文本映射到同一向量空间，然后让配对的 $(v_i, t_i)$ 相似度高、不配对的相似度低。两个塔完全独立、互不交互，因此推理时可以分别离线编码，这也是它成为检索与下游迁移利器的原因。</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">图像侧</div><div class="flow-path"><span>图像 $x_i$</span><i>→</i><span>ViT 图像塔</span><i>→</i><span>patch 序列</span><i>→</i><span>CLS / mean-pool</span><i>→</i><span>$v_i \in \mathbb{R}^d$（L2 归一化）</span></div></div>
+<div class="flow-row"><div class="flow-label">文本侧</div><div class="flow-path"><span>文本 $y_i$</span><i>→</i><span>Transformer 文本塔</span><i>→</i><span>token 序列</span><i>→</i><span>EOS 位置向量</span><i>→</i><span>$t_i \in \mathbb{R}^d$（L2 归一化）</span></div></div>
+<div class="flow-row"><div class="flow-label">对比目标</div><div class="flow-path"><span>batch 内 $N$ 对</span><i>→</i><span>相似度矩阵 $S_{ij}=\mathrm{sim}(v_i,t_j)$</span><i>→</i><span>对角线为正样本</span><i>→</i><span>双向 InfoNCE</span></div></div>
+<div class="flow-note">双塔之间没有任何 cross-attention，全部交互只发生在最后的相似度矩阵上——这是"表示级对齐"而非"融合级对齐"，也是 CLIP 特征易于即插即用的原因。</div>
+</div>
+
+<p>对一个大小为 $N$ 的 batch，图像到文本方向的 InfoNCE 损失为：</p>
+
+<div class="formula">$$\mathcal{L}_{v\to t} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp\big(\mathrm{sim}(v_i, t_i)/\tau\big)}{\sum_{j=1}^{N} \exp\big(\mathrm{sim}(v_i, t_j)/\tau\big)}$$</div>
+
+<p>总损失取两个方向的平均：$\mathcal{L} = \tfrac{1}{2}(\mathcal{L}_{v\to t} + \mathcal{L}_{t\to v})$。各符号含义如下：</p>
+
+<table class="simple">
+<tr><th>符号</th><th>含义</th></tr>
+<tr><td>$v_i, t_i$</td><td>第 $i$ 个图像 / 文本的 L2 归一化嵌入向量，维度 $d$（CLIP ViT-L/14 为 768）</td></tr>
+<tr><td>$\mathrm{sim}(\cdot,\cdot)$</td><td>相似度函数，CLIP 用余弦相似度 $v^\top t$（因已归一化）</td></tr>
+<tr><td>$\tau$</td><td>温度系数（temperature），可学习标量，CLIP 初始化为 0.07 并设上限防止塌缩</td></tr>
+<tr><td>$N$</td><td>batch 内样本对数，CLIP 原论文用 32768——负样本全部来自 batch 内，故 batch 越大对比越充分</td></tr>
+</table>
+
+<p><strong>温度 $\tau$ 的作用</strong>值得单独强调。$\tau$ 缩放 logits 的"锐度"：$\tau$ 越小，softmax 越接近 argmax，模型被强制把所有概率质量压到正样本上，梯度集中在最难区分的负样本（hard negatives），表征更判别但也更容易对噪声标签过拟合；$\tau$ 越大，分布越平滑，梯度更温和。CLIP 把 $\tau$ 设为可学习参数（实际优化 $\log \tau$），让模型自己调节对齐的"松紧"，这一设计被后续几乎所有对比方法继承。</p>
+
+<p><strong>为什么 CLIP 特征成为 VLM 默认视觉表征？</strong>三个原因。其一，<em>语义对齐天然存在</em>：CLIP 特征空间在预训练时已经与语言对齐，后续接入 LLM 时连接器只需学一个相对轻量的映射，收敛快、数据需求低——LLaVA 只用 60 万条图文对就能完成有效对齐。其二，<em>预训练规模足够大</em>：CLIP 在 4 亿图文对上训练，OpenCLIP、DFN 等后续工作把规模推到数十亿级，表征的开放词汇泛化能力远超 ImageNet 监督特征。其三，<em>生态成熟</em>：权重公开、推理便宜、实现稳定，使得"CLIP 视觉塔 + LLM"成为 2023 年（LLaVA、MiniGPT-4、mPLUG-Owl）事实上的标准配方。</p>
+
+<h3>1.2 SigLIP：把 softmax 换成 sigmoid</h3>
+
+<p>CLIP 的 InfoNCE 有一个隐含约束：分母中的归一化项要求看到<strong>整个 batch</strong>，即损失是全局耦合的。这带来两个工程痛点：需要跨设备同步相似度矩阵（通信开销大），且小 batch 下负样本不足、效果骤降。SigLIP（Sigmoid Loss for Language-Image Pre-training，Google 2023）的解法是把"多分类"改成"逐对二分类"：对 batch 内每一对 $(v_i, t_j)$ 独立做 logistic 回归，标签 $z_{ij}=1$ 当且仅当 $i=j$：</p>
+
+<div class="formula">$$\mathcal{L}_{\text{SigLIP}} = -\frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N} \log \frac{1}{1 + \exp\big(-z_{ij}\,(\mathrm{sim}(v_i, t_j)/\tau + b)\big)}$$</div>
+
+<p>其中 $z_{ij}\in\{-1,+1\}$ 为配对标签（正样本 $+1$，负样本 $-1$），$\tau$ 与 $b$ 均为可学习参数（$b$ 是偏置，用于平衡正负对数量悬殊——batch 中负对比正对他们多 $N-1$ 倍）。与 InfoNCE 的本质区别在于：每一对的损失<strong>不依赖其他样本</strong>，没有全局归一化项。</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">CLIP / InfoNCE</div><div class="cl">
+<span class="step">损失全局耦合：分母需要全 batch 相似度</span>
+<span class="step">跨 GPU 必须 all-gather 特征矩阵，通信随设备数增长</span>
+<span class="step">小 batch 负样本不足，性能显著下降</span>
+<span class="step">$\tau$ 需要小心设上限，否则数值不稳定</span>
+</div></div>
+<div class="compare-col"><div class="ch good">SigLIP / 逐对 sigmoid</div><div class="cl">
+<span class="step">每对独立二分类，无全局归一化</span>
+<span class="step">损失可完全按样本分片计算，分布式实现简单</span>
+<span class="step">小 batch（甚至 $N&lt;1000$）下依然稳定</span>
+<span class="step">同等规模下表征质量持平或超越 CLIP</span>
+</div></div>
+</div>
+
+<p><strong>SigLIP-SO400M 为何成为事实标准。</strong>Google 在 SigLIP 论文中发布的 SO400M/14（约 4 亿参数，patch 14）以适中的算力取得了当时最佳的图文表征质量。2024–2025 年，它几乎统一了开源 VLM 的视觉塔选型：PaliGemma 全系使用 SigLIP-SO400M；Qwen2-VL 部分版本、InternVL 部分版本采用 SigLIP 系权重初始化；DeepSeek-VL2 用 SigLIP-L 负责高分辨率语义分支；Kimi-VL 与 Qwen3-VL 的视觉编码器同样以 SigLIP-SO400M 作为初始化起点。可以说，"SigLIP 初始化"就是 2024–25 年 VLM 的"出厂默认设置"。</p>
+
+<div class="highlight"><strong>记忆点：</strong>CLIP = softmax + 全局对比 + 大 batch；SigLIP = sigmoid + 逐对独立 + 小 batch 友好。后者工程上更省事、效果不差，所以赢了。</div>
+
+<h2>2. CLIP 特征的两个结构性短板</h2>
+
+<p>CLIP/SigLIP 特征并非万能。它们的训练目标是<strong>图像级</strong>全局对齐——整幅图对应一段描述。这直接带来两个结构性短板：</p>
+
+<h3>2.1 细节与空间信息弱</h3>
+
+<p>对比损失只要求 CLS 向量与文本对齐，patch 内部的空间结构在训练中得不到显式监督。ViT 深层特征趋于"语义化"而丢失位置细节：模型知道图里有"一只猫在桌子左边"，却难以回答"猫的前爪搭在什么物体上"这类需要像素级空间推理的问题。实证研究表明，CLIP 特征在需要细粒度区分的任务（如计数、相对位置判断）上甚至弱于纯自监督的 DINO 特征——后者从未见过任何文本。</p>
+
+<h3>2.2 OCR 与 grounding 吃力</h3>
+
+<p>固定输入分辨率（224 或 336）意味着小字在 resize 后糊成一团；图文描述数据（alt-text 为主）很少精确转录图中文字，更不含边界框标注。后果是：CLIP 系 VLM 读文档、读图表、做指代表达定位（grounding）时表现系统性偏差。Qwen2-VL、DeepSeek-VL 的技术报告都把"高分辨率 OCR"列为换用/改造视觉塔的首要动机。</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">问题根源</div><div class="cl">
+<span class="step">图像级对齐 → patch 级空间结构无监督</span>
+<span class="step">固定低分辨率 → 文字与细节在预处理时已被丢弃</span>
+<span class="step">alt-text 数据 → 缺少 OCR 转录与框级标注</span>
+</div></div>
+<div class="compare-col"><div class="ch good">两条补救路线</div><div class="cl">
+<span class="step">混合编码：另接一个像素级强塔补足细节</span>
+<span class="step">典型：DeepSeek-VL = SigLIP-L（语义）+ SAM-B（细节）</span>
+<span class="step">或：干脆从零训练视觉塔，让损失函数自己说了算</span>
+<span class="step">→ 第 4 节详述</span>
+</div></div>
+</div>
+
+<p>混合编码的代表作是 DeepSeek-VL（2024）：SigLIP-L 处理低分辨率（384）全局语义，SAM-B（Segment Anything 的 ViT-B）处理高分辨率（1024）捕获边缘、文字等细节，两路特征在维度上拼接后送入连接器。这条"双塔补丁"路线有效但显得笨拙——既然 CLIP 塔先天不足，为什么不直接训一个"为 VLM 而生"的视觉塔？这正是第 4 节的故事。而在此之前，先要解决一个更基础的问题：resize 本身就在丢信息。</p>
+
+<h2>3. NaViT：取消 resize，让 ViT 吃原生分辨率</h2>
+
+<h3>3.1 resize 的信息损失</h3>
+
+<p>标准 ViT 要求固定尺寸输入（如 $224\times224$），因为 patch 数必须固定、位置编码必须对齐。这迫使所有图像被强行 resize/crop 到正方形：宽幅图表被压扁、竖版文档被裁掉上下、宽高比信息彻底丢失。对 OCR、文档理解、UI 理解而言，这是不可接受的——一张 $1920\times480$ 的宽幅截图被塞进 $224\times224$ 后，文字高度可能只剩 5 个像素。</p>
+
+<h3>3.2 Patch n' Pack：打包机制</h3>
+
+<p>NaViT（Native Resolution ViT，Google 2023）借用了 NLP 中 sequence packing 的思想：<strong>不同图像按原生宽高比切 patch，把多个图像的 patch 序列拼接进同一条超长序列</strong>，用掩码隔开。三个关键设计：</p>
+
+<ul>
+<li><strong>Factorized 位置编码</strong>：不再为每个 patch 学一个绝对位置向量，而是把位置分解为"属于哪张图"与"图内坐标 $(h,w)$"两组可分解嵌入，可以外推到训练时没见过的分辨率与宽高比。</li>
+<li><strong>Masked attention（token drop + 图内掩码）</strong>：注意力被掩码限制在同一张图内部，不同图像的 patch 互不可见，等价于各图独立过 ViT；同时支持训练时随机丢弃 patch（类似 MAE）以提速。</li>
+<li><strong>变长示例采样</strong>：同一 batch 内图像分辨率可以不同，训练时天然混合多尺度，模型获得分辨率-算力之间的连续权衡能力（推理时给高分辨率就看得更细，给低分辨率就更快）。</li>
+</ul>
+
+<h3>3.3 打包示例</h3>
+
+<p>设 patch 大小 $P=14$。一张 $224\times224$ 的图产生 $(224/14)^2=256$ 个 patch；一张 $448\times336$ 的图产生 $32\times24=768$ 个 patch。NaViT 把它们装进一条序列：</p>
+
+<pre>序列布局（max_len = 1024，恰好装满）：
+[ 图A的256个patch | 图B的768个patch ]
+位置编码：图A内坐标 (0,0)…(15,15)，example-id=A
+          图B内坐标 (0,0)…(23,31)，example-id=B
+注意力掩码：A 内 patch 互相可见 ✓；A ↔ B 互相不可见 ✗
+
+对照传统做法：图B 必须先 resize 到 224×224（宽高压掉一半），
+或者 crop 成 2×2 四块分别过 ViT（边界语义被切断）。</pre>
+
+<div class="flow-note" style="background:#f7f7f7;border-left:3px solid #000;padding:10px 14px;margin:10px 0 18px;">同样的 1024-token 预算，NaViT 保留了图B的完整宽高比与全部像素；传统方案要么损失一半分辨率，要么多付出 3 倍 token（4 块各 256）。</div>
+
+<p><strong>对变分辨率的意义。</strong>NaViT 直接启发了 Qwen2-VL 的 Naive Dynamic Resolution：图像按原生尺寸切 patch、配合 2D-RoPE 编码坐标，配合 MRoPE 送入 LLM。此后"动态分辨率"成为 2024 年后旗舰 VLM 的标配能力。可以说，NaViT 把 ViT 从"固定画布"解放成了"任意画布"。</p>
+
+<h2>4. 从零训练 ViT：抛弃 CLIP 初始化的潮流</h2>
+
+<p>2025 年前后，头部实验室几乎同时转向同一条路线：<strong>不再用 CLIP/SigLIP 权重初始化视觉塔，而是从零训练一个与 LLM 深度耦合的原生 ViT</strong>。四股代表性力量：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">Qwen2.5-VL（2025）· 原生 ViT</div><div class="cd">从头训练 ViT 并与 LLM 联合优化。结构上全面向 LLM 看齐：window attention（窗口 112×112，仅 4 层做全注意力，其余层局部窗口）+ RMSNorm + SwiGLU + 2D-RoPE，天然支持动态分辨率与视频帧序列。</div></div>
+<div class="card"><div class="ct">AIMv2（Apple 2024）· 自回归预训练</div><div class="cd">用自回归 prefix-LM 目标（图像 patch 作为前缀，文本自回归续写）预训练 ViT，替代对比损失。AIMv2-Huge 被 GLM-4.1V 采用，证明 AR 预训练的视觉塔可扩展且多模态友好。</div></div>
+<div class="card"><div class="ct">InternViT（InternVL 系 2023–24）</div><div class="cd">大规模 ViT（300M→6B 参数）+ 渐进式对齐：先在大规模图文对上对齐视觉塔与 LLM，再全模型训练。说明"从零/重训大视觉塔"路线更早就有成功先例。</div></div>
+<div class="card"><div class="ct">Kimi K3（2026）· NTP 视觉塔</div><div class="cd">视觉编码器从零开始、直接用 next-token prediction 训练，不使用 SigLIP 初始化——视觉塔与语言塔共享同一训练目标，彻底消除两种预训练范式之间的接缝。</div></div>
+</div>
+
+<h3>4.1 为什么大家开始抛弃 CLIP 初始化？</h3>
+
+<p>四个相互强化的原因：</p>
+
+<ol>
+<li><strong>联合优化收敛更好</strong>。CLIP 初始化的视觉塔带着"图像级全局对齐"的归纳偏置，微调阶段需要花大量算力"纠正"它以适应 token 级、细节级的 VLM 任务；从零联合训练让视觉特征从第一步起就服务于语言建模目标，避免了预训练目标与下游目标的不匹配。Qwen2.5-VL 的技术报告明确指出从头联合训练优于冻结/微调 CLIP 塔。</li>
+<li><strong>摆脱对比损失的全局偏置</strong>。第 2 节的短板（空间弱、OCR 弱）是目标函数决定的，微调救不回来。换成自回归目标（AIMv2、Kimi K3）后，视觉塔被迫对每个 patch/每个 token 做出可预测语言的细粒度表征，细节能力自然增强。</li>
+<li><strong>架构自由</strong>。CLIP 塔的 LayerNorm、GELU、绝对位置编码与当代 LLM 的 RMSNorm、SwiGLU、RoPE 体系格格不入；从零设计可以让视觉塔与语言塔共享归一化与位置编码哲学（Qwen2.5-VL 的 2D-RoPE 即一例），工程上也便于统一 kernel 与并行策略。</li>
+<li><strong>License 与可控性</strong>。完全自研的视觉塔不依赖第三方权重授权，训练数据、中间表示、扩展路线全部可控——对要长期迭代的产品线至关重要。</li>
+</ol>
+
+<h3>4.2 数据侧的配合：DFN 的启示</h3>
+
+<p>从零训练并不意味着否定对比学习的数据工程。DFN（Data Filtering Networks，2023）证明了另一条铁律：<strong>数据质量比规模更重要</strong>——用一个强教师模型（如 CLIP）给海量弱标注图文对打分过滤，仅用过滤后的小数据就能训出超过用全量噪声数据训练的模型。这一"强教师过滤"思想被后续所有从零训练路线继承：视觉塔从零训，但数据筛选的标准来自前代最强表征。AIMv2、Qwen 系、Kimi 系的数据管线中都能看到 DFN 式过滤的影子。</p>
+
+<div class="highlight"><strong>范式转移小结：</strong>2021 CLIP 确立"对比预训练视觉塔"；2023 SigLIP 解决工程扩展性、NaViT 解决分辨率；2025 起从零训练 + 自回归目标 + LLM 同构架构成为新默认。视觉塔从"借来的预训练组件"变成了"与 LLM 一体设计的第一公民"。</div>
+
+<h2>5. 离散图像 token：VQ-VAE / VQGAN 路线</h2>
+
+<p>上面讨论的都是"连续特征 + 投影"路线。还存在另一条根本不同的路线：<strong>把图像量化成离散 ID 序列</strong>，让图像 token 与文本 token 在词表层面完全同构。</p>
+
+<h3>5.1 VQ-VAE / VQGAN 机制</h3>
+
+<p>VQ-VAE（2017）的核心是一个可学习的 codebook $\mathcal{C}=\{e_1,\dots,e_K\}$（$K$ 个 $d$ 维码向量）。前向过程分三步：</p>
+
+<div class="trajectory-visual">
+<div class="flow-row"><div class="flow-label">编码</div><div class="flow-path"><span>图像 $x$</span><i>→</i><span>CNN/ViT encoder</span><i>→</i><span>连续特征图 $z_e(x)\in\mathbb{R}^{h\times w\times d}$</span></div></div>
+<div class="flow-row"><div class="flow-label">量化</div><div class="flow-path"><span>每个空间位置 $z_e^{(i)}$</span><i>→</i><span>codebook 最近邻查找 $k=\arg\min_j\|z_e^{(i)}-e_j\|$</span><i>→</i><span>替换为 $e_k$，记 ID 为 $k$</span></div></div>
+<div class="flow-row"><div class="flow-label">解码</div><div class="flow-path"><span>量化特征 $e_k$</span><i>→</i><span>decoder</span><i>→</i><span>重建图像 $\hat{x}$</span><i>+</i><span>重建损失 + commitment 损失</span></div></div>
+<div class="flow-note">量化操作不可微，训练时用 straight-through estimator 把梯度从 $e_k$ 直接拷贝回 $z_e$。VQGAN（2021）在此基础上加入对抗损失与感知损失，使重建图像具备照片级真实感，codebook 学到的离散 token 也因此携带高层语义。</div>
+</div>
+
+<p>一张 $256\times256$ 的图经 16× 下采样编码后变成 $16\times16=256$ 个离散 ID，图像就此变成一个"词汇表为 $K$ 的外语句子"，可以直接拼进 LLM 的输入序列、用 next-token prediction 自回归生成。Parti（Google 2022）、Emu3（2024）、Chameleon（Meta 2024）都是这一路线的代表：理解侧把图像 token 送进 LLM，生成侧让 LLM 吐出图像 token 再经 decoder 解码成像素。</p>
+
+<h3>5.2 Codebook collapse 与 FSQ</h3>
+
+<p>VQ 训练的经典顽疾是 <strong>codebook collapse</strong>：训练中大部分码向量从不被选中（利用率可能不足 10%），有效词表急剧缩水。常见对策包括 EMA 更新码向量、随机重启死码、commitment 损失调权等。FSQ（Finite Scalar Quantization，2023）给出了更彻底的方案：取消可学习 codebook，把每个特征维度<strong>直接四舍五入到有限个标量级别</strong>（如每维 5 级、8 维共 $5^8$ 个码字），量化即取整，天然 100% 码本利用、无塌缩、实现极简，已在多个生成模型中替代 VQ。</p>
+
+<div class="compare">
+<div class="compare-col"><div class="ch bad">连续特征路线（CLIP 系）</div><div class="cl">
+<span class="step">表征信息量大、理解任务强</span>
+<span class="step">需要专门连接器，且无法直接"生成"图像</span>
+<span class="step">视觉与语言词表不同构</span>
+</div></div>
+<div class="compare-col"><div class="ch good">离散 token 路线（VQ 系）</div><div class="cl">
+<span class="step">图像=ID 序列，与文本完全同构</span>
+<span class="step">LLM 可直接自回归生成图像（Emu3/Chameleon）</span>
+<span class="step">量化损失信息，细粒度理解偏弱</span>
+<span class="step">→ 统一理解与生成的关键拼图，详见 2.6 章</span>
+</div></div>
+</div>
+
+<h2>6. Token 压缩工程：分辨率-算力三角</h2>
+
+<p>视觉 token 数直接决定 LLM 侧的计算成本：注意力复杂度是序列长度的平方，token 数翻倍意味着约 4 倍注意力开销。一张 $1344\times1344$ 的图按 patch 14 切分就是 $96\times96=9216$ 个 token——直接吃掉大部分上下文窗口。因此 token 压缩是工程上的必答题。</p>
+
+<h3>6.1 两种主流压缩器</h3>
+
+<ul>
+<li><strong>Pixel Shuffle（InternVL）</strong>：把空间上相邻的 $2\times2$ 个 patch 特征重排到通道维（space-to-depth），再用 MLP 映射回 LLM 维度。token 数降为 $1/4$，无参数的空间重排保证相邻信息完整保留，配合可学习 MLP 完成对齐。</li>
+<li><strong>2×2 Patch Merger（Qwen 系）</strong>：本质相同——取 $2\times2$ 相邻 patch 的特征拼接（维度 $4d$），过两层 MLP 压缩到 LLM 维度。Qwen2-VL / Qwen2.5-VL 均用此方案，与动态分辨率配合，使 token 数随图像面积线性增长而非爆炸。</li>
+</ul>
+
+<h3>6.2 各模型 token 预算对照</h3>
+
+<table class="simple">
+<tr><th>模型</th><th>视觉塔</th><th>压缩策略</th><th>单图 token 数</th></tr>
+<tr><td>LLaVA-1.5</td><td>CLIP ViT-L/14 @336</td><td>无（直接投影）</td><td>固定 576（$24\times24$）</td></tr>
+<tr><td>Qwen2-VL</td><td>自研 ViT + Naive Dynamic Resolution</td><td>2×2 patch merger + MLP</td><td>动态，随面积缩放，设上下限</td></tr>
+<tr><td>InternVL 系</td><td>InternViT-6B</td><td>pixel shuffle（4× 压缩）</td><td>每 448×448 tile 压缩为 256 token</td></tr>
+<tr><td>DeepSeek-VL2</td><td>SigLIP + SAM 混合</td><td>tiling 分块后逐块编码</td><td>tiling 后每块 196 token（$14\times14$）</td></tr>
+</table>
+
+<h3>6.3 分辨率-token-算力三角</h3>
+
+<p>设图像面积 $A$、patch 大小 $P$、压缩率 $r$（pixel shuffle 为 4），则视觉 token 数 $T \approx \dfrac{A}{P^2\, r}$。三者构成一个刚性三角：</p>
+
+<div class="card-grid">
+<div class="card"><div class="ct">提高分辨率（$A\uparrow$）</div><div class="cd">OCR、图表、grounding 能力增强，但 $T$ 线性增长、注意力开销平方增长。动态分辨率把"多少像素"变成可调旋钮。</div></div>
+<div class="card"><div class="ct">加大压缩（$r\uparrow$）</div><div class="cd">token 变少、成本下降，但相邻 patch 被强行合并，过细的局部信息在压缩中抹平——4× 以上压缩通常开始损伤 OCR。</div></div>
+<div class="card"><div class="ct">减小 patch（$P\downarrow$）</div><div class="cd">等效于提高有效分辨率，token 数按平方增长（$P$ 从 14 减到 7，token 数 ×4），极少被采用。</div></div>
+<div class="card"><div class="ct">工程共识</div><div class="cd">2024–25 旗舰的共同选择：动态分辨率 + 2×2 压缩 + tile 上限，把单图 token 控制在数百到数千的可调区间内。</div></div>
+</div>
+
+<h2>7. 小结：视觉编码器选型决策表</h2>
+
+<p>把全章压缩成一张决策表。实际选型时按三列依次自问：</p>
+
+<table class="simple">
+<tr><th>决策维度</th><th>选项</th><th>何时选它</th><th>代表系统</th></tr>
+<tr><td rowspan="3">初始化来源</td><td>CLIP/SigLIP 预训练权重</td><td>数据与算力有限、追求快速收敛与稳定基线；理解任务为主</td><td>LLaVA、PaliGemma、DeepSeek-VL2、Kimi-VL</td></tr>
+<tr><td>混合编码（SigLIP+SAM 等）</td><td>需要同时补足语义与细节，但不想重训视觉塔</td><td>DeepSeek-VL</td></tr>
+<tr><td>从零训练（AR/NTP 目标）</td><td>有充足数据与算力、追求细节/OCR/生成一体化、要完全自主可控</td><td>Qwen2.5-VL、AIMv2→GLM-4.1V、Kimi K3</td></tr>
+<tr><td rowspan="2">分辨率策略</td><td>固定分辨率 + resize/crop</td><td>任务对宽高比与小字不敏感，或做快速原型</td><td>LLaVA-1.5、CLIP 原版</td></tr>
+<tr><td>动态分辨率（NaViT 式 packing / tiling）</td><td>文档、UI、图表、高分辨率照片等真实分布输入</td><td>Qwen2-VL 系、InternVL、DeepSeek-VL2</td></tr>
+<tr><td rowspan="2">表示形式</td><td>连续特征 + 压缩（pixel shuffle / merger）</td><td>以理解为中心，追求信息保留与效率平衡</td><td>几乎所有旗舰 VLM</td></tr>
+<tr><td>离散 token（VQ/FSQ codebook）</td><td>需要统一理解与生成、让 LLM 直接自回归产出图像</td><td>Parti、Emu3、Chameleon（→ 2.6 章）</td></tr>
+</table>
+
+<div class="highlight"><strong>本章要点回顾：</strong>① CLIP 用双塔 InfoNCE 奠定了"语义对齐的视觉表征"，$\tau$ 控制对齐锐度；SigLIP 用逐对 sigmoid 解除全局归一化，SO400M 成为 2024–25 事实标准。② CLIP 特征全局对齐导致空间细节与 OCR 弱，催生混合编码与从零训练两条出路。③ NaViT 用 packing + factorized 位置编码取消 resize，开启动态分辨率时代。④ 从零训练 ViT（window attention、2D-RoPE、SwiGLU/RMSNorm、AR/NTP 目标）成为 2025 后头部实验室的共同选择。⑤ VQ-VAE/VQGAN 的离散 token 让图像与文本同词表，是统一理解生成路线的基石。⑥ token 压缩（pixel shuffle、2×2 merger）在分辨率-算力三角中取得工程平衡。视觉塔至此完成了从"借用组件"到"一体设计"的三次范式转移。</div>
+
+</div>
+</body>
+</html>

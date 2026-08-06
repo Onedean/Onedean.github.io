@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RL 基础入门</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --primary: #111;
+  --bg: #fff;
+  --card: #fff;
+  --text: #222;
+  --muted: #666;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'STIX Two Text', 'Noto Serif SC', 'CMU Serif', 'Times New Roman', serif;
+  background: var(--bg); color: var(--text); line-height:1.9; font-size:15px;
+}
+.toc-sidebar {
+  position:fixed; left:0; top:0; width:240px; height:100vh;
+  background:#fafafa; color:#222; overflow-y:auto;
+  padding:24px 16px; z-index:100; border-right:1px solid #ddd;
+}
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.toc-sidebar a {
+  display:block; color:#555; text-decoration:none;
+  padding:5px 8px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent;
+}
+.toc-sidebar a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .sub { padding-left:18px; font-size:11.5px; color:#888; }
+.toc-sidebar .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; font-weight:700; margin:20px 0 6px; padding:0 8px; }
+.toc-sidebar .grp:first-of-type { margin-top:6px; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+.toc-inline { margin:28px 0 44px; padding:18px 0 8px; border-top:2px solid #000; }
+.toc-inline .toc-head { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#000; font-weight:700; margin-bottom:16px; }
+.toc-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 24px; }
+.toc-col .grp { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#bbb; font-weight:700; margin-bottom:6px; }
+.toc-inline a { display:block; color:#333; text-decoration:none; font-size:13px; padding:3px 0; }
+.toc-inline a:hover { color:#000; text-decoration:underline; text-underline-offset:3px; }
+.toc-inline a .n { color:#bbb; font-size:11px; margin-right:7px; font-family:'SFMono-Regular','Consolas',monospace; }
+@media(max-width:900px){ .toc-cols { grid-template-columns:1fr; } }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre {
+  background:#f7f7f7; border-left:2px solid #000; padding:14px 18px;
+  margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7;
+}
+.formula, .formula-block {
+  background:#f7f7f7; padding:14px 18px;
+  margin:14px 0; font-family:'STIX Two Text','Courier New',monospace; font-size:13.5px;
+  overflow-x:auto; border-left:2px solid #000;
+}
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+.trajectory-visual {
+  margin:18px 0 30px; padding:16px 18px;
+  background:#f7f7f7; border-left:3px solid #000;
+}
+.flow-row { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; margin:8px 0; }
+.flow-label { font-weight:700; color:#000; font-size:13.5px; }
+.flow-path { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; line-height:1.55; }
+.flow-path span { background:#fff; border:1px solid #ddd; padding:3px 7px; }
+.flow-path i { font-style:normal; color:#777; }
+.flow-row.agent .flow-path span { border-color:#aaa; }
+.flow-note { margin-top:10px; color:#555; font-size:12.5px; line-height:1.55; }
+.agent-trace { margin:18px 0 30px; padding:16px 18px 18px; background:#f7f7f7; border-left:3px solid #000; }
+.agent-trace .trace-task { font-weight:700; color:#000; font-size:13.5px; margin-bottom:10px; line-height:1.55; }
+.trace-step { display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:baseline; margin:5px 0; }
+.trace-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#000; }
+.trace-tag.obs { color:#888; font-weight:400; }
+.trace-body span { display:inline-block; background:#fff; border:1px solid #ddd; padding:3px 8px; font-size:13px; }
+.trace-body.obs span { background:transparent; border:1px dashed #ccc; color:#666; font-style:italic; }
+.trace-body span.mutates { border:2px solid #000; font-weight:700; }
+.mut-tag { font-style:normal; font-size:10.5px; letter-spacing:.5px; background:#000; color:#fff; padding:2px 6px; margin-left:7px; vertical-align:middle; }
+.trace-reward { margin-top:12px; font-weight:700; color:#000; font-size:13px; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.card { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.card .ct { font-size:13px; font-weight:700; color:#000; margin-bottom:4px; }
+.card .cd { font-size:12.5px; color:#444; line-height:1.6; }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.compare-col { background:#f7f7f7; border-left:3px solid #000; padding:12px 14px; }
+.compare-col .ch { font-size:12.5px; font-weight:700; color:#000; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #ddd; }
+.compare-col .ch.bad::before { content:"\2717\00a0\00a0"; }
+.compare-col .ch.good::before { content:"\2713\00a0\00a0"; }
+.compare-col .cl { font-size:12.5px; color:#444; line-height:1.65; }
+.compare-col .cl .step { display:block; }
+.compare-col .cl i { font-style:normal; color:#999; padding:0 2px; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .card-grid,.compare{ grid-template-columns:1fr; } }
+@media(max-width:900px){
+  .toc-sidebar { transform:translateX(-240px); }
+  .main { margin-left:0; padding:24px 20px 80px; }
+  .flow-row { grid-template-columns:1fr; gap:4px; }
+}
+html { scroll-behavior:smooth; }
+ul, ol { margin: 0 0 12px 20px; }
+li { margin-bottom: 4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Post-Training for LLM 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1" open>
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="RL基础入门.html"><span class="num">1.1</span>RL 零基础入门：概念·公式·代码</a></div>
+<div class="l3">
+<a href="#what"><span class="num">1.1.1</span>什么是强化学习</a>
+<a href="#mdp"><span class="num">1.1.2</span>MDP 与 POMDP</a>
+<a href="#return"><span class="num">1.1.3</span>回报与折扣</a>
+<a href="#value"><span class="num">1.1.4</span>价值函数与 Bellman 方程</a>
+<a href="#qlearning"><span class="num">1.1.5</span>Q-Learning</a>
+<a href="#pg"><span class="num">1.1.6</span>策略梯度</a>
+<a href="#ac"><span class="num">1.1.7</span>Actor-Critic</a>
+<a href="#practice"><span class="num">1.1.8</span>实战：走格子</a>
+<a href="#roadmap"><span class="num">1.1.9</span>通往 LLM RL 的路线图</a>
+<a href="#summary"><span class="num">1.1.10</span>总结</a>
+</div>
+<div class="l2"><a href="Reasoning-RL入门与实战.html"><span class="num">1.2</span>Reasoning RL 入门与实战</a></div>
+</div></details>
+<details class="l1">
+<summary>2 · Agentic RL 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="reference_agentic_rl.html"><span class="num">2.1</span>入门 1：基础、代码</a></div>
+<div class="l2"><a href="Agentic-RL入门2-信用分配.html"><span class="num">2.2</span>入门 2：信用分配</a></div>
+<div class="l2"><a href="Agentic-RL入门3-Credit错分与算法接口.html"><span class="num">2.3</span>入门 3：Credit 错分与算法接口</a></div>
+<div class="l2"><a href="Agentic-RL入门4-Skill-based-Agentic-RL.html"><span class="num">2.4</span>入门 4：Skill-based Agentic RL</a></div>
+<div class="l2"><a href="Agentic-RL入门5-多轮工具调用.html"><span class="num">2.5</span>入门 5：多轮工具调用</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · OPD 系列</summary>
+<div class="l1-body">
+<div class="l2"><a href="OPD入门1-概念与统一数学视角.html"><span class="num">3.1</span>入门 1：概念与统一数学视角</a></div>
+<div class="l2"><a href="OPD入门2-方法分类.html"><span class="num">3.2</span>入门 2：方法分类</a></div>
+<div class="l2"><a href="OPD入门3-前沿工业实践.html"><span class="num">3.3</span>入门 3：前沿工业实践</a></div>
+</div></details>
+<details class="l1">
+<summary>4 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="前沿模型实战拆解.html"><span class="num">4.1</span>四家后训练演进史</a></div>
+<div class="l2"><a href="Kimi-K3百万token-Agentic-RL.html"><span class="num">4.2</span>深读 · Kimi K3 百万 token RL</a></div>
+<div class="l2"><a href="GLM-5.2长程任务RL.html"><span class="num">4.3</span>深读 · GLM-5.2 长程任务 RL</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">RL 零基础入门：概念·公式·代码</h1>
+<div class="subtitle">给大模型时代读者的强化学习第一课 —— 不假设任何 RL 背景，只用直觉、最少的公式和能跑起来的代码</div>
+
+<p>强化学习（Reinforcement Learning, RL）研究的是一件事：<strong>一个 agent 如何在环境里通过试错，学会做出能拿到更多奖励的决策</strong>。它和监督学习的区别在于：没有人告诉你"标准答案动作"，只有一个事后的奖励信号，告诉你刚才那一串行为总体上好不好。</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">监督学习</div>
+    <div class="cl">输入 <i>→</i> 标准答案标签<br>每个样本都立刻知道对错<br>目标是模仿标注</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">强化学习</div>
+    <div class="cl">状态 <i>→</i> 自己选动作 <i>→</i> 事后拿奖励<br>对错要等一步甚至一整局才知道<br>目标是最大化长期奖励</div>
+  </div>
+</div>
+
+<p>为什么大模型时代要重新学 RL？因为 RLHF、Reasoning RL（DeepSeek-R1 那一类）、Agentic RL，本质上都是把这个经典框架搬到 LLM 上：token 生成是动作，上下文是状态，答案对错或任务成败是奖励。看懂这篇，后面的 PPO、GRPO 都只是"把这里的公式换成 LLM 版本"。</p>
+
+<h2 id="what">1.1.1   什么是强化学习</h2>
+
+<p>一个 RL 系统里只有两类角色：<strong>agent</strong>（做决策的那个）和 <strong>environment</strong>（除 agent 以外的一切）。它们按固定的节奏交互，构成一个循环：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">交互循环</div>
+    <div class="flow-path"><span>观察状态 s</span><i>→</i><span>选动作 a</span><i>→</i><span>环境给奖励 r 和新状态 s'</span><i>↺</i></div>
+  </div>
+  <div class="flow-note">agent 的目标不是某一步奖励最大，而是让<strong>整条轨迹累计起来的奖励</strong>最大。</div>
+</div>
+
+<p>这个循环里的五个基本概念，后面所有内容都是它们的展开：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">State（状态）</div><div class="cd">环境当前的样子。下棋时是棋盘，LLM 里是"prompt + 已生成的 token"。</div></div>
+  <div class="card"><div class="ct">Action（动作）</div><div class="cd">agent 能做的选择。下棋是落子，LLM 里是生成下一个 token 或调用一次工具。</div></div>
+  <div class="card"><div class="ct">Reward（奖励）</div><div class="cd">环境给出的标量反馈。赢棋 +1，答对题 +1，撞墙 -1。它是唯一的学习信号。</div></div>
+  <div class="card"><div class="ct">Policy（策略）</div><div class="cd">agent 的行为规则：给定状态，输出动作（或动作的概率分布），记作 $\pi(a \mid s)$。</div></div>
+</div>
+<div class="card-grid">
+  <div class="card"><div class="ct">Trajectory（轨迹）</div><div class="cd">一串 $(s_0, a_0, r_0, s_1, a_1, r_1, \dots)$。训练数据不是单条样本，而是整条轨迹。</div></div>
+  <div class="card"><div class="ct">Episode（回合）</div><div class="cd">有明确终点的轨迹。一局棋、一道题、一次 agent 任务，都是一个 episode。</div></div>
+</div>
+
+<p>举三个例子帮助建立直觉：</p>
+
+<table class="simple">
+<tr><th>场景</th><th>State</th><th>Action</th><th>Reward</th></tr>
+<tr><td>走迷宫</td><td>当前格子位置</td><td>上/下/左/右</td><td>到出口 +1，其余 0</td></tr>
+<tr><td>下围棋</td><td>棋盘局面</td><td>落子位置</td><td>终局胜 +1 / 负 -1</td></tr>
+<tr><td>LLM 做数学题</td><td>prompt + 已生成 token</td><td>生成下一个 token</td><td>最终答案对 +1，错 0</td></tr>
+</table>
+
+<p>到这里只有直觉，还做不了计算。下一节先把"agent ↔ 环境"这个交互循环写成严格的数学对象（MDP），后面的回报、价值函数、算法才能一层层搭上去。</p>
+
+<h2 id="mdp">1.1.2   MDP：把问题写成一个循环</h2>
+
+<p>RL 对世界的标准建模叫<strong>马尔可夫决策过程</strong>（Markov Decision Process, MDP），用五元组 $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$ 表示：</p>
+
+<ol>
+  <li>$\mathcal{S}$：状态集合；</li>
+  <li>$\mathcal{A}$：动作集合；</li>
+  <li>$P(s' \mid s, a)$：状态转移概率——在状态 $s$ 执行动作 $a$ 后，环境进入 $s'$ 的概率；</li>
+  <li>$R(s, a)$：奖励函数；</li>
+  <li>$\gamma \in [0, 1]$：折扣因子，下一节解释。</li>
+</ol>
+
+<p>"马尔可夫性"是一个很强的简化假设：<strong>未来只取决于当前状态，与怎么走到这里无关</strong>。用公式说就是：</p>
+
+<div class="formula">
+$$
+P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \dots) = P(s_{t+1} \mid s_t, a_t)
+$$
+</div>
+
+<p>棋盘满足马尔可夫性：你只需要看当前局面，不需要知道双方之前怎么走的。LLM 文本生成也近似满足：把"prompt + 全部历史 token"当作状态，未来就只取决于它——这也是为什么大家愿意把 LLM 训练套进 MDP 框架。</p>
+
+<h3 id="pomdp">POMDP：当 agent 看不清世界</h3>
+
+<p>MDP 假设 agent 能完整看到状态 $s$，但现实里经常看不到：打牌看不到对手的牌，机器人靠摄像头猜世界，LLM agent 看不到数据库内部。这时问题升级为<strong>部分可观测马尔可夫决策过程</strong>（Partially Observable MDP, POMDP），在 MDP 五元组上扩展为七元组 $(\mathcal{S}, \mathcal{A}, P, R, \Omega, O, \gamma)$，多出两个元素：</p>
+
+<ol>
+  <li>$\Omega$：观测集合——agent 实际能看到的东西；</li>
+  <li>$O(o \mid s', a)$：观测函数——执行动作 $a$ 进入真实状态 $s'$ 后，agent 看到观测 $o$ 的概率。</li>
+</ol>
+
+<p>交互循环也相应多出一层"滤镜"：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">MDP</div>
+    <div class="flow-path"><span>真实状态 s</span><i>→</i><span>agent 直接看到 s</span><i>→</i><span>选 a</span><i>↺</i></div>
+  </div>
+  <div class="flow-row agent">
+    <div class="flow-label">POMDP</div>
+    <div class="flow-path"><span>真实状态 s（隐藏）</span><i>→</i><span>观测 o = O(s)</span><i>→</i><span>agent 只能看到 o</span><i>→</i><span>选 a</span><i>↺</i></div>
+  </div>
+  <div class="flow-note">两者的关系：<strong>MDP 是 POMDP 的特例</strong>——当观测就是状态本身（$o = s$，$\Omega = \mathcal{S}$，$O$ 为恒等映射）时，POMDP 退化为 MDP。所以所有 MDP 算法都是 POMDP 理论的子集，只是直接用在 POMDP 上效果没保证。</div>
+</div>
+
+<p>POMDP 里 agent 的决策依据不再是单个观测，而是<strong>历史观测的压缩</strong>——理论上叫 belief state（对真实状态的概率分布），工程上更常见的做法是简单粗暴地把"可见历史"拼起来当状态：</p>
+
+<table class="simple">
+<tr><th>场景</th><th>隐藏的真实状态 $s$</th><th>agent 的观测 $o$</th><th>工程上当作"状态"的东西</th></tr>
+<tr><td>德州扑克</td><td>所有玩家的底牌</td><td>自己的牌 + 公共牌</td><td>完整行动历史</td></tr>
+<tr><td>搜索 agent</td><td>整个互联网的内容</td><td>当前搜索结果页</td><td>query + 已读文档历史</td></tr>
+<tr><td>AppWorld 类 agent</td><td>数据库、文件系统内部状态</td><td>API 返回的 JSON</td><td>prompt + 全部 action/observation 历史</td></tr>
+</table>
+
+<div class="highlight">
+<strong>记住一个对应关系：</strong>单轮 Reasoning RL 的环境是确定性文本拼接，基本是 MDP；多轮 Agentic RL 有外部环境隐藏状态，本质是 POMDP。工程上两者都按 MDP 处理——把"可见上下文"硬当作状态，代价是丧失了马尔可夫性的理论保证，换来的是所有标准算法可以直接用。
+</div>
+
+<p>MDP 回答了"问题怎么建模"，接下来要回答"什么叫做得好"——这就是回报与折扣。</p>
+
+<h2 id="return">1.1.3   回报与折扣：定义"什么叫好"</h2>
+
+<p>agent 在一步里拿到的奖励 $r_t$ 往往很小甚至为 0，真正重要的是从当前时刻开始、直到回合结束的<strong>累计奖励</strong>，称为回报（Return）：</p>
+
+<div class="formula">
+$$
+G_t = r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \cdots = \sum_{k=0}^{\infty} \gamma^k r_{t+k}
+$$
+</div>
+
+<p>折扣因子 $\gamma$ 控制"未来的奖励值多少钱"：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">$\gamma$ 接近 0</div>
+    <div class="cl">agent 变得短视：只看眼前一步的奖励<br>适合：奖励即时、无长期后果的任务</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">$\gamma$ 接近 1</div>
+    <div class="cl">agent 目光长远：愿意牺牲眼前换未来<br>适合：围棋、agent 任务这类奖励很晚才出现的场景</div>
+  </div>
+</div>
+
+<p>$\gamma$ 还有一个数学作用：只要 $\gamma < 1$，即使回合无限长，$G_t$ 也是有限值，不会发散。LLM 场景里回合通常很短（一道题就是终点），所以常直接取 $\gamma = 1$，让回报就等于"答案对不对"。</p>
+
+<p>但回报 $G_t$ 有个使用上的麻烦：它挂在整条轨迹上，每走一步都要重新攒一整条轨迹才知道好不好。下一节的价值函数把它变成"状态的属性"——不问这条轨迹怎样，只问这个状态本身值多少钱，这样决策才能在每一步局部进行。</p>
+
+<h2 id="value">1.1.4   价值函数与 Bellman 方程</h2>
+
+<p>RL 里最核心的直觉是：<strong>与其记住"每条轨迹拿了多少分"，不如估计"每个状态值多少钱"</strong>。这就是价值函数。</p>
+
+<p>状态价值函数 $V^\pi(s)$：从状态 $s$ 出发、按策略 $\pi$ 行动，期望能拿到的回报：</p>
+
+<div class="formula">
+$$
+V^\pi(s) = \mathbb{E}_\pi \left[ G_t \,\middle|\, s_t = s \right]
+$$
+</div>
+
+<p>动作价值函数 $Q^\pi(s, a)$：在状态 $s$ 先执行动作 $a$，之后按 $\pi$ 行动，期望拿到的回报：</p>
+
+<div class="formula">
+$$
+Q^\pi(s, a) = \mathbb{E}_\pi \left[ G_t \,\middle|\, s_t = s, a_t = a \right]
+$$
+</div>
+
+<p>两者的关系是：$V$ 是 $Q$ 在当前策略下的加权平均。这不是定义，而是可以从定义<strong>推出来</strong>的。推导只用一步全期望公式——站在状态 $s$，策略会以概率 $\pi(a \mid s)$ 选中动作 $a$，所以把期望按"选了哪个动作"分情况展开：</p>
+
+<div class="formula">
+$$
+\begin{aligned}
+V^\pi(s) &= \mathbb{E}_\pi \left[ G_t \mid s_t = s \right] \\
+&= \sum_a \pi(a \mid s)\; \mathbb{E}_\pi \left[ G_t \mid s_t = s,\, a_t = a \right] \quad \text{（全期望公式：按 } a_t \text{ 分情况）} \\
+&= \sum_a \pi(a \mid s)\, Q^\pi(s, a) \quad \text{（第二项恰好就是 } Q \text{ 的定义）}
+\end{aligned}
+$$
+</div>
+
+<p>每一步的含义：</p>
+
+<ol>
+  <li><strong>第一行</strong>：$V$ 的定义——从 $s$ 出发、之后都听 $\pi$ 的，期望回报是多少；</li>
+  <li><strong>第二行</strong>：全期望公式 $\mathbb{E}[X] = \sum_a P(a)\,\mathbb{E}[X \mid a]$。当前这一步的动作 $a_t$ 由策略采样，概率就是 $\pi(a \mid s)$，按它把期望拆开；</li>
+  <li><strong>第三行</strong>：拆出来的每一项"给定 $s$ 且第一步强制做 $a$、之后按 $\pi$"正好就是 $Q^\pi(s,a)$ 的定义，直接代入。</li>
+</ol>
+
+<p>直觉一句话：<strong>在状态 $s$，你有 $\pi(a\mid s)$ 的概率做动作 $a$，做了 $a$ 就值 $Q(s,a)$，所以状态的"身价"就是各动作身价按出手概率的加权平均</strong>。推论也很直观：策略越接近确定性（某个 $\pi(a\mid s) \to 1$），$V(s)$ 就越等于那个动作的 $Q(s,a)$；最优策略下 $V^*(s) = \max_a Q^*(s,a)$。</p>
+
+<p>价值函数最重要的性质是<strong>递归性</strong>：一个状态的价值，等于"这一步的即时奖励"加上"下一个状态的折扣价值"。这就是 Bellman 方程。它同样是从定义推出来的，我们把推导走完再逐项解释：</p>
+
+<div class="formula">
+$$
+\begin{aligned}
+V^\pi(s) &= \mathbb{E}_\pi \left[ G_t \mid s_t = s \right] \\
+&= \mathbb{E}_\pi \left[ r_t + \gamma G_{t+1} \mid s_t = s \right] \quad \text{（回报定义拆开：} G_t = r_t + \gamma G_{t+1} \text{）} \\
+&= \sum_a \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[ R(s, a) + \gamma\, \mathbb{E}_\pi \left[ G_{t+1} \mid s_{t+1} = s' \right] \right] \quad \text{（对动作和下一状态求期望）} \\
+&= \sum_a \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[ R(s, a) + \gamma V^\pi(s') \right] \quad \text{（括号里又是 } V \text{ 的定义，递归出现）}
+\end{aligned}
+$$
+</div>
+
+<p>把最终形式逐项拆开，每个符号各管一件事：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">$\pi(a \mid s)$ — 我的策略</div><div class="cd">在状态 $s$ 我有多大概率选动作 $a$。外层求和 = 对"我自己的随机性"取平均。</div></div>
+  <div class="card"><div class="ct">$P(s' \mid s, a)$ — 环境的规则</div><div class="cd">做了 $a$ 之后环境以多大概率跳到 $s'$。内层求和 = 对"环境的随机性"取平均。</div></div>
+  <div class="card"><div class="ct">$R(s, a)$ — 眼前奖励</div><div class="cd">这一步立刻拿到的分数，是确定已知的部分。</div></div>
+  <div class="card"><div class="ct">$\gamma V^\pi(s')$ — 未来身价</div><div class="cd">落进新状态 $s'$ 后，往后还能拿多少（贴现到今天）。$V$ 在等式两边同时出现，这就是"递归"。</div></div>
+</div>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">回溯图</div>
+    <div class="flow-path"><span>状态 s</span><i>─π→</i><span>动作 a</span><i>─P→</i><span>下一状态 s'</span><i>→</i><span>拿到 R + γV(s')</span></div>
+  </div>
+  <div class="flow-note">从 $s$ 出发有两个不确定来源：我选什么动作（$\pi$）、环境把我带到哪（$P$）。Bellman 方程把这两层不确定都用求和消掉，剩下的就是确定的递归关系。</div>
+</div>
+
+<p>读这条公式时抓主干即可：<strong>价值 = 眼前奖励 + 未来价值</strong>。它把"估计整条轨迹的回报"这个难题，拆成了"一步一步递推"的小问题，后面所有算法（Q-learning、TD、PPO 里的 critic）都是在逼近这个递归式。</p>
+
+<div class="highlight">
+<strong>为什么 LLM RL 里总出现 advantage？</strong> 优势函数 $A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s)$ 度量的是"这个动作比当前策略的平均水平好多少"。GRPO 用组内平均代替 $V$，PPO 用 critic 网络估计 $V$——都是同一个思想的工程实现。
+</div>
+
+<p>到这里，"怎么评估一个状态/动作值多少钱"已经解决。剩下最后一个问题：<strong>怎么利用价值去找到更好的策略？</strong>答案有两条路线，构成接下来三节的内容：</p>
+
+<div class="compare">
+  <div class="compare-col">
+    <div class="ch">价值路线（第 5 节）</div>
+    <div class="cl">先学 $Q(s,a)$，再让策略对它贪心：$Q$ 准了，好策略自然出来。代表：Q-learning、DQN。</div>
+  </div>
+  <div class="compare-col">
+    <div class="ch">策略路线（第 6、7 节）</div>
+    <div class="cl">跳过价值，直接参数化策略 $\pi_\theta$ 并对回报求梯度。代表：REINFORCE、Actor-Critic、PPO、GRPO。</div>
+  </div>
+</div>
+
+<h2 id="qlearning">1.1.5   Q-Learning：价值路线的第一个算法</h2>
+
+<p>Q-learning 的思路是：直接维护一张表 $Q(s, a)$，记录"在状态 $s$ 做动作 $a$ 有多好"，然后每走一步就用 Bellman 递归修正一次：</p>
+
+<div class="formula">
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right]
+$$
+</div>
+
+<p>公式里的三个量各有名字：</p>
+
+<ul>
+  <li>$\alpha$：学习率，控制每次修正的幅度；</li>
+  <li>$r + \gamma \max_{a'} Q(s', a')$：<strong>TD 目标</strong>——"这一步实际拿到的奖励 + 我对下一状态的最乐观估计"；</li>
+  <li>方括号整体：<strong>TD 误差</strong>——"现实与预期的差距"，学习就是由这个误差驱动的。</li>
+</ul>
+
+<p>注意 $\max_{a'}$ 这一项：更新 $Q(s,a)$ 时，我们假设下一步会选最优动作，而不管实际行为策略选了什么。这个"学最优、做贪心"的设计让 Q-learning 成为 off-policy 算法——它可以一边探索一边向最优策略收敛。</p>
+
+<h3 id="explore">探索与利用：Q 表是怎么被走满的</h3>
+
+<p>上面的更新依赖一个前提：agent 得真的走到各种 $(s, a)$ 组合，表格才有数据可更新。这就引出 RL 独有的难题——<strong>数据是 agent 自己生成的</strong>。如果它永远只选"当前认为最好"的动作（利用, exploitation），就可能永远发现不了更优的路线；如果总随机试（探索, exploration），又浪费在坏动作上。</p>
+
+<p>最简单的平衡策略叫 <strong>$\varepsilon$-greedy</strong>，它也是 Q-learning 的标准行为策略：</p>
+
+<pre><code>以概率 ε      → 随机选一个动作（探索）
+以概率 1 - ε  → 选当前 Q 值最大的动作（利用）</code></pre>
+
+<p>训练初期 $\varepsilon$ 大（多探索，把 Q 表各处都走一走），随训练逐渐调小（多利用，收敛到最优路线）。LLM 里对应的概念是<strong>采样温度</strong>：温度高探索多，温度低输出更确定。GRPO 训练时保持一定温度采样多条 rollout，本质上就是在做探索。</p>
+
+<p>当状态和动作太多、表格装不下时，就用神经网络逼近 $Q(s,a)$，这就是 DQN。AlphaGo 之后的所有深度 RL，都是"价值/策略用神经网络表示"这条路的延伸。</p>
+
+<p>价值路线有一个绕不开的限制：$\arg\max_a Q(s,a)$ 要求动作能被枚举。LLM 的动作是上万词表 × 任意长度的组合，枚举不现实——这正是我们需要第二条路线的原因。</p>
+
+<h2 id="pg">1.1.6   策略梯度：直接优化策略</h2>
+
+<p>Q-learning 先学价值再推导动作，是"间接"路线。另一条路线更直接：<strong>把策略本身参数化，直接对期望回报求梯度</strong>。这条路就是 LLM RL 的正统血脉，值得仔细看。</p>
+
+<p>设策略 $\pi_\theta(a \mid s)$ 由参数 $\theta$（神经网络权重）决定，目标是最大化期望回报：</p>
+
+<div class="formula">
+$$
+J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ R(\tau) \right]
+$$
+</div>
+
+<p>策略梯度定理给出了一条优美的结论：</p>
+
+<div class="formula">
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot R(\tau) \right]
+$$
+</div>
+
+<p>把这条公式翻译成人话，就是 REINFORCE 算法：</p>
+
+<pre><code>1. 用当前策略采一条轨迹 τ
+2. 算出整条轨迹的回报 R(τ)
+3. 对轨迹里每个动作：
+      R(τ) 高 → 增大 log π(a|s)，让这类动作更可能出现
+      R(τ) 低 → 减小 log π(a|s)，让这类动作更难出现
+4. 用梯度上升更新 θ</code></pre>
+
+<p>这就是"好的行为多鼓励，坏的行为少出现"的数学形式。它有一个致命的工程问题：<strong>方差太大</strong>——$R(\tau)$ 受整条轨迹所有随机性的影响，同一个动作在不同 rollout 里可能对应完全不同的回报。解决办法是减去一个 baseline：</p>
+
+<div class="formula">
+$$
+\nabla_\theta J(\theta) = \mathbb{E} \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot \big( R(\tau) - b(s_t) \big) \right]
+$$
+</div>
+
+<p>只要 baseline $b$ 不依赖于动作，梯度期望不变、方差大幅下降。$R(\tau) - b$ 就是 advantage 的雏形。记住这个结构：<strong>log 概率 × 优势</strong>——PPO 和 GRPO 的更新式本质上都是它，只是 advantage 的估计方式和"防走太远"的约束不同。</p>
+
+<h2 id="ac">1.1.7   Actor-Critic</h2>
+
+<p>REINFORCE 用整条轨迹的回报，方差大；Q-learning 用一步 TD 误差，方差小但有偏。Actor-Critic 把两者结合：</p>
+
+<div class="card-grid">
+  <div class="card"><div class="ct">Actor（演员）</div><div class="cd">策略网络 $\pi_\theta(a \mid s)$，负责做动作。用策略梯度更新。</div></div>
+  <div class="card"><div class="ct">Critic（评论家）</div><div class="cd">价值网络 $V_w(s)$，负责打分。用 TD 误差回归真实回报。</div></div>
+</div>
+
+<p>Actor 的更新信号不再是整条轨迹的回报，而是 Critic 给出的 advantage 估计：</p>
+
+<div class="formula">
+$$
+\hat{A}_t = r_t + \gamma V_w(s_{t+1}) - V_w(s_t)
+$$
+</div>
+
+<p>PPO 就是在 Actor-Critic 之上加了两个工程补丁：用重要性采样让数据可以复用，用 clip 限制每次更新幅度防止策略突变。到 Reasoning RL 那篇再展开——你现在已经具备看懂它的全部基础了。</p>
+
+<h2 id="practice">1.1.8   实战：60 行代码学会走格子</h2>
+
+<p>理论到此为止，现在把 Q-learning 跑起来。任务：一个 4×4 格子世界，agent 从左上角出发，要走到右下角终点；中间有两个陷阱。走到终点 +1，掉陷阱 -1，每走一步 -0.01（鼓励走短路）。</p>
+
+<pre><code>import numpy as np
+
+# ---- 环境：4x4 格子世界 ----
+# 0=空地  1=终点  -1=陷阱
+GRID = np.array([
+    [ 0,  0,  0,  0],
+    [ 0, -1,  0, -1],
+    [ 0,  0,  0,  0],
+    [ 0,  0,  0,  1],
+])
+START, N = (0, 0), 4
+ACTIONS = [(-1,0), (1,0), (0,-1), (0,1)]  # 上下左右
+
+def step(pos, a):
+    """执行动作，返回 (新位置, 奖励, 是否结束)"""
+    x, y = pos
+    dx, dy = ACTIONS[a]
+    nx, ny = min(max(x+dx, 0), N-1), min(max(y+dy, 0), N-1)
+    cell = GRID[nx, ny]
+    if cell == 1:  return (nx, ny), 1.0, True    # 到达终点
+    if cell == -1: return (nx, ny), -1.0, True   # 掉进陷阱
+    return (nx, ny), -0.01, False                # 普通一步
+
+# ---- Q-learning ----
+Q = np.zeros((N, N, len(ACTIONS)))
+alpha, gamma, eps = 0.1, 0.99, 0.1
+
+for episode in range(3000):
+    pos, done = START, False
+    while not done:
+        # ε-greedy 选动作
+        if np.random.rand() < eps:
+            a = np.random.randint(len(ACTIONS))
+        else:
+            a = np.argmax(Q[pos])
+        # 与环境交互
+        nxt, r, done = step(pos, a)
+        # Bellman 更新
+        target = r + gamma * np.max(Q[nxt])
+        Q[pos][a] += alpha * (target - Q[pos][a])
+        pos = nxt
+
+# ---- 打印学到的策略 ----
+ARROWS = "↑↓←→"
+for x in range(N):
+    row = []
+    for y in range(N):
+        if GRID[x, y] == 1:   row.append(" G")
+        elif GRID[x, y] == -1: row.append(" X")
+        else:                  row.append(" " + ARROWS[np.argmax(Q[x, y])])
+    print(" ".join(row))</code></pre>
+
+<p>跑完你会看到每个格子上印着箭头，指向下一步该走的方向——agent 已经学会了绕开陷阱走向终点的最优路线。这个不到 60 行的程序包含了 RL 的完整闭环：</p>
+
+<div class="trajectory-visual">
+  <div class="flow-row">
+    <div class="flow-label">代码里的 RL</div>
+    <div class="flow-path"><span>Q 表 = 价值函数</span><i>→</i><span>argmax = 策略</span><i>→</i><span>ε-greedy = 探索</span><i>→</i><span>TD 误差 = 学习信号</span></div>
+  </div>
+  <div class="flow-note">把 Q 表换成 LLM、把动作换成 token、把奖励换成"答案对不对"，你就得到了 Reasoning RL；再把环境换成搜索引擎和工具，你就得到了 Agentic RL。骨架完全一样。</div>
+</div>
+
+<p>练习建议，按顺序改代码体会每个概念：</p>
+
+<ol>
+  <li>把 $\gamma$ 改成 0.5，观察 agent 是否变得"短视"、不愿绕远路；</li>
+  <li>把 $\varepsilon$ 改成 0，观察纯利用策略是否卡在次优路线；</li>
+  <li>把每步惩罚 -0.01 改成 0，看学到的路径是否不再最短；</li>
+  <li>尝试把 Q 表换成一个小型神经网络，体会 DQN 的逼近思想。</li>
+</ol>
+
+<h2 id="roadmap">1.1.9   通往 LLM RL 的路线图</h2>
+
+<p>从这篇的格子世界到 DeepSeek-R1，中间的概念对应关系是一张完整的地图：</p>
+
+<table class="simple">
+<tr><th>经典 RL</th><th>LLM 场景</th><th>出现在哪里</th></tr>
+<tr><td>状态 $s$</td><td>prompt + 已生成的 token</td><td>所有方法</td></tr>
+<tr><td>动作 $a$</td><td>生成下一个 token / 一次工具调用</td><td>所有方法</td></tr>
+<tr><td>策略 $\pi_\theta$</td><td>LLM 本身（softmax 分布）</td><td>所有方法</td></tr>
+<tr><td>回报 $G$</td><td>答案对错 / 任务成败 / 人类偏好分</td><td>RLHF、RLVR</td></tr>
+<tr><td>Baseline $b(s)$</td><td>组内平均奖励（GRPO）/ critic 估计（PPO）</td><td>策略梯度方差缩减</td></tr>
+<tr><td>Advantage $\hat{A}$</td><td>这条回答比同组平均好多少</td><td>PPO、GRPO</td></tr>
+<tr><td>探索 $\varepsilon$</td><td>采样温度、top-p</td><td>rollout 生成</td></tr>
+<tr><td>环境 $P(s' \mid s,a)$</td><td>文本拼接（Reasoning）/ 工具与外部环境（Agentic）</td><td>两者区别所在</td></tr>
+</table>
+
+<h2 id="summary">1.1.10   总结</h2>
+
+<p>这篇只讲了四件事，但它们是全部 RL 的地基：第一，RL 是"agent 在环境里试错、用奖励信号学策略"的框架，用 MDP 五元组建模；第二，价值函数把"评估整条轨迹"变成"逐步递推"，Bellman 方程是所有价值类算法的根；第三，策略梯度直接优化策略，其核心结构是 <strong>log 概率 × 优势</strong>；第四，探索与利用的权衡贯穿所有 RL 系统。</p>
+
+<p>下一步，去读同系列的第二篇《Reasoning RL 入门与实战》：那里会把策略梯度升级为 PPO 和 GRPO，把奖励换成"可验证的对错"，并复现 DeepSeek-R1 式训练的完整流程。读完两篇再回头看 Agentic RL，你会发现它不过是把环境从"文本拼接"换成了"真实世界"。</p>
+
+</div>
+</body>
+</html>

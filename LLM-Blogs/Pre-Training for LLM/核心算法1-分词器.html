@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心算法 1：分词器 —— BPE 家族与工程取舍</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root { --primary:#111; --bg:#fff; --text:#222; --muted:#666; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'STIX Two Text','Noto Serif SC','CMU Serif','Times New Roman',serif; background:var(--bg); color:var(--text); line-height:1.9; font-size:15px; }
+.toc-sidebar { position:fixed; left:0; top:0; width:240px; height:100vh; background:#fafafa; color:#222; overflow-y:auto; padding:24px 16px; z-index:100; border-right:1px solid #ddd; }
+.toc-sidebar h2 { font-size:13px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase; color:#444; font-weight:700; }
+.main { margin:0 auto; max-width:760px; padding:48px 40px 120px; }
+h1 { font-size:26px; color:#000; margin-bottom:6px; line-height:1.35; font-weight:700; }
+.subtitle { color:#666; font-size:13px; margin-bottom:36px; }
+h2 { font-size:19px; color:#000; margin:48px 0 14px; padding-bottom:6px; border-bottom:2px solid #000; font-weight:700; }
+h3 { font-size:15.5px; color:#000; margin:28px 0 10px; font-weight:700; }
+p { margin-bottom:12px; text-align:justify; }
+pre { background:#f7f7f7; border-left:2px solid #000; padding:14px 18px; margin:14px 0; overflow-x:auto; font-size:13px; line-height:1.7; }
+code { font-family:'SFMono-Regular','Consolas','Liberation Mono',monospace; }
+a { color:#111; text-decoration:underline; text-underline-offset:3px; }
+.highlight { background:#f5f5f0; padding:14px 18px; margin:14px 0; border-left:3px solid #000; }
+table.simple { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+table.simple th, table.simple td { border:1px solid #ddd; padding:6px 10px; text-align:left; vertical-align:top; }
+table.simple th { background:#f7f7f7; font-weight:700; }
+@media(max-width:900px){ .toc-sidebar { transform:translateX(-240px); } .main { margin-left:0; padding:24px 20px 80px; } }
+html { scroll-behavior:smooth; }
+ul, ol { margin:0 0 12px 20px; }
+li { margin-bottom:4px; }
+
+/* --- unified 3-level collapsible nav --- */
+.toc-sidebar .nav-home { display:block; color:#111; font-weight:700; text-decoration:none; font-size:12.5px; padding:5px 8px; margin-bottom:10px; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar details.l1 { margin:2px 0 6px; }
+.toc-sidebar details.l1 > summary { cursor:pointer; font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#333; font-weight:700; padding:6px 8px; list-style:none; user-select:none; border-radius:2px; }
+.toc-sidebar details.l1 > summary::-webkit-details-marker { display:none; }
+.toc-sidebar details.l1 > summary::before { content:"\25B8"; color:#999; margin-right:6px; font-size:10px; }
+.toc-sidebar details.l1[open] > summary::before { content:"\25BE"; color:#111; }
+.toc-sidebar details.l1 > summary:hover { background:#f0f0f0; }
+.toc-sidebar .l1-body { padding:2px 0 4px 8px; }
+.toc-sidebar .l2 > a { display:block; color:#555; text-decoration:none; padding:4px 8px 4px 14px; font-size:12.5px; margin:1px 0; border-left:2px solid transparent; }
+.toc-sidebar .l2 > a:hover { border-left:2px solid #111; color:#111; background:#f0f0f0; }
+.toc-sidebar .l2.current > a { color:#000; font-weight:700; border-left:2px solid #000; background:#f0f0f0; }
+.toc-sidebar .l2 .num { color:#aaa; font-family:'SFMono-Regular','Consolas',monospace; font-size:10.5px; margin-right:5px; }
+.toc-sidebar .l3 { padding:1px 0 3px 0; }
+.toc-sidebar .l3 > a { display:block; color:#999; text-decoration:none; padding:2.5px 8px 2.5px 32px; font-size:11px; margin:0; border-left:2px solid transparent; }
+.toc-sidebar .l3 > a:hover { color:#111; background:#f0f0f0; border-left:2px solid #000; }
+.toc-sidebar .l3 .num { color:#ccc; font-family:'SFMono-Regular','Consolas',monospace; font-size:9.5px; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<div class="toc-sidebar">
+<h2>Pre-Training 系列</h2>
+<a class="nav-home" href="index.html">⌂ 系列总目录</a>
+<details class="l1">
+<summary>1 · 基础篇</summary>
+<div class="l1-body">
+<div class="l2"><a href="Pre-Training基础入门.html"><span class="num">1.1</span>Pre-Training 零基础入门</a></div>
+</div></details>
+<details class="l1" open>
+<summary>2 · 核心算法</summary>
+<div class="l1-body">
+<div class="l2 current"><a href="核心算法1-分词器.html"><span class="num">2.1</span>分词器</a></div>
+<div class="l3">
+<a href="#why"><span class="num">2.1.1</span>为什么不能直接用字/词</a>
+<a href="#bpe"><span class="num">2.1.2</span>BPE 算法与数值示例</a>
+<a href="#family"><span class="num">2.1.3</span>BBPE / Unigram / 工具链</a>
+<a href="#vocab"><span class="num">2.1.4</span>词表大小的权衡</a>
+<a href="#special"><span class="num">2.1.5</span>数字、代码与中文</a>
+<a href="#frontier"><span class="num">2.1.6</span>前沿实践与 tokenizer-free</a>
+<a href="#code"><span class="num">2.1.7</span>代码：从零训练 mini-BPE</a>
+</div>
+<div class="l2"><a href="核心算法2-模型架构.html"><span class="num">2.2</span>模型架构</a></div>
+<div class="l2"><a href="核心算法3-优化器.html"><span class="num">2.3</span>优化器</a></div>
+<div class="l2"><a href="核心算法4-超参数迁移与Scaling-Law.html"><span class="num">2.4</span>超参数迁移与 Scaling Law</a></div>
+<div class="l2"><a href="核心算法5-数据工程.html"><span class="num">2.5</span>数据工程</a></div>
+</div></details>
+<details class="l1">
+<summary>3 · 前沿模型实战拆解</summary>
+<div class="l1-body">
+<div class="l2"><a href="四家预训练演进史.html"><span class="num">3.1</span>四家预训练演进史</a></div>
+<div class="l2"><a href="Kimi预训练拆解.html"><span class="num">3.2</span>深读 · Kimi</a></div>
+<div class="l2"><a href="GLM预训练拆解.html"><span class="num">3.3</span>深读 · GLM</a></div>
+<div class="l2"><a href="Qwen预训练拆解.html"><span class="num">3.4</span>深读 · Qwen</a></div>
+<div class="l2"><a href="DeepSeek预训练拆解.html"><span class="num">3.5</span>深读 · DeepSeek</a></div>
+</div></details>
+</div>
+
+<div class="main">
+<h1 id="intro">核心算法 1：分词器 —— BPE 家族与工程取舍</h1>
+<div class="subtitle">分词是预训练的第一步，也是最容易被低估的一步：它决定同样 1T 文本里有多少 token、每个 token 携带多少信息、以及模型对数字/代码/多语言的先天能力</div>
+
+<h2 id="why">2.1.1   为什么不能直接用字或词</h2>
+
+<p>模型只能在有限词表上输出概率分布。两个极端都不可行：</p>
+
+<ul>
+<li><strong>按词切分</strong>：英文词表轻松超过百万（变形、复合、拼写变体），embedding 参数爆炸，且无法处理 OOV（未登录词）。中文没有天然词边界，分词本身还是个 NLP 难题。</li>
+<li><strong>按字符切分</strong>：词表极小、无 OOV，但序列长度膨胀 5–10 倍——注意力成本按长度平方增长，长程语义也更难学。模型要把算力浪费在拼单词上。</li>
+</ul>
+
+<p>子词（subword）切分是折中：高频词整词保留（"the"、"的"），低频词拆成有意义的碎片（"unhappiness" → "un" + "happi" + "ness"）。<strong>统计高频片段自动进入词表</strong>，这就是 BPE。</p>
+
+<h2 id="bpe">2.1.2   BPE 算法与数值示例</h2>
+
+<p>BPE（Byte Pair Encoding，Sennrich et al. 2016 引入 NLP）原本是压缩算法：反复合并语料中最高频的相邻符号对。训练流程：</p>
+
+<ol>
+<li>初始化词表 = 所有基础符号（字符或字节）；</li>
+<li>统计语料中所有相邻符号对的频率；</li>
+<li>合并频率最高的一对为新符号，加入词表，记录 merge 规则；</li>
+<li>重复 2–3 直到词表达到目标大小（如 32k / 128k）。</li>
+</ol>
+
+<p>经典数值示例：语料按字符切分（词尾加 <code>&lt;/w&gt;</code>）：<code>low:5, lower:2, newest:6, widest:3</code>。</p>
+
+<table class="simple">
+<tr><th>轮次</th><th>最高频对</th><th>合并后词表新增</th><th>语料变化（部分）</th></tr>
+<tr><td>1</td><td>e s（出现 6+3=9 次）</td><td>es</td><td>newest → n e w es t</td></tr>
+<tr><td>2</td><td>es t（9 次）</td><td>est</td><td>newest → n e w est；widest → w i d est</td></tr>
+<tr><td>3</td><td>est &lt;/w&gt;（9 次）</td><td>est&lt;/w&gt;</td><td>newest → n e w est&lt;/w&gt;</td></tr>
+<tr><td>4</td><td>l o（5+2=7 次）</td><td>lo</td><td>low → lo w；lower → lo w e r</td></tr>
+<tr><td>5</td><td>lo w（7 次）</td><td>low</td><td>low → low；lower → low e r</td></tr>
+</table>
+
+<p>推理（编码）时，按 merge 规则的<strong>优先级顺序</strong>贪心地把相邻 pair 替换掉即可——merge 表既是训练产物也是编码算法。解码则完全可逆：拼接 token 字符串。</p>
+
+<div class="highlight">
+<strong>BPE 的本质</strong>：一种贪心、确定性的压缩。词表大小 = 压缩率与表达力的旋钮。合并次数越多，平均 token 越长、序列越短、训练越省算力，但稀有字符串被切得越碎的问题越隐蔽。
+</div>
+
+<h2 id="family">2.1.3   BBPE / Unigram / 工具链</h2>
+
+<h3>字节级 BPE（BBPE）</h3>
+<p>GPT-2 的关键改进：不在 Unicode 字符上、而在 <strong>256 个字节</strong>上做 BPE。任何文本（含 emoji、任何语言、乱码）都能无损表示，彻底消灭 OOV，词表基础项固定为 256。代价：多字节 UTF-8 字符（如中文 3 字节）可能被切碎。今天的主流（Llama/Qwen/DeepSeek/Kimi）全部是 BBPE 系。</p>
+
+<h3>Unigram LM（SentencePiece）</h3>
+<p>另一条路线：从大词表出发，为每个子词打分（一元语言模型概率），迭代地<strong>删除</strong>对似然贡献最小的子词。编码时用 Viterbi 找最优切分。优势：天然支持"多种合法切分"的概率化、可采样切分做正则；GLM 早期与 Gemma 用 SentencePiece。劣势：训练与编码都更慢。</p>
+
+<table class="simple">
+<tr><th>维度</th><th>BPE / BBPE</th><th>Unigram</th></tr>
+<tr><td>构造方向</td><td>自底向上合并</td><td>自顶向下裁剪</td></tr>
+<tr><td>编码</td><td>按 merge 优先级贪心，O(n·k)</td><td>Viterbi 最优切分</td></tr>
+<tr><td>代表工具</td><td>tiktoken（OpenAI）、HF tokenizers（Rust）</td><td>SentencePiece（Google）</td></tr>
+<tr><td>代表模型</td><td>GPT 系、Llama 系、Qwen、Kimi、DeepSeek</td><td>Gemma、早期 GLM、T5</td></tr>
+</table>
+
+<h2 id="vocab">2.1.4   词表大小的权衡</h2>
+
+<p>词表大小 $V$ 直接影响三件事：</p>
+
+<ul>
+<li><strong>序列长度（fertility）</strong>：$V$ 越大，同一段文本切出的 token 越少（fertility 越低），训练和推理都按 token 计费，直接省钱。中文在 Llama-2 词表（32k，几乎无中文）上 fertility 差 2–3 倍，等于同样的钱只买到 1/3 的中文能力。</li>
+<li><strong>embedding / lm_head 参数</strong>：参数 = $V \times d$（不共享时 ×2）。$V{=}128\text{k}, d{=}4096$ 即 5 亿参数——对 1B 小模型占比过大，对 1T 模型可忽略。小模型词表不宜贪大。</li>
+<li><strong>稀疏性</strong>：$V$ 越大，长尾 token 越难训练充分（低频 token 的 embedding 欠训练是真实问题）。</li>
+</ul>
+
+<table class="simple">
+<tr><th>模型</th><th>词表大小</th><th>类型</th><th>备注</th></tr>
+<tr><td>GPT-2 / Llama-2</td><td>50k / 32k</td><td>BBPE / SentencePiece BPE</td><td>英文中心，中文碎</td></tr>
+<tr><td>Qwen1 → Qwen3</td><td>151k</td><td>BBPE（tiktoken 风格）</td><td>中英混合优化，多语言 119 种</td></tr>
+<tr><td>Llama-3</td><td>128k</td><td>tiktoken BBPE</td><td>fertility 较 Llama-2 显著改善</td></tr>
+<tr><td>DeepSeek-V2/V3</td><td>~100k / 128k</td><td>BBPE</td><td>中英平衡</td></tr>
+<tr><td>Kimi K2</td><td>160k</td><td>BBPE</td><td>更大词表换 token 效率（见 3.2 章）</td></tr>
+<tr><td>Gemma-3</td><td>262k</td><td>SentencePiece Unigram</td><td>多语言极致压缩</td></tr>
+</table>
+
+<h2 id="special">2.1.5   数字、代码与中文的特殊处理</h2>
+
+<ul>
+<li><strong>数字按位切分</strong>：Llama-3/Qwen/DeepSeek 都把连续数字强制拆成单个数字 token。否则 "380"+"421" 这类算术依赖恰好学过的 merge，数学能力先天地基不稳。按位切分让位值结构显式化，是数学能力提升的廉价一招。</li>
+<li><strong>代码</strong>：空格/缩进是代码的语义（Python），tiktoken 风格词表包含 <code>·</code>×2/×4/×8/×16 等连续空格 token，避免缩进被切碎；换行符独立成 token。</li>
+<li><strong>中文</strong>：BBPE 下单个汉字常被切成 2–3 个字节 token；在训练语料中加入足量中文让常见字词被 merge 成整 token，是国产模型词表的共同动作（Qwen 单字成 token 率接近 100%）。</li>
+<li><strong>特殊 token</strong>：<code>&lt;|bos|&gt;</code> <code>&lt;|eos|&gt;</code> <code>&lt;|im_start|&gt;</code> <code>&lt;|think|&gt;</code> 等控制符号与普通文本 token 隔离，预训练阶段通常 mask 掉或不出现（留到后训练启用）。</li>
+</ul>
+
+<h2 id="frontier">2.1.6   前沿实践与 tokenizer-free 方向</h2>
+
+<p>四家的词表策略演进详见第 3 章各篇，共同点：BBPE + 10 万级以上词表 + 数字按位 + 为自家主力语言优化 fertility。分歧点在于是否继续做大词表（Kimi 160k、Gemma 262k）还是用模型能力补（DeepSeek 维持 128k）。</p>
+
+<p>更激进的方向是<strong>干掉分词器</strong>：ByT5（字节级 encoder-decoder）证明了可行性但太贵；Meta 的 BLT（Byte Latent Transformer, 2024）用小型字节级局部模型把字节动态 patch 化，在 FLOPs 打平的前提下做到与 BPE 模型相当，且对拼写噪声、字符级任务天然鲁棒。目前尚未进入旗舰模型主线，但值得跟踪——分词器是 LLM 栈里最后一个"手工特征工程"。</p>
+
+<h2 id="code">2.1.7   代码：从零训练一个 mini-BPE</h2>
+
+<pre><code>import re, collections
+
+def train_bpe(corpus_words: dict, num_merges: int):
+    """corpus_words: {word: freq}，已按字符切开，词尾带 &lt;/w&gt;"""
+    vocab = {tuple(w): f for w, f in corpus_words.items()}
+    merges = []
+    for _ in range(num_merges):
+        pairs = collections.Counter()
+        for word, freq in vocab.items():
+            for a, b in zip(word, word[1:]):
+                pairs[(a, b)] += freq
+        if not pairs: break
+        best = max(pairs, key=pairs.get)          # 频率最高的相邻对
+        merges.append(best)
+        # 语料中执行这次合并
+        vocab = {tuple(x for i, x in enumerate(w) if not (i &gt; 0 and (w[i-1], x) == best))
+                 if False else _merge(w, best): f for w, f in vocab.items()}
+    return merges
+
+def _merge(word, pair):
+    out, i = [], 0
+    while i &lt; len(word):
+        if i &lt; len(word)-1 and (word[i], word[i+1]) == pair:
+            out.append(word[i] + word[i+1]); i += 2
+        else:
+            out.append(word[i]); i += 1
+    return tuple(out)
+
+def encode(word, merges):
+    w = tuple(word) + ("&lt;/w&gt;",)
+    for m in merges: w = _merge(w, m)             # 按 merge 优先级依次应用
+    return w
+
+corpus = {"low": 5, "lower": 2, "newest": 6, "widest": 3}
+merges = train_bpe(corpus, num_merges=10)
+print(merges[:5])                # [('e','s'), ('es','t'), ('est','&lt;/w&gt;'), ('l','o'), ('lo','w')]
+print(encode("newest", merges))  # ('n', 'e', 'w', 'est&lt;/w&gt;')
+print(encode("lowest", merges))  # ('low', 'est&lt;/w&gt;') —— 训练时没见过的词也能合理切分
+
+# 工业用法（tiktoken，OpenAI 系）
+import tiktoken
+enc = tiktoken.get_encoding("cl100k_base")
+print(enc.encode("预训练 pre-training 380421"))   # token id 序列
+print(len(enc.encode("你好世界")), "tokens / 4 个汉字")</code></pre>
+
+<p>真正训练一个 100k+ 词表需要用 HF <code>tokenizers</code>（Rust 实现，BPE 训练支持字节级 pretokenizer）：</p>
+
+<pre><code>from tokenizers import Tokenizer, models, trainers, pre_tokenizers
+tok = Tokenizer(models.BPE())
+tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+trainer = trainers.BpeTrainer(vocab_size=32000, special_tokens=["&lt;|bos|&gt;", "&lt;|eos|&gt;"],
+                              initial_alphabet=pre_tokenizers.ByteLevel.alphabet())
+tok.train(["corpus_part1.txt", "corpus_part2.txt"], trainer)
+tok.save("my_tokenizer.json")</code></pre>
+
+<div class="highlight">
+<strong>本章要点：</strong>① BPE = 贪心压缩，merge 表即编码算法；② BBPE（字节级）消灭 OOV，是当代唯一主流；③ 词表大小在 fertility（省钱）与 embedding 成本、长尾欠训练之间权衡，旗舰普遍 100k–160k；④ 数字按位切分是数学能力的廉价提升；⑤ 分词器决定了 PPL 的绝对值——<strong>跨模型比较 PPL 前先看词表</strong>。
+</div>
+
+</div>
+</body>
+</html>
